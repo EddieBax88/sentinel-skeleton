@@ -33,7 +33,8 @@ Field calculators for box fill, conduit fill, and motor branch circuits.
 
 - Live SVG cross-section that turns red when fill exceeds the limit.
 - 3-block motor diagram that flags use of table current, not nameplate current.
-- Presets: `"#12 in 1/2-inch EMT"` and `"5 HP motor breaker"`.
+- Presets: `"4-inch square box"`, `"#12 in 1/2-inch EMT"`, and `"5 HP motor"`.
+- Two modes, in this order: `"Live calculator"` (the main screen, shown first) and `"Work it step by step"`.
 
 Theme: Sentinel light — background `oklch(0.985 0.003 260)`, primary `oklch(0.58 0.19 50)`.
 
