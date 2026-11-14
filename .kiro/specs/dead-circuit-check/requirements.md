@@ -15,14 +15,16 @@ The app is built on `@sentinel/skeleton-core` and does not change it. Calculator
 
 **Data rule for this document.** This document contains no NEC table value, no rule percentage, no section number, no heading, no allowance count, no fraction, and no threshold. The founder supplies every one from the 2026 edition. The first release ships data files that hold the structure and nothing invented. Tests use clearly fictional fixtures that no production file imports. The list of values the founder must supply is in "Founder data needed".
 
-**Open items.** All earlier conflicts and questions are settled and recorded under "Resolved decisions". Items that the founder's answers newly raised are listed under "Open items" and are left unresolved. Requirements that depend on one say so with the tag `[pending On]`.
+**Open items.** The founder's latest decisions closed the earlier open items O1 to O4 and the design questions N1 to N10. They are recorded under "Resolved decisions". Items that remain unresolved, including the theme conflict with the steering file, are listed under "Open items". Requirements that depend on one say so with the tag `[pending On]`.
+
+**Theme.** The app is dark by default, in black and safety yellow like sentinellearning.com, with a theme changer to a light theme. The exact token values are proposals in design. This differs from the App 2 theme in the steering file `product.md`, which is recorded as unresolved open item O5.
 
 ## Resolved decisions
 
 Each id keeps its earlier number. The founder's answers are the outcome.
 
 - **C1. Preset names and count.** Three presets, labeled "4-inch square box", "#12 in 1/2-inch EMT", and "5 HP motor". `product.md` now lists all three. (Q2)
-- **C2. Halloween styling on the light theme.** Halloween motifs on the Sentinel light theme, plus a red token distinct from the orange primary. The requirements demand a distinct red token and a motif treatment that meets contrast. The specific motifs and the red token value are proposed in design (Q9).
+- **C2. Halloween styling on both themes.** Halloween motifs on the dark default theme and on the light theme, plus a red token for each theme distinct from the primary color. The requirements demand a distinct red token and a motif treatment that meets contrast in both themes. The specific motifs, the token values, and a dark-mode over-limit red are proposed in design (Q9, Q21).
 - **C3. Sentinel link timing.** The link stays visible on the Live calculator screen with the result, and also shows on the end screen of Work it step by step. (Q10)
 - **C4. Table current versus nameplate current.** The motor view shows a standing note with no warning state. See Requirement 8 and Requirement 11. (Q5)
 - **C5. Step counts and a mode built from stages.** "Work it step by step" is the accepted mode name. Stages are named by what the user does and show no ordinal, no total, and no "n of m" text. (Q1)
@@ -36,7 +38,7 @@ Each id keeps its earlier number. The founder's answers are the outcome.
 - **Q2. Preset labels.** As in C1.
 - **Q3. Box fill categories.** Conductors, clamps, devices, and equipment grounds all count from the first release, each with its own rule shape (Requirement 6). Every number and citation comes from the founder's data.
 - **Q4. Source naming beyond tables.** Rule-sourced values are `TableValue`-style entries with a source naming the section. A Calculator also needs `founder_checked` true to show on a production build.
-- **Q5. Motor checks and nameplate.** The conductor fails when smaller than the minimum, and the breaker fails when larger than the maximum. Each failure turns its own part of the Diagram red, with words. Nameplate current is optional, shown beside the table current with a founder-written standing note, never used in any output, and never a warning.
+- **Q5. Motor checks and nameplate.** The conductor fails when smaller than the minimum, and the breaker fails when larger than the maximum. Each failure turns its own part of the Diagram red, with words. Nameplate current is optional, shown beside the table current only when typed, never used in any output, and never a warning. The founder-written Standing_Note shows at all times (O3).
 - **Q6. Trail confirmation flag.** Each Calculator carries `founder_checked`, separate from `nfpa_checked` on values.
 - **Q7. Invariant runner.** App-owned properties. See C9.
 - **Q8. UI reuse.** Copy. See C7.
@@ -44,21 +46,32 @@ Each id keeps its earlier number. The founder's answers are the outcome.
 - **Q10. Link placement.** Visible on the Live calculator screen at all times and on the end screen. See C3.
 - **Q11. Trail methods shown.** Both methods when the Calculator has an Index route, Index Keyword Lookup first and selected by default. Table of Contents Lookup alone when it has none.
 - **Q12. Keyword.** The app grades the keyword.
-- **Q13. Wrong options.** Drawn only from other entries in the founder's data, in every stage including Find the rule. Kiro invents none.
+- **Q13. Wrong options.** Drawn only from other entries in the founder's data, in every stage including Find the rule. Founder-written `extraOptions` entries count as data entries. At most three wrong options show for a pick. Kiro invents none.
 - **Q14. Do the math input.** The user types a number. It matches when both sides round to the precision the Data_Set sets for that stage, and "35", "35.0", and "35.00" are the same.
 - **Q15. Switcher variable.** `VITE_MIDNIGHT_CODE_HUNT_URL`.
 - **Q16. Production with nothing ready.** A "calculators are coming" message shows.
 - **Q17. Units and ranges.** Each Data_Set states its input ranges.
 - **Q18. End screen of Work it step by step.** Full path with each reason, the answer, the citation, the hint, the Sentinel link, and a button back to the Live calculator with the same Preset.
+- **O1. Targets (closed).** Pick the size asks for the minimum box (box fill), the minimum conduit trade size (conduit fill), and the minimum conductor size plus the maximum breaker rating (motor). Do the math types one value per Calculator, named in the Data_Set and rounded to the Data_Set precision.
+- **O2. Entry model (closed).** Box fill takes a count per conductor size for conductors, devices, and equipment grounds, and a yes or no for clamps. Conduit fill takes a count per conductor size.
+- **O3. Standing note (closed; replaces the earlier assumption).** The Standing_Note shows at all times in the motor view. The table and nameplate numbers show side by side only when a nameplate value is typed.
+- **O4. Size order (closed).** The founder supplies a rank for each conductor size as data.
+- **Q19. Pick the size answer rule.** In Work it step by step, a size that fits but is not the smallest passing size (for a breaker, not the largest allowed rating) does not advance and shows a helpful line. In Live calculator, any size that fits passes. See Requirement 23.
+- **Q20. Conduit fill method.** The allowed fill area is the printed area from the Chapter 9 conduit table column for one wire, two wires, or over two wires, chosen by total count. No percent is multiplied by an area. Mixed sizes are allowed with a count per size. The minimum total count is 1. The founder-supplied round-up note applies only when every conductor is the same size, and its decimal threshold is a data field. With mixed sizes the app adds the conductor table areas and compares the total with the conduit table area. The earlier "once over, stays over as the count grows" invariant is dropped because the printed column changes with the count. See Requirement 7.
+- **Q21. Theme.** Dark by default (black and safety yellow, same family as sentinellearning.com) with a theme changer to light. The change is built now. A dark-mode over-limit red is proposed in design. The hatch, dashed outline, icon, and words stay so color is never the only signal. The steering mismatch is open item O5.
+- **Q22. Motor.** Sizes come from the table current. A chosen conductor is checked as at least the minimum and a chosen breaker as at most the maximum. The standard breaker list is founder data and its scope ends at 100 A. The Standing_Note and one line explaining why a small conductor can pass on a larger motor breaker are founder data.
+- **Q23. Gating.** A Calculator shows in production only when `founder_checked` is `true` and every Checked_Item has `nfpa_checked` equal to `true`. Rule-sourced limits and non-number rule choices count as Checked_Items.
+- **C12. Core typing limit (accepted from design).** Core `RegistryEntry` does not accept a typed Calculator. The app uses one erasing helper (`eraseCalc`) with no change to Core.
+- **C13. Other design items accepted.** An app-owned `FieldMeta` map holds label, unit text, optional flag, and range per input. Text in Data_Set files is scanned by the content tests. The app owns its fast-check properties. Reusable pieces are copied from App 1.
+- **C14. Cuts.** Input-variant trails (design item N6) and the per-Data_Set display names list (N10) are cut. Each Calculator has one trail set.
 
 ## Open items
 
 Unresolved. Each item says what the requirements assume until the founder answers.
 
-- **O1. Pick the size and Do the math targets per Calculator.** For box fill, the size pick is assumed to be the box; for conduit fill, the conduit trade size; for motor, the conductor size and the breaker rating, each accepted by its own direction check. The value typed in Do the math is assumed to be one value per Calculator, named in the Data_Set. Confirm or name different targets.
-- **O2. Entry of per-device and per-ground sizes in box fill.** Core inputs have no list type. The requirements assume the user enters counts per conductor size for conductors and for grounds, a clamp choice, and a size choice for each device. Design may encode these differently. Confirm the entry model.
-- **O3. Nameplate note when no nameplate is entered.** The requirements assume the standing note shows only while a nameplate current is entered. Confirm, or show the note at all times.
-- **O4. Calculators needing a size order.** Clamp and device allowances use the largest conductor, so the Data_Set must state a size order for conductors. The requirements assume the founder supplies this order as data. Confirm.
+- **O5. Theme conflict with steering (unresolved).** The steering file `.kiro/steering/product.md` still lists the App 2 theme as "Sentinel light" with a specific background and primary value. The founder's decision (dark by default, light option) overrides that for the app. The steering file is not changed in this work because the founder did not authorize editing it. The founder resolves this by editing the steering file or by confirming the override. Until then, the requirements state the default as dark with a light option and treat the exact token values as proposals in design. [pending O5]
+- **O6. Remembering the theme choice (unresolved).** The requirements assume the theme choice is not stored, so each load starts dark. Remembering the choice needs browser storage, which conflicts with Requirement 10 criterion 9 (nothing saved). The founder decides whether to allow storage for the theme only. [pending O6]
+- **O7. Round-up note for same-size conduit fill (unresolved).** The requirements assume that, when every conductor is the same size, the note is applied to the number of that conductor the printed conduit area holds: a decimal part at or above the Data_Set threshold rounds up, and the count is compared with that whole number. The founder confirms this reading and supplies the note's wording and citation as data. [pending O7]
 
 ## Glossary
 
@@ -67,7 +80,7 @@ Unresolved. Each item says what the requirements assume until the founder answer
 - **Core_Public_Entry**: The main entry of the Core, `@sentinel/skeleton-core`.
 - **Calculator**: One of the three field calculators, each a Core `CalcPlugin` made with `defineCalcPlugin`: Box_Fill_Calculator, Conduit_Fill_Calculator, or Motor_Calculator.
 - **Box_Fill_Calculator**: The Calculator that compares the volume the box contents need with the volume of a chosen box.
-- **Conduit_Fill_Calculator**: The Calculator that compares the cross-section area of the conductors with the allowed fill area of a chosen conduit.
+- **Conduit_Fill_Calculator**: The Calculator that adds the table areas of the conductors, counted per conductor size, and compares the total with the area printed in the conduit table for the chosen conduit.
 - **Motor_Calculator**: The Calculator that finds the table current for a motor, then the minimum conductor ampacity and the maximum breaker rating from that table current, and checks any chosen sizes.
 - **Registry**: The Core `PluginRegistry` made with `createRegistry`, holding every Calculator.
 - **Data_Set**: The app-owned data file for one Calculator. It holds every value taken from an NEC table or rule, each as a Core `TableValue` built with `makeTableValue`, plus the preset definitions, trail definitions, stage precisions, founder sentences, and the `founder_checked` flag for that Calculator.
@@ -75,7 +88,11 @@ Unresolved. Each item says what the requirements assume until the founder answer
 - **founder_checked**: A boolean in a Data_Set that the founder sets to `true` after confirming the Calculator's trail, hint, and copy.
 - **Calculator_Entry**: One record the app builds for a Calculator, holding the Calculator, its Data_Set, and the `draft` boolean.
 - **Calculator_Filter**: The pure function that takes Calculator_Entry values and a build mode and returns the entries to show.
-- **Draft**: The state of a Calculator in which `founder_checked` is not exactly `true`, or at least one `TableValue` (including each Rule_Value) in its Data_Set has `nfpa_checked` not exactly `true`, or its Data_Set has no entries.
+- **Checked_Item**: Any Data_Set entry that has a `source` and an `nfpa_checked` flag: a Core `TableValue` (including each Rule_Value) or an app-owned twin that holds a non-number rule choice.
+- **Draft**: The state of a Calculator in which `founder_checked` is not exactly `true`, or at least one Checked_Item in its Data_Set has `nfpa_checked` not exactly `true`, or its Data_Set has no Checked_Item.
+- **FieldMeta**: An app-owned map, read from the Data_Set, that holds label, unit text, optional flag, and range for each input, because Core input descriptors hold none of these.
+- **Conduit_Area_Column**: One of the printed area columns of the conduit table in the Data_Set: one wire, two wires, or over two wires.
+- **Round_Up_Threshold**: The decimal threshold in the Data_Set at or above which the founder-supplied round-up note rounds a decimal part up.
 - **Draft_Badge**: A visible "Draft" label shown on a Draft Calculator in development and test builds.
 - **Production_Build**: A build made with the Vite production mode.
 - **Build_Mode**: One of production, development, or test.
@@ -90,14 +107,19 @@ Unresolved. Each item says what the requirements assume until the founder answer
 - **Over_Limit_State**: The state of a Calculator result, or of one part of a result, that is over its limit. The Diagram, or that part of it, turns red and a text label states it.
 - **Status_Label**: The visible text that names the result state, such as within the limit or over the limit, shown with the Diagram. The Motor_Diagram has one Status_Label for the conductors part and one for the breaker part.
 - **Table_Nameplate_Panel**: The part of the Motor_Calculator view that shows table current and nameplate current side by side with the Standing_Note.
-- **Standing_Note**: The founder-written note, with its citations, stating that table current sizes the wire and the breaker and that nameplate current is used for overload protection.
+- **Standing_Note**: The founder-written note, with its citations, stating that table current sizes the wire and the breaker and that nameplate current is used for overload protection. The motor view shows it at all times.
+- **Breaker_Explanation_Line**: The founder-written line, with its citations, that explains why a small conductor can pass on a larger motor breaker.
 - **Trail_Panel**: The part of a screen that shows a Calculator's code trail under the heading "where this rule lives in the book".
 - **Code_Trail**: A Core `CodeTrail` returned by a Calculator's `trails(input)`.
 - **Index_Route**: A trail for Index Keyword Lookup that a Calculator's Data_Set holds.
 - **Trail_Method**: Index Keyword Lookup (the main method, listed first and selected by default) or Table of Contents Lookup (the second method).
 - **Why_Sentence**: An optional founder-written sentence of one line giving the reason a pick is right at one Stage of one Preset.
-- **Sentinel_Light_Theme**: Background `oklch(0.985 0.003 260)`, primary `oklch(0.58 0.19 50)`.
-- **Red_Token**: The single theme token for the Over_Limit_State color, distinct from the primary color.
+- **Sentinel_Dark_Theme**: The default theme: black and safety yellow, in the same family as sentinellearning.com. The exact tokens are proposals in design.
+- **Sentinel_Light_Theme**: The optional light theme. The exact tokens are proposals in design.
+- **Active_Theme**: The theme in use, Sentinel_Dark_Theme on load.
+- **Theme_Changer**: The control that switches the Active_Theme between dark and light.
+- **Minimum_Answer**: In Pick the size, the smallest box, conduit trade size, or conductor size that passes, or for a breaker the largest rating that passes, in the order the Data_Set states.
+- **Red_Token**: The theme token for the Over_Limit_State color, one value per theme, each distinct from the primary color of that theme.
 - **Switcher_Link**: The link from Dead_Circuit_Check to App 1 (Midnight Code Hunt).
 - **Footer_Disclaimer**: The footer text given word for word in `product.md` and Requirement 19.
 - **Sentinel_Link**: A link to `https://sentinellearning.com`.
@@ -157,6 +179,8 @@ Unresolved. Each item says what the requirements assume until the founder answer
 7. THE `calculate` function of each Calculator SHALL return the same output for deeply equal inputs, SHALL perform no network call, no storage access, no clock read, and no random read, and SHALL read no table value or Rule_Value except from its Data_Set.
 8. THE output of each `calculate` SHALL include the intermediate values that Step_By_Step checks (the table value used, the computed quantity, and the candidate size list), in addition to the final result.
 9. IF a Calculator receives an input that is missing, not a finite number where a number is required, outside the range stated in its Data_Set, or names an entry its Data_Set does not hold, THEN THE Calculator SHALL return an output with a status of invalid input and a plain-language message, and SHALL NOT throw.
+10. THE Dead_Circuit_Check SHALL carry the label, unit text, optional flag, and range of each input in a FieldMeta map read from the Data_Set, because the Core input descriptors hold none of these.
+11. THE Dead_Circuit_Check SHALL register each typed Calculator through one app-owned helper that erases its generic types, with no change to Core, because the Core registry entry type does not accept a typed Calculator.
 
 ---
 
@@ -177,7 +201,11 @@ Unresolved. Each item says what the requirements assume until the founder answer
 9. THE data test SHALL fail and name the Data_Set for any duplicate key within it.
 10. THE Dead_Circuit_Check SHALL keep Fixture_Data in a test-only folder, marked fictional in its content, and SHALL import it from no production file.
 11. THE Fixture_Data values SHALL be obviously fictional (for example, a made-up box named "Fixture box A") and SHALL NOT match any NEC value.
-12. THE Dead_Circuit_Check SHALL store the Standing_Note wording, its citations, each Why_Sentence, each hint, and each Stage_Precision in the Data_Set as founder-supplied data and not as literals in screen code.
+12. THE Dead_Circuit_Check SHALL store the Standing_Note wording, the Breaker_Explanation_Line wording, their citations, each Why_Sentence, each hint, each Stage_Precision, and each `extraOptions` entry in the Data_Set as founder-supplied data and not as literals in screen code.
+13. THE Conduit_Fill Data_Set SHALL hold, for each conduit, the printed area for each Conduit_Area_Column (one wire, two wires, over two wires) as a Checked_Item, and SHALL hold the Round_Up_Threshold as a Rule_Value, so that no percent of an area is stored or computed.
+14. THE Data_Set for each Calculator SHALL hold a rank for each conductor size as a Checked_Item, so that "largest" and "smallest" are decided by rank.
+15. THE Motor Data_Set SHALL hold the standard breaker list as founder data, with a scope that ends at 100 A.
+16. THE Content_Scan_Test SHALL read the text held in Data_Set files, and SHALL apply the same banned-term, reading-level, and gendered-term checks to it as to the UI copy.
 
 ---
 
@@ -188,7 +216,7 @@ Unresolved. Each item says what the requirements assume until the founder answer
 #### Acceptance Criteria
 
 1. THE Calculator_Filter SHALL be a pure, deterministic function that takes a list of Calculator_Entry values and a Build_Mode and returns a new list of entries, each with a `draft` boolean, without modifying the input.
-2. THE Dead_Circuit_Check SHALL set `draft` to `true` for a Calculator whose Data_Set has `founder_checked` not exactly `true`, or has any `TableValue` (including each Rule_Value) with `nfpa_checked` not exactly `true`, or has no `TableValue` entries.
+2. THE Dead_Circuit_Check SHALL set `draft` to `true` for a Calculator whose Data_Set has `founder_checked` not exactly `true`, or has any Checked_Item (including each Rule_Value and each non-number rule choice) with `nfpa_checked` not exactly `true`, or has no Checked_Item.
 3. WHILE the Build_Mode is production, THE Calculator_Filter SHALL return only entries with `draft` equal to `false`, in the input order.
 4. WHILE the Build_Mode is development or test, THE Calculator_Filter SHALL return every entry in the input order, each with its `draft` value.
 5. WHILE the Build_Mode is development or test and an entry has `draft` equal to `true`, THE Dead_Circuit_Check SHALL show the Draft_Badge with the visible text "Draft" on that Calculator, readable as text and not as color alone.
@@ -197,7 +225,7 @@ Unresolved. Each item says what the requirements assume until the founder answer
 8. WHILE the Calculator is Draft in a development or test build and its Data_Set has no entries, THE Dead_Circuit_Check SHALL show a message stating that the Calculator is waiting for founder data, SHALL throw no error, and SHALL show no Preset that depends on a missing entry.
 9. FOR ALL lists of Calculator_Entry values, THE production result SHALL be a subset of the input in the same order with no Draft entry, and applying the filter to its own production result SHALL return the same result (verified with fast-check).
 10. FOR ALL lists of Calculator_Entry values, THE development and test result SHALL equal the input in length and order, with `draft` true if and only if the Calculator is Draft (verified with fast-check).
-11. FOR ALL Data_Set values, a Data_Set with `founder_checked` equal to `true`, at least one entry, and every `TableValue` having `nfpa_checked` equal to `true` SHALL NOT be Draft, and changing `founder_checked` or any one entry to a value other than `true` SHALL make it Draft (verified with fast-check).
+11. FOR ALL Data_Set values, a Data_Set with `founder_checked` equal to `true`, at least one Checked_Item, and every Checked_Item having `nfpa_checked` equal to `true` SHALL NOT be Draft, and changing `founder_checked` or any one Checked_Item to a value other than `true` SHALL make it Draft (verified with fast-check).
 
 ---
 
@@ -207,24 +235,24 @@ Unresolved. Each item says what the requirements assume until the founder answer
 
 #### Acceptance Criteria
 
-1. THE Box_Fill_Calculator SHALL take as inputs a box choice from the Data_Set, the conductors in the box by conductor size and number, a clamp choice (internal clamps present or not), the devices in the box each with the size of the largest conductor connected to that device, and the equipment grounds in the box by conductor size and number. [pending O2]
+1. THE Box_Fill_Calculator SHALL take as inputs a box choice from the Data_Set, a count of conductors for each conductor size, a yes or no clamp choice, a count of devices for each conductor size (the size of the largest conductor connected to the device), and a count of equipment grounds for each conductor size.
 2. THE Box_Fill_Calculator SHALL count the Box_Categories conductors, clamps, devices, and equipment grounds, each by its own rule shape stated in criteria 3 to 6, and SHALL take every Allowance, count, fraction, threshold, and citation from the Data_Set.
 3. FOR the conductors Box_Category, THE Box_Fill_Calculator SHALL add one Allowance for each conductor, at that conductor's own size.
-4. FOR the clamps Box_Category, WHEN the box has any internal clamps, THE Box_Fill_Calculator SHALL add a single Allowance in total, whatever the number of clamps, at the size of the largest conductor in the box, and WHEN the box has no internal clamps, THE Box_Fill_Calculator SHALL add nothing for clamps. [pending O4]
+4. FOR the clamps Box_Category, WHEN the clamp choice is yes, THE Box_Fill_Calculator SHALL add a single Allowance count in total from the Data_Set, at the size of the largest conductor, meaning the conductor size with the highest rank among conductor sizes that have a count above 0, and WHEN the clamp choice is no, THE Box_Fill_Calculator SHALL add nothing for clamps.
 5. FOR the devices Box_Category, THE Box_Fill_Calculator SHALL add, for each device, the Data_Set number of Allowances, at the size of the largest conductor connected to that device.
-6. FOR the equipment grounds Box_Category, THE Box_Fill_Calculator SHALL add a single Allowance in total for the grounds up to the Data_Set threshold count, at the size of the largest ground, and SHALL add the Data_Set fraction of an Allowance for each ground beyond that threshold count.
+6. FOR the equipment grounds Box_Category, THE Box_Fill_Calculator SHALL add nothing when the total ground count is 0, and otherwise SHALL add the Data_Set Allowance count for grounds up to the Data_Set threshold count at the size of the largest ground (the highest rank among ground sizes with a count above 0), plus the Data_Set fraction of an Allowance at that size for each ground beyond the threshold count.
 7. THE Box_Fill_Calculator SHALL output the volume the contents need, broken out by Box_Category, the volume of the chosen box from the Data_Set, the remaining volume, and a status of within the limit or over the limit.
 8. WHEN the volume the contents need is greater than the volume of the chosen box, THE Box_Fill_Calculator SHALL return a status of over the limit.
 9. WHEN the volume the contents need is less than or equal to the volume of the chosen box, THE Box_Fill_Calculator SHALL return a status of within the limit.
-10. IF the box has internal clamps and holds no conductors, THEN THE Box_Fill_Calculator SHALL return an invalid-input status with a plain-language message, and SHALL NOT throw.
+10. IF the clamp choice is yes and no conductor size has a count above 0, THEN THE Box_Fill_Calculator SHALL return an invalid-input status with a plain-language message, and SHALL NOT throw.
 11. THE Box_Fill_Calculator SHALL declare invariants that include:
     - the volume needed is zero when every count is zero and no clamp is present;
     - the volume needed does not decrease when any count increases;
     - the total equals the sum of the four Box_Category amounts;
     - the conductors amount equals the sum of each conductor's own-size Allowance;
-    - the clamps amount is unchanged by the number of clamps once any are present, and is zero when none are present;
-    - the devices amount equals the device count times the Data_Set number of Allowances at each device's size, summed over the devices;
-    - the equipment grounds amount is unchanged by adding a ground while the ground count is at or below the Data_Set threshold count, and rises by the Data_Set fraction of an Allowance at the largest ground's size for each ground added beyond it;
+    - the clamps amount is zero when the clamp choice is no, and depends only on the largest conductor's rank when the clamp choice is yes;
+    - the devices amount equals, summed over conductor sizes, the device count at that size times the Data_Set number of Allowances times the Allowance at that size;
+    - the equipment grounds amount is zero when the ground count is 0, is unchanged by adding a ground while the ground count stays at or below the Data_Set threshold count and the largest ground size is unchanged, and rises by the Data_Set fraction of an Allowance at the largest ground's size for each ground added beyond it;
     - the status is over the limit if and only if the volume needed is greater than the box volume;
     - the output is unchanged when the order of item inputs changes.
 12. FOR ALL valid inputs, THE Box_Fill_Calculator SHALL return output equal to the output of a second call with the same inputs (determinism, verified with fast-check).
@@ -238,12 +266,19 @@ Unresolved. Each item says what the requirements assume until the founder answer
 
 #### Acceptance Criteria
 
-1. THE Conduit_Fill_Calculator SHALL take as inputs a conduit type and trade size from the Data_Set, a conductor size choice from the Data_Set, and a conductor count.
-2. THE Conduit_Fill_Calculator SHALL output the total conductor area, the allowed fill area (the conduit area times the fill limit that applies for the conductor count, both from the Data_Set), the fill as a share of the conduit area, and a status of within the limit or over the limit.
-3. WHEN the total conductor area is greater than the allowed fill area, THE Conduit_Fill_Calculator SHALL return a status of over the limit.
-4. WHEN the total conductor area is less than or equal to the allowed fill area, THE Conduit_Fill_Calculator SHALL return a status of within the limit.
-5. THE Conduit_Fill_Calculator SHALL declare invariants that include: total conductor area is zero when the count is zero; total conductor area does not decrease when the count increases by one; total conductor area equals the count times the Data_Set area per conductor; the status is over the limit if and only if the total conductor area is greater than the allowed fill area; once the status is over the limit, a higher count with the same other inputs does not return to within the limit.
-6. FOR ALL valid inputs, THE Conduit_Fill_Calculator SHALL return output equal to the output of a second call with the same inputs (determinism, verified with fast-check).
+1. THE Conduit_Fill_Calculator SHALL take as inputs a conduit type and trade size from the Data_Set and a count of conductors for each conductor size the Data_Set lists, so that one run may mix conductor sizes.
+2. THE Conduit_Fill_Calculator SHALL accept any total count of conductors from 1 up to the Data_Set maximum, so that one conductor and two conductors are allowed.
+3. IF the total count of conductors across all sizes is less than 1, THEN THE Conduit_Fill_Calculator SHALL return an invalid-input status with a plain-language message, and SHALL NOT throw.
+4. THE Conduit_Fill_Calculator SHALL take the allowed fill area from the printed area in the Data_Set Conduit_Area_Column for the chosen conduit that matches the total count (the one-wire column for a total of 1, the two-wire column for a total of 2, and the over-two column for a total above 2), and SHALL multiply no area by a percent.
+5. WHERE every conductor is the same size, THE Conduit_Fill_Calculator SHALL apply the founder-supplied round-up note from the Data_Set, using the Round_Up_Threshold from the Data_Set, to decide how many conductors of that size the allowed fill area holds. [pending O7]
+6. WHERE the conductors are of more than one size, THE Conduit_Fill_Calculator SHALL add the table area of each conductor (the count for each size times the Data_Set area at that size) and compare the total with the allowed fill area, and SHALL apply no round-up.
+7. THE Conduit_Fill_Calculator SHALL output the total conductor area, the allowed fill area, the remaining area, the fill as a share of the allowed fill area, and a status of within the limit or over the limit.
+8. WHEN the conductors are of more than one size and the total conductor area is greater than the allowed fill area, THE Conduit_Fill_Calculator SHALL return a status of over the limit, and WHEN the total conductor area is less than or equal to the allowed fill area, THE Conduit_Fill_Calculator SHALL return a status of within the limit.
+9. WHERE every conductor is the same size, THE Conduit_Fill_Calculator SHALL return a status of over the limit if and only if the conductor count is greater than the count the round-up note gives, and SHALL output that count. [pending O7]
+10. THE Conduit_Fill_Calculator SHALL declare invariants that include: the total conductor area equals the sum over sizes of the count times the Data_Set area at that size; the total conductor area does not decrease when the count of any size increases by one; the output is unchanged when the order of sizes in the input changes; the allowed fill area depends only on the conduit and the total count; for mixed sizes, the status is over the limit if and only if the total conductor area is greater than the allowed fill area.
+11. FOR ALL valid inputs, THE Conduit_Fill_Calculator SHALL return output equal to the output of a second call with the same inputs (determinism, verified with fast-check).
+12. FOR ALL inputs whose total count is below 1, THE Conduit_Fill_Calculator SHALL return an invalid-input status and SHALL NOT throw (verified with fast-check).
+13. THE Conduit_Fill_Calculator SHALL offer Table of Contents Lookup only, with the tables the founder names in its Data_Set, and SHALL hold no Index_Route.
 
 ---
 
@@ -264,6 +299,8 @@ Unresolved. Each item says what the requirements assume until the founder answer
 9. FOR ALL valid inputs, THE Motor_Calculator SHALL return output equal to the output of a second call with the same inputs (determinism, verified with fast-check).
 10. IF the Data_Set holds no table current for the chosen motor rating, voltage, and phase, THEN THE Motor_Calculator SHALL return an invalid-input status with a plain-language message and SHALL NOT throw.
 11. FOR ALL valid inputs, THE conductor status and the breaker status SHALL each be determined by its own chosen size only, so that changing the chosen breaker rating alone leaves the conductor status unchanged and changing the chosen conductor size alone leaves the breaker status unchanged (verified with fast-check).
+12. THE Motor_Calculator SHALL check a chosen conductor and a chosen breaker in opposite directions: the conductor passes when it is at least the minimum, and the breaker passes when it is at most the maximum.
+13. THE Motor_Calculator SHALL treat the standard breaker list in its Data_Set as the only source of breaker sizes, with the list scope ending at 100 A.
 
 ---
 
@@ -285,6 +322,7 @@ Unresolved. Each item says what the requirements assume until the founder answer
 10. THE Trail_Panel SHALL name the Trail_Methods "Index Keyword Lookup" and "Table of Contents Lookup" only, and SHALL carry no step count in any name or copy.
 11. WHILE the Calculator is Draft in a development or test build, THE Trail_Panel SHALL label its trail as unconfirmed with visible text.
 12. THE Dead_Circuit_Check SHALL grade the keyword in the app and SHALL grade the other picks with the Core `gradeTrail`.
+13. THE `trails(input)` function of each Calculator SHALL return the same trails for every input, so that each Calculator has one trail set.
 
 ---
 
@@ -321,15 +359,17 @@ Unresolved. Each item says what the requirements assume until the founder answer
 5. WHILE a Calculator result is within the limit, THE Diagram SHALL be drawn without red and THE Status_Label SHALL state the within-limit result in words.
 6. WHILE the conductor status of the Motor_Calculator is over the limit, THE Motor_Diagram SHALL draw the conductors block in the Red_Token color with a text label that states the chosen conductor is smaller than the minimum, and THE breaker block SHALL keep its own state.
 7. WHILE the breaker status of the Motor_Calculator is over the limit, THE Motor_Diagram SHALL draw the breaker block in the Red_Token color with a text label that states the chosen breaker is larger than the maximum, and THE conductors block SHALL keep its own state.
-8. WHEN a nameplate current is entered, THE Motor_Calculator view SHALL show the Table_Nameplate_Panel with the table current and the nameplate current side by side and the Standing_Note from the Data_Set, with its citations. [pending O3]
+8. WHILE the motor view is shown, THE Motor_Calculator view SHALL show the Standing_Note from the Data_Set, with its citations, at all times, whether or not a nameplate current is entered.
 9. THE Table_Nameplate_Panel SHALL show no warning, no red state, and no status for the nameplate current, and SHALL NOT use the nameplate current in any Diagram dimension, label, or color.
-10. THE Diagram SHALL show the Over_Limit_State with a text label and a non-color marker (such as a pattern, an icon, or a heavier outline) in addition to red.
-11. THE Diagram SHALL keep a contrast ratio of at least 3:1 for each meaningful shape and 4.5:1 for each label, against the Sentinel_Light_Theme background and surfaces, in both the red and non-red states.
+10. THE Diagram SHALL show the Over_Limit_State with a text label, a hatch pattern, a dashed outline, and an icon in addition to red, in both themes.
+11. THE Diagram SHALL keep a contrast ratio of at least 3:1 for each meaningful shape and 4.5:1 for each label, against the Active_Theme background and surfaces, in both themes and in both the red and non-red states.
 12. THE Diagram SHALL have an accessible text name and a text description that states the Calculator, the key numbers, and each Status_Label, and THE decorative shapes SHALL be hidden from assistive technology.
 13. WHEN the result changes between within the limit and over the limit, THE Dead_Circuit_Check SHALL announce the new state through a polite live region, and SHALL NOT announce on a change that leaves the state the same.
 14. THE Diagram SHALL be an inline SVG with zero external image requests.
 15. FOR ALL Calculator outputs, THE Diagram red state SHALL be on if and only if the Calculator status is over the limit, and for the Motor_Calculator the conductors block SHALL be red if and only if the conductor status is over the limit and the breaker block SHALL be red if and only if the breaker status is over the limit (verified with fast-check).
-16. THE Red_Token SHALL be defined once as a theme token and SHALL differ from the primary color by hue.
+16. THE Red_Token SHALL be defined once for each theme as a theme token and SHALL differ from the primary color of that theme by hue.
+17. WHEN a nameplate current is typed, THE Motor_Calculator view SHALL show the Table_Nameplate_Panel with the table current and the nameplate current side by side.
+18. WHILE the motor view is shown, THE Motor_Calculator view SHALL show the Breaker_Explanation_Line from the Data_Set, with its citations.
 
 ---
 
@@ -358,24 +398,24 @@ Unresolved. Each item says what the requirements assume until the founder answer
 2. THE Dead_Circuit_Check SHALL run the Stages in this order: Find the rule, Look up the value, Do the math, Pick the size.
 3. IN the Find the rule Stage, THE Dead_Circuit_Check SHALL grade the user's code-trail picks with the Core `gradeTrail` called with the Calculator's trails for the Preset input, SHALL grade the keyword in the app, and SHALL add no grading rule of its own for the other picks.
 4. IN the Look up the value Stage, THE Dead_Circuit_Check SHALL accept a pick only when it equals the table value that the Calculator's own `calculate` output used for the Preset.
-5. IN the Do the math Stage, THE Dead_Circuit_Check SHALL let the user type a number, and SHALL accept it only when the typed number and the matching intermediate value in the Calculator's own `calculate` output are equal after both are rounded to the Stage_Precision for that Calculator in the Data_Set. [pending O1]
+5. IN the Do the math Stage, THE Dead_Circuit_Check SHALL let the user type a number, and SHALL accept it only when the typed number and the matching intermediate value in the Calculator's own `calculate` output are equal after both are rounded to the Stage_Precision for that Calculator in the Data_Set.
 6. THE Do the math Stage SHALL treat a typed number as equal regardless of leading zeros, trailing zeros after the decimal point, or a missing decimal point, so that "35", "35.0", and "35.00" give the same result.
 7. THE Do the math Stage SHALL show the Stage_Precision it expects in plain words, taken from the Data_Set.
 8. IF the typed entry is empty or is not a finite number, THEN THE Do the math Stage SHALL reject it with a plain-language message, SHALL keep the user at the same Stage, and SHALL NOT throw.
-9. IN the Pick the size Stage, THE Dead_Circuit_Check SHALL accept a pick only when the Calculator's own `calculate` marks that size as within the limit, and for the Motor_Calculator SHALL check the conductor size and the breaker rating each by its own direction rule. [pending O1]
+9. IN the Pick the size Stage, THE Dead_Circuit_Check SHALL apply the rule of Requirement 23.
 10. WHEN a pick is wrong, THE Dead_Circuit_Check SHALL state that the pick is wrong in text, SHALL keep the user at the same Stage, SHALL let the user pick again, and SHALL keep earlier accepted Stages unchanged.
 11. WHEN a pick is correct, THE Dead_Circuit_Check SHALL state that it is correct, SHALL fill in that part of the Diagram, and SHALL open the next Stage.
 12. WHERE the Preset has a Why_Sentence for the accepted Stage, THE Dead_Circuit_Check SHALL show it after the correct pick, and SHALL show nothing generated by the app in its place when none exists.
 13. THE Dead_Circuit_Check SHALL show no timer, no countdown, and no best time in Step_By_Step, and SHALL write no best time to any store.
 14. THE Dead_Circuit_Check SHALL name each Stage by what the user does, SHALL show no Stage number, no count of Stages, and no "n of m" progress text in the interface, data, or docs, and SHALL show progress only by Stage name and a non-color marker of which Stages are accepted.
 15. WHEN the last Stage is accepted, THE Dead_Circuit_Check SHALL show an end screen with the full path and each Why_Sentence that exists, the answer, the citation, the hint, the Sentinel_Link, and a button that returns to the Live_Calculator with the same Preset.
-16. THE Dead_Circuit_Check SHALL draw the wrong options of every Stage, including Find the rule, only from other entries in the Data_Set, and SHALL invent no option or value.
+16. THE Dead_Circuit_Check SHALL draw the wrong options of every Stage, including Find the rule, only from other entries in the Data_Set (including the founder-written `extraOptions` entries), SHALL show at most three wrong options for a pick, and SHALL invent no option or value.
 17. IF the Data_Set holds no other entry that can serve as a wrong option for a pick, THEN THE data test SHALL fail and SHALL name the Calculator `id` and the Stage.
 18. THE Dead_Circuit_Check SHALL let the user leave Step_By_Step for the Live_Calculator at any Stage, and SHALL drop the unaccepted picks without saving them.
 19. FOR ALL Presets, picks built from the Calculator's own `calculate` output and trails SHALL be accepted at every Stage, and a pick that differs from them SHALL be rejected at that Stage (verified with fast-check against Fixture_Data).
 20. FOR ALL values and Stage_Precision settings, the Do the math check SHALL return the same result for every text form of the same number that differs only by leading zeros, trailing decimal zeros, or a missing decimal point (verified with fast-check).
 21. FOR ALL pick sequences, calling the Stage checker twice with the same arguments SHALL return equal results (determinism, verified with fast-check).
-22. FOR ALL Stage option lists the app builds from Fixture_Data, EVERY wrong option SHALL be a member of the Data_Set and SHALL differ from the correct pick (verified with fast-check).
+22. FOR ALL Stage option lists the app builds from Fixture_Data, EVERY wrong option SHALL be a member of the Data_Set and SHALL differ from the correct pick, and the list SHALL hold at most three wrong options (verified with fast-check).
 
 ---
 
@@ -418,11 +458,11 @@ Unresolved. Each item says what the requirements assume until the founder answer
 1. THE Dead_Circuit_Check SHALL render every screen without horizontal scrolling at every viewport width from 320 CSS pixels to 1920 CSS pixels, and SHALL reflow its layout to use the additional width above 320 CSS pixels.
 2. THE Dead_Circuit_Check SHALL size every tappable control to at least 44 by 44 CSS pixels with at least 8 CSS pixels of spacing between adjacent tappable controls.
 3. THE Dead_Circuit_Check SHALL include a viewport meta tag that sets the layout width to the device width and an initial scale of 1, and SHALL NOT disable user zoom.
-4. THE Dead_Circuit_Check SHALL use the Sentinel_Light_Theme tokens, background `oklch(0.985 0.003 260)` and primary `oklch(0.58 0.19 50)`, each defined in exactly one place as a Tailwind theme token and referenced by token name everywhere else.
-5. THE Dead_Circuit_Check SHALL show Halloween styling on the Live_Calculator, the Step_By_Step screens, and the end screen, drawn with inline SVG or CSS, using motifs that meet the contrast ratios of criteria 8 and 9 on the light background.
+4. THE Dead_Circuit_Check SHALL define the colors of each theme (Sentinel_Dark_Theme and Sentinel_Light_Theme) in exactly one place as Tailwind theme tokens and SHALL reference them by token name everywhere else, with the exact token values proposed in design. [pending O5]
+5. THE Dead_Circuit_Check SHALL show Halloween styling on the Live_Calculator, the Step_By_Step screens, and the end screen in both themes, drawn with inline SVG or CSS, using motifs that meet the contrast ratios of criteria 8 and 9 on the background of the Active_Theme.
 6. THE Dead_Circuit_Check SHALL make zero external image requests and zero external font requests at runtime.
 7. WHERE the user's system setting asks for reduced motion, THE Dead_Circuit_Check SHALL stop all decorative animation within 100 milliseconds of page load, and SHALL keep the Diagram updates and the Status_Label.
-8. THE Dead_Circuit_Check SHALL keep a contrast ratio of at least 4.5:1 for body text and at least 3:1 for large text and interface boundaries against the Sentinel_Light_Theme background and surfaces.
+8. THE Dead_Circuit_Check SHALL keep a contrast ratio of at least 4.5:1 for body text and at least 3:1 for large text and interface boundaries against the Active_Theme background and surfaces, in both themes.
 9. IF a decorative motif overlaps text or a tappable control, THEN THE Dead_Circuit_Check SHALL keep the motif behind the content, SHALL NOT let it intercept taps, and SHALL NOT lower contrast below the ratios in criterion 8.
 10. THE Red_Token of the Over_Limit_State SHALL differ from the primary color by hue and by a text label, so that the over-limit state is not confused with the primary color.
 
@@ -505,7 +545,7 @@ Unresolved. Each item says what the requirements assume until the founder answer
 
 1. THE Dead_Circuit_Check SHALL include component tests for the Live_Calculator that cover the first screen being the Live_Calculator, input change updating the result, a Preset filling every input, the over-limit label in words, the Sentinel_Link, and the Trail_Panel.
 2. THE Dead_Circuit_Check SHALL include component tests for each Diagram that cover the red state on over the limit, the non-red state within the limit, the text label in both states, and the accessible description.
-3. THE Dead_Circuit_Check SHALL include component tests for the Motor_Diagram that cover the conductors block and the breaker block turning red independently, each with its own words, and the Table_Nameplate_Panel with the Standing_Note showing only when a nameplate current is entered, with no warning state.
+3. THE Dead_Circuit_Check SHALL include component tests for the Motor_Diagram that cover the conductors block and the breaker block turning red independently, each with its own words, the Standing_Note and the Breaker_Explanation_Line showing at all times, and the Table_Nameplate_Panel showing only when a nameplate current is typed, with no warning state.
 4. THE Dead_Circuit_Check SHALL include component tests for Step_By_Step that cover each Stage accepting the correct pick, each Stage rejecting a wrong pick and allowing another try, the Do the math Stage accepting "35", "35.0", and "35.00" alike and showing its precision in words, the Diagram filling as each Stage is accepted, a Why_Sentence shown only when present, the absence of any timer or best time, and the end screen content.
 5. THE Dead_Circuit_Check SHALL include tests for the Calculator_Filter and the Draft_Badge that cover the Draft badge in development and test builds and its absence in the production build, and cover a Calculator hidden in production when `founder_checked` is not `true` even though every value is checked.
 6. THE Dead_Circuit_Check SHALL include component tests for the Trail_Panel that cover both Trail_Methods with Index Keyword Lookup first and selected when an Index_Route exists, and Table of Contents Lookup alone when none exists.
@@ -513,6 +553,44 @@ Unresolved. Each item says what the requirements assume until the founder answer
 8. THE Dead_Circuit_Check SHALL include a Registry test that shows every Calculator is read from the Registry and that the Registry holds all three Calculators.
 9. THE Dead_Circuit_Check tests SHALL use Fixture_Data marked fictional and SHALL keep it in a test-only folder that no production file imports.
 10. WHILE the shipped Data_Set files hold no entries, THE data test SHALL pass with zero failures and SHALL still run its checks against Fixture_Data.
+11. THE Dead_Circuit_Check SHALL include tests for the Conduit_Fill_Calculator that cover mixed conductor sizes, a total count of 1 and of 2 accepted, a total count below 1 rejected, the printed column chosen by total count, and the round-up note applied only when every conductor is the same size.
+12. THE Dead_Circuit_Check SHALL include tests for the Pick the size rule of Requirement 23, covering the helpful line for a size that fits but is not the Minimum_Answer, and the any-fit result in the Live_Calculator.
+13. THE Dead_Circuit_Check SHALL include component tests for the Theme_Changer that cover the dark default, keyboard operation, the announcement, no storage write, and an unchanged calculator state after a theme change.
+
+---
+
+### Requirement 22: Theme and Theme Changer
+
+**User Story:** As an electrician, I want a dark screen by default and a way to switch to light, so that I can read the app at night and in daylight.
+
+#### Acceptance Criteria
+
+1. WHEN the app loads, THE Dead_Circuit_Check SHALL show the Sentinel_Dark_Theme as the Active_Theme, whatever the system color setting.
+2. THE Dead_Circuit_Check SHALL provide a Theme_Changer that lists the Sentinel_Dark_Theme and the Sentinel_Light_Theme as a radio-style choice with exactly one selected and a non-color indicator of the selected choice.
+3. THE Theme_Changer SHALL be reachable with the Tab key and Shift+Tab key, SHALL move focus to and select the adjacent choice on an arrow key with wrapping, and SHALL be at least 44 by 44 CSS pixels per choice.
+4. WHEN the user chooses a theme, THE Dead_Circuit_Check SHALL apply it within 100 milliseconds and SHALL announce the new theme through the polite live region.
+5. WHEN the user chooses a theme, THE Dead_Circuit_Check SHALL keep the chosen mode, Calculator, inputs, Preset, and Stage progress unchanged.
+6. THE Dead_Circuit_Check SHALL write the theme choice to no storage, so that each load starts in the Sentinel_Dark_Theme. [pending O6]
+7. THE Dead_Circuit_Check SHALL show the Over_Limit_State in both themes with the Red_Token of that theme, a text label, a hatch pattern, a dashed outline, and an icon, so that color is never the only signal.
+8. THE Dead_Circuit_Check SHALL keep the contrast ratios of Requirement 16 criterion 8 and Requirement 11 criterion 11 in both themes, with the dark-mode over-limit red proposed in design.
+
+---
+
+### Requirement 23: Pick the Size Answer Rule
+
+**User Story:** As a Texas journeyman exam candidate, I want Work it step by step to ask for the smallest size that passes, so that I practice the answer the exam asks for, while the Live calculator tells me whether any size I try fits.
+
+#### Acceptance Criteria
+
+1. IN the Pick the size Stage, THE Dead_Circuit_Check SHALL ask for the minimum box (box fill), the minimum conduit trade size (conduit fill), and for the Motor_Calculator the minimum conductor size and the maximum breaker rating.
+2. WHEN the user picks the Minimum_Answer in the Pick the size Stage, THE Dead_Circuit_Check SHALL accept the pick and open the next Stage or the end screen.
+3. IF a pick in the Pick the size Stage fits but is not the Minimum_Answer, THEN THE Dead_Circuit_Check SHALL keep the user at the same Stage, SHALL NOT advance, and SHALL show a helpful line in text, for example "That size fits, but the exam asks for the smallest size that passes. Try a smaller one."
+4. IF a pick in the Pick the size Stage does not fit, THEN THE Dead_Circuit_Check SHALL treat it as a wrong pick under Requirement 13 criterion 10.
+5. THE Dead_Circuit_Check SHALL decide the Minimum_Answer from the size order in the Data_Set and the Calculator's own `calculate` output, and SHALL hold no size as a literal.
+6. WHEN the Pick the size line is shown, THE Dead_Circuit_Check SHALL announce it through the polite live region.
+7. WHILE the Live_Calculator is shown, THE Dead_Circuit_Check SHALL mark every size that fits as within the limit, and SHALL apply no Minimum_Answer rule.
+8. FOR ALL Presets built from Fixture_Data, the Minimum_Answer SHALL be accepted, every other size that fits SHALL be rejected with the helpful line, and every size that does not fit SHALL be rejected as wrong (verified with fast-check).
+9. FOR ALL inputs built from Fixture_Data, THE Live_Calculator status for a size SHALL equal the `calculate` status for that size whether or not that size is the Minimum_Answer (verified with fast-check).
 
 ---
 
@@ -524,50 +602,52 @@ Fill-in list. Nothing here has a value; the founder supplies each from the 2026 
 
 - [ ] For each Calculator: the keyword, the trail for Index Keyword Lookup where an Index route exists (Index entry path, the number the Index gives, then the heading steps down to the item), and the trail for Table of Contents Lookup (Chapter, Article, Part only if it has Parts, Section or Table). Each step has its level (`chapter`, `article`, `part`, `section`, `table`, `notes`, `index`) and value.
 - [ ] For each Calculator: a one-line paraphrased hint and a citation naming the article, section, or table.
-- [ ] For each Calculator: input ranges (for example a maximum count), the Stage_Precision with its plain-words description, and the name of the value typed in the Do the math Stage. (O1)
+- [ ] For each Calculator: input ranges (for example a maximum count), the unit text, the Stage_Precision with its plain-words description, and the name of the value typed in the Do the math Stage.
 - [ ] For each Preset and each Stage: the optional Why_Sentence, or "none".
-- [ ] Display names for the tables and headings shown in the Trail_Panel, with a flag for whether each printed name is confirmed (same idea as the checked-names files in `midnight-code-hunt`).
+- [ ] For each Calculator: the optional `extraOptions` entries that can serve as wrong options where the other Data_Set entries are too few.
 - [ ] The `founder_checked` flag for each Calculator, set only after the founder confirms its trail, hint, and copy.
 
 ### B. Box fill
 
 - [ ] Boxes around the preset: for each, a label, the trade description, and the volume. Source table, check flag.
-- [ ] Conductor sizes around the preset: for each, the Allowance. Source table, check flag. Also the size order from smallest to largest, used to find the largest conductor. (O4)
+- [ ] Conductor sizes around the preset: for each, the Allowance and the rank (smallest to largest). Source table, check flag.
 - [ ] Conductors rule: the section citation for one Allowance per conductor at its own size.
-- [ ] Clamps rule: the section citation and the Allowance count for the total allowed when internal clamps are present.
+- [ ] Clamps rule: the section citation and the Allowance count for the total allowed when the clamp choice is yes.
 - [ ] Devices rule: the section citation and the number of Allowances for each device.
-- [ ] Equipment grounds rule: the section citation, the threshold ground count, the single-Allowance total up to that count, and the fraction of an Allowance for each ground beyond it.
-- [ ] Preset values for "4-inch square box": box, conductors by size and number, clamp choice, devices with their largest connected conductor sizes, and equipment grounds by size and number. (O2)
+- [ ] Equipment grounds rule: the section citation, the threshold ground count, the Allowance count up to that count, and the fraction of an Allowance for each ground beyond it.
+- [ ] Preset values for "4-inch square box": box, count of conductors per size, clamp choice, count of devices per size, and count of equipment grounds per size.
 
 ### C. Conduit fill
 
-- [ ] Conduit types in scope (the preset uses one type) and the trade sizes around the preset: for each, the internal area. Source table, check flag.
-- [ ] Conductor sizes and the insulation type in scope: for each, the area per conductor. Source table, check flag.
-- [ ] The fill limit for each conductor-count class that applies, with its section source (Rule_Value).
-- [ ] Preset values for "#12 in 1/2-inch EMT": conduit type and size, conductor size and insulation type, conductor count.
+- [ ] Conduit types in scope (the preset uses one type) and the trade sizes around the preset: for each, the printed area for one wire, two wires, and over two wires. Source table, check flag.
+- [ ] Conductor sizes and the insulation type in scope: for each, the table area per conductor and the rank. Source table, check flag.
+- [ ] The Round_Up_Threshold, the round-up note wording, and its citation (Rule_Value).
+- [ ] The trail for Table of Contents Lookup, with the three tables the founder names. Conduit fill has no Index route.
+- [ ] Preset values for "#12 in 1/2-inch EMT": conduit type and size, and the count per conductor size (total at least 1).
 
 ### D. Motor branch circuit
 
 - [ ] Motor ratings around the preset, voltages, and phases in scope: for each combination, the table current. Source table, check flag.
-- [ ] Conductor ampacity entries for the sizes around the answer: size, material, temperature column, ampacity. Source table, check flag.
+- [ ] Conductor ampacity entries for the sizes around the answer: size, rank, material, temperature column, ampacity. Source table, check flag.
 - [ ] The conductor sizing factor applied to the table current, with its section source (Rule_Value).
 - [ ] The breaker maximum factor applied to the table current (and the breaker type it applies to), with its section source (Rule_Value).
-- [ ] The standard breaker sizes around the answer, with the source, and the rule for when the computed rating falls between standard sizes.
+- [ ] The standard breaker list through 100 A, with the source, and the rule for when the computed rating falls between standard sizes.
 - [ ] The Standing_Note wording (table current sizes the wire and breaker; nameplate current is used for overload protection) and its citations.
-- [ ] Preset values for "5 HP motor": motor rating, voltage, phase, and a sample nameplate current to show beside the table current.
+- [ ] The Breaker_Explanation_Line wording (why a small conductor can pass on a larger motor breaker) and its citations.
+- [ ] Preset values for "5 HP motor": motor rating, voltage, phase, and a sample nameplate current to show beside the table current when typed.
 
 ### E. Items needing a founder answer
 
-- [ ] Answers to Open items O1 to O4.
+- [ ] Answers to Open items O5 to O7.
 
 ## Reuse candidates from midnight-code-hunt
 
-Copy into `dead-circuit-check/`. Nothing is imported across apps, and `midnight-code-hunt` is not changed. Each copied piece is adapted to the light theme, the new variable name, and the new mode names where it applies.
+Copy into `dead-circuit-check/`. Nothing is imported across apps, and `midnight-code-hunt` is not changed. Each copied piece is adapted to the dark default theme with a light option, the new variable name, and the new mode names where it applies.
 
-- **Theme shell**: `src/ui/Shell.tsx` (one `<h1>`, header, `<main>` landmark, footer, single polite live region), `src/ui/providers.tsx` (the `AnnouncerContext`), `src/ui/layout.ts` (44 px targets, 8 px gaps, reflow classes), `src/styles/theme.css` and `src/styles/index.css` (single-file theme tokens; light values and the Red_Token), and the motif components in `src/ui/motifs/` (`Moon`, `Bat`, `Cobweb`; light-background treatment proposed in design).
+- **Theme shell**: `src/ui/Shell.tsx` (one `<h1>`, header, `<main>` landmark, footer, single polite live region), `src/ui/providers.tsx` (the `AnnouncerContext`), `src/ui/layout.ts` (44 px targets, 8 px gaps, reflow classes), `src/styles/theme.css` and `src/styles/index.css` (single-file theme tokens; dark and light values and the Red_Token for each), and the motif components in `src/ui/motifs/` (`Moon`, `Bat`, `Cobweb`; treatment for both themes proposed in design).
 - **Footer**: `src/ui/Footer.tsx` and the `FOOTER_DISCLAIMER` string in `src/copy/strings.ts`, with `src/ui/Footer.test.tsx`.
 - **Switcher link**: `src/ui/SwitcherLink.tsx`, `src/logic/switcher.ts` (`parseSwitcherUrl`), the environment read in `src/config.ts`, `.env.example`, and `src/ui/SwitcherLink.test.tsx` (variable name `VITE_MIDNIGHT_CODE_HUNT_URL`).
-- **Trail display and keyword grading**: the per-step rows and printed-name fallback in `src/ui/ResultScreen.tsx` and `src/ui/GuidedEndScreen.tsx`, the keyword grading in the app logic, and `src/logic/displayName.ts` with the two checked-names files in `src/data/` as the model for confirmed headings.
+- **Trail display and keyword grading**: the per-step rows and printed-name fallback in `src/ui/ResultScreen.tsx` and `src/ui/GuidedEndScreen.tsx`, the keyword grading in the app logic. The per-Data_Set display names list is not used.
 - **Method selector**: `src/ui/MethodSelector.tsx` and `src/model/methods.ts` (radio choice, arrow-key wrap, non-color selected state) for the Trail_Method choice and the mode control.
 - **Draft gating**: `src/logic/filterDrills.ts` (`getBuildMode`, the production/development/test filter and the `Draft_Badge`) as the pattern for the Calculator_Filter, extended with `founder_checked`, and its property tests.
 - **Verify standard**: `package.json` scripts, `scripts/check-static.mjs`, `scripts/check-bundle.mjs`, `scripts/rootVerify.test.ts`, `vite.config.ts`, and `tsconfig.json` (Core alias and paths). The static check flags `skeleton-core/` in any import specifier, which suits the rule against deep and `test-utils` imports.
