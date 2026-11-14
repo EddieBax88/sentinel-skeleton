@@ -461,7 +461,7 @@ export const DRILL_LIBRARY: readonly DrillRecord[] = [
         "The question asks how deep the cable has to be buried, and the book calls that depth minimum cover.",
         "Running cable in the ground is a wiring method, and wiring methods are Build rules in Chapter 3.",
         "Article 300 holds the rules that apply to all wiring methods, underground runs included.",
-        "In the 2026 book Article 300 has no Parts, so you go straight to 300.7 and its table for cover depths.",
+        "In the 2026 book Article 300 has no Parts, so you go straight to 300.7 and its table, which has a row for each location and a column for each wiring method.",
       ]
       ),
       index: buildIndexTree("burial-depth-driveway", burialDepthIndexTrail, {
@@ -477,7 +477,7 @@ export const DRILL_LIBRARY: readonly DrillRecord[] = [
         "Look under Underground wiring, because Underground installations sends you to manholes and vaults.",
         "Burial depth is called minimum cover in the book, so take this entry.",
         "The entry gives 300.7(A), the minimum cover rule.",
-        "The depths are in this table, right under 300.7(A).",
+        "The table has a row for each location and a column for each wiring method, and dwelling driveways have their own row.",
       ]
       ),
     },
@@ -655,7 +655,7 @@ export const DRILL_LIBRARY: readonly DrillRecord[] = [
         ],
         rest: [["Table 250.102(C)(1)", "Table 250.122", "Table 310.16"]],
       }, [
-        "The Index gives this conductor its own heading, so look it up by its full name.",
+        "The broad heading Grounding has no entry for this conductor, so look it up by its full name.",
         "The question asks what size wire is required, so take this entry.",
         "Of the sections the entry lists, 250.66 is the one for an alternating-current service.",
         "The required size is in this table, printed in that section.",
@@ -767,7 +767,7 @@ export const DRILL_LIBRARY: readonly DrillRecord[] = [
         ],
         rest: [],
       }, [
-        "The Index files it under the spelled-out name, with GFCI in parentheses.",
+        "The Index has no heading for the letters GFCI, so look under the spelled-out name.",
         "The receptacle is in a house kitchen, so take this entry.",
         "The entry gives the full number, so the Index takes you all the way there.",
       ]
@@ -822,7 +822,7 @@ export const DRILL_LIBRARY: readonly DrillRecord[] = [
           ["210.12(B)(1)", "210.12(B)(2)", "210.12(B)(3)", "210.12(B)(4)"],
         ],
       }, [
-        "Look it up the way the Index spells it, Arc-fault circuit interrupters.",
+        "The Index has no heading for the letters AFCI, so look under the spelled-out name.",
         "The section number is printed on the heading line itself, so there is no sub-entry to pick.",
         "The heading line points straight to 210.12, the arc-fault section.",
         "(A) only lists the kinds of AFCI devices, and the rooms that need protection are in (B).",
@@ -862,7 +862,7 @@ export const DRILL_LIBRARY: readonly DrillRecord[] = [
         "Required outlets are fed by branch circuits, and branch circuits are Article 210.",
         "Part III, Required Outlets, is where Article 210 puts the rules on where outlets must go.",
         "This is the section on dwelling unit receptacle outlets.",
-        "A living room falls under (A), General Provisions.",
+        "A living room is one of the rooms (A) names, so it falls under (A), General Provisions.",
         "(1) is Spacing, the rule on how far any point along the wall can be from a receptacle.",
       ]
       ),
@@ -881,7 +881,7 @@ export const DRILL_LIBRARY: readonly DrillRecord[] = [
         "The Index puts receptacle rules under this long combined heading.",
         "Under that heading find Outlets, and indented beneath it is this entry.",
         "The entry points to 210.52, the dwelling unit receptacle section.",
-        "A living room falls under (A), General Provisions.",
+        "A living room is one of the rooms (A) names, so it falls under (A), General Provisions.",
         "(1) is Spacing, the rule on how far any point along the wall can be from a receptacle.",
       ]
       ),
