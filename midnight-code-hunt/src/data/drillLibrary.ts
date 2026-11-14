@@ -70,6 +70,7 @@ const articleKey = (value: string): string => `article-${String(extractFirstNumb
 type NodeOptions = {
   readonly next?: readonly OptionNode[];
   readonly hasParts?: boolean;
+  readonly why?: string;
 };
 
 function makeNode(level: NodeLevel, value: string, role: OptionRole, options: NodeOptions = {}): OptionNode {
@@ -77,6 +78,7 @@ function makeNode(level: NodeLevel, value: string, role: OptionRole, options: No
     options.next !== undefined && options.next.length > 0
       ? { next: options.next as unknown as [OptionNode, ...OptionNode[]] }
       : {};
+  const why = options.why !== undefined ? { why: options.why } : {};
   if (level === "article") {
     return {
       level,
@@ -85,10 +87,11 @@ function makeNode(level: NodeLevel, value: string, role: OptionRole, options: No
       designator: value,
       nameKey: articleKey(value),
       hasParts: options.hasParts ?? false,
+      ...why,
       ...next,
     };
   }
-  return { level, value, role, ...next };
+  return { level, value, role, ...why, ...next };
 }
 
 /** Moves the first `seed % n` options to the end, so the right option does not always sit first. */
@@ -107,6 +110,7 @@ function buildTocTree(
   trail: CodeTrail,
   decoys: Decoys,
   movedFrom?: CodeTrail,
+  whys: readonly (string | undefined)[] = [],
 ): OptionTree {
   const flat = (t: CodeTrail): { level: NodeLevel; value: string }[] => [
     { level: "keyword", value: t.keyword },
@@ -154,6 +158,7 @@ function buildTocTree(
     const s = steps[depth] as { level: NodeLevel; value: string };
     const below = depth + 1 < steps.length ? group(depth + 1) : [];
     const correct = makeNode(s.level, s.value, "correct", {
+      ...(whys[depth] !== undefined ? { why: whys[depth] as string } : {}),
       next: below,
       hasParts: steps[depth + 1]?.level === "part",
     });
@@ -206,7 +211,12 @@ type IndexDecoys = {
 };
 
 /** Builds the Index option tree from the founder's Index trail plus the drafted wrong options. */
-function buildIndexTree(id: string, trail: CodeTrail, decoys: IndexDecoys): OptionTree {
+function buildIndexTree(
+  id: string,
+  trail: CodeTrail,
+  decoys: IndexDecoys,
+  whys: readonly (string | undefined)[] = [],
+): OptionTree {
   const steps: { level: NodeLevel; value: string }[] = [
     { level: "keyword", value: trail.keyword },
     ...trail.legs.flat().map((t) => ({ level: t.level as NodeLevel, value: t.value })),
@@ -216,7 +226,12 @@ function buildIndexTree(id: string, trail: CodeTrail, decoys: IndexDecoys): Opti
   const group = (depth: number): OptionNode[] => {
     const t = steps[depth] as { level: NodeLevel; value: string };
     const below = depth + 1 < steps.length ? group(depth + 1) : [];
-    const nodes: OptionNode[] = [makeNode(t.level, t.value, "correct", { next: below })];
+    const nodes: OptionNode[] = [
+      makeNode(t.level, t.value, "correct", {
+        ...(whys[depth] !== undefined ? { why: whys[depth] as string } : {}),
+        next: below,
+      }),
+    ];
     if (t.level === "keyword") {
       for (const value of decoys.keyword) nodes.push(makeNode("keyword", value, "wrong"));
     } else if (t.level === "index") {
@@ -393,7 +408,14 @@ export const DRILL_LIBRARY: readonly DrillRecord[] = [
           ["Part I", "Part III", "Part IV"],
           ["Table 110.34(A)", "Table 110.28", "Table 110.31"],
         ],
-      }),
+      }, undefined, [
+        "The question asks how much clear room you need in front of the panel, and the book calls that working space.",
+        "Rules that apply to every job, like working clearances, are in Chapter 1, General.",
+        "Article 100 is only definitions, so the general installation and working-space rules are in Article 110.",
+        "A 120/240-volt panel is not over 1000 volts, so it falls in Part II.",
+        "This table gives the minimum clear depth by voltage to ground and by condition.",
+      ]
+      ),
       index: buildIndexTree("panel-working-space", panelWorkingSpaceIndexTrail, {
         keyword: ["Underground wiring", "Ampacities", "Loads"],
         entries: [
@@ -403,7 +425,13 @@ export const DRILL_LIBRARY: readonly DrillRecord[] = [
           { entry: "Manholes", gives: "110.72", level: "section" },
         ],
         rest: [["Table 110.34(A)", "Table 110.28", "Table 110.31"]],
-      }),
+      }, [
+        "The Index groups the clearance rules in front of equipment under the heading Working space.",
+        "A panelboard is electrical equipment, so take this entry.",
+        "The entry points to 110.26, the section on spaces about electrical equipment.",
+        "The depth by voltage and condition is in this table, which sits under 110.26(A)(1).",
+      ]
+      ),
     },
   }),
 
@@ -429,7 +457,13 @@ export const DRILL_LIBRARY: readonly DrillRecord[] = [
         keyword: ["underground installations", "trench depth", "working space"],
         articles: [article(310, true), article(312, true), article(314, true), article(358, true)],
         rest: [["Table 300.19(B)", "Table 310.16"]],
-      }),
+      }, undefined, [
+        "The question asks how deep the cable has to be buried, and the book calls that depth minimum cover.",
+        "Running cable in the ground is a wiring method, and wiring methods are Build rules in Chapter 3.",
+        "Article 300 holds the rules that apply to all wiring methods, underground runs included.",
+        "In the 2026 book Article 300 has no Parts, so you go straight to 300.7 and its table for cover depths.",
+      ]
+      ),
       index: buildIndexTree("burial-depth-driveway", burialDepthIndexTrail, {
         keyword: ["Underground installations", "Working space", "Loads"],
         entries: [
@@ -439,7 +473,13 @@ export const DRILL_LIBRARY: readonly DrillRecord[] = [
           { entry: "Over 1000 volts", gives: "305.15", level: "section" },
         ],
         rest: [["Table 300.19(B)", "Table 310.16"]],
-      }),
+      }, [
+        "Look under Underground wiring, because Underground installations sends you to manholes and vaults.",
+        "Burial depth is called minimum cover in the book, so take this entry.",
+        "The entry gives 300.7(A), the minimum cover rule.",
+        "The depths are in this table, right under 300.7(A).",
+      ]
+      ),
     },
   }),
 
@@ -467,7 +507,14 @@ export const DRILL_LIBRARY: readonly DrillRecord[] = [
           ["Part I", "Part III", "Part IV"],
           ["Table 314.16(B)(4)", "Table 312.9(A)", "Table 312.9(B)(2)"],
         ],
-      }),
+      }, undefined, [
+        "The question asks how many conductors fit in a box, and the trade name for that is box fill.",
+        "Boxes are wiring materials, and those are Build rules in Chapter 3.",
+        "Article 314 is the article for outlet, device, pull, and junction boxes.",
+        "The rule on how many conductors a box can hold, 314.16, sits in Part II of Article 314.",
+        "With every conductor the same size and nothing else in a metal box, this table gives the count directly.",
+      ]
+      ),
       index: buildIndexTree("box-fill-4-square", boxFillIndexTrail, {
         keyword: ["Conductor fill", "Conduit fill", "Underground wiring"],
         entries: [
@@ -476,7 +523,13 @@ export const DRILL_LIBRARY: readonly DrillRecord[] = [
           { entry: "Alternating-current power distribution box", gives: "530.23(D)", level: "section" },
         ],
         rest: [["Table 314.16(B)(4)", "Table 312.9(A)", "Table 312.9(B)(2)"]],
-      }),
+      }, [
+        "The Index files a rule under the thing it is about, so box fill is under Boxes.",
+        "You are counting how many conductors fit in the box, so take this entry.",
+        "The entry gives 314.16, the section on the number of conductors in a box.",
+        "The count for a metal box is in this table, under 314.16(A).",
+      ]
+      ),
     },
   }),
 
@@ -500,7 +553,12 @@ export const DRILL_LIBRARY: readonly DrillRecord[] = [
         keyword: ["conduit size", "box fill", "ampacity"],
         articles: [],
         rest: [["Table 1", "Table 5A", "Table 8", "Table 9"]],
-      }),
+      }, undefined, [
+        "The question asks how many wires fit in a conduit, and the trade name for that is conduit fill.",
+        "The conduit and wire area tables you need for fill are at the back of the book in Chapter 9.",
+        "Table 4 gives the usable area of the conduit and Table 5 gives the area of each wire, so you divide the Table 4 area by the Table 5 area.",
+      ]
+      ),
     },
   }),
 
@@ -527,7 +585,14 @@ export const DRILL_LIBRARY: readonly DrillRecord[] = [
           ["Part I", "Part II"],
           ["Table 310.17", "Table 310.18", "Table 310.15(C)(1)"],
         ],
-      }),
+      }, undefined, [
+        "The question asks how much current a wire can carry, and the book calls that ampacity.",
+        "Conductors are wiring materials, and those are Build rules in Chapter 3.",
+        "Article 310 is the article for conductors for general wiring.",
+        "Ampacity depends on how the wire is installed, so the tables sit in Part III, Installation.",
+        "This is the ampacity table for insulated conductors in raceway, cable, or earth.",
+      ]
+      ),
       index: buildIndexTree("ampacity-100a-feeder", ampacityIndexTrail, {
         keyword: ["Conductor fill", "Equipment grounding conductors", "Loads"],
         entries: [
@@ -537,7 +602,14 @@ export const DRILL_LIBRARY: readonly DrillRecord[] = [
           { entry: "Energy storage systems", gives: "706.30(C)", level: "section" },
         ],
         rest: [[], ["Table 310.17", "Table 310.18", "Table 310.15(C)(1)"]],
-      }),
+      }, [
+        "The Index uses the plural, so the heading to find is Ampacities.",
+        "You want the ampacity of a conductor, so take this entry.",
+        "The entry points to a block of sections, not one number.",
+        "Inside that block, 310.16 is the section for conductors in raceway, cable, or earth.",
+        "The amps by wire size and temperature rating are in this table.",
+      ]
+      ),
     },
   }),
 
@@ -565,7 +637,14 @@ export const DRILL_LIBRARY: readonly DrillRecord[] = [
           ["Part I", "Part II", "Part IV", "Part V"],
           ["Table 250.102(C)(1)", "Table 250.122", "Table 310.16"],
         ],
-      }),
+      }, undefined, [
+        "You are sizing the wire that ties the service to the grounding electrode, and the book calls it the grounding electrode conductor.",
+        "Grounding is a Plan rule, and Plan is Chapter 2.",
+        "All grounding and bonding rules are in Article 250.",
+        "Part III covers the grounding electrode system and the grounding electrode conductor.",
+        "This table sizes the conductor from the size of the service-entrance conductors.",
+      ]
+      ),
       index: buildIndexTree("gec-service", gecIndexTrail, {
         keyword: ["Equipment grounding conductors", "Ampacities", "Working space"],
         entries: [
@@ -575,7 +654,13 @@ export const DRILL_LIBRARY: readonly DrillRecord[] = [
           { entry: "Solar photovoltaic systems", gives: "690.47", level: "section" },
         ],
         rest: [["Table 250.102(C)(1)", "Table 250.122", "Table 310.16"]],
-      }),
+      }, [
+        "The Index gives this conductor its own heading, so look it up by its full name.",
+        "The question asks what size wire is required, so take this entry.",
+        "Of the sections the entry lists, 250.66 is the one for an alternating-current service.",
+        "The required size is in this table, printed in that section.",
+      ]
+      ),
     },
   }),
 
@@ -602,7 +687,14 @@ export const DRILL_LIBRARY: readonly DrillRecord[] = [
           ["Part II", "Part III", "Part V", "Part VII"],
           ["Table 250.66", "Table 250.102(C)(1)", "Table 310.16"],
         ],
-      }),
+      }, undefined, [
+        "This is the ground wire that runs with the circuit conductors, not the wire that goes to the electrode.",
+        "Grounding is a Plan rule, and Plan is Chapter 2.",
+        "All grounding and bonding rules are in Article 250.",
+        "Part VI covers equipment grounding and equipment grounding conductors.",
+        "This table sizes it from the rating of the breaker or fuse ahead of the circuit.",
+      ]
+      ),
       index: buildIndexTree("egc-60a", egcIndexTrail, {
         keyword: ["Grounding electrode conductors", "Ampacities", "Conductor fill"],
         entries: [
@@ -612,7 +704,13 @@ export const DRILL_LIBRARY: readonly DrillRecord[] = [
           { entry: "Solar photovoltaic systems", gives: "690.43 through 690.47", level: "section" },
         ],
         rest: [["Table 250.66", "Table 250.102(C)(1)", "Table 310.16"]],
-      }),
+      }, [
+        "The Index gives this conductor its own heading, separate from the grounding electrode conductor.",
+        "The question asks what size wire is required, so take this entry.",
+        "The entry gives 250.122, the section on the size of equipment grounding conductors.",
+        "The size for each breaker or fuse rating is in this table, printed in that section.",
+      ]
+      ),
     },
   }),
 
@@ -649,6 +747,15 @@ export const DRILL_LIBRARY: readonly DrillRecord[] = [
           ],
         },
         gfciMovedFrom,
+        [
+        "The question asks about protecting people from shock at a receptacle, and that protection is GFCI.",
+        "Protection for circuits is a Plan rule, and Plan is Chapter 2.",
+        "A kitchen receptacle is on a branch circuit, and branch circuits are Article 210.",
+        "GFCI protection applies across branch circuits, so it sits at the front of the article in Part I, General.",
+        "This is the section on GFCI protection for personnel.",
+        "A kitchen in a house is in a dwelling unit, and (A) is Dwelling Units.",
+        "In the 2026 book kitchens are list item (7), moved from (6) in 2023.",
+      ],
       ),
       index: buildIndexTree("gfci-kitchen-countertop", gfciIndexTrail, {
         keyword: ["Loads", "Working space", "Ampacities"],
@@ -659,7 +766,12 @@ export const DRILL_LIBRARY: readonly DrillRecord[] = [
           { entry: "Mobile homes", gives: "550.13(B)", level: "section" },
         ],
         rest: [],
-      }),
+      }, [
+        "The Index files it under the spelled-out name, with GFCI in parentheses.",
+        "The receptacle is in a house kitchen, so take this entry.",
+        "The entry gives the full number, so the Index takes you all the way there.",
+      ]
+      ),
     },
   }),
 
@@ -688,7 +800,16 @@ export const DRILL_LIBRARY: readonly DrillRecord[] = [
           ["210.12(A)", "210.12(C)", "210.12(D)"],
           ["210.12(B)(1)", "210.12(B)(2)", "210.12(B)(3)", "210.12(B)(4)"],
         ],
-      }),
+      }, undefined, [
+        "The question asks about arc-fault protection on a bedroom circuit, and that protection is AFCI.",
+        "Protection for circuits is a Plan rule, and Plan is Chapter 2.",
+        "The rule is about a branch circuit, and branch circuits are Article 210.",
+        "Like GFCI, AFCI protection sits in Part I, General.",
+        "This is the section on arc-fault circuit-interrupter protection.",
+        "(A) only lists the kinds of AFCI devices, and the rooms that need protection are in (B).",
+        "Bedrooms are on the (B) list at item (8).",
+      ]
+      ),
       index: buildIndexTree("afci-bedroom", afciIndexTrail, {
         keyword: ["Ground-fault circuit interrupters (GFCI)", "Ampacities", "Working space"],
         entries: [
@@ -700,7 +821,14 @@ export const DRILL_LIBRARY: readonly DrillRecord[] = [
           ["210.12(A)", "210.12(C)", "210.12(D)"],
           ["210.12(B)(1)", "210.12(B)(2)", "210.12(B)(3)", "210.12(B)(4)"],
         ],
-      }),
+      }, [
+        "Look it up the way the Index spells it, Arc-fault circuit interrupters.",
+        "The section number is printed on the heading line itself, so there is no sub-entry to pick.",
+        "The heading line points straight to 210.12, the arc-fault section.",
+        "(A) only lists the kinds of AFCI devices, and the rooms that need protection are in (B).",
+        "Bedrooms are on the (B) list at item (8).",
+      ]
+      ),
     },
   }),
 
@@ -728,7 +856,16 @@ export const DRILL_LIBRARY: readonly DrillRecord[] = [
           ["210.52(B)", "210.52(C)", "210.52(D)"],
           ["210.52(A)(2)", "210.52(A)(3)", "210.52(A)(4)"],
         ],
-      }),
+      }, undefined, [
+        "The question asks where receptacles have to go along a wall, not how to wire the device.",
+        "Laying out where outlets are required is a Plan rule, and Plan is Chapter 2.",
+        "Required outlets are fed by branch circuits, and branch circuits are Article 210.",
+        "Part III, Required Outlets, is where Article 210 puts the rules on where outlets must go.",
+        "This is the section on dwelling unit receptacle outlets.",
+        "A living room falls under (A), General Provisions.",
+        "(1) is Spacing, the rule on how far any point along the wall can be from a receptacle.",
+      ]
+      ),
       index: buildIndexTree("receptacle-spacing-living-room", receptacleSpacingIndexTrail, {
         keyword: ["Boxes (outlet, device, pull, and junction)", "Working space", "Ampacities"],
         entries: [
@@ -740,7 +877,14 @@ export const DRILL_LIBRARY: readonly DrillRecord[] = [
           ["210.52(B)", "210.52(C)", "210.52(D)"],
           ["210.52(A)(2)", "210.52(A)(3)", "210.52(A)(4)"],
         ],
-      }),
+      }, [
+        "The Index puts receptacle rules under this long combined heading.",
+        "Under that heading find Outlets, and indented beneath it is this entry.",
+        "The entry points to 210.52, the dwelling unit receptacle section.",
+        "A living room falls under (A), General Provisions.",
+        "(1) is Spacing, the rule on how far any point along the wall can be from a receptacle.",
+      ]
+      ),
     },
   }),
 ];
