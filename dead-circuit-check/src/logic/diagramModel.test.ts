@@ -77,8 +77,8 @@ describe("diagram model examples", () => {
   });
 
   it("returns standing note data with and without a nameplate", () => {
-    const note = { text: "Table current sizes the circuit.", citations: ["430.6(A)(1)"] };
-    const expl = { text: "Why.", citations: ["430.52"] };
+    const note = { text: "Table current sizes the circuit.", citations: ["FICTIONAL fixture rule MO-2"] };
+    const expl = { text: "Why.", citations: ["FICTIONAL fixture rule MO-3"] };
     const ds = { standingNote: note, breakerExplanation: expl };
     const without = motorNotes(ds, null);
     expect(without.showNameplatePanel).toBe(false);

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ANNOUNCE } from "../copy/strings";
+import { ANNOUNCE, FIXED } from "../copy/strings";
 import { AnnouncerContext } from "./providers";
 import { ThemeChanger } from "./ThemeChanger";
 import { ThemeProvider } from "./ThemeProvider";
@@ -60,6 +60,25 @@ describe("ThemeChanger", () => {
     setup();
     expect(theme()).toBe("dark");
     expect(radios()[0]!.getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("shows a moon and a sun icon with names and tooltips instead of words", () => {
+    const { container } = setup();
+    const [dark, light] = radios();
+    expect(dark).toHaveAccessibleName(FIXED.themeDark);
+    expect(light).toHaveAccessibleName(FIXED.themeLight);
+    expect(dark!.getAttribute("title")).toBe(FIXED.themeDark);
+    expect(light!.getAttribute("title")).toBe(FIXED.themeLight);
+    for (const r of [dark!, light!]) {
+      const svg = r.querySelector("svg");
+      expect(svg).not.toBeNull();
+      expect(svg!.getAttribute("aria-hidden")).toBe("true");
+      expect(r.textContent).not.toMatch(/Dark|Light/);
+    }
+    expect(container.querySelectorAll("img").length).toBe(0);
+    // Non-color indicator of the selected choice stays.
+    const marks = screen.getAllByTestId("radio-check").map((m) => m.textContent);
+    expect(marks).toEqual(["\u2713", ""]);
   });
 
   it("switches the document theme on choice", () => {

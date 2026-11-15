@@ -1,5 +1,5 @@
 import { useId, useRef } from "react";
-import type { KeyboardEvent } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 import { TARGET_CLASS } from "./layout";
 
 export interface RadioChoiceOption<T extends string = string> {
@@ -7,6 +7,12 @@ export interface RadioChoiceOption<T extends string = string> {
   label: string;
   /** Optional one-line helper text shown under the label. */
   description?: string;
+  /** Optional decorative icon (should be aria-hidden). When set, it replaces the visible label text. */
+  icon?: ReactNode;
+  /** Accessible name for the choice. Needed when `icon` replaces the visible label. */
+  ariaLabel?: string;
+  /** Tooltip text. */
+  title?: string;
 }
 
 export interface RadioChoiceProps<T extends string = string> {
@@ -88,6 +94,8 @@ export function RadioChoice<T extends string = string>({
               }}
               role="radio"
               aria-checked={checked}
+              {...(opt.ariaLabel !== undefined ? { "aria-label": opt.ariaLabel } : {})}
+              {...(opt.title !== undefined ? { title: opt.title } : {})}
               tabIndex={i === tabIndexStop ? 0 : -1}
               onClick={() => onChange(opt.value)}
               onKeyDown={(e) => onKeyDown(e, i)}
@@ -103,7 +111,7 @@ export function RadioChoice<T extends string = string>({
                 >
                   {checked ? "\u2713" : ""}
                 </span>
-                <span>{opt.label}</span>
+                {opt.icon !== undefined ? opt.icon : <span>{opt.label}</span>}
               </span>
               {opt.description !== undefined ? (
                 <span className="text-sm text-muted">{opt.description}</span>

@@ -552,7 +552,7 @@ Unresolved. Each item says what the requirements assume until the founder answer
 7. THE Dead_Circuit_Check SHALL include tests for the Switcher_Link that cover the set, unset, and invalid values of its configuration.
 8. THE Dead_Circuit_Check SHALL include a Registry test that shows every Calculator is read from the Registry and that the Registry holds all three Calculators.
 9. THE Dead_Circuit_Check tests SHALL use Fixture_Data marked fictional and SHALL keep it in a test-only folder that no production file imports.
-10. WHILE the shipped Data_Set files hold no entries, THE data test SHALL pass with zero failures and SHALL still run its checks against Fixture_Data.
+10. WHILE the shipped Data_Set files hold no entries, THE data test SHALL pass with zero failures and SHALL still run its checks against Fixture_Data. ONCE the founder has entered values, THE data test SHALL require zero issues from the conduit fill Data_Set, SHALL allow the box fill Data_Set only the named short pick that waits on a founder `extraOptions` entry, and SHALL require zero issues from the motor Data_Set; a values test SHALL run the real Calculators on the shipped Data_Sets and check the arithmetic of the three Presets and the conduit and motor rules.
 11. THE Dead_Circuit_Check SHALL include tests for the Conduit_Fill_Calculator that cover mixed conductor sizes, a total count of 1 and of 2 accepted, a total count below 1 rejected, the printed column chosen by total count, and the round-up note applied only when every conductor is the same size.
 12. THE Dead_Circuit_Check SHALL include tests for the Pick the size rule of Requirement 23, covering the helpful line for a size that fits but is not the Minimum_Answer, and the any-fit result in the Live_Calculator.
 13. THE Dead_Circuit_Check SHALL include component tests for the Theme_Changer that cover the dark default, keyboard operation, the announcement, no storage write, and an unchanged calculator state after a theme change.
@@ -566,7 +566,7 @@ Unresolved. Each item says what the requirements assume until the founder answer
 #### Acceptance Criteria
 
 1. WHEN the app loads, THE Dead_Circuit_Check SHALL show the Sentinel_Dark_Theme as the Active_Theme, whatever the system color setting.
-2. THE Dead_Circuit_Check SHALL provide a Theme_Changer that lists the Sentinel_Dark_Theme and the Sentinel_Light_Theme as a radio-style choice with exactly one selected and a non-color indicator of the selected choice.
+2. THE Dead_Circuit_Check SHALL provide a Theme_Changer that lists the Sentinel_Dark_Theme and the Sentinel_Light_Theme as a radio-style choice with exactly one selected and a non-color indicator of the selected choice. Each choice SHALL show an inline SVG icon (a moon for dark, a sun for light) hidden from assistive technology, SHALL keep its accessible name ("Dark theme", "Light theme") through `aria-label` and a `title` tooltip, and SHALL use no emoji, external image, or external font.
 3. THE Theme_Changer SHALL be reachable with the Tab key and Shift+Tab key, SHALL move focus to and select the adjacent choice on an arrow key with wrapping, and SHALL be at least 44 by 44 CSS pixels per choice.
 4. WHEN the user chooses a theme, THE Dead_Circuit_Check SHALL apply it within 100 milliseconds and SHALL announce the new theme through the polite live region.
 5. WHEN the user chooses a theme, THE Dead_Circuit_Check SHALL keep the chosen mode, Calculator, inputs, Preset, and Stage progress unchanged.

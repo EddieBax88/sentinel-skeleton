@@ -113,7 +113,7 @@ describe("Tab order and keyboard operation (17.1, 17.2)", () => {
     const { container } = setup();
     const order = tabbable(container);
     const idx = (el: Element | undefined) => order.indexOf(el as HTMLElement);
-    const theme = screen.getByRole("radio", { name: "Dark" });
+    const theme = screen.getByRole("radio", { name: FIXED.themeDark });
     const link = container.querySelector('a[href="https://example.com/midnight-code-hunt"]');
     const mode = screen.getByRole("radio", { name: FIXED.modeLive });
     const preset = screen.getByRole("button", { name: "Fixture preset" });
@@ -201,15 +201,15 @@ describe("Arrow keys on radio choices wrap (17.4)", () => {
 
   it("wraps the theme choice at both ends", async () => {
     const { user } = setup();
-    const dark = screen.getByRole("radio", { name: "Dark" });
+    const dark = screen.getByRole("radio", { name: FIXED.themeDark });
     dark.focus();
     await user.keyboard("{ArrowUp}");
-    const light = screen.getByRole("radio", { name: "Light" });
+    const light = screen.getByRole("radio", { name: FIXED.themeLight });
     expect(light).toHaveFocus();
     expect(light).toHaveAttribute("aria-checked", "true");
     await user.keyboard("{ArrowDown}");
-    expect(screen.getByRole("radio", { name: "Dark" })).toHaveFocus();
-    expect(screen.getByRole("radio", { name: "Dark" })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("radio", { name: FIXED.themeDark })).toHaveFocus();
+    expect(screen.getByRole("radio", { name: FIXED.themeDark })).toHaveAttribute("aria-checked", "true");
   });
 
   it("keeps one tab stop per radio group", () => {

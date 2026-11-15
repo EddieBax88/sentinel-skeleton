@@ -952,8 +952,8 @@ Content rules for every task: no task writes an NEC value, heading, section numb
     - _Depends on: 13.1_
     - _Files: dead-circuit-check/test/content/storage.test.ts_
 
-- [ ] 15. Checkpoint — whole repository
-  - [ ] 15.1 Verify the whole repository
+- [x] 15. Checkpoint — whole repository
+  - [x] 15.1 Verify the whole repository
     - From the repository root run `npm run verify`; it must pass for `packages/skeleton-core`, `midnight-code-hunt`, and `dead-circuit-check` (typecheck, static check, tests, build, bundle check)
     - Confirm `git status` shows no change under `packages/skeleton-core/`, no change under `midnight-code-hunt/`, and no change under `.kiro/steering/` beyond what the founder already changed outside this plan; the only change outside `dead-circuit-check/` and `.kiro/specs/dead-circuit-check/` is the root `package.json` workspaces entry
     - Confirm no file under `src/` imports from `test/`, from `midnight-code-hunt/`, or from a deep Core path; ensure all tests pass, ask the user if questions arise
@@ -961,8 +961,8 @@ Content rules for every task: no task writes an NEC value, heading, section numb
     - _Depends on: 1.5, 1.6, 1.7, 1.8, 2.2, 2.4, 2.6, 4.7, 4.8, 4.9, 4.10, 4.11, 4.12, 4.13, 4.14, 4.15, 4.16, 4.17, 4.18, 4.19, 4.20, 4.21, 5.2, 5.3, 5.4, 5.6, 5.7, 5.8, 5.9, 5.10, 6.3, 6.4, 6.5, 6.8, 6.10, 6.12, 6.13, 6.14, 6.16, 6.17, 7.2, 7.3, 7.4, 7.6, 7.8, 7.9, 9.5, 9.7, 9.9, 9.11, 10.5, 10.6, 10.7, 10.9, 10.11, 11.4, 11.5, 11.6, 11.7, 11.8, 11.9, 11.10, 12.4, 12.5, 12.6, 12.7, 13.2, 13.3, 13.4, 13.5, 13.6, 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.8, 14.9, 14.10_
     - _Files: none_
 
-- [ ] 16. Clean-clone proof
-  - [ ] 16.1 Prove the repository verifies from a clean copy
+- [x] 16. Clean-clone proof
+  - [x] 16.1 Prove the repository verifies from a clean copy
     - Copy the repository to a temp folder, excluding `node_modules`, `dist`, `dist-test-utils`, and other build output (for example with `rsync` and excludes)
     - In the temp folder run `npm install` and then `npm run verify`; confirm the root command passes for every workspace without any pre-built `packages/skeleton-core/dist/`
     - Show the command results in the task output, then delete the temp folder
@@ -973,7 +973,7 @@ Content rules for every task: no task writes an NEC value, heading, section numb
 ## Notes
 
 - Every sub-task is required; there are no optional `*` markers in this plan.
-- **No task enters founder data.** The founder supplies every NEC table value, rule-sourced limit and factor, citation, section number, heading, Index entry, keyword, hint, Standing_Note, Breaker_Explanation_Line, round-up note, Why_Sentence, input range, Stage precision, and `extraOptions` entry, and sets `founder_checked` and each `nfpa_checked` flag after confirming against the founder's NFPA 2026 source. That work happens outside this task list. Until then the shipped data files hold structure only, every Calculator is Draft, and a production build shows the coming-soon message.
+- **No task enters founder data.** The founder supplies every NEC table value, rule-sourced limit and factor, citation, section number, heading, Index entry, keyword, hint, Standing_Note, Breaker_Explanation_Line, round-up note, Why_Sentence, input range, Stage precision, and `extraOptions` entry, and sets `founder_checked` and each `nfpa_checked` flag after confirming against the founder's NFPA 2026 source. That work happens outside this task list. Until then the shipped data files hold structure only, every Calculator is Draft, and a production build shows the coming-soon message. Update: the founder has since entered the box fill, conduit fill, and motor values (all `nfpa_checked` true, `founder_checked` false). Hint, round-up note, Standing_Note, Breaker_Explanation_Line, Why_Sentence, `extraOptions`, and the motor trail stay empty or absent until the founder supplies them. Every Calculator is still Draft.
 - Test data lives only in `test/fixtures/`, is marked fictional, and is never imported by a non-test file under `src/`. Its numbers and names are made up and match no NEC value.
 - The theme token values in task 9.1 are proposals from the design (open items O5 and O9). `test/content/contrast.test.ts` is the authority on ratios; if it disagrees with a token, change the token.
 - Open items O5 to O9 in the design stay with the founder: the steering App 2 theme is not edited by any task, the theme choice is not stored (O6), the same-size round-up reading is implemented as designed (O7), and the box and conduit `rank` fields are founder data (O8).

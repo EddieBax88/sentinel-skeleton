@@ -34,9 +34,21 @@ describe("App build modes", () => {
   it.each(["development", "test"] as const)(
     "%s build: a Draft Calculator with empty data shows the Draft badge and the waiting message",
     (buildMode) => {
-      render(<App entries={shippedEntries()} buildMode={buildMode} />);
+      // The shipped Data_Sets now hold values, so an empty Draft set is built from the fixture.
+      const { rules: _rules, ...rest } = fictionalBoxFill;
+      const empty: BoxFillDataSet = { ...rest, boxes: {}, conductorSizes: {}, presets: {} };
+      render(<App entries={[entryOf(empty)]} buildMode={buildMode} />);
       expect(screen.getAllByText(new RegExp(`\\(${FIXED.draftBadge}\\)`)).length).toBeGreaterThan(0);
       expect(screen.getByTestId("waiting-message").textContent).toBe(PROSE.waitingForFounderData);
+      expect(screen.queryByTestId("empty-production")).toBeNull();
+    },
+  );
+
+  it.each(["development", "test"] as const)(
+    "%s build: the shipped Draft Calculators show the Draft badge",
+    (buildMode) => {
+      render(<App entries={shippedEntries()} buildMode={buildMode} />);
+      expect(screen.getAllByText(new RegExp(`\\(${FIXED.draftBadge}\\)`)).length).toBeGreaterThan(0);
       expect(screen.queryByTestId("empty-production")).toBeNull();
     },
   );

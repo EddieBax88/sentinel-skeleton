@@ -72,7 +72,8 @@ const NUMBER_WORD = "(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|
 const STEP_COUNT = [
   new RegExp(`\\b${NUMBER_WORD}[- ](?:step|stage|stages|steps)\\b`, "i"),
   new RegExp(`\\b(?:step|stage)s?\\s+(?:${NUMBER_WORD}|n)\\b`, "i"),
-  /\b(?:\d+|n)\s*(?:\/|of)\s*(?:\d+|m)\b/i,
+  // The four size fractions that name boxes, trade sizes, and motors are not step counts.
+  /\b(?!(?:1\/2|3\/4|1\/4|1\/8)\b)(?:\d+|n)\s*(?:\/|of)\s*(?:\d+|m)\b/i,
   new RegExp(`\\b${NUMBER_WORD}\\s+(?:more\\s+)?(?:steps|stages)\\b`, "i"),
   /\b(?:first|second|third|fourth|last|final|next)\s+(?:step|stage)\b/i,
 ];
@@ -142,6 +143,12 @@ describe("no step count and no time-savings figure (20.7)", () => {
 
   it("holds no numeric time-savings figure in source, data, or rendered copy", () => {
     expect(hits(allCopy(), TIME_SAVINGS)).toEqual([]);
+  });
+
+  it("lets the size fractions through but not other fractions", () => {
+    const text = (t: string) => hits([{ where: "x", text: t }], STEP_COUNT).length;
+    for (const ok of ["1/2", "3/4", "2-1/8 in.", "7-1/2 HP", "1-1/4 in."]) expect(text(ok), ok).toBe(0);
+    for (const bad of ["2/4", "3 of 4", "1/3"]) expect(text(bad), bad).toBeGreaterThan(0);
   });
 
   it("detects counts and savings figures it should reject", () => {
