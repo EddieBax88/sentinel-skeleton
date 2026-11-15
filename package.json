@@ -3,7 +3,8 @@
   "private": true,
   "workspaces": [
     "packages/*",
-    "midnight-code-hunt"
+    "midnight-code-hunt",
+    "dead-circuit-check"
   ],
   "scripts": {
     "verify": "npm run verify --workspaces --if-present"

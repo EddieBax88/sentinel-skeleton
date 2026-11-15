@@ -1,0 +1,45 @@
+/*
+  Sentinel theme tokens. This is the only file that defines color values.
+  All values are proposals the founder checks against brand values (open items
+  O5 and O9). test/content/contrast.test.ts is the authority; if it disagrees,
+  the token changes, not the test.
+
+  Dark is the default. The @theme block registers each token with Tailwind and
+  holds the dark values (emitted on :root). The light block overrides them.
+*/
+@theme {
+  /* Dark (default). Also applies under [data-theme="dark"] through :root. */
+  --color-bg: #050607;
+  --color-surface: oklch(0.2 0.006 260);
+  --color-ink: oklch(0.96 0.005 90);
+  --color-muted: oklch(0.75 0.01 260);
+  --color-primary: oklch(0.83 0.185 88);
+  --color-primary-text: oklch(0.83 0.185 88);
+  --color-on-primary: #050607;
+  /* Red_Token: over-limit shapes and text only. */
+  --color-over: oklch(0.7 0.2 22);
+  --color-over-tint: oklch(0.26 0.08 20);
+  --color-ok: oklch(0.78 0.16 150);
+  --color-motif: oklch(0.66 0.15 300);
+  --color-motif-warm: oklch(0.72 0.17 55);
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+[data-theme="light"] {
+  --color-bg: oklch(0.985 0.003 260);
+  --color-surface: oklch(0.955 0.006 260);
+  --color-ink: oklch(0.22 0.03 290);
+  --color-muted: oklch(0.45 0.02 280);
+  --color-primary: oklch(0.58 0.19 50);
+  --color-primary-text: oklch(0.5 0.17 50);
+  --color-on-primary: oklch(1 0 0);
+  /* Red_Token */
+  --color-over: oklch(0.46 0.18 12);
+  --color-over-tint: oklch(0.96 0.03 10);
+  --color-ok: oklch(0.45 0.12 150);
+  --color-motif: oklch(0.42 0.1 300);
+  --color-motif-warm: oklch(0.93 0.06 70);
+}
