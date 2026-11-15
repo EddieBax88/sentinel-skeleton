@@ -20,7 +20,7 @@ export interface ShellProps {
 
 /**
  * Page frame: one <h1>, decorative motifs, mode area, theme changer then
- * switcher link (tab order), <main>, footer, and the single polite live
+ * switcher link (focus order), <main>, footer, and the single polite live
  * region, rendered on first mount so it exists before any announcement.
  */
 export function Shell({ title, modeArea, children }: ShellProps) {

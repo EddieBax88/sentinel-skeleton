@@ -1,0 +1,126 @@
+import { useMemo, useState } from "react";
+import { FIXED, PROSE } from "./copy/strings";
+import { boxFillData } from "./data/boxFill.data";
+import { conduitFillData } from "./data/conduitFill.data";
+import { motorData } from "./data/motor.data";
+import { buildBoxFill } from "./logic/calc/boxFill";
+import { buildConduitFill } from "./logic/calc/conduitFill";
+import { buildMotor } from "./logic/calc/motor";
+import {
+  checkedItems,
+  filterCalculators,
+  getBuildMode,
+  type BuildMode,
+  type CalculatorEntry,
+} from "./logic/filterCalculators";
+import { createCalcRegistry } from "./logic/registry";
+import { CalculatorPicker } from "./ui/CalculatorPicker";
+import { LiveCalculator, presetItems } from "./ui/LiveCalculator";
+import { ModeControl, type CalcMode } from "./ui/ModeControl";
+import { RadioChoice } from "./ui/RadioChoice";
+import { Shell } from "./ui/Shell";
+import { StepByStep } from "./ui/StepByStep";
+
+/** The three shipped Calculators, built from the shipped Data_Sets. */
+export function shippedEntries(): CalculatorEntry[] {
+  return [
+    { plugin: buildBoxFill(boxFillData), dataSet: boxFillData },
+    { plugin: buildConduitFill(conduitFillData), dataSet: conduitFillData },
+    { plugin: buildMotor(motorData), dataSet: motorData },
+  ];
+}
+
+export interface AppProps {
+  /** Calculators to register. Defaults to the shipped ones. */
+  entries?: readonly CalculatorEntry[];
+  /** Build mode. Defaults to the one read from the Vite env. */
+  buildMode?: BuildMode;
+}
+
+export function App({ entries, buildMode }: AppProps = {}) {
+  const mode: BuildMode = buildMode ?? getBuildMode(import.meta.env);
+  const all = useMemo(() => entries ?? shippedEntries(), [entries]);
+  const registry = useMemo(() => createCalcRegistry(all), [all]);
+  const visible = useMemo(() => filterCalculators(all, mode), [all, mode]);
+
+  const [calcMode, setCalcMode] = useState<CalcMode>("live");
+  const [pickedCalc, setPickedCalc] = useState<string | null>(null);
+  const [presetId, setPresetId] = useState<string | null>(null);
+
+  const selected = visible.find((v) => v.entry.plugin.id === pickedCalc) ?? visible[0];
+  const calcId = selected?.entry.plugin.id ?? "";
+
+  const choices = useMemo(
+    () => (selected ? presetItems(selected.entry.dataSet) : []),
+    [selected],
+  );
+  const usable = choices.filter((c) => c.fields !== null && c.fields !== undefined);
+  const chosen = usable.find((c) => c.id === presetId) ?? null;
+
+  const pickCalc = (id: string) => {
+    if (id === calcId) return;
+    setPickedCalc(id);
+    setPresetId(null);
+  };
+
+  const waiting =
+    selected !== undefined && selected.draft && checkedItems(selected.entry.dataSet).length === 0;
+
+  let body;
+  if (visible.length === 0) {
+    body = (
+      <p data-testid="empty-production" className="text-ink">
+        {PROSE.emptyProduction}
+      </p>
+    );
+  } else if (waiting) {
+    body = (
+      <p data-testid="waiting-message" className="text-ink">
+        {PROSE.waitingForFounderData}
+      </p>
+    );
+  } else if (calcMode === "live") {
+    body = <LiveCalculator registry={registry} calcId={calcId} buildMode={mode} />;
+  } else {
+    body = (
+      <>
+        <RadioChoice<string>
+          label="Preset"
+          options={usable.map((c) => ({ value: c.id, label: c.label }))}
+          value={chosen?.id ?? ""}
+          onChange={setPresetId}
+        />
+        <StepByStep
+          registry={registry}
+          calcId={calcId}
+          presetId={chosen?.id ?? null}
+          presetFields={chosen?.fields ?? null}
+          onBackToLive={() => setCalcMode("live")}
+        />
+      </>
+    );
+  }
+
+  return (
+    <Shell
+      title={FIXED.appTitle}
+      modeArea={
+        <>
+          <ModeControl value={calcMode} onChange={setCalcMode} />
+          {visible.length > 0 ? (
+            <CalculatorPicker
+              entries={visible}
+              value={calcId}
+              onChange={pickCalc}
+              buildMode={mode}
+            />
+          ) : null}
+        </>
+      }
+    >
+      {body}
+    </Shell>
+  );
+}
+
+export default App;

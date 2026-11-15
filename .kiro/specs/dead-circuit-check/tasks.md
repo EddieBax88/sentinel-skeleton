@@ -609,7 +609,7 @@ Content rules for every task: no task writes an NEC value, heading, section numb
     - _Depends on: 7.1, 3.4, 4.4_
     - _Files: dead-circuit-check/src/logic/diagramModel.test.ts_
 
-- [~] 8. Checkpoint — pure logic
+- [x] 8. Checkpoint — pure logic
   - Run `npm run typecheck` and `npm run test` in `dead-circuit-check`; ensure all tests pass, ask the user if questions arise.
 
 - [x] 9. Theme, shell, Halloween motifs, and shared UI
@@ -810,7 +810,7 @@ Content rules for every task: no task writes an NEC value, heading, section numb
     - _Depends on: 11.3, 3.4_
     - _Files: dead-circuit-check/src/ui/LiveCalculator.announce.test.tsx_
 
-- [ ] 12. Work it step by step screens
+- [x] 12. Work it step by step screens
   - [x] 12.1 Write the Stage content component
     - File `src/ui/StepStage.tsx`: the heading of the open Stage (focus moves to it within 100 ms), options from `buildOptions` as buttons, a number input with the precision words tied to it for assistive technology in Do the math, the verdict text in the live region, the helpful line for a fitting non-minimum size, Stage progress shown by name and a non-color marker, and no timer
     - _Requirements: 13.1, 13.7, 13.10, 13.11, 13.14, 17.5, 17.7, 17.13, 23.3, 23.6_
@@ -823,75 +823,75 @@ Content rules for every task: no task writes an NEC value, heading, section numb
     - _Depends on: 6.11, 2.5, 10.8_
     - _Files: dead-circuit-check/src/ui/StepEndScreen.tsx_
 
-  - [-] 12.3 Write the Work it step by step screen
+  - [x] 12.3 Write the Work it step by step screen
     - File `src/ui/StepByStep.tsx`: runs one Preset through the Stages with `stepReducer`; draws the Diagram so each part fills as its Stage is accepted; shows a Why_Sentence only when present; lets the user leave to the Live calculator at any Stage and drops unaccepted picks; accepts only a Preset as the problem; no best time and no storage
     - _Requirements: 12.6, 13.1, 13.2, 13.11, 13.12, 13.13, 13.15, 13.18_
     - _Depends on: 12.1, 12.2, 10.2, 10.3, 10.4, 7.1, 9.2, 6.11_
     - _Files: dead-circuit-check/src/ui/StepByStep.tsx_
 
-  - [~] 12.4 Write Work it step by step component tests
+  - [x] 12.4 Write Work it step by step component tests
     - File `src/ui/StepByStep.test.tsx` using fixtures: each Stage accepts the correct pick and rejects a wrong one with another try; "35", "35.0", and "35.00" accepted alike; the precision shown in words; the Diagram fills as Stages are accepted; a Why_Sentence only when present; wrong options come only from founder data and number at most three
     - _Requirements: 13.3, 13.4, 13.5, 13.6, 13.7, 13.10, 13.11, 13.12, 13.16, 21.4_
     - _Depends on: 12.3, 3.4_
     - _Files: dead-circuit-check/src/ui/StepByStep.test.tsx_
 
-  - [~] 12.5 Write Pick the size component tests
+  - [x] 12.5 Write Pick the size component tests
     - File `src/ui/StepByStep.pickSize.test.tsx`: the smallest passing size is accepted and the Stage advances; a size that fits but is not the smallest shows the helpful line, announces it, and does not advance; a size that does not fit shows the wrong message; the breaker uses the largest-passing direction
     - _Requirements: 13.9, 23.1, 23.2, 23.3, 23.4, 23.6, 21.12_
     - _Depends on: 12.3, 3.4_
     - _Files: dead-circuit-check/src/ui/StepByStep.pickSize.test.tsx_
 
-  - [~] 12.6 Write step focus, announcement, and no-timer tests
+  - [x] 12.6 Write step focus, announcement, and no-timer tests
     - File `src/ui/StepByStep.focus.test.tsx`: focus moves to the new Stage heading and the end heading; the verdict reaches the live region within 1 second; no timer, countdown, or best-time text or storage write; leaving drops unaccepted picks; no Stage number or progress count text
     - _Requirements: 13.13, 13.14, 13.18, 17.5, 17.6, 17.7, 21.4_
     - _Depends on: 12.3, 3.4_
     - _Files: dead-circuit-check/src/ui/StepByStep.focus.test.tsx_
 
-  - [-] 12.7 Write the end screen tests
+  - [x] 12.7 Write the end screen tests
     - File `src/ui/StepEndScreen.test.tsx`: shows the path with Why_Sentences that exist, the answer, the citation, the hint, the Sentinel link, and a button that returns to the Live calculator with the same Preset
     - _Requirements: 13.15, 18.5, 21.4_
     - _Depends on: 12.2, 3.4, 6.11_
     - _Files: dead-circuit-check/src/ui/StepEndScreen.test.tsx_
 
-- [ ] 13. App wiring and flow tests
-  - [~] 13.1 Wire the app
+- [x] 13. App wiring and flow tests
+  - [x] 13.1 Wire the app
     - Files `src/App.tsx` and `src/main.tsx`: build the registry from the shipped Data_Sets through the builders and `createCalcRegistry`, apply `filterCalculators` with the build mode, hold mode, Calculator, inputs, Preset, and Stage state, render `Shell`, `ModeControl`, `LiveCalculator` (first), and `StepByStep`
     - Choosing step mode with a Preset starts it; with no Preset shows the choose-a-Preset prompt and starts no Stage; choosing the selected mode keeps state; a theme change keeps all state; production with nothing ready shows the coming-soon message; a Draft Calculator with empty data shows the waiting message
     - _Requirements: 3.2, 3.3, 5.7, 5.8, 10.1, 10.2, 14.3, 14.4, 14.5, 22.5_
     - _Depends on: 12.3, 11.3, 11.2, 9.10, 4.5, 5.5, 2.1, 3.2, 9.6, 4.2, 4.3, 4.4_
     - _Files: dead-circuit-check/src/App.tsx, dead-circuit-check/src/main.tsx_
 
-  - [~] 13.2 Write the app flow test
+  - [x] 13.2 Write the app flow test
     - File `src/App.test.tsx` using fixture-built entries: the first screen is the Live calculator; the registry holds all three Calculators and screens read through it; the shell has one `<h1>`
     - _Requirements: 10.1, 21.1, 21.8_
     - _Depends on: 13.1, 3.4_
     - _Files: dead-circuit-check/src/App.test.tsx_
 
-  - [~] 13.3 Write the mode navigation test
+  - [x] 13.3 Write the mode navigation test
     - File `src/App.modes.test.tsx`: step mode with a Preset starts that Preset; with no Preset asks for one and starts no Stage; choosing the selected mode keeps state; a theme change keeps mode, Calculator, inputs, Preset, and Stage progress; leaving step mode returns to the Live calculator
     - _Requirements: 14.3, 14.4, 14.5, 13.18, 22.5_
     - _Depends on: 13.1, 3.4_
     - _Files: dead-circuit-check/src/App.modes.test.tsx_
 
-  - [~] 13.4 Write the build-mode test
+  - [x] 13.4 Write the build-mode test
     - File `src/App.builds.test.tsx`: in development and test builds a Draft Calculator shows the Draft badge, the "Unconfirmed trail" label, and the waiting message when its data is empty; in production a Calculator with every value checked but `founder_checked` not `true` is hidden, no badge shows, and an empty list shows the coming-soon message
     - _Requirements: 5.3, 5.5, 5.6, 5.7, 5.8, 9.11, 21.5_
     - _Depends on: 13.1, 3.4_
     - _Files: dead-circuit-check/src/App.builds.test.tsx_
 
-  - [~] 13.5 Write the footer-on-every-screen test
+  - [x] 13.5 Write the footer-on-every-screen test
     - File `src/App.footer.test.tsx`: the footer text is identical on the Live calculator, a Stage screen, and the end screen; the Sentinel link has the required href on the Live calculator and the end screen; the switcher link appears on every screen when configured
     - _Requirements: 18.2, 18.5, 19.1, 19.3_
     - _Depends on: 13.1, 3.4_
     - _Files: dead-circuit-check/src/App.footer.test.tsx_
 
-  - [~] 13.6 Write the accessibility tests
+  - [x] 13.6 Write the accessibility tests
     - File `src/ui/accessibility.test.tsx`, in the style of App 1: Tab order matches reading order; Enter and Space operate every control; focus indicator present; arrow wrap for the mode and theme choices; focus moves to the Stage heading and the end heading; exactly one polite live region; one `<h1>` per screen; `lang="en"`; labelled inputs; error and precision text associated with their inputs; disabled controls are natively disabled and out of the tab order; accessible names contain the visible text
     - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5, 17.6, 17.8, 17.9, 17.10, 17.11, 17.12, 17.13, 17.14_
     - _Depends on: 13.1, 3.4_
     - _Files: dead-circuit-check/src/ui/accessibility.test.tsx_
 
-- [ ] 14. Data, content, contrast, and storage tests
+- [x] 14. Data, content, contrast, and storage tests
   - [x] 14.1 Write the shipped data test
     - File `test/data/shipped.test.ts`: the shipped Data_Set files pass `validateDataSet` with zero failures while empty; each is Draft; no shipped file imports from `test/fixtures`; Preset labels, when present, are exactly "4-inch square box", "#12 in 1/2-inch EMT", and "5 HP motor"
     - _Requirements: 4.4, 12.1, 21.10_
@@ -904,13 +904,13 @@ Content rules for every task: no task writes an NEC value, heading, section numb
     - _Depends on: 6.9, 3.4, 3.5, 4.2, 4.3, 4.4, 5.1_
     - _Files: dead-circuit-check/test/data/fixtures.test.ts_
 
-  - [~] 14.3 Write the content-scan test
+  - [x] 14.3 Write the content-scan test
     - File `test/content/content-scan.test.ts`, adapted from App 1: scan `src/`, the Data_Set files, the `test/fixtures` text, `README`-style docs in `dead-circuit-check/` for banned terms, gendered pronouns, pass-guarantee phrases, step-count phrases, and network calls; report the file path and matched phrase
     - _Requirements: 20.1, 20.3, 20.4, 20.5, 20.6, 20.7, 20.10_
     - _Depends on: 13.1, 2.3, 3.2_
     - _Files: dead-circuit-check/test/content/content-scan.test.ts_
 
-  - [~] 14.4 Write the copy-rules test
+  - [x] 14.4 Write the copy-rules test
     - File `test/content/copy-rules.test.ts`: no string holds a step count or a numeric time-savings figure; every place a Method is named uses one of the two exact labels; no mode name uses "Guided" or "Timed"; Stage names carry no number and no "n of m" text
     - _Requirements: 13.14, 14.6, 20.7, 20.8_
     - _Depends on: 2.5, 2.3, 13.1_
@@ -928,13 +928,13 @@ Content rules for every task: no task writes an NEC value, heading, section numb
     - _Depends on: 9.1, 2.3_
     - _Files: dead-circuit-check/test/content/contrast.test.ts_
 
-  - [~] 14.7 Write the token test
+  - [x] 14.7 Write the token test
     - File `test/content/tokens.test.ts`: color values appear only in `src/styles/theme.css`; every other file references tokens by name; the Red_Token is defined once per theme
     - _Requirements: 11.16, 16.4_
     - _Depends on: 9.1, 13.1_
     - _Files: dead-circuit-check/test/content/tokens.test.ts_
 
-  - [~] 14.8 Write the external-request test
+  - [x] 14.8 Write the external-request test
     - File `test/content/external.test.ts`: no external image, font, or script reference in `index.html`, CSS, or source; the viewport meta has no zoom lock; `lang="en"`
     - _Requirements: 11.14, 16.3, 16.6, 17.10_
     - _Depends on: 13.1, 1.3_
@@ -946,14 +946,14 @@ Content rules for every task: no task writes an NEC value, heading, section numb
     - _Depends on: 9.1_
     - _Files: dead-circuit-check/test/content/motion.test.ts_
 
-  - [~] 14.10 Write the no-storage test
+  - [x] 14.10 Write the no-storage test
     - File `test/content/storage.test.ts`: no file under `src/` uses `localStorage`, `sessionStorage`, `indexedDB`, or `document.cookie`; the theme choice, Presets, inputs, and Stage progress are never persisted
     - _Requirements: 10.9, 13.13, 22.6_
     - _Depends on: 13.1_
     - _Files: dead-circuit-check/test/content/storage.test.ts_
 
 - [ ] 15. Checkpoint — whole repository
-  - [~] 15.1 Verify the whole repository
+  - [ ] 15.1 Verify the whole repository
     - From the repository root run `npm run verify`; it must pass for `packages/skeleton-core`, `midnight-code-hunt`, and `dead-circuit-check` (typecheck, static check, tests, build, bundle check)
     - Confirm `git status` shows no change under `packages/skeleton-core/`, no change under `midnight-code-hunt/`, and no change under `.kiro/steering/` beyond what the founder already changed outside this plan; the only change outside `dead-circuit-check/` and `.kiro/specs/dead-circuit-check/` is the root `package.json` workspaces entry
     - Confirm no file under `src/` imports from `test/`, from `midnight-code-hunt/`, or from a deep Core path; ensure all tests pass, ask the user if questions arise
@@ -962,7 +962,7 @@ Content rules for every task: no task writes an NEC value, heading, section numb
     - _Files: none_
 
 - [ ] 16. Clean-clone proof
-  - [~] 16.1 Prove the repository verifies from a clean copy
+  - [ ] 16.1 Prove the repository verifies from a clean copy
     - Copy the repository to a temp folder, excluding `node_modules`, `dist`, `dist-test-utils`, and other build output (for example with `rsync` and excludes)
     - In the temp folder run `npm install` and then `npm run verify`; confirm the root command passes for every workspace without any pre-built `packages/skeleton-core/dist/`
     - Show the command results in the task output, then delete the temp folder

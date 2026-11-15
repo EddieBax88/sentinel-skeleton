@@ -108,7 +108,7 @@ const allKeysIn = (keys: Iterable<string>, map: Readonly<Record<string, unknown>
 };
 
 /** Fills every input. Returns null when the Preset points to an entry that is not in the Data_Set. */
-function presetItems(ds: AnyDataSet): PresetItem[] {
+export function presetItems(ds: AnyDataSet): PresetItem[] {
   const kind = kindOf(ds);
   if (kind === "box") {
     const b = ds as BoxFillDataSet;

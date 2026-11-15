@@ -89,7 +89,7 @@ function badEvents(s: StepState, ctx: StepContext, badText: string): StepEvent[]
     out.push({ type: "pick", pickId: "no-such-pick", value: good.value });
     // An event kind that does not belong to the open stage.
     out.push({ type: "submitNumber", text: "1" });
-  } else {
+  } else if (good.type === "submitNumber") {
     const d = ctx.stages.doMath.precision.decimals;
     out.push({ type: "submitNumber", text: (Number(good.text) + 10 ** -d).toFixed(d) });
     out.push({ type: "pick", pickId: "keyword", value: "x" });

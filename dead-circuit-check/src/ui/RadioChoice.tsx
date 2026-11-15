@@ -18,7 +18,7 @@ export interface RadioChoiceProps<T extends string = string> {
 }
 
 /**
- * Radio group with a visible label. Roving tab stop on the selected choice.
+ * Radio group with a visible label. Roving focus stop on the selected choice.
  * Arrow keys move and select with wrap; Space or Enter selects.
  * The selected choice shows a check mark in addition to color.
  */
@@ -31,7 +31,7 @@ export function RadioChoice<T extends string = string>({
   const labelId = useId();
   const refs = useRef<Array<HTMLDivElement | null>>([]);
   const selectedIndex = options.findIndex((o) => o.value === value);
-  // Fall back to the first choice as the tab stop when nothing matches.
+  // Fall back to the first choice as the focus stop when nothing matches.
   const tabIndexStop = selectedIndex >= 0 ? selectedIndex : 0;
 
   function move(from: number, step: 1 | -1) {

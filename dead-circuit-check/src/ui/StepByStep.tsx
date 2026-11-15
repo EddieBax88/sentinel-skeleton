@@ -1,0 +1,236 @@
+import { useCallback, useMemo, useState } from "react";
+import type { PluginRegistry } from "@sentinel/skeleton-core";
+import type { ConduitFillDataSet } from "../data/types";
+import { toDiagramVM } from "../logic/diagramModel";
+import type { CalcOk, DiagramKind } from "../logic/diagramModel";
+import { parseFields as parseConduitFields } from "../logic/calc/conduitFill";
+import type { CalcResult } from "../logic/calc/result";
+import type { Fields } from "../logic/fields";
+import { minimumAnswer } from "../logic/minimumAnswer";
+import { buildPools } from "../logic/options";
+import { dataSetFor, listCalculators } from "../logic/registry";
+import type { AnyDataSet } from "../logic/registry";
+import { initialStepState, stepReducer } from "../logic/stageEngine";
+import type { StageId, StepContext, StepEvent, StepState } from "../logic/stageEngine";
+import { METHOD_LABELS, availableMethods, defaultMethod } from "../logic/trailSets";
+import type { Method } from "../logic/trailSets";
+import { BoxDiagram } from "./diagrams/BoxDiagram";
+import { ConduitDiagram } from "./diagrams/ConduitDiagram";
+import { MotorDiagram } from "./diagrams/MotorDiagram";
+import { RadioChoice } from "./RadioChoice";
+import { StepEndScreen } from "./StepEndScreen";
+import { StepStage } from "./StepStage";
+import { TARGET_CLASS } from "./layout";
+
+// Screen-local generic copy. No NEC content, no step counts, no outcome promises.
+const COPY = {
+  choosePreset: "Choose a preset to start.",
+  cannotStart: "This preset cannot be worked step by step right now.",
+  leave: "Back to the Live calculator",
+  methodLabel: "Method",
+  answerJoin: "; ",
+} as const;
+
+export interface StepByStepProps {
+  /** Calculators are read from this registry only. */
+  registry: PluginRegistry;
+  calcId: string;
+  /** Key of the Preset in the Data_Set. The only kind of problem this screen accepts. */
+  presetId: string | null;
+  /** The form values of that Preset. Typed or edited values are never passed in. */
+  presetFields: Fields | null;
+  /** Returns to the Live calculator with the same Preset. */
+  onBackToLive: () => void;
+}
+
+function kindOf(ds: AnyDataSet): DiagramKind {
+  if ("boxes" in ds) return "box";
+  if ("conduits" in ds) return "conduit";
+  return "motor";
+}
+
+/** Reached: the Stage is accepted, or the whole flow is done. */
+function reached(state: StepState, stage: StageId): boolean {
+  return state.stage === "done" || state.accepted[stage] !== undefined;
+}
+
+/**
+ * The result as the user has earned it so far. Numbers and part states stay hidden
+ * until the Stage that produces them is accepted, so the Diagram fills in step by step.
+ */
+function revealedResult(full: CalcOk, state: StepState, kind: DiagramKind): CalcOk {
+  const mathDone = reached(state, "doMath");
+  const sizeDone = reached(state, "pickSize");
+  const lookedUp = reached(state, "lookUp");
+  const statusShown = kind === "motor" ? sizeDone : mathDone;
+
+  const numbers: Record<string, number> = {};
+  if (mathDone) Object.assign(numbers, full.numbers);
+  else if (kind === "motor" && lookedUp && full.numbers.tableCurrent !== undefined) {
+    numbers.tableCurrent = full.numbers.tableCurrent;
+  }
+
+  const base = {
+    ...full,
+    numbers,
+    parts: full.parts.map((p) => ({ ...p, status: statusShown ? p.status : null })),
+    overall: statusShown ? full.overall : null,
+  };
+  if (full.breakdown === undefined) return base;
+  return { ...base, breakdown: mathDone ? full.breakdown : {} };
+}
+
+/** One line for the end screen: the typed number and each minimum size. */
+function answerLine(full: CalcOk, ctx: StepContext): string {
+  const parts: string[] = [];
+  const target = ctx.stages.doMath;
+  const value = full.numbers[target.targetOutput];
+  if (value !== undefined) parts.push(`${target.targetLabel}: ${value}`);
+  for (const item of ctx.stages.pickSize) {
+    const best = minimumAnswer(full.candidates[item.candidatesOutput] ?? [], item.direction);
+    if (best !== null) parts.push(`${item.prompt}: ${best.label}`);
+  }
+  return parts.join(COPY.answerJoin);
+}
+
+/** "Work it step by step" screen for one Preset. No timer, no best time, no storage. */
+export function StepByStep(props: StepByStepProps) {
+  const plugin = listCalculators(props.registry).find((p) => p.id === props.calcId);
+  const dataSet = dataSetFor(props.registry, props.calcId);
+  if (!plugin || !dataSet || props.presetId === null || props.presetFields === null) {
+    return <p data-testid="step-choose-preset" className="text-ink">{COPY.choosePreset}</p>;
+  }
+  const result: CalcResult = plugin.calculate(props.presetFields);
+  if (result.kind !== "ok") {
+    return <p data-testid="step-cannot-start" className="text-ink">{COPY.cannotStart}</p>;
+  }
+  return (
+    <StepBody
+      // A different Calculator or Preset starts a fresh run.
+      key={`${props.calcId}|${props.presetId}`}
+      registry={props.registry}
+      calcId={props.calcId}
+      presetId={props.presetId}
+      dataSet={dataSet}
+      result={result}
+      presetFields={props.presetFields}
+      onBackToLive={props.onBackToLive}
+    />
+  );
+}
+
+interface StepBodyProps {
+  registry: PluginRegistry;
+  calcId: string;
+  presetId: string;
+  dataSet: AnyDataSet;
+  result: CalcOk;
+  presetFields: Fields;
+  onBackToLive: () => void;
+}
+
+function StepBody({ registry, calcId, presetId, dataSet, result, presetFields, onBackToLive }: StepBodyProps) {
+  const kind = kindOf(dataSet);
+  const why = (dataSet.presets as Record<string, { why?: StepContext["why"] }>)[presetId]?.why;
+
+  const ctx: StepContext = useMemo(
+    () => ({
+      result,
+      trails: dataSet.trails,
+      stages: dataSet.stages,
+      ...(why !== undefined ? { why } : {}),
+    }),
+    [result, dataSet, why],
+  );
+
+  const pools = useMemo(() => {
+    const all = listCalculators(registry)
+      .map((p) => dataSetFor(registry, p.id))
+      .filter((d): d is AnyDataSet => d !== undefined);
+    return buildPools(all, dataSet);
+  }, [registry, dataSet]);
+
+  const [state, setState] = useState<StepState>(() =>
+    initialStepState(calcId, presetId, defaultMethod(dataSet.trails)),
+  );
+  const dispatch = useCallback(
+    (event: StepEvent) => setState((s) => stepReducer(s, event, ctx)),
+    [ctx],
+  );
+
+  const leave = () => {
+    // Drops picks that were not accepted, then returns to the Live calculator.
+    dispatch({ type: "leave" });
+    onBackToLive();
+  };
+
+  const methods = availableMethods(dataSet.trails);
+  const shown = revealedResult(result, state, kind);
+
+  let diagram = null;
+  if (kind === "box") {
+    diagram = <BoxDiagram result={shown} calcLabel={dataSet.calcLabel} />;
+  } else {
+    const vm = toDiagramVM(shown, { kind, calcLabel: dataSet.calcLabel });
+    if (kind === "conduit") {
+      const ds = dataSet as ConduitFillDataSet;
+      const parsed = parseConduitFields(ds, presetFields);
+      const counts = parsed.ok ? parsed.value.counts : {};
+      const conductors = reached(state, "lookUp")
+        ? Object.entries(ds.conductors)
+            .filter(([key]) => (counts[key] ?? 0) > 0)
+            .map(([key, c]) => ({ key, label: c.label, count: counts[key] ?? 0, area: c.area.value }))
+        : [];
+      diagram = (
+        <ConduitDiagram vm={vm} allowedArea={shown.numbers.allowedArea ?? 0} conductors={conductors} />
+      );
+    } else {
+      diagram = <MotorDiagram vm={vm} />;
+    }
+  }
+
+  const presetLabel = (dataSet.presets as Record<string, { label: string }>)[presetId]?.label ?? presetId;
+
+  return (
+    <div className="flex flex-col gap-6" data-testid="step-by-step">
+      <p className="font-semibold text-ink" data-testid="step-preset-label">
+        {presetLabel}
+      </p>
+
+      <div data-testid="step-diagram">{diagram}</div>
+
+      {state.stage === "done" ? (
+        <StepEndScreen
+          accepted={state.accepted}
+          {...(ctx.why !== undefined ? { why: ctx.why } : {})}
+          answer={answerLine(result, ctx)}
+          citation={dataSet.citation}
+          hint={dataSet.hint}
+          onBackToLive={onBackToLive}
+        />
+      ) : (
+        <>
+          {state.stage === "findRule" && methods.length > 1 ? (
+            <RadioChoice<Method>
+              label={COPY.methodLabel}
+              options={methods.map((m) => ({ value: m, label: METHOD_LABELS[m] }))}
+              value={state.method}
+              onChange={(method) => dispatch({ type: "setMethod", method })}
+            />
+          ) : null}
+          <StepStage state={state} ctx={ctx} pools={pools} dispatch={dispatch} />
+          <button
+            type="button"
+            onClick={leave}
+            data-testid="step-leave"
+            className={`${TARGET_CLASS} self-start rounded-md border-2 border-muted bg-surface px-4 font-semibold text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary`}
+          >
+            {COPY.leave}
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+
+export default StepByStep;
