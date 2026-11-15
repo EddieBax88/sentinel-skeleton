@@ -409,7 +409,7 @@ Content rules for every task: no task writes an NEC value, heading, section numb
     - _Depends on: 5.1, 3.4_
     - _Files: dead-circuit-check/src/logic/trailSets.test.ts_
 
-- [ ] 6. Step engine and answer rules
+- [x] 6. Step engine and answer rules
   - [x] 6.1 Implement typed-number comparison
     - File `src/logic/numberCompare.ts`: `parseTypedNumber` (plain decimal text only; no exponent, no `Infinity`, no comma), `roundTo`, `sameNumber`, as in the design; no throw on any string
     - _Requirements: 13.5, 13.6, 13.8_
@@ -422,13 +422,13 @@ Content rules for every task: no task writes an NEC value, heading, section numb
     - _Depends on: 4.6, 6.1_
     - _Files: dead-circuit-check/test/support/arbitraries.stage.ts_
 
-  - [~] 6.3 Write tests for the stage arbitraries
+  - [x] 6.3 Write tests for the stage arbitraries
     - File `test/support/arbitraries.stage.test.ts`: generated number-text forms parse to the same number; bad text is rejected; tied-order lists contain a tie; distinct-order lists do not
     - _Requirements: 13.20_
     - _Depends on: 6.2_
     - _Files: dead-circuit-check/test/support/arbitraries.stage.test.ts_
 
-  - [~] 6.4 Write property test for Property 24
+  - [x] 6.4 Write property test for Property 24
     - File `src/logic/numberCompare.forms.property.test.ts`: test equal forms across precision 0 to 6, and that values that differ after rounding are not equal
     - **Property 24: Typed number forms compare equal**
     - Tag the test `// Feature: dead-circuit-check, Property 24: Typed number forms compare equal`; use `fast-check` with at least 100 runs, fixture-built arbitraries only
@@ -437,7 +437,7 @@ Content rules for every task: no task writes an NEC value, heading, section numb
     - _Depends on: 6.1, 6.2_
     - _Files: dead-circuit-check/src/logic/numberCompare.forms.property.test.ts_
 
-  - [~] 6.5 Write property test for Property 25
+  - [x] 6.5 Write property test for Property 25
     - File `src/logic/numberCompare.reject.property.test.ts`: test empty, whitespace, non-numeric, and non-finite text, and that the reducer keeps the stage
     - **Property 25: Bad number text is rejected without throwing**
     - Tag the test `// Feature: dead-circuit-check, Property 25: Bad number text is rejected without throwing`; use `fast-check` with at least 100 runs, fixture-built arbitraries only
@@ -458,7 +458,7 @@ Content rules for every task: no task writes an NEC value, heading, section numb
     - _Depends on: 4.1, 3.1, 5.1, 6.6_
     - _Files: dead-circuit-check/src/logic/options.ts_
 
-  - [~] 6.8 Write property test for Property 26
+  - [x] 6.8 Write property test for Property 26
     - File `src/logic/options.property.test.ts`: test pools, the cap, uniqueness, the correct pick appearing once, determinism, and the mixed kinds for Pick the size
     - **Property 26: Wrong options come from founder data, are capped at three, and are deterministic**
     - Tag the test `// Feature: dead-circuit-check, Property 26: Wrong options come from founder data, are capped at three, and are deterministic`; use `fast-check` with at least 100 runs, fixture-built arbitraries only
@@ -473,7 +473,7 @@ Content rules for every task: no task writes an NEC value, heading, section numb
     - _Depends on: 3.3, 6.7_
     - _Files: dead-circuit-check/src/data/validateDataSet.ts_
 
-  - [~] 6.10 Write property test for Property 16
+  - [x] 6.10 Write property test for Property 16
     - File `src/data/validateDataSet.property.test.ts`: inject one defect from `brokenData.ts` or generated at a time and assert `validateDataSet` reports it naming the Data_Set and entry; the unmodified fixture reports none
     - **Property 16: Data validator reports every injected defect**
     - Tag the test `// Feature: dead-circuit-check, Property 16: Data validator reports every injected defect`; use `fast-check` with at least 100 runs, fixture-built arbitraries only
@@ -490,7 +490,7 @@ Content rules for every task: no task writes an NEC value, heading, section numb
     - _Depends on: 4.1, 5.1, 6.1, 6.6, 6.7, 2.5, 3.1_
     - _Files: dead-circuit-check/src/logic/stageEngine.ts_
 
-  - [~] 6.12 Write property test for Property 20
+  - [x] 6.12 Write property test for Property 20
     - File `src/logic/stageEngine.firstStages.property.test.ts`: test the first three stages accept the calculator's own answers and reject anything else
     - **Property 20: Stage checker accepts the calculator's answers for the first three stages**
     - Tag the test `// Feature: dead-circuit-check, Property 20: Stage checker accepts the calculator's answers for the first three stages`; use `fast-check` with at least 100 runs, fixture-built arbitraries only
@@ -499,7 +499,7 @@ Content rules for every task: no task writes an NEC value, heading, section numb
     - _Depends on: 6.11, 6.2, 4.6_
     - _Files: dead-circuit-check/src/logic/stageEngine.firstStages.property.test.ts_
 
-  - [~] 6.13 Write property test for Property 21
+  - [x] 6.13 Write property test for Property 21
     - File `src/logic/stageEngine.pickSize.property.test.ts`: test `judgeSize` and the reducer behavior for minimum, fits-but-not-minimum, and wrong picks, for both directions
     - **Property 21: Minimum-answer rule in Pick the size**
     - Tag the test `// Feature: dead-circuit-check, Property 21: Minimum-answer rule in Pick the size`; use `fast-check` with at least 100 runs, fixture-built arbitraries only
@@ -508,7 +508,7 @@ Content rules for every task: no task writes an NEC value, heading, section numb
     - _Depends on: 6.11, 6.6, 6.2_
     - _Files: dead-circuit-check/src/logic/stageEngine.pickSize.property.test.ts_
 
-  - [~] 6.14 Write property test for Property 23
+  - [x] 6.14 Write property test for Property 23
     - File `src/logic/stageEngine.reducer.property.test.ts`: test the reducer keeps state on wrong or rejected picks, advances on a correct final pick, and drops unaccepted picks on `leave`
     - **Property 23: Reducer keeps state on a wrong pick and advances on a correct one**
     - Tag the test `// Feature: dead-circuit-check, Property 23: Reducer keeps state on a wrong pick and advances on a correct one`; use `fast-check` with at least 100 runs, fixture-built arbitraries only
@@ -523,7 +523,7 @@ Content rules for every task: no task writes an NEC value, heading, section numb
     - _Depends on: 4.1, 6.6_
     - _Files: dead-circuit-check/src/logic/liveView.ts_
 
-  - [~] 6.16 Write property test for Property 22
+  - [x] 6.16 Write property test for Property 22
     - File `src/logic/liveView.consistency.property.test.ts`: assert the Live status of each size equals the `calculate` candidate status, whether or not that size is the minimum, and the step engine judges from the same candidate list
     - **Property 22: Live calculator marks every fitting size**
     - Tag the test `// Feature: dead-circuit-check, Property 22: Live calculator marks every fitting size`; use `fast-check` with at least 100 runs, fixture-built arbitraries only
@@ -532,13 +532,13 @@ Content rules for every task: no task writes an NEC value, heading, section numb
     - _Depends on: 6.15, 6.11, 6.2, 4.6_
     - _Files: dead-circuit-check/src/logic/liveView.consistency.property.test.ts_
 
-  - [~] 6.17 Write stage engine example tests
+  - [x] 6.17 Write stage engine example tests
     - File `src/logic/stageEngine.test.ts` using the fixtures: a Why_Sentence is returned only when the Preset has one; no state field or output holds a time or best time; "35", "35.0", and "35.00" are accepted alike; the helpful line differs for the smallest and largest directions; at most three wrong options; the Stage names carry no number
     - _Requirements: 13.5, 13.6, 13.12, 13.13, 13.14, 13.16, 21.4, 21.12, 23.3_
     - _Depends on: 6.11, 3.4_
     - _Files: dead-circuit-check/src/logic/stageEngine.test.ts_
 
-- [ ] 7. Diagram, announcement, and theme logic
+- [x] 7. Diagram, announcement, and theme logic
   - [x] 7.1 Implement the diagram view models
     - File `src/logic/diagramModel.ts`: `toDiagramVM(result, view)`, `fillShareOf` (capped at 1, capacity at or below 0 returns 1), and `motorNotes` that returns whether the Nameplate panel shows (only when a nameplate value is entered) and the Standing_Note and Breaker_Explanation_Line view data (always)
     - A part is `over` exactly when its `PartResult.status` is `over`; over parts carry the hatch marker and text with the word over, within parts carry the check marker; the description holds the Calculator label, key numbers, and each part's state text; the nameplate value never enters `DiagramVM`
@@ -555,7 +555,7 @@ Content rules for every task: no task writes an NEC value, heading, section numb
     - _Depends on: 7.1, 4.6_
     - _Files: dead-circuit-check/src/logic/diagramModel.state.property.test.ts_
 
-  - [-] 7.3 Write property test for Property 18
+  - [x] 7.3 Write property test for Property 18
     - File `src/logic/diagramModel.share.property.test.ts`: test `fillShareOf` and the description contents
     - **Property 18: Fill share is capped and proportional, and the description is complete**
     - Tag the test `// Feature: dead-circuit-check, Property 18: Fill share is capped and proportional, and the description is complete`; use `fast-check` with at least 100 runs, fixture-built arbitraries only
@@ -594,7 +594,7 @@ Content rules for every task: no task writes an NEC value, heading, section numb
     - _Depends on: 2.5_
     - _Files: dead-circuit-check/src/logic/theme.ts_
 
-  - [~] 7.8 Write property test for Property 29
+  - [x] 7.8 Write property test for Property 29
     - File `src/logic/theme.property.test.ts`: test that the resulting theme equals the last choice (dark for an empty sequence), arrow keys wrap over two choices, and a generated app-state object holding mode, Calculator, inputs, Preset, and Stage is unchanged by every choice
     - **Property 29: Theme state**
     - Tag the test `// Feature: dead-circuit-check, Property 29: Theme state`; use `fast-check` with at least 100 runs, fixture-built arbitraries only
@@ -681,7 +681,7 @@ Content rules for every task: no task writes an NEC value, heading, section numb
     - _Depends on: 9.10_
     - _Files: dead-circuit-check/src/ui/Shell.test.tsx_
 
-- [ ] 10. Diagrams, trail panel, and motor panels
+- [x] 10. Diagrams, trail panel, and motor panels
   - [x] 10.1 Write the shared hatch pattern
     - File `src/ui/diagrams/Hatch.tsx`: the SVG `<pattern>` drawn from token classes, so one markup serves both themes
     - _Requirements: 11.10, 11.14_
@@ -706,19 +706,19 @@ Content rules for every task: no task writes an NEC value, heading, section numb
     - _Depends on: 7.1, 10.1_
     - _Files: dead-circuit-check/src/ui/diagrams/MotorDiagram.tsx_
 
-  - [~] 10.5 Write BoxDiagram tests
+  - [x] 10.5 Write BoxDiagram tests
     - File `src/ui/diagrams/BoxDiagram.test.tsx` using fixture results: red classes and text label when over, none when within, the hatch and icon present in both themes, the accessible description, no external image request
     - _Requirements: 11.1, 11.4, 11.5, 11.10, 11.12, 11.14, 21.2_
     - _Depends on: 10.2, 3.4, 4.2_
     - _Files: dead-circuit-check/src/ui/diagrams/BoxDiagram.test.tsx_
 
-  - [~] 10.6 Write ConduitDiagram tests
+  - [x] 10.6 Write ConduitDiagram tests
     - File `src/ui/diagrams/ConduitDiagram.test.tsx` using fixture results: one circle per conductor, the fill-limit mark, red state and words when over, accessible description
     - _Requirements: 11.2, 11.4, 11.5, 11.12, 21.2_
     - _Depends on: 10.3, 3.4, 4.3_
     - _Files: dead-circuit-check/src/ui/diagrams/ConduitDiagram.test.tsx_
 
-  - [~] 10.7 Write MotorDiagram tests
+  - [x] 10.7 Write MotorDiagram tests
     - File `src/ui/diagrams/MotorDiagram.test.tsx` using fixture results: the conductors block and breaker block turn red independently, each with its own words, and the nameplate value never appears in the diagram
     - _Requirements: 11.3, 11.6, 11.7, 11.9, 21.2, 21.3_
     - _Depends on: 10.4, 3.4, 4.4_
@@ -742,13 +742,13 @@ Content rules for every task: no task writes an NEC value, heading, section numb
     - _Depends on: 7.1, 2.5_
     - _Files: dead-circuit-check/src/ui/NameplatePanel.tsx, dead-circuit-check/src/ui/MotorNotes.tsx_
 
-  - [~] 10.11 Write nameplate panel and motor notes tests
+  - [x] 10.11 Write nameplate panel and motor notes tests
     - File `src/ui/NameplatePanel.test.tsx` using the motor fixture: notes show with and without a nameplate; the side-by-side panel shows only when a nameplate is typed; no warning text, red class, or status role in the panel
     - _Requirements: 11.8, 11.9, 11.17, 11.18, 21.3_
     - _Depends on: 10.10, 3.4_
     - _Files: dead-circuit-check/src/ui/NameplatePanel.test.tsx_
 
-- [ ] 11. Live calculator screen
+- [x] 11. Live calculator screen
   - [x] 11.1 Write the input form and preset buttons
     - Files `src/ui/InputForm.tsx` (one control per input descriptor from `FieldMeta`, visible label, unit text, error message tied to its input with `aria-describedby`) and `src/ui/PresetButtons.tsx` (a button per Preset with a visible label, a non-color active mark that clears when any input changes, no button for a Preset that points to a missing entry)
     - _Requirements: 3.10, 10.3, 10.7, 12.2, 12.3, 12.4, 17.12_
@@ -780,50 +780,50 @@ Content rules for every task: no task writes an NEC value, heading, section numb
     - _Depends on: 11.2, 3.4_
     - _Files: dead-circuit-check/src/ui/ModeControl.test.tsx, dead-circuit-check/src/ui/CalculatorPicker.test.tsx_
 
-  - [~] 11.6 Write Live calculator component tests
+  - [x] 11.6 Write Live calculator component tests
     - File `src/ui/LiveCalculator.test.tsx` using fixtures: input change updates the result, Preset fills every input, the over-limit label in words, the Sentinel link href and visibility, the Trail panel, the study-aid line, no `localStorage` write, an invalid input shows its message and hides the stale result
     - _Requirements: 10.1, 10.4, 10.5, 10.6, 10.7, 10.9, 10.10, 10.11, 18.5, 18.6, 21.1_
     - _Depends on: 11.3, 3.4_
     - _Files: dead-circuit-check/src/ui/LiveCalculator.test.tsx_
 
-  - [~] 11.7 Write Live-versus-step consistency component test
+  - [x] 11.7 Write Live-versus-step consistency component test
     - File `src/ui/LiveCalculator.sizes.test.tsx`: every size that fits is marked within the limit, including sizes that are not the smallest; the Live status of each size equals the `calculate` status for it; no minimum-answer text appears
     - _Requirements: 21.12, 23.7, 23.9_
     - _Depends on: 11.3, 3.4_
     - _Files: dead-circuit-check/src/ui/LiveCalculator.sizes.test.tsx_
 
-  - [~] 11.8 Write Live motor view tests
+  - [x] 11.8 Write Live motor view tests
     - File `src/ui/LiveCalculator.motor.test.tsx`: Standing_Note and Breaker_Explanation_Line show with no nameplate and with one; the side-by-side panel shows only after a nameplate is typed; a too-small conductor and a too-large breaker each turn their own block red with their own words
     - _Requirements: 11.6, 11.7, 11.8, 11.17, 11.18, 21.3_
     - _Depends on: 11.3, 3.4_
     - _Files: dead-circuit-check/src/ui/LiveCalculator.motor.test.tsx_
 
-  - [~] 11.9 Write Live conduit view tests
+  - [x] 11.9 Write Live conduit view tests
     - File `src/ui/LiveCalculator.conduit.test.tsx`: mixed sizes, a total of 1 and 2 accepted, a total below 1 shows the invalid message, only Table of Contents Lookup in the Trail panel
     - _Requirements: 7.2, 7.3, 7.13, 21.11_
     - _Depends on: 11.3, 3.4_
     - _Files: dead-circuit-check/src/ui/LiveCalculator.conduit.test.tsx_
 
-  - [~] 11.10 Write Live announcement tests
+  - [x] 11.10 Write Live announcement tests
     - File `src/ui/LiveCalculator.announce.test.tsx`: no announcement on first render; one announcement when the result moves between within and over; none when the state stays the same; exactly one live region on the screen
     - _Requirements: 11.13, 17.8_
     - _Depends on: 11.3, 3.4_
     - _Files: dead-circuit-check/src/ui/LiveCalculator.announce.test.tsx_
 
 - [ ] 12. Work it step by step screens
-  - [~] 12.1 Write the Stage content component
+  - [x] 12.1 Write the Stage content component
     - File `src/ui/StepStage.tsx`: the heading of the open Stage (focus moves to it within 100 ms), options from `buildOptions` as buttons, a number input with the precision words tied to it for assistive technology in Do the math, the verdict text in the live region, the helpful line for a fitting non-minimum size, Stage progress shown by name and a non-color marker, and no timer
     - _Requirements: 13.1, 13.7, 13.10, 13.11, 13.14, 17.5, 17.7, 17.13, 23.3, 23.6_
     - _Depends on: 6.11, 6.7, 2.5, 9.4_
     - _Files: dead-circuit-check/src/ui/StepStage.tsx_
 
-  - [~] 12.2 Write the step end screen
+  - [x] 12.2 Write the step end screen
     - File `src/ui/StepEndScreen.tsx`: the full path with each Why_Sentence that exists, the answer, the citation, the hint, the Sentinel link, and a button back to the Live calculator with the same Preset; focus moves to its heading within 100 ms
     - _Requirements: 13.15, 17.6, 18.5_
     - _Depends on: 6.11, 2.5, 10.8_
     - _Files: dead-circuit-check/src/ui/StepEndScreen.tsx_
 
-  - [~] 12.3 Write the Work it step by step screen
+  - [-] 12.3 Write the Work it step by step screen
     - File `src/ui/StepByStep.tsx`: runs one Preset through the Stages with `stepReducer`; draws the Diagram so each part fills as its Stage is accepted; shows a Why_Sentence only when present; lets the user leave to the Live calculator at any Stage and drops unaccepted picks; accepts only a Preset as the problem; no best time and no storage
     - _Requirements: 12.6, 13.1, 13.2, 13.11, 13.12, 13.13, 13.15, 13.18_
     - _Depends on: 12.1, 12.2, 10.2, 10.3, 10.4, 7.1, 9.2, 6.11_
@@ -847,7 +847,7 @@ Content rules for every task: no task writes an NEC value, heading, section numb
     - _Depends on: 12.3, 3.4_
     - _Files: dead-circuit-check/src/ui/StepByStep.focus.test.tsx_
 
-  - [~] 12.7 Write the end screen tests
+  - [-] 12.7 Write the end screen tests
     - File `src/ui/StepEndScreen.test.tsx`: shows the path with Why_Sentences that exist, the answer, the citation, the hint, the Sentinel link, and a button that returns to the Live calculator with the same Preset
     - _Requirements: 13.15, 18.5, 21.4_
     - _Depends on: 12.2, 3.4, 6.11_
@@ -892,13 +892,13 @@ Content rules for every task: no task writes an NEC value, heading, section numb
     - _Files: dead-circuit-check/src/ui/accessibility.test.tsx_
 
 - [ ] 14. Data, content, contrast, and storage tests
-  - [~] 14.1 Write the shipped data test
+  - [x] 14.1 Write the shipped data test
     - File `test/data/shipped.test.ts`: the shipped Data_Set files pass `validateDataSet` with zero failures while empty; each is Draft; no shipped file imports from `test/fixtures`; Preset labels, when present, are exactly "4-inch square box", "#12 in 1/2-inch EMT", and "5 HP motor"
     - _Requirements: 4.4, 12.1, 21.10_
     - _Depends on: 6.9, 3.2_
     - _Files: dead-circuit-check/test/data/shipped.test.ts_
 
-  - [~] 14.2 Write the fixture data test
+  - [x] 14.2 Write the fixture data test
     - File `test/data/fixtures.test.ts`: `validateDataSet` reports nothing for the fixtures and the expected issue for each entry in `brokenData.ts`; every fixture trail passes `validateCodeTrail`; `gradeTrail` called with picks built from each trail returns `matched: true`; every Preset key resolves; no pick is short of wrong options
     - _Requirements: 4.7, 4.8, 4.9, 9.3, 9.4, 12.4, 13.17, 21.10_
     - _Depends on: 6.9, 3.4, 3.5, 4.2, 4.3, 4.4, 5.1_
