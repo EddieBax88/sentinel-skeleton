@@ -123,7 +123,7 @@ export function toDiagramVM(result: CalcOk, view: ViewContext): DiagramVM {
   const description = [
     `${view.calcLabel}.`,
     keyNumbers.length > 0 ? `${keyNumbers}.` : "",
-    ...parts.filter((p) => p.state !== "idle" || p.id !== "motor").map((p) => p.stateText),
+    ...parts.map((p) => p.stateText),
     overflowText ? `${overflowText}.` : "",
   ]
     .filter((s) => s.length > 0)

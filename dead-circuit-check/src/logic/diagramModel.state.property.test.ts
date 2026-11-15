@@ -30,7 +30,7 @@ describe("Property 17: diagram red state follows the status, per part", () => {
     it(`${kind}: the fill part is over iff its status is over`, () => {
       fc.assert(
         fc.property(status, count, count, (s, a, b) => {
-          const numbers =
+          const numbers: Record<string, number> =
             kind === "box"
               ? { needed: a, boxVolume: b, remaining: b - a }
               : { totalArea: a, allowedArea: b, remaining: b - a };
