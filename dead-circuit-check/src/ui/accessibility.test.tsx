@@ -81,8 +81,8 @@ async function walkToDoMath(user: User) {
   await press(user, "Chapter 6 Fixture Chapter");
   await press(user, "Article 6601 Fixture Article");
   await press(user, "6601.2 Fixture heading");
-  await press(user, "fixture-wire-1");
-  await press(user, "fixture-tube-2");
+  await press(user, "Fixture wire 1");
+  await press(user, "Fixture tube 2");
 }
 
 async function walkToEnd(user: User) {
@@ -235,8 +235,8 @@ describe("Focus moves to headings (17.5, 17.6)", () => {
     await press(user, "6601.2 Fixture heading");
     expect(screen.getByRole("heading", { level: 2, name: "Look up the value" })).toHaveFocus();
 
-    await press(user, "fixture-wire-1");
-    await press(user, "fixture-tube-2");
+    await press(user, "Fixture wire 1");
+    await press(user, "Fixture tube 2");
     expect(screen.getByRole("heading", { level: 2, name: "Do the math" })).toHaveFocus();
 
     await user.type(screen.getByLabelText("Fixture total area"), "3");

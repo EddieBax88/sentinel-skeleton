@@ -13,6 +13,7 @@ import { PROSE } from "../copy/strings";
 import { buildConduitFill } from "../logic/calc/conduitFill";
 import { buildMotor } from "../logic/calc/motor";
 import type { Candidate } from "../logic/calc/result";
+import { lookUpLabel } from "../logic/labels";
 import { minimumAnswer } from "../logic/minimumAnswer";
 import { buildPools } from "../logic/options";
 import type { AnyDataSet } from "../logic/registry";
@@ -34,7 +35,7 @@ function Harness({ ctx, ds, start }: { ctx: StepContext; ds: AnyDataSet; start: 
   return (
     <>
       <output data-testid="probe" data-stage={state.stage} data-within={state.within.length} />
-      <StepStage state={state} ctx={ctx} pools={pools} dispatch={dispatch} />
+      <StepStage state={state} ctx={ctx} pools={pools} dispatch={dispatch} lookUpLabel={(g, k) => lookUpLabel(ds, g, k)} />
     </>
   );
 }

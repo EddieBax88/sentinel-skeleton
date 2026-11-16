@@ -214,7 +214,7 @@ function addShortPickIssues(
     const t = trails[route] as { keyword?: unknown; legs?: unknown } | undefined;
     if (!isRec(t)) continue;
     if (typeof t.keyword === "string") {
-      report("Find the rule", `trails.${route}.keyword`, t.keyword, pools.keyword());
+      report("Find the rule", `trails.${route}.keyword`, t.keyword, pools.keyword(route));
     }
     if (!Array.isArray(t.legs)) continue;
     t.legs.forEach((leg, li) => {

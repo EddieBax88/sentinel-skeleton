@@ -124,8 +124,8 @@ describe("footer on every screen", () => {
 
 /** Continues from the "Look up the value" Stage to the end screen. */
 function walkToEndScreenFromStage() {
-  click("fixture-wire-1");
-  click("fixture-tube-2");
+  click("Fixture wire 1");
+  click("Fixture tube 2");
   const preset = ds.presets[PRESET_ID]!;
   const fields: Record<string, string | number> = { conduit: preset.conduit };
   for (const [k, n] of Object.entries(preset.conductors)) fields[`conductors.${k}`] = n;

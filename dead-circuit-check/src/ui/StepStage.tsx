@@ -29,6 +29,8 @@ export interface StepStageProps {
   /** Pools built with `buildPools` for the current Data_Set. */
   pools: Pools;
   dispatch: (event: StepEvent) => void;
+  /** Label for a choice in "Look up the value", so no Data_Set key is shown. */
+  lookUpLabel: (group: string, key: string) => string;
 }
 
 type PickView = {
@@ -51,7 +53,12 @@ function correctUsedKey(ctx: StepContext, output: string): string {
 }
 
 /** Describes the open pick of a pick-style Stage, or null for Do the math. */
-function currentPick(state: StepState, ctx: StepContext, pools: Pools): PickView | null {
+function currentPick(
+  state: StepState,
+  ctx: StepContext,
+  pools: Pools,
+  lookUpLabelOf: (group: string, key: string) => string,
+): PickView | null {
   const i = state.within.length;
   const same = (v: string) => v;
   switch (state.stage) {
@@ -59,7 +66,7 @@ function currentPick(state: StepState, ctx: StepContext, pools: Pools): PickView
       const row = trailRows(trailFor(ctx.trails, state.method))[i];
       if (row === undefined) return null;
       if (row.kind === "keyword") {
-        return { pickId: "keyword", prompt: COPY.keywordName, correct: row.answer, pool: pools.keyword(), labelOf: same };
+        return { pickId: "keyword", prompt: COPY.keywordName, correct: row.answer, pool: pools.keyword(state.method), labelOf: same };
       }
       return {
         pickId: row.level,
@@ -77,7 +84,7 @@ function currentPick(state: StepState, ctx: StepContext, pools: Pools): PickView
         prompt: item.prompt,
         correct: correctUsedKey(ctx, item.usedKeyOutput),
         pool: pools.lookUp(item.group),
-        labelOf: same,
+        labelOf: (v) => lookUpLabelOf(item.group, v),
       };
     }
     case "pickSize": {
@@ -111,7 +118,7 @@ function feedbackText(f: Feedback): string | null {
 }
 
 /** Content of the open Stage: heading, options or number input, verdict text, and progress. */
-export function StepStage({ state, ctx, pools, dispatch }: StepStageProps) {
+export function StepStage({ state, ctx, pools, dispatch, lookUpLabel }: StepStageProps) {
   const announce = useAnnouncer();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const headingId = useId();
@@ -138,7 +145,7 @@ export function StepStage({ state, ctx, pools, dispatch }: StepStageProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.feedback]);
 
-  const pick = useMemo(() => currentPick(state, ctx, pools), [state, ctx, pools]);
+  const pick = useMemo(() => currentPick(state, ctx, pools, lookUpLabel), [state, ctx, pools, lookUpLabel]);
   const options = useMemo(() => {
     if (pick === null) return null;
     const seed = `${state.calcId}|${state.presetKey}|${state.method}|${pick.pickId}`;

@@ -55,8 +55,8 @@ function walkFindRule(ds: ConduitFillDataSet) {
 }
 
 function walkLookUp() {
-  click("fixture-wire-1");
-  click("fixture-tube-2");
+  click("Fixture wire 1");
+  click("Fixture tube 2");
 }
 
 function typeAndCheck(text: string) {
@@ -87,11 +87,11 @@ describe("StepByStep Stages", () => {
   it("rejects a wrong look-up pick and accepts the right one on the next try", () => {
     const { ds } = setup();
     walkFindRule(ds);
-    const wrong = optionTexts().find((t) => t !== "fixture-wire-1") as string;
+    const wrong = optionTexts().find((t) => t !== "Fixture wire 1") as string;
     click(wrong);
     expect(screen.getByTestId("stage-verdict").getAttribute("data-kind")).toBe("wrong");
     expect(heading()).toBe("Look up the value");
-    click("fixture-wire-1");
+    click("Fixture wire 1");
     expect(screen.queryByTestId("stage-verdict")?.getAttribute("data-kind")).not.toBe("wrong");
   });
 
@@ -208,8 +208,9 @@ describe("StepByStep wrong options", () => {
     const { ds } = setup();
     walkFindRule(ds);
     const texts = optionTexts();
-    expect(texts).toContain("fixture-wire-1");
-    for (const t of texts) expect(Object.keys(ds.conductors)).toContain(t);
+    expect(texts).toContain("Fixture wire 1");
+    const labels = Object.values(ds.conductors).map((c) => c.label);
+    for (const t of texts) expect(labels).toContain(t);
     expect(texts.length - 1).toBeLessThanOrEqual(3);
   });
 

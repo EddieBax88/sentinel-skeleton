@@ -68,8 +68,8 @@ function finishFindRule() {
   click("6601.2 Fixture heading");
 }
 function finishLookUp() {
-  click("fixture-wire-1");
-  click("fixture-tube-2");
+  click("Fixture wire 1");
+  click("Fixture tube 2");
 }
 function finishDoMath() {
   fireEvent.change(screen.getByLabelText("Fixture total area"), { target: { value: "3" } });
@@ -174,13 +174,13 @@ describe("Leaving", () => {
   it("keeps Stages that were already accepted", () => {
     setup(() => {});
     finishFindRule();
-    click("fixture-wire-1");
+    click("Fixture wire 1");
     fireEvent.click(screen.getByTestId("step-leave"));
     const marks = screen.getAllByTestId("stage-progress").map((li) => li.getAttribute("data-status"));
     expect(marks[0]).toBe("accepted");
     expect(stageHeading("Look up the value")).toBeTruthy();
     // The pick made inside the open Stage is gone, so wire 1 is offered again.
-    expect(screen.getByRole("button", { name: "fixture-wire-1" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Fixture wire 1" })).toBeTruthy();
   });
 });
 

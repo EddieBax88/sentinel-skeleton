@@ -362,13 +362,15 @@ The pool is built only from founder data (Data_Sets and `extraOptions`):
 
 | Stage | Pool | Correct pick |
 |-------|------|--------------|
-| Find the rule, keyword | Keywords of every trail of every Data_Set, plus `extraOptions.keyword` | `trail.keyword` |
+| Find the rule, keyword | Keywords of the other Data_Sets on the same route (Index or Table of Contents), plus `extraOptions.keyword`; a keyword correct for the same calculator on its other route is removed (`pools.keyword(method)`) | `trail.keyword` |
 | Find the rule, each step | Values at the same level in every trail of every Data_Set, plus `extraOptions[level]` | The trail step |
-| Look up the value | Other keys of the entry group named by `lookUp[i].group` | `result.usedKeys[usedKeyOutput]` |
+| Look up the value | Other keys of the entry group named by `lookUp[i].group`; for a list of motor table rows, each other row as the internal key `motor|voltage|phase` | `result.usedKeys[usedKeyOutput]` |
 | Do the math | No options; the user types a number | `numbers[targetOutput]` at the Data_Set precision |
 | Pick the size | Other candidates of the list | `minimumAnswer(...)` |
 
 Steps: remove entries equal to `correct` under `norm`, remove duplicates, order deterministically by a hash of `seed` (no random read), keep the first `WRONG_OPTION_CAP`, then insert the correct pick at a position from the same hash. `short` is true when the pool had no wrong option. The data test fails for any `short` pick, naming the calculator id and stage (Requirement 13.17).
+
+**Labels on screen.** Pool values are internal keys. `logic/labels.ts` turns a key into the Data_Set label for every choice button (`lookUpLabel`, and the candidate label for Pick the size) and for the end screen path (`labelAccepted`); a motor table row shows its motor, voltage, and phase labels joined with commas. The Do the math entry on the path shows the typed number with its unit through `formatOutput`. The answer line removes a trailing "(unit)" from the Data_Set target label when it only repeats the unit shown beside the number, and uses `answerLabel` for the size lines.
 
 **Pick the size selection.** To keep the helpful line reachable and the list useful within the cap, the pool for Pick the size is tagged: `fitsNotMinimum` for within candidates that are not the minimum, `wrong` for the rest. Selection interleaves the two groups, nearest `order` first, starting with `fitsNotMinimum` when one exists, then `wrong`, alternating until three are chosen or the pool ends. The seed fixes the display order only, not which entries are chosen. So with three wrong options available and at least one of each kind, the list always shows one that fits but is not minimum and one that does not fit.
 

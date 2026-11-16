@@ -110,6 +110,13 @@ export const LABELS = {
   sizedFromTable: "Sized from table current",
   setsTableCurrent: "Sets table current",
   nothingToJudge: "Nothing to judge yet",
+  // Plain labels for the answer line on the end screen
+  answerBox: "Smallest box that fits",
+  answerConduit: "Smallest trade size that fits",
+  answerConductor: "Smallest conductor that passes",
+  answerBreaker: "Largest breaker allowed",
+  /** Shown only if a Data_Set entry has no label. Never a key. */
+  unlabeledEntry: "Entry not listed",
   // Motor notes callout
   motorNotesHeading: "Motor circuit notes",
 } as const;

@@ -6,7 +6,9 @@ import type { CalcOk, DiagramKind } from "../logic/diagramModel";
 import { parseFields as parseConduitFields } from "../logic/calc/conduitFill";
 import type { CalcResult } from "../logic/calc/result";
 import type { Fields } from "../logic/fields";
-import { formatOutput } from "../logic/resultRows";
+import { answerLabel, labelAccepted, lookUpLabel } from "../logic/labels";
+import { parseTypedNumber } from "../logic/numberCompare";
+import { formatOutput, unitFor } from "../logic/resultRows";
 import { minimumAnswer } from "../logic/minimumAnswer";
 import { buildPools } from "../logic/options";
 import { dataSetFor, listCalculators } from "../logic/registry";
@@ -81,15 +83,42 @@ function revealedResult(full: CalcOk, state: StepState, kind: DiagramKind): Calc
   return { ...base, breakdown: mathDone ? full.breakdown : {} };
 }
 
+/** The label without a trailing "(unit)" when that bracket only repeats the unit shown beside the number. */
+function withoutUnit(label: string, unit: string): string {
+  if (unit === "") return label;
+  const match = /^(.*?)\s*\(([^)]*)\)\s*$/.exec(label);
+  return match !== null && match[2].trim() === unit ? (match[1] as string) : label;
+}
+
+/** The typed Do the math number, shown with its unit and formatted like the result list. */
+function withUnitOnNumber(
+  accepted: StepState["accepted"],
+  ctx: StepContext,
+  kind: DiagramKind,
+): StepState["accepted"] {
+  const typed = accepted.doMath;
+  if (typed === undefined) return accepted;
+  const target = ctx.stages.doMath.targetOutput;
+  return {
+    ...accepted,
+    doMath: typed.map((text) => {
+      const parsed = parseTypedNumber(text);
+      return parsed.ok ? (formatOutput(kind, target, parsed.value) ?? text) : text;
+    }),
+  };
+}
+
 /** One line for the end screen: the typed number and each minimum size. */
 function answerLine(full: CalcOk, ctx: StepContext, kind: DiagramKind): string {
   const parts: string[] = [];
   const target = ctx.stages.doMath;
   const shownValue = formatOutput(kind, target.targetOutput, full.numbers[target.targetOutput]);
-  if (shownValue !== null) parts.push(`${target.targetLabel}: ${shownValue}`);
+  if (shownValue !== null) {
+    parts.push(`${withoutUnit(target.targetLabel, unitFor(kind, target.targetOutput))}: ${shownValue}`);
+  }
   for (const item of ctx.stages.pickSize) {
     const best = minimumAnswer(full.candidates[item.candidatesOutput] ?? [], item.direction);
-    if (best !== null) parts.push(`${item.prompt}: ${best.label}`);
+    if (best !== null) parts.push(`${answerLabel(item.candidatesOutput) ?? item.prompt}: ${best.label}`);
   }
   return parts.join(COPY.answerJoin);
 }
@@ -165,6 +194,11 @@ function StepBody({ registry, calcId, presetId, dataSet, result, presetFields, o
     onBackToLive();
   };
 
+  const lookUpLabelOf = useCallback(
+    (group: string, key: string) => lookUpLabel(dataSet, group, key),
+    [dataSet],
+  );
+  const pathPicks = labelAccepted(dataSet, result, dataSet.stages, withUnitOnNumber(state.accepted, ctx, kind));
   const methods = availableMethods(dataSet.trails);
   const shown = revealedResult(result, state, kind);
 
@@ -202,7 +236,7 @@ function StepBody({ registry, calcId, presetId, dataSet, result, presetFields, o
 
       {state.stage === "done" ? (
         <StepEndScreen
-          accepted={state.accepted}
+          accepted={pathPicks}
           {...(ctx.why !== undefined ? { why: ctx.why } : {})}
           answer={answerLine(result, ctx, kind)}
           citation={dataSet.citation}
@@ -219,7 +253,13 @@ function StepBody({ registry, calcId, presetId, dataSet, result, presetFields, o
               onChange={(method) => dispatch({ type: "setMethod", method })}
             />
           ) : null}
-          <StepStage state={state} ctx={ctx} pools={pools} dispatch={dispatch} />
+          <StepStage
+            state={state}
+            ctx={ctx}
+            pools={pools}
+            dispatch={dispatch}
+            lookUpLabel={lookUpLabelOf}
+          />
           <button
             type="button"
             onClick={leave}
