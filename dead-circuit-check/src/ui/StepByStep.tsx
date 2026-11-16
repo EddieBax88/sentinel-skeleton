@@ -6,6 +6,7 @@ import type { CalcOk, DiagramKind } from "../logic/diagramModel";
 import { parseFields as parseConduitFields } from "../logic/calc/conduitFill";
 import type { CalcResult } from "../logic/calc/result";
 import type { Fields } from "../logic/fields";
+import { formatOutput } from "../logic/resultRows";
 import { minimumAnswer } from "../logic/minimumAnswer";
 import { buildPools } from "../logic/options";
 import { dataSetFor, listCalculators } from "../logic/registry";
@@ -81,11 +82,11 @@ function revealedResult(full: CalcOk, state: StepState, kind: DiagramKind): Calc
 }
 
 /** One line for the end screen: the typed number and each minimum size. */
-function answerLine(full: CalcOk, ctx: StepContext): string {
+function answerLine(full: CalcOk, ctx: StepContext, kind: DiagramKind): string {
   const parts: string[] = [];
   const target = ctx.stages.doMath;
-  const value = full.numbers[target.targetOutput];
-  if (value !== undefined) parts.push(`${target.targetLabel}: ${value}`);
+  const shownValue = formatOutput(kind, target.targetOutput, full.numbers[target.targetOutput]);
+  if (shownValue !== null) parts.push(`${target.targetLabel}: ${shownValue}`);
   for (const item of ctx.stages.pickSize) {
     const best = minimumAnswer(full.candidates[item.candidatesOutput] ?? [], item.direction);
     if (best !== null) parts.push(`${item.prompt}: ${best.label}`);
@@ -203,7 +204,7 @@ function StepBody({ registry, calcId, presetId, dataSet, result, presetFields, o
         <StepEndScreen
           accepted={state.accepted}
           {...(ctx.why !== undefined ? { why: ctx.why } : {})}
-          answer={answerLine(result, ctx)}
+          answer={answerLine(result, ctx, kind)}
           citation={dataSet.citation}
           hint={dataSet.hint}
           onBackToLive={onBackToLive}

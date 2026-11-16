@@ -67,3 +67,68 @@ export const ANNOUNCE = {
   darkThemeOn: "Dark theme on.",
   lightThemeOn: "Light theme on.",
 } as const;
+
+/** Units shown beside numbers. */
+export const UNITS = {
+  boxVolume: "cu in.",
+  conduitArea: "sq in.",
+  current: "A",
+} as const;
+
+/**
+ * Plain trade words for the result list, the size headings, and the status words.
+ * Display text only. No NEC values, no NEC wording.
+ */
+export const LABELS = {
+  // Box fill
+  volumeNeeded: "Volume needed",
+  boxVolume: "Box volume",
+  roomLeft: "Room left",
+  largestConductor: "Largest conductor",
+  overBy: "Over by",
+  // Conduit fill
+  totalConductorArea: "Total conductor area",
+  allowedArea: "Allowed area",
+  used: "Used",
+  conductors: "Conductors",
+  mostConduitHolds: "Most this conduit holds",
+  roundUpApplied: "Round-up rule applied",
+  // Motor
+  tableCurrent: "Table current",
+  minConductorAmpacity: "Minimum conductor ampacity",
+  smallestConductor: "Smallest conductor",
+  calculatedMaximum: "Calculated maximum",
+  largestBreakerAllowed: "Largest breaker allowed",
+  // Section headings for the size chips
+  sizeHeadings: {
+    box: "Box sizes",
+    conduit: "Conduit sizes",
+    conductor: "Conductor sizes",
+    breaker: "Breaker sizes",
+  },
+  // Diagram text
+  sizedFromTable: "Sized from table current",
+  setsTableCurrent: "Sets table current",
+  nothingToJudge: "Nothing to judge yet",
+} as const;
+
+/** Share of the allowed area, for example "98% of the allowed area". */
+export const usedPercentText = (percent: string): string => `${percent}% of the allowed area`;
+
+/** Drawing note when the picture shows fewer circles than there are conductors. */
+export const drawnCountText = (drawn: number, total: number): string =>
+  `The drawing fits ${drawn} conductors. The total is ${total}.`;
+
+export type StatusRule = "limit" | "min" | "max" | "fit";
+
+/**
+ * Status words by the kind of rule that was checked.
+ * limit: the main box or conduit result. min: a conductor against a minimum ampacity.
+ * max: a breaker against a maximum rating. fit: a box or conduit size chip.
+ */
+export const STATUS_WORDS: Readonly<Record<StatusRule, { within: string; over: string }>> = {
+  limit: { within: "Within the limit", over: "Over the limit" },
+  min: { within: "Meets the minimum", over: "Too small" },
+  max: { within: "Within the maximum", over: "Over the maximum" },
+  fit: { within: "Fits", over: "Too small" },
+};

@@ -3,7 +3,9 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fictionalConduit } from "../../test/fixtures/fictionalConduit";
+import { fictionalMotor } from "../../test/fixtures/fictionalMotor";
 import { buildConduitFill } from "../logic/calc/conduitFill";
+import { buildMotor } from "../logic/calc/motor";
 import { createCalcRegistry } from "../logic/registry";
 import { LiveCalculator } from "./LiveCalculator";
 import { Shell } from "./Shell";
@@ -113,5 +115,33 @@ describe("Live announcements", () => {
     setField("Fixture wire 1", "2");
     setField("Fixture wire 1", "5");
     expect(liveRegion().textContent).toBe("");
+  });
+});
+
+describe("Live motor announcements", () => {
+  it("uses the minimum words for a conductor and the maximum words for a breaker", () => {
+    const motorRegistry = createCalcRegistry([
+      { plugin: buildMotor(fictionalMotor), dataSet: fictionalMotor },
+    ]);
+    render(
+      <ThemeProvider>
+        <Shell title="Dead Circuit Check">
+          <LiveCalculator registry={motorRegistry} calcId={fictionalMotor.calcId} buildMode="development" />
+        </Shell>
+      </ThemeProvider>,
+    );
+    setField("Motor rating", "fixture-motor-b");
+    setField("Voltage", "fixture-volt-a");
+    setField("Phase", "fixture-phase-a");
+    setField("Chosen conductor size", "fixture-cond-3");
+    setField("Chosen breaker rating", "fixture-brk-4");
+    expect(liveRegion().textContent).toBe("");
+
+    setField("Chosen conductor size", "fixture-cond-2");
+    expect(liveRegion().textContent).toBe("Conductors: Too small.");
+    setField("Chosen breaker rating", "fixture-brk-5");
+    expect(liveRegion().textContent).toBe("Breaker: Over the maximum.");
+    setField("Chosen breaker rating", "fixture-brk-4");
+    expect(liveRegion().textContent).toBe("Breaker: Within the maximum.");
   });
 });

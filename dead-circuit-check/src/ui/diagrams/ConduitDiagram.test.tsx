@@ -78,4 +78,19 @@ describe("ConduitDiagram", () => {
     expect(text).toContain(vm.description);
     expect(text).toContain("over the limit");
   });
+
+  it("says how many circles the drawing holds when the count is too high to draw cleanly", () => {
+    const many: ConduitConductor[] = [{ key: "a", label: "A", count: 100, area: 10 }];
+    render(<ConduitDiagram vm={makeVM("within")} conductors={many} allowedArea={200} />);
+    const drawn = screen.getAllByTestId("conductor-circle").length;
+    expect(drawn).toBeLessThan(100);
+    expect(screen.getByTestId("conduit-drawn-count").textContent).toBe(
+      `The drawing fits ${drawn} conductors. The total is 100.`,
+    );
+  });
+
+  it("shows no count note when every conductor is drawn", () => {
+    render(<ConduitDiagram vm={makeVM("within")} conductors={conductors} allowedArea={200} />);
+    expect(screen.queryByTestId("conduit-drawn-count")).toBeNull();
+  });
 });

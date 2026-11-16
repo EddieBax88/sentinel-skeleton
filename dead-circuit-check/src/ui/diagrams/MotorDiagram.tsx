@@ -1,6 +1,9 @@
 import { useId } from "react";
 import type { DiagramVM, PartVM } from "../../logic/diagramModel";
+import { LABELS } from "../../copy/strings";
+import { ruleForPart, statusWord } from "../../logic/statusWords";
 import { Hatch, hatchFill } from "./Hatch";
+import { wrapWords } from "./wrap";
 
 /**
  * Three blocks: motor, conductors, breaker. The conductors and breaker blocks are
@@ -18,10 +21,27 @@ const BLOCK_H = 70;
 const BLOCK_Y = 30;
 const XS = [10, 132, 254];
 
-const SIZED_FROM = "Sized from table current";
+/** Longest line, in characters, that fits inside a block at the font size used for it. */
+const INSIDE_MAX_CHARS = 14;
+/** Longest line under a block, which leaves room for the marker. */
+const UNDER_MAX_CHARS = 10;
 
-function stateWord(state: PartVM["state"]): string {
-  return state === "over" ? "Over the limit" : state === "within" ? "Within the limit" : "Nothing to judge yet";
+function stateWord(part: PartVM): string {
+  if (part.state === "idle") return LABELS.nothingToJudge;
+  return statusWord(ruleForPart("motor", part.id), part.state);
+}
+
+/** Lines of text, one `<tspan>` each, so long words wrap instead of running past the block. */
+function Lines({ x, y, lines, lineHeight }: { x: number; y: number; lines: string[]; lineHeight: number }) {
+  return (
+    <>
+      {lines.map((line, i) => (
+        <tspan key={i} x={x} y={y + i * lineHeight}>
+          {i < lines.length - 1 ? `${line} ` : line}
+        </tspan>
+      ))}
+    </>
+  );
 }
 
 type BlockProps = {
@@ -52,12 +72,19 @@ function Block({ part, x, hatchId, testId, sizedFromTable }: BlockProps) {
         className={over ? stroke : within ? "stroke-ok" : stroke}
         data-testid={`${testId}-box`}
       />
-      <text x={cx} y={BLOCK_Y + 30} textAnchor="middle" fontSize={14} fontWeight={700} className="fill-ink">
+      <text x={cx} y={BLOCK_Y + 26} textAnchor="middle" fontSize={14} fontWeight={700} className="fill-ink">
         {part.label}
       </text>
       {sizedFromTable ? (
-        <text x={cx} y={BLOCK_Y + 50} textAnchor="middle" fontSize={10} className="fill-muted">
-          {SIZED_FROM}
+        <text
+          x={cx}
+          y={BLOCK_Y + 42}
+          textAnchor="middle"
+          fontSize={10}
+          className="fill-muted"
+          data-testid={`${testId}-sized-from`}
+        >
+          <Lines x={cx} y={BLOCK_Y + 42} lines={wrapWords(LABELS.sizedFromTable, INSIDE_MAX_CHARS)} lineHeight={12} />
         </text>
       ) : null}
 
@@ -78,8 +105,20 @@ function Block({ part, x, hatchId, testId, sizedFromTable }: BlockProps) {
             data-testid={`${testId}-icon-within`}
           />
         ) : null}
-        <text x={part.marker === "none" ? -8 : 16} y={5} fontSize={11} fontWeight={700} className={wordClass}>
-          {sizedFromTable ? stateWord(part.state) : "Sets table current"}
+        <text
+          x={part.marker === "none" ? -8 : 16}
+          y={5}
+          fontSize={11}
+          fontWeight={700}
+          className={wordClass}
+          data-testid={`${testId}-words`}
+        >
+          <Lines
+            x={part.marker === "none" ? -8 : 16}
+            y={5}
+            lines={wrapWords(sizedFromTable ? stateWord(part) : LABELS.setsTableCurrent, UNDER_MAX_CHARS)}
+            lineHeight={13}
+          />
         </text>
       </g>
     </g>

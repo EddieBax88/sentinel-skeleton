@@ -5,7 +5,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { fictionalConduit } from "../../test/fixtures/fictionalConduit";
-import { FIXED } from "../copy/strings";
+import { STATUS_WORDS } from "../copy/strings";
 import { buildConduitFill } from "../logic/calc/conduitFill";
 import { createCalcRegistry } from "../logic/registry";
 import { LiveCalculator } from "./LiveCalculator";
@@ -58,8 +58,8 @@ describe("Live size marks match calculate", () => {
     const marks = screen.getAllByTestId("live-size-mark");
     for (const key of ["fixture-tube-4", "fixture-tube-5"]) {
       const el = marks.find((m) => m.getAttribute("data-key") === key) as HTMLElement;
-      expect(within(el).queryByText(/within the limit/)).not.toBeNull();
-      expect(el.textContent).toContain(FIXED.statusWithinLimit);
+      expect(within(el).queryByText(/Fits/)).not.toBeNull();
+      expect(el.textContent).toContain(STATUS_WORDS.fit.within);
     }
   });
 

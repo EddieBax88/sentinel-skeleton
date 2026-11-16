@@ -52,3 +52,27 @@ describe("Property 19: Announcements only on a state change", () => {
     );
   });
 });
+
+describe("announcement words by rule", () => {
+  const prev: PartState[] = [
+    { key: "conductors", label: "Conductors", state: "within", rule: "min" },
+    { key: "breaker", label: "Breaker", state: "within", rule: "max" },
+  ];
+
+  it("uses the minimum words for a conductor and the maximum words for a breaker", () => {
+    expect(announcement(prev, [{ ...prev[0], state: "over" }, prev[1]])).toBe("Conductors: Too small.");
+    expect(announcement(prev, [prev[0], { ...prev[1], state: "over" }])).toBe("Breaker: Over the maximum.");
+    const both = announcement(prev, [
+      { ...prev[0], state: "over" },
+      { ...prev[1], state: "over" },
+    ]);
+    expect(both).toBe("Conductors: Too small, Breaker: Over the maximum.");
+    expect(announcement([{ ...prev[0], state: "over" }], [prev[0]])).toBe("Conductors: Meets the minimum.");
+    expect(announcement([{ ...prev[1], state: "over" }], [prev[1]])).toBe("Breaker: Within the maximum.");
+  });
+
+  it("keeps the main limit words when no rule is given", () => {
+    const a: PartState = { key: "fill", label: "Box fill", state: "within" };
+    expect(announcement([a], [{ ...a, state: "over" }])).toBe("Box fill is now over the limit.");
+  });
+});

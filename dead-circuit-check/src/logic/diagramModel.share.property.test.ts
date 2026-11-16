@@ -13,7 +13,19 @@ import {
 import { buildBoxFill } from "./calc/boxFill";
 import { buildConduitFill } from "./calc/conduitFill";
 import { buildMotor } from "./calc/motor";
+import { LABELS } from "../copy/strings";
 import { fillShareOf, toDiagramVM, type DiagramKind } from "./diagramModel";
+import { formatOutput } from "./resultRows";
+
+const KEY_LABELS: Record<string, string> = {
+  needed: LABELS.volumeNeeded,
+  boxVolume: LABELS.boxVolume,
+  totalArea: LABELS.totalConductorArea,
+  allowedArea: LABELS.allowedArea,
+  tableCurrent: LABELS.tableCurrent,
+  minAmpacity: LABELS.minConductorAmpacity,
+  maxBreaker: LABELS.calculatedMaximum,
+};
 
 const cases = [
   {
@@ -21,14 +33,14 @@ const cases = [
     plugin: buildBoxFill(fixtures.boxFill),
     label: fixtures.boxFill.calcLabel,
     arb: boxFillArbitraries(),
-    keys: ["needed", "boxVolume", "remaining"],
+    keys: ["needed", "boxVolume"],
   },
   {
     kind: "conduit" as DiagramKind,
     plugin: buildConduitFill(fixtures.conduit),
     label: fixtures.conduit.calcLabel,
     arb: conduitArbitraries(),
-    keys: ["totalArea", "allowedArea", "remaining"],
+    keys: ["totalArea", "allowedArea"],
   },
   {
     kind: "motor" as DiagramKind,
@@ -68,7 +80,8 @@ describe("Property 18: Fill share is capped and proportional, and the descriptio
           expect(vm.title.length).toBeGreaterThan(0);
           expect(vm.description).toContain(c.label);
           for (const k of c.keys) {
-            if (typeof r.numbers[k] === "number") expect(vm.description).toContain(`${k} ${r.numbers[k]}`);
+            const shown = formatOutput(c.kind, k, r.numbers[k]);
+            if (shown !== null) expect(vm.description).toContain(`${KEY_LABELS[k]} ${shown}`);
           }
           for (const p of vm.parts) expect(vm.description).toContain(p.stateText);
         }),

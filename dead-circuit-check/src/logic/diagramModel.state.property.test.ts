@@ -5,6 +5,7 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { toDiagramVM, type CalcOk, type DiagramKind, type PartVM } from "./diagramModel";
 import type { Status } from "./calc/result";
+import { statusWord, type StatusRule } from "./statusWords";
 
 const status = fc.constantFrom<Status>("within", "over");
 const count = fc.integer({ min: 0, max: 500 });
@@ -13,15 +14,14 @@ function okResult(parts: CalcOk["parts"], numbers: Record<string, number>): Calc
   return { kind: "ok", calcId: "x", overall: null, parts, numbers, usedKeys: {}, candidates: {} };
 }
 
-function checkPart(vm: PartVM, expected: Status) {
+function checkPart(vm: PartVM, expected: Status, rule: StatusRule = "limit") {
   expect(vm.state === "over").toBe(expected === "over");
+  expect(vm.stateText.toLowerCase()).toContain(statusWord(rule, expected).toLowerCase());
   if (expected === "over") {
     expect(vm.marker).toBe("hatch");
-    expect(vm.stateText.toLowerCase()).toContain("over");
   } else {
     expect(vm.state).toBe("within");
     expect(vm.marker).toBe("check");
-    expect(vm.stateText.toLowerCase()).toContain("within");
   }
 }
 
@@ -63,8 +63,8 @@ describe("Property 17: diagram red state follows the status, per part", () => {
         const byId = (id: string) => vm.parts.find((p) => p.id === id)!;
         expect(byId("motor").state).toBe("idle");
         expect(byId("motor").marker).toBe("none");
-        checkPart(byId("conductors"), c);
-        checkPart(byId("breaker"), br);
+        checkPart(byId("conductors"), c, "min");
+        checkPart(byId("breaker"), br, "max");
       }),
       { numRuns: 100 },
     );

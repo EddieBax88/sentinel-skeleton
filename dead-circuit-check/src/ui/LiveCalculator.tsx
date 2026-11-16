@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { PluginRegistry } from "@sentinel/skeleton-core";
-import { FIXED, PROSE, SENTINEL_URL } from "../copy/strings";
+import { FIXED, LABELS, PROSE, SENTINEL_URL, type StatusRule } from "../copy/strings";
 import type {
   BoxFillDataSet,
   ConduitFillDataSet,
@@ -15,6 +15,8 @@ import { CLAMP_CHOICES } from "../logic/calc/boxFill";
 import type { BuildMode } from "../logic/filterCalculators";
 import type { FieldMeta, Fields } from "../logic/fields";
 import { sizeMarks } from "../logic/liveView";
+import { resultRows, roundUpLine } from "../logic/resultRows";
+import { ruleForPart, ruleForSet, statusWord } from "../logic/statusWords";
 import { dataSetFor, listCalculators, type AnyDataSet, type CalcPluginFor } from "../logic/registry";
 import { BoxDiagram } from "./diagrams/BoxDiagram";
 import { ConduitDiagram } from "./diagrams/ConduitDiagram";
@@ -162,11 +164,6 @@ export function presetItems(ds: AnyDataSet): PresetItem[] {
   });
 }
 
-function humanize(key: string): string {
-  const spaced = key.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[-_.]/g, " ");
-  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
-}
-
 function typedNumber(raw: string | number | undefined): number | null {
   if (raw === undefined) return null;
   if (typeof raw === "number") return Number.isFinite(raw) ? raw : null;
@@ -176,10 +173,11 @@ function typedNumber(raw: string | number | undefined): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-function statusWords(status: "within" | "over" | null): string {
-  if (status === "over") return FIXED.statusOverLimit;
-  if (status === "within") return FIXED.statusWithinLimit;
-  return "nothing to judge yet";
+/** Words for a status. The main fill result keeps its own wording; other rules use their own words. */
+function statusWords(status: "within" | "over" | null, rule: StatusRule = "limit"): string {
+  if (status === null) return "nothing to judge yet";
+  if (rule === "limit") return status === "over" ? FIXED.statusOverLimit : FIXED.statusWithinLimit;
+  return statusWord(rule, status);
 }
 
 function statusIcon(status: "within" | "over" | null): string {
@@ -233,7 +231,12 @@ function LiveBody({
   const partStates: PartState[] = ok
     ? ok.parts
         .filter((p) => p.status !== null)
-        .map((p) => ({ key: p.id, label: p.label, state: p.status as "within" | "over" }))
+        .map((p) => ({
+          key: p.id,
+          label: p.label,
+          state: p.status as "within" | "over",
+          rule: ruleForPart(kind, p.id),
+        }))
     : [];
   const signature = ok ? partStates.map((p) => `${p.key}:${p.state}`).join("|") : "invalid";
   useEffect(() => {
@@ -292,6 +295,9 @@ function LiveBody({
     }
   }
 
+  const rows = ok ? resultRows(kind, ok, dataSet) : [];
+  const roundUp = ok && kind === "conduit" ? roundUpLine(ok, dataSet as ConduitFillDataSet) : null;
+
   const nameplate = typedNumber(fields.nameplate);
   const notes = kind === "motor" ? motorNotes(dataSet as MotorDataSet, nameplate) : null;
   const tableCurrent = ok?.numbers.tableCurrent;
@@ -338,24 +344,37 @@ function LiveBody({
                     className={`font-semibold ${p.state === "over" ? "text-over" : "text-ink"}`}
                   >
                     <span aria-hidden="true">{statusIcon(p.state === "idle" ? null : p.state)} </span>
-                    {p.label}: {statusWords(p.state === "idle" ? null : p.state)}
+                    {p.label}: {statusWords(p.state === "idle" ? null : p.state, ruleForPart(kind, p.id))}
                   </li>
                 ))}
             </ul>
 
             <dl data-testid="live-numbers" className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-              {Object.entries(ok.numbers).map(([name, value]) => (
-                <div key={name} className="contents">
-                  <dt className="text-muted">{humanize(name)}</dt>
-                  <dd className="font-semibold text-ink">{value}</dd>
+              {rows.map((row) => (
+                <div key={row.id} className="contents" data-testid={`live-row-${row.id}`}>
+                  <dt className="text-muted">{row.label}</dt>
+                  <dd className="font-semibold text-ink">{row.value}</dd>
                 </div>
               ))}
             </dl>
 
+            {roundUp !== null ? (
+              <p data-testid="live-round-up" className="font-semibold text-ink">
+                {roundUp}
+              </p>
+            ) : null}
+
             {Object.entries(marks).map(([set, list]) =>
-              list.length > 0 ? (
+              list.length > 0 && set in LABELS.sizeHeadings ? (
                 <div key={set} data-testid={`live-sizes-${set}`} className="flex flex-col gap-1">
-                  <h3 className="font-semibold text-ink">Sizes: {humanize(set)}</h3>
+                  <h3 className="font-semibold text-ink">
+                    {LABELS.sizeHeadings[set as keyof typeof LABELS.sizeHeadings]}
+                  </h3>
+                  {list.every((m) => m.status === "over") ? (
+                    <p data-testid="live-no-size-fits" className="text-ink">
+                      {PROSE.noSizeFits}
+                    </p>
+                  ) : null}
                   <ul className="flex flex-wrap gap-2">
                     {[...list]
                       .sort((a, b) => a.order - b.order)
@@ -370,7 +389,7 @@ function LiveBody({
                           }`}
                         >
                           <span aria-hidden="true">{statusIcon(m.status)} </span>
-                          {m.label}: {statusWords(m.status)}
+                          {m.label}: {statusWords(m.status, ruleForSet(set))}
                         </li>
                       ))}
                   </ul>

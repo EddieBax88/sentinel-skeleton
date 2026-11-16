@@ -5,6 +5,10 @@
 import type { FounderNote, MotorDataSet } from "../data/types";
 import type { CalcResult, PartResult } from "./calc/result";
 import type { PartLimitState } from "./announce";
+import { LABELS, UNITS } from "../copy/strings";
+import { formatWithUnit } from "./format";
+import { formatOutput, isRoundUpCase } from "./resultRows";
+import { ruleForPart, statusWord, type StatusRule } from "./statusWords";
 
 export type CalcOk = Extract<CalcResult, { kind: "ok" }>;
 
@@ -44,37 +48,70 @@ export function fillShareOf(needed: number, capacity: number): number {
   return Math.min(1, Math.max(0, share));
 }
 
-function partVM(part: PartResult, overText: string, withinText: string, idleText: string): PartVM {
+function partVM(
+  part: PartResult,
+  rule: StatusRule,
+  overText: string,
+  withinText: string,
+  idleText: string,
+): PartVM {
   if (part.status === "over") {
+    const word = statusWord(rule, "over");
     return {
       id: part.id,
       label: part.label,
       state: "over",
-      stateText: `${part.label}: over the limit. ${overText}`.trim(),
+      stateText: `${part.label}: ${word.toLowerCase()}. ${overText}`.trim(),
       marker: "hatch",
     };
   }
   if (part.status === "within") {
+    const word = statusWord(rule, "within");
     return {
       id: part.id,
       label: part.label,
       state: "within",
-      stateText: `${part.label}: within the limit. ${withinText}`.trim(),
+      stateText: `${part.label}: ${word.toLowerCase()}. ${withinText}`.trim(),
       marker: "check",
     };
   }
-  return { id: part.id, label: part.label, state: "idle", stateText: `${part.label}: ${idleText}`, marker: "none" };
+  return {
+    id: part.id,
+    label: part.label,
+    state: "idle",
+    stateText: `${part.label}: ${idleText}`,
+    marker: "none",
+  };
 }
 
 function findPart(result: CalcOk, id: string): PartResult {
   return result.parts.find((p) => p.id === id) ?? { id, label: id, status: null };
 }
 
-function numberText(numbers: Readonly<Record<string, number>>, keys: readonly string[]): string {
-  return keys
-    .filter((k) => typeof numbers[k] === "number")
-    .map((k) => `${k} ${numbers[k]}`)
+/** "Label value unit" pairs for the description. A number that cannot be shown is left out. */
+function numberText(
+  kind: DiagramKind,
+  numbers: Readonly<Record<string, number>>,
+  items: readonly (readonly [string, string])[],
+): string {
+  return items
+    .map(([name, label]) => {
+      const text = formatOutput(kind, name, numbers[name]);
+      return text === null ? null : `${label} ${text}`;
+    })
+    .filter((t): t is string => t !== null)
     .join(", ");
+}
+
+/** "Over by 3.5 cu in." Null-safe: a number that cannot be shown gives the plain phrase. */
+function overByText(amount: number, unit: string): string {
+  const text = formatWithUnit(amount, unit);
+  return text === null ? LABELS.overBy : `${LABELS.overBy} ${text}`;
+}
+
+/** Adds a period unless the text already ends with one (a unit such as "cu in." does). */
+function endSentence(text: string): string {
+  return text.endsWith(".") ? text : `${text}.`;
 }
 
 export function toDiagramVM(result: CalcOk, view: ViewContext): DiagramVM {
@@ -85,46 +122,66 @@ export function toDiagramVM(result: CalcOk, view: ViewContext): DiagramVM {
   let keyNumbers: string;
 
   if (view.kind === "box") {
-    const part = partVM(findPart(result, "fill"), "", "", "nothing to judge yet.");
+    const part = partVM(findPart(result, "fill"), "limit", "", "", "nothing to judge yet.");
     parts = [part];
     const needed = numbers.needed ?? 0;
     const capacity = numbers.boxVolume ?? 0;
     fillShare = fillShareOf(needed, capacity);
-    if (part.state === "over") overflowText = `Over by ${needed - capacity}`;
-    keyNumbers = numberText(numbers, ["needed", "boxVolume", "remaining"]);
+    if (part.state === "over") overflowText = overByText(needed - capacity, UNITS.boxVolume);
+    keyNumbers = numberText("box", numbers, [
+      ["needed", LABELS.volumeNeeded],
+      ["boxVolume", LABELS.boxVolume],
+      ...(part.state === "over" ? [] : ([["remaining", LABELS.roomLeft]] as const)),
+    ]);
   } else if (view.kind === "conduit") {
-    const part = partVM(findPart(result, "fill"), "", "", "nothing to judge yet.");
+    const part = partVM(findPart(result, "fill"), "limit", "", "", "nothing to judge yet.");
     parts = [part];
     const total = numbers.totalArea ?? 0;
     const allowed = numbers.allowedArea ?? 0;
     fillShare = fillShareOf(total, allowed);
-    if (part.state === "over") overflowText = `Over by ${total - allowed}`;
-    keyNumbers = numberText(numbers, ["totalArea", "allowedArea", "remaining"]);
+    if (part.state === "over") overflowText = overByText(total - allowed, UNITS.conduitArea);
+    keyNumbers = numberText("conduit", numbers, [
+      ["totalArea", LABELS.totalConductorArea],
+      ["allowedArea", LABELS.allowedArea],
+      ...(part.state === "over" || isRoundUpCase(result) ? [] : ([["remaining", LABELS.roomLeft]] as const)),
+    ]);
   } else {
     parts = [
-      { id: "motor", label: "Motor", state: "idle", stateText: "Motor: sets the table current.", marker: "none" },
+      {
+        id: "motor",
+        label: "Motor",
+        state: "idle",
+        stateText: "Motor: sets the table current.",
+        marker: "none",
+      },
       partVM(
         findPart(result, "conductors"),
+        ruleForPart("motor", "conductors"),
         "The chosen conductor is smaller than the minimum.",
         "",
         "no conductor chosen yet.",
       ),
       partVM(
         findPart(result, "breaker"),
+        ruleForPart("motor", "breaker"),
         "The chosen breaker is larger than the maximum.",
         "",
         "no breaker chosen yet.",
       ),
     ];
-    keyNumbers = numberText(numbers, ["tableCurrent", "minAmpacity", "maxBreaker"]);
+    keyNumbers = numberText("motor", numbers, [
+      ["tableCurrent", LABELS.tableCurrent],
+      ["minAmpacity", LABELS.minConductorAmpacity],
+      ["maxBreaker", LABELS.calculatedMaximum],
+    ]);
   }
 
   const title = view.calcLabel;
   const description = [
     `${view.calcLabel}.`,
-    keyNumbers.length > 0 ? `${keyNumbers}.` : "",
+    keyNumbers.length > 0 ? endSentence(keyNumbers) : "",
     ...parts.map((p) => p.stateText),
-    overflowText ? `${overflowText}.` : "",
+    overflowText ? endSentence(overflowText) : "",
   ]
     .filter((s) => s.length > 0)
     .join(" ");

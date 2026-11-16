@@ -26,9 +26,9 @@ describe("diagram model examples", () => {
     );
     expect(vm.parts[0].state).toBe("over");
     expect(vm.parts[0].marker).toBe("hatch");
-    expect(vm.overflowText).toBe("Over by 10");
+    expect(vm.overflowText).toBe("Over by 10 cu in.");
     expect(vm.fillShare).toBe(1);
-    expect(vm.description).toContain("Over by 10");
+    expect(vm.description).toContain("Over by 10 cu in.");
   });
 
   it("has no overflow text for a within-limit box", () => {

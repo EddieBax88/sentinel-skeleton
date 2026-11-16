@@ -1,3 +1,6 @@
+import { UNITS } from "../copy/strings";
+import { formatWithUnit } from "../logic/format";
+
 // Table current and nameplate current side by side. Informational only: no warning,
 // no red, no status. The nameplate value is never used in any calculation.
 
@@ -21,11 +24,11 @@ export function NameplatePanel({ tableCurrent, nameplate }: NameplatePanelProps)
       <dl className="grid grid-cols-2 gap-3">
         <div data-testid="table-current">
           <dt className="text-sm text-ink">Table current</dt>
-          <dd className="font-semibold text-ink">{tableCurrent} A</dd>
+          <dd className="font-semibold text-ink">{formatWithUnit(tableCurrent, UNITS.current)}</dd>
         </div>
         <div data-testid="nameplate-current">
           <dt className="text-sm text-ink">Nameplate current</dt>
-          <dd className="font-semibold text-ink">{nameplate} A</dd>
+          <dd className="font-semibold text-ink">{formatWithUnit(nameplate, UNITS.current)}</dd>
         </div>
       </dl>
     </section>

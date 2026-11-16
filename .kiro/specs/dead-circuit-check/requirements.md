@@ -105,7 +105,7 @@ Unresolved. Each item says what the requirements assume until the founder answer
 - **Allowance**: A volume the Data_Set assigns to one item at one conductor size.
 - **Diagram**: The live SVG for a Calculator: a box with its contents (Box_Diagram), a conduit cross-section with wires and the fill limit (Conduit_Diagram), or the three-block drawing of motor, conductors, and breaker (Motor_Diagram).
 - **Over_Limit_State**: The state of a Calculator result, or of one part of a result, that is over its limit. The Diagram, or that part of it, turns red and a text label states it.
-- **Status_Label**: The visible text that names the result state, such as within the limit or over the limit, shown with the Diagram. The Motor_Diagram has one Status_Label for the conductors part and one for the breaker part.
+- **Status_Label**: The visible text that names the result state, shown with the Diagram. The words depend on the rule checked: within or over the limit (main fill result), meets the minimum or too small (conductor), within or over the maximum (breaker), fits or too small (size chip). See Requirement 11 criterion 19. The Motor_Diagram has one Status_Label for the conductors part and one for the breaker part.
 - **Table_Nameplate_Panel**: The part of the Motor_Calculator view that shows table current and nameplate current side by side with the Standing_Note.
 - **Standing_Note**: The founder-written note, with its citations, stating that table current sizes the wire and the breaker and that nameplate current is used for overload protection. The motor view shows it at all times.
 - **Breaker_Explanation_Line**: The founder-written line, with its citations, that explains why a small conductor can pass on a larger motor breaker.
@@ -353,10 +353,10 @@ Unresolved. Each item says what the requirements assume until the founder answer
 #### Acceptance Criteria
 
 1. THE Box_Diagram SHALL draw a box that fills with its contents, with the filled share equal to the volume needed divided by the box volume, capped at the full box for display, with the over-limit amount shown outside the box outline, and with the contribution of each Box_Category distinguishable by a label.
-2. THE Conduit_Diagram SHALL draw a conduit cross-section with one circle for each conductor, and SHALL mark the fill limit on the drawing.
+2. THE Conduit_Diagram SHALL draw a conduit cross-section with one circle for each conductor, and SHALL mark the fill limit on the drawing. The circles SHALL NOT overlap each other and SHALL sit inside the conduit outline. WHEN the count is too high to draw that way, THE Conduit_Diagram SHALL draw as many circles as fit cleanly and SHALL state in text how many it drew and the total count.
 3. THE Motor_Diagram SHALL draw three blocks (motor, conductors, breaker), and SHALL label the conductors block and the breaker block with the table current as the source of their sizes.
 4. WHILE a Calculator result is in the Over_Limit_State, THE Diagram SHALL be drawn in the Red_Token color and THE Status_Label SHALL state the over-limit result in words.
-5. WHILE a Calculator result is within the limit, THE Diagram SHALL be drawn without red and THE Status_Label SHALL state the within-limit result in words.
+5. WHILE a Calculator result is within the limit, THE Diagram SHALL be drawn without red and THE Status_Label SHALL state the within-limit result in words. The words follow the rule that was checked, as criterion 19 sets out.
 6. WHILE the conductor status of the Motor_Calculator is over the limit, THE Motor_Diagram SHALL draw the conductors block in the Red_Token color with a text label that states the chosen conductor is smaller than the minimum, and THE breaker block SHALL keep its own state.
 7. WHILE the breaker status of the Motor_Calculator is over the limit, THE Motor_Diagram SHALL draw the breaker block in the Red_Token color with a text label that states the chosen breaker is larger than the maximum, and THE conductors block SHALL keep its own state.
 8. WHILE the motor view is shown, THE Motor_Calculator view SHALL show the Standing_Note from the Data_Set, with its citations, at all times, whether or not a nameplate current is entered.
@@ -364,12 +364,18 @@ Unresolved. Each item says what the requirements assume until the founder answer
 10. THE Diagram SHALL show the Over_Limit_State with a text label, a hatch pattern, a dashed outline, and an icon in addition to red, in both themes.
 11. THE Diagram SHALL keep a contrast ratio of at least 3:1 for each meaningful shape and 4.5:1 for each label, against the Active_Theme background and surfaces, in both themes and in both the red and non-red states.
 12. THE Diagram SHALL have an accessible text name and a text description that states the Calculator, the key numbers, and each Status_Label, and THE decorative shapes SHALL be hidden from assistive technology.
-13. WHEN the result changes between within the limit and over the limit, THE Dead_Circuit_Check SHALL announce the new state through a polite live region, and SHALL NOT announce on a change that leaves the state the same.
+13. WHEN the result changes between within the limit and over the limit, THE Dead_Circuit_Check SHALL announce the new state through a polite live region, using the status words of the rule that was checked (criterion 19), and SHALL NOT announce on a change that leaves the state the same.
 14. THE Diagram SHALL be an inline SVG with zero external image requests.
 15. FOR ALL Calculator outputs, THE Diagram red state SHALL be on if and only if the Calculator status is over the limit, and for the Motor_Calculator the conductors block SHALL be red if and only if the conductor status is over the limit and the breaker block SHALL be red if and only if the breaker status is over the limit (verified with fast-check).
 16. THE Red_Token SHALL be defined once for each theme as a theme token and SHALL differ from the primary color of that theme by hue.
 17. WHEN a nameplate current is typed, THE Motor_Calculator view SHALL show the Table_Nameplate_Panel with the table current and the nameplate current side by side.
 18. WHILE the motor view is shown, THE Motor_Calculator view SHALL show the Breaker_Explanation_Line from the Data_Set, with its citations.
+19. THE Dead_Circuit_Check SHALL pick status words by the rule that was checked, all from `copy/strings.ts`: the main box and conduit fill result uses "Within the limit" and "Over the limit"; a conductor checked against a minimum ampacity (motor) uses "Meets the minimum" and "Too small"; a breaker checked against a maximum uses "Within the maximum" and "Over the maximum"; a box or conduit size chip uses "Fits" and "Too small". These words apply to the result line, the size chips, the Motor_Diagram blocks, and the announcement. The icon, text, hatch, and dashed outline stay as in criterion 10.
+20. THE Live_Calculator result list SHALL show no output name from the code and no rank number. Box fill uses "Volume needed", "Box volume", "Room left", and "Largest conductor" (the size label). Conduit fill uses "Total conductor area", "Allowed area", "Room left", "Used", "Conductors", and "Most this conduit holds" (only when every conductor is the same size). Motor uses "Table current", "Minimum conductor ampacity", "Smallest conductor" (the size label), "Calculated maximum", and "Largest breaker allowed". The size sections are headed "Box sizes", "Conduit sizes", "Conductor sizes", and "Breaker sizes". A row whose value does not apply is left out. A size value with no listed size that passes shows the "No listed size fits" wording.
+21. THE Dead_Circuit_Check SHALL round every displayed number to at most 4 decimal places with trailing zeros removed, SHALL show "cu in." beside box volumes, "sq in." beside conduit areas, and "A" beside currents, ampacities, and breaker ratings, and SHALL show the conduit fill share as a whole-number percent of the allowed area. The same formatting applies in Work it step by step.
+22. THE Live_Calculator SHALL NOT show a negative "Room left" and SHALL NOT show "Used" above 100%. WHEN the fill is over, THE Live_Calculator SHALL show "Over by" with the amount in place of "Room left" and "Used".
+23. WHEN every conductor is the same size and the count is within the limit only because of the round-up rule, THE Live_Calculator SHALL leave out the "Room left" and "Used" rows (not render them), SHALL show "Most this conduit holds" with the count, and SHALL show the line "Round-up rule applied" followed by the round-up citation from the Data_Set, and the founder's round-up note when the Data_Set holds one.
+24. THE Motor_Diagram SHALL wrap the small text inside and under each block so every line fits inside its block at desktop and phone width.
 
 ---
 
@@ -588,7 +594,7 @@ Unresolved. Each item says what the requirements assume until the founder answer
 4. IF a pick in the Pick the size Stage does not fit, THEN THE Dead_Circuit_Check SHALL treat it as a wrong pick under Requirement 13 criterion 10.
 5. THE Dead_Circuit_Check SHALL decide the Minimum_Answer from the size order in the Data_Set and the Calculator's own `calculate` output, and SHALL hold no size as a literal.
 6. WHEN the Pick the size line is shown, THE Dead_Circuit_Check SHALL announce it through the polite live region.
-7. WHILE the Live_Calculator is shown, THE Dead_Circuit_Check SHALL mark every size that fits as within the limit, and SHALL apply no Minimum_Answer rule.
+7. WHILE the Live_Calculator is shown, THE Dead_Circuit_Check SHALL mark every size that fits with the word for its rule (requirement 11 criterion 19), and SHALL apply no Minimum_Answer rule.
 8. FOR ALL Presets built from Fixture_Data, the Minimum_Answer SHALL be accepted, every other size that fits SHALL be rejected with the helpful line, and every size that does not fit SHALL be rejected as wrong (verified with fast-check).
 9. FOR ALL inputs built from Fixture_Data, THE Live_Calculator status for a size SHALL equal the `calculate` status for that size whether or not that size is the Minimum_Answer (verified with fast-check).
 

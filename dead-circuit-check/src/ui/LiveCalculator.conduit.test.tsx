@@ -40,13 +40,13 @@ describe("Live conduit view", () => {
     type("Fixture wire 1", "3");
     type("Fixture wire 2", "2");
     // 3 x 1 + 2 x 2 = 7 against 6 allowed (five wires).
-    expect(numbers()["Total Area"]).toBe("7");
-    expect(numbers()["Allowed Area"]).toBe("6");
+    expect(numbers()["Total conductor area"]).toBe("7 sq in.");
+    expect(numbers()["Allowed area"]).toBe("6 sq in.");
     expect(screen.getByTestId("live-status-fill").getAttribute("data-state")).toBe("over");
     expect(screen.getByTestId("live-status-fill").textContent).toContain(FIXED.statusOverLimit);
 
     pick("fixture-tube-3");
-    expect(numbers()["Allowed Area"]).toBe("12");
+    expect(numbers()["Allowed area"]).toBe("12 sq in.");
     expect(screen.getByTestId("live-status-fill").getAttribute("data-state")).toBe("within");
     expect(screen.getByTestId("live-status-fill").textContent).toContain(FIXED.statusWithinLimit);
   });
@@ -55,13 +55,13 @@ describe("Live conduit view", () => {
     setup();
     pick("fixture-tube-1");
     type("Fixture wire 4", "1");
-    expect(numbers()["Total Count"]).toBe("1");
+    expect(numbers()["Conductors"]).toBe("1");
     expect(screen.queryByTestId("live-invalid-message")).toBeNull();
 
     type("Fixture wire 4", "");
     type("Fixture wire 1", "1");
     type("Fixture wire 2", "1");
-    expect(numbers()["Total Count"]).toBe("2");
+    expect(numbers()["Conductors"]).toBe("2");
     expect(screen.queryByTestId("live-invalid-message")).toBeNull();
   });
 

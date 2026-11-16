@@ -1,0 +1,91 @@
+// @vitest-environment jsdom
+// The small text in each motor block must fit inside the block. The SVG scales by its viewBox,
+// so the same check holds at desktop and phone width. Fictional fixtures only.
+
+import { cleanup, render } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import { fictionalMotor } from "../../../test/fixtures/fictionalMotor";
+import { buildMotor } from "../../logic/calc/motor";
+import { toDiagramVM } from "../../logic/diagramModel";
+import { MotorDiagram } from "./MotorDiagram";
+import { wrapWords } from "./wrap";
+
+afterEach(cleanup);
+
+/** Rough width of bold sans text per character, as a share of the font size. */
+const CHAR_WIDTH = 0.62;
+
+const plugin = buildMotor(fictionalMotor);
+const base = {
+  motor: "fixture-motor-b",
+  voltage: "fixture-volt-a",
+  phase: "fixture-phase-a",
+};
+
+const cases = [
+  {},
+  { chosenConductor: "fixture-cond-2", chosenBreaker: "fixture-brk-5" },
+  { chosenConductor: "fixture-cond-3", chosenBreaker: "fixture-brk-4" },
+];
+
+function vmFor(extra: Record<string, string>) {
+  const r = plugin.calculate({ ...base, ...extra });
+  if (r.kind !== "ok") throw new Error("expected ok");
+  return toDiagramVM(r, { kind: "motor", calcLabel: fictionalMotor.calcLabel });
+}
+
+const num = (el: Element, name: string) => Number(el.getAttribute(name));
+
+describe("MotorDiagram text fits its block", () => {
+  it.each(cases)("keeps every line inside the box (%j)", (extra) => {
+    const { container } = render(<MotorDiagram vm={vmFor(extra as Record<string, string>)} />);
+    for (const id of ["motor-block", "conductors-block", "breaker-block"]) {
+      const rect = container.querySelector(`[data-testid="${id}-box"]`) as SVGRectElement;
+      const left = num(rect, "x");
+      const right = left + num(rect, "width");
+
+      const sized = container.querySelector(`[data-testid="${id}-sized-from"]`);
+      if (sized) {
+        const size = num(sized, "font-size");
+        for (const span of Array.from(sized.querySelectorAll("tspan"))) {
+          const half = ((span.textContent ?? "").trim().length * size * CHAR_WIDTH) / 2;
+          const x = num(span, "x");
+          expect(x - half).toBeGreaterThanOrEqual(left);
+          expect(x + half).toBeLessThanOrEqual(right);
+        }
+      }
+
+      const words = container.querySelector(`[data-testid="${id}-words"]`) as SVGTextElement;
+      const group = words.parentElement as Element;
+      const shift = Number(/translate\(([\d.-]+)/.exec(group.getAttribute("transform") ?? "")?.[1]);
+      const size = num(words, "font-size");
+      for (const span of Array.from(words.querySelectorAll("tspan"))) {
+        const width = (span.textContent ?? "").trim().length * size * CHAR_WIDTH;
+        expect(shift + num(span, "x") + width).toBeLessThanOrEqual(right);
+      }
+    }
+  });
+
+  it("scales with the viewBox instead of a fixed pixel width", () => {
+    const { container } = render(<MotorDiagram vm={vmFor({})} />);
+    const svg = container.querySelector("svg") as SVGSVGElement;
+    expect(svg.getAttribute("viewBox")).toBeTruthy();
+    expect(svg.getAttribute("width")).toBeNull();
+    expect(svg.getAttribute("class")).toContain("w-full");
+  });
+
+  it("reads as plain words once the lines are joined", () => {
+    const { container } = render(<MotorDiagram vm={vmFor(cases[1] as Record<string, string>)} />);
+    expect(container.querySelector('[data-testid="conductors-block-words"]')?.textContent).toBe("Too small");
+    expect(container.querySelector('[data-testid="breaker-block-words"]')?.textContent).toBe("Over the maximum");
+  });
+});
+
+describe("wrapWords", () => {
+  it("breaks at spaces and keeps a long word whole", () => {
+    expect(wrapWords("Sized from table current", 14)).toEqual(["Sized from", "table current"]);
+    expect(wrapWords("Within the maximum", 10)).toEqual(["Within the", "maximum"]);
+    expect(wrapWords("Extraordinarily", 5)).toEqual(["Extraordinarily"]);
+    expect(wrapWords("", 5)).toEqual([]);
+  });
+});

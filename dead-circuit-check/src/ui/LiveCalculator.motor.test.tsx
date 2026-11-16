@@ -78,14 +78,14 @@ describe("Live motor view blocks turn red on their own", () => {
     const conductors = screen.getByTestId("conductors-block");
     const brk = screen.getByTestId("breaker-block");
     expect(conductors.getAttribute("data-state")).toBe("over");
-    expect(within(conductors).getByText("Over the limit")).toBeTruthy();
+    expect(conductors.textContent).toContain("Too small");
     expect(within(conductors).getByTestId("conductors-block-icon-over")).toBeTruthy();
     expect(brk.getAttribute("data-state")).toBe("within");
-    expect(within(brk).getByText("Within the limit")).toBeTruthy();
-    expect(within(brk).queryByText("Over the limit")).toBeNull();
+    expect(brk.textContent).toContain("Within the maximum");
+    expect(brk.textContent).not.toContain("Over the maximum");
 
-    expect(screen.getByTestId("live-status-conductors").textContent).toContain("Conductors: over the limit");
-    expect(screen.getByTestId("live-status-breaker").textContent).toContain("Breaker: within the limit");
+    expect(screen.getByTestId("live-status-conductors").textContent).toContain("Conductors: Too small");
+    expect(screen.getByTestId("live-status-breaker").textContent).toContain("Breaker: Within the maximum");
   });
 
   it("turns only the breaker block red, with its own words, for a too-large breaker", () => {
@@ -97,13 +97,13 @@ describe("Live motor view blocks turn red on their own", () => {
     const conductors = screen.getByTestId("conductors-block");
     const brk = screen.getByTestId("breaker-block");
     expect(brk.getAttribute("data-state")).toBe("over");
-    expect(within(brk).getByText("Over the limit")).toBeTruthy();
+    expect(brk.textContent).toContain("Over the maximum");
     expect(within(brk).getByTestId("breaker-block-icon-over")).toBeTruthy();
     expect(conductors.getAttribute("data-state")).toBe("within");
-    expect(within(conductors).getByText("Within the limit")).toBeTruthy();
+    expect(conductors.textContent).toContain("Meets the minimum");
 
-    expect(screen.getByTestId("live-status-breaker").textContent).toContain("Breaker: over the limit");
-    expect(screen.getByTestId("live-status-conductors").textContent).toContain("Conductors: within the limit");
+    expect(screen.getByTestId("live-status-breaker").textContent).toContain("Breaker: Over the maximum");
+    expect(screen.getByTestId("live-status-conductors").textContent).toContain("Conductors: Meets the minimum");
   });
 
   it("turns both blocks red when both choices are wrong", () => {

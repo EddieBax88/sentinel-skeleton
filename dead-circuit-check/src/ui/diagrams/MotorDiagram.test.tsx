@@ -50,15 +50,16 @@ describe("MotorDiagram", () => {
     const { container } = render(<MotorDiagram vm={vm("over", "within")} />);
     const conductorsText = screen.getByTestId("conductors-block").textContent ?? "";
     const breakerText = screen.getByTestId("breaker-block").textContent ?? "";
-    expect(conductorsText).toContain("Over the limit");
-    expect(breakerText).toContain("Within the limit");
+    expect(conductorsText).toContain("Too small");
+    expect(breakerText).toContain("Within the maximum");
     expect(screen.getByTestId("motor-block").textContent).toContain("Sets table current");
     expect(container.querySelectorAll('[data-state="over"]').length).toBe(1);
   });
 
   it("states table current as the sizing basis and never shows a nameplate value", () => {
     const { container } = render(<MotorDiagram vm={vm("over", "over")} />);
-    expect(screen.getAllByText("Sized from table current").length).toBe(2);
+    expect(screen.getByTestId("conductors-block-sized-from").textContent).toBe("Sized from table current");
+    expect(screen.getByTestId("breaker-block-sized-from").textContent).toBe("Sized from table current");
     const desc = container.querySelector("desc")?.textContent ?? "";
     expect(desc).toContain("Motor: sets the table current.");
     expect(container.textContent?.toLowerCase()).not.toContain("nameplate");

@@ -1,4 +1,5 @@
-import { useId } from "react";
+import { useId, useMemo } from "react";
+import { LABELS, STATUS_WORDS, drawnCountText } from "../../copy/strings";
 import type { DiagramVM } from "../../logic/diagramModel";
 import { Hatch, hatchFill } from "./Hatch";
 
@@ -18,41 +19,85 @@ export type ConduitDiagramProps = {
   allowedArea: number;
 };
 
+/** Drawing geometry, exported so tests can check circles against the conduit wall. */
+export const CONDUIT_GEOMETRY = { cx: 120, cy: 112, outerR: 100 } as const;
+
 const SIZE = 240;
 const CX = SIZE / 2;
 const CY = 112;
 const OUTER_R = 100;
 /** Drawing proportion only: how large the dashed ring is inside the pipe wall. */
 const RING_R = 80;
-const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+/** Drawing proportion only: circle size against the ring, so a full ring still packs without overlap. */
+const DRAW_SCALE = 0.8;
+/** Clear space kept between circles, and between a circle and the wall, in drawing units. */
+const GAP = 2;
+const GRID_STEP = 2;
 /** Hard cap on circles drawn so a bad input cannot flood the DOM. */
 const MAX_CIRCLES = 120;
 
 type Dot = { key: string; x: number; y: number; r: number };
 
-/** Radius scales with the square root of area so circle area tracks table area. */
+/** Candidate centers on a grid, nearest the middle first. Built once. */
+const CANDIDATES: readonly { x: number; y: number; d: number }[] = (() => {
+  const out: { x: number; y: number; d: number }[] = [];
+  const n = Math.floor(OUTER_R / GRID_STEP);
+  for (let i = -n; i <= n; i++) {
+    for (let j = -n; j <= n; j++) {
+      const x = i * GRID_STEP;
+      const y = j * GRID_STEP;
+      const d = Math.hypot(x, y);
+      if (d <= OUTER_R) out.push({ x, y, d });
+    }
+  }
+  out.sort((a, b) => a.d - b.d || a.x - b.x || a.y - b.y);
+  return out;
+})();
+
+/** Total number of conductors the conductor list asks for. */
+export function conductorTotal(conductors: readonly ConduitConductor[]): number {
+  let total = 0;
+  for (const c of conductors) if (c.area > 0 && c.count > 0) total += Math.floor(c.count);
+  return total;
+}
+
+/**
+ * Radius scales with the square root of area so circle area tracks table area.
+ * Circles never overlap and always sit inside the conduit wall. When the count is too
+ * high to draw cleanly, the result holds only the circles that fit.
+ */
 export function conductorDots(conductors: readonly ConduitConductor[], allowedArea: number): Dot[] {
   if (!(allowedArea > 0)) return [];
   const flat: { key: string; r: number }[] = [];
   for (const c of conductors) {
     if (!(c.area > 0) || !(c.count > 0)) continue;
-    const r = RING_R * Math.sqrt(c.area / allowedArea);
+    const r = RING_R * DRAW_SCALE * Math.sqrt(c.area / allowedArea);
     for (let i = 0; i < Math.floor(c.count) && flat.length < MAX_CIRCLES; i++) {
       flat.push({ key: `${c.key}-${i}`, r });
     }
   }
-  if (flat.length === 0) return [];
   // Largest first, so the biggest circles sit near the center.
   flat.sort((a, b) => b.r - a.r);
-  const avg = flat.reduce((s, d) => s + d.r, 0) / flat.length;
-  const spacing = avg * 1.9;
-  return flat.map((d, i) => {
-    const dist = i === 0 ? 0 : spacing * Math.sqrt(i);
-    const limit = Math.max(0, OUTER_R - 3 - d.r);
-    const rad = Math.min(dist, limit);
-    const ang = i * GOLDEN_ANGLE;
-    return { key: d.key, x: CX + rad * Math.cos(ang), y: CY + rad * Math.sin(ang), r: d.r };
-  });
+  const placed: Dot[] = [];
+  const failedAt: number[] = [];
+  for (const f of flat) {
+    // A circle at least as large as one that already failed cannot fit either.
+    if (failedAt.some((r) => f.r >= r)) continue;
+    const reach = OUTER_R - GAP - f.r;
+    let hit: { x: number; y: number } | null = null;
+    for (const cand of CANDIDATES) {
+      if (cand.d > reach) break;
+      const x = CX + cand.x;
+      const y = CY + cand.y;
+      if (placed.every((p) => Math.hypot(p.x - x, p.y - y) >= p.r + f.r + GAP)) {
+        hit = { x, y };
+        break;
+      }
+    }
+    if (hit === null) failedAt.push(f.r);
+    else placed.push({ key: f.key, x: hit.x, y: hit.y, r: f.r });
+  }
+  return placed;
 }
 
 export function ConduitDiagram({ vm, conductors, allowedArea }: ConduitDiagramProps) {
@@ -64,19 +109,20 @@ export function ConduitDiagram({ vm, conductors, allowedArea }: ConduitDiagramPr
   const state = part?.state ?? "idle";
   const over = state === "over";
   const within = state === "within";
-  const dots = conductorDots(conductors, allowedArea);
+  const dots = useMemo(() => conductorDots(conductors, allowedArea), [conductors, allowedArea]);
+  const total = conductorTotal(conductors);
 
   const wallClass = over ? "stroke-over" : "stroke-ink";
   const ringClass = over ? "stroke-over" : "stroke-primary";
   const dotClass = over ? "fill-over-tint stroke-over" : "fill-surface stroke-ink";
-  const stateWord = over ? "Over the limit" : within ? "Within the limit" : "Nothing to judge yet";
+  const stateWord = over ? STATUS_WORDS.limit.over : within ? STATUS_WORDS.limit.within : LABELS.nothingToJudge;
   const stateClass = over ? "fill-over" : within ? "fill-ok" : "fill-muted";
 
   return (
     <svg
       role="img"
       aria-labelledby={`${titleId} ${descId}`}
-      viewBox={`0 0 ${SIZE} 250`}
+      viewBox={`0 0 ${SIZE} 268`}
       className="w-full max-w-xs"
       data-state={state}
     >
@@ -120,7 +166,7 @@ export function ConduitDiagram({ vm, conductors, allowedArea }: ConduitDiagramPr
       ))}
 
       {/* State icon and words. Color is never the only signal. */}
-      <g data-testid="conduit-state" transform={`translate(${CX - 62} 236)`}>
+      <g data-testid="conduit-state" transform={`translate(${CX - 62} 256)`}>
         {over ? (
           <g className="stroke-over" fill="none" strokeWidth={2.5} strokeLinecap="round" data-testid="icon-over">
             <path d="M0 -9 L9 7 L-9 7 Z" />
@@ -143,6 +189,18 @@ export function ConduitDiagram({ vm, conductors, allowedArea }: ConduitDiagramPr
       {vm.overflowText ? (
         <text x={CX} y={CY + OUTER_R + 14} textAnchor="middle" fontSize={12} className="fill-over">
           {vm.overflowText}
+        </text>
+      ) : null}
+      {allowedArea > 0 && dots.length < total ? (
+        <text
+          x={CX}
+          y={CY + OUTER_R + 30}
+          textAnchor="middle"
+          fontSize={12}
+          className="fill-ink"
+          data-testid="conduit-drawn-count"
+        >
+          {drawnCountText(dots.length, total)}
         </text>
       ) : null}
     </svg>

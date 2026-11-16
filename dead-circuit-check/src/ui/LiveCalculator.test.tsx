@@ -46,9 +46,9 @@ describe("LiveCalculator", () => {
   it("updates the result in the same event as an input change", () => {
     renderLive();
     applyPreset();
-    expect(numberOf("Needed")).toBe("5");
+    expect(numberOf("Volume needed")).toBe("5 cu in.");
     fireEvent.change(screen.getByLabelText(WIRE_1), { target: { value: "3" } });
-    expect(numberOf("Needed")).toBe("6");
+    expect(numberOf("Volume needed")).toBe("6 cu in.");
   });
 
   it("states the over-limit result in words, not color alone", () => {
