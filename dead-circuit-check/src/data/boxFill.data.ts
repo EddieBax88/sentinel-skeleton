@@ -1,6 +1,6 @@
 // Founder-entered box fill values. Every value was read in the NFPA 2026 source (nfpa_checked true).
-// founder_checked stays false, so this calculator is Draft.
-// Hint and any "why" wording are founder wording and are left empty or absent.
+// The founder has checked this calculator (founder_checked true).
+// The hint and the preset "why" lines are founder wording, entered as written.
 
 import { makeTableValue } from "@sentinel/skeleton-core";
 import type { BoxFillDataSet } from "./types";
@@ -15,7 +15,7 @@ const rank = (n: number, source: string) => makeTableValue(n, source, true);
 export const boxFillData: BoxFillDataSet = {
   calcId: "box-fill",
   calcLabel: "Box fill",
-  founder_checked: false,
+  founder_checked: true,
   trails: {
     // Copied from boxFillIndexTrail in midnight-code-hunt/src/data/drillLibrary.ts.
     index: {
@@ -41,7 +41,8 @@ export const boxFillData: BoxFillDataSet = {
       ],
     },
   },
-  hint: "",
+  hint:
+    "Count every item at its volume allowance, add them up, and compare the total to the box volume in Table 314.16(A). Box fill always rounds down.",
   citation: "314.16(B)",
   // Input limits for this app. They are not NEC values.
   ranges: {
@@ -102,6 +103,14 @@ export const boxFillData: BoxFillDataSet = {
       conductors: { "12-awg": 13 },
       devices: {},
       grounds: {},
+      why: {
+        findRule:
+          "The rule for box fill is 314.16. The box volumes are in Table 314.16(A).",
+        lookUp:
+          "Table 314.16(A) gives the box volume. Table 314.16(B)(4) gives the volume each conductor size takes up.",
+        doMath: "Each conductor counts once at its own size, so 13 times 2.25 cu in. is 29.25 cu in.",
+        pickSize: "The 4 x 2-1/8 in. box is the smallest one listed with at least 29.25 cu in.",
+      },
     },
   },
 };

@@ -7,7 +7,7 @@ import { validateDataSet } from "../../src/data/validateDataSet";
 import { isDraft } from "../../src/logic/filterCalculators";
 import { APP_ROOT, read, walkFiles } from "../support/files";
 
-// Requirements 4.4, 12.1, 21.10: the shipped Data_Sets hold the founder's entered values and stay Draft.
+// Requirements 4.4, 12.1, 21.10: the shipped Data_Sets hold the founder's entered values and are founder-checked (not Draft).
 
 const shipped = [
   { name: "boxFill.data.ts", ds: boxFillData },
@@ -46,9 +46,9 @@ describe("shipped Data_Sets", () => {
     expect(Object.keys(ds.presets)).toHaveLength(1);
   });
 
-  it.each(shipped)("$name is Draft", ({ ds }) => {
-    expect(isDraft(ds)).toBe(true);
-    expect(ds.founder_checked).toBe(false);
+  it.each(shipped)("$name is founder-checked and not Draft", ({ ds }) => {
+    expect(ds.founder_checked).toBe(true);
+    expect(isDraft(ds)).toBe(false);
   });
 
   it("no shipped file imports from test/fixtures", () => {

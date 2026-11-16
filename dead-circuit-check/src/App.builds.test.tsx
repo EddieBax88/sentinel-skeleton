@@ -2,6 +2,9 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fictionalBoxFill } from "../test/fixtures/fictionalBoxFill";
 import { FIXED, PROSE } from "./copy/strings";
+import { boxFillData } from "./data/boxFill.data";
+import { conduitFillData } from "./data/conduitFill.data";
+import { motorData } from "./data/motor.data";
 import type { BoxFillDataSet } from "./data/types";
 import { buildBoxFill } from "./logic/calc/boxFill";
 import type { CalculatorEntry } from "./logic/filterCalculators";
@@ -45,10 +48,10 @@ describe("App build modes", () => {
   );
 
   it.each(["development", "test"] as const)(
-    "%s build: the shipped Draft Calculators show the Draft badge",
+    "%s build: the founder-checked shipped Calculators show no Draft badge",
     (buildMode) => {
       render(<App entries={shippedEntries()} buildMode={buildMode} />);
-      expect(screen.getAllByText(new RegExp(`\\(${FIXED.draftBadge}\\)`)).length).toBeGreaterThan(0);
+      expect(screen.queryByText(/\(Draft\)/)).toBeNull();
       expect(screen.queryByTestId("empty-production")).toBeNull();
     },
   );
@@ -79,10 +82,37 @@ describe("App build modes", () => {
     expect(screen.queryByTestId("waiting-message")).toBeNull();
   });
 
-  it("production build with the shipped (draft) data shows no Draft badge or unconfirmed label", () => {
+  it("production build lists all three shipped calculators with no Draft badge", () => {
     render(<App buildMode="production" />);
+    for (const ds of [boxFillData, conduitFillData, motorData]) {
+      expect(screen.getAllByText(ds.calcLabel).length).toBeGreaterThan(0);
+    }
     expect(screen.queryByText(/\(Draft\)/)).toBeNull();
     expect(screen.queryByTestId("unconfirmed-trail")).toBeNull();
+    expect(screen.queryByTestId("empty-production")).toBeNull();
+  });
+
+  it("production build hides a shipped calculator whose founder_checked is false", () => {
+    const copy: BoxFillDataSet = { ...boxFillData, founder_checked: false };
+    render(<App entries={[entryOf(copy)]} buildMode="production" />);
+    expect(screen.queryByText(copy.calcLabel)).toBeNull();
+    expect(screen.getByTestId("empty-production")).toBeTruthy();
+  });
+
+  it("production build hides a shipped calculator when one value has nfpa_checked false", () => {
+    const first = Object.keys(boxFillData.boxes)[0];
+    const copy: BoxFillDataSet = {
+      ...boxFillData,
+      boxes: {
+        ...boxFillData.boxes,
+        [first]: {
+          ...boxFillData.boxes[first],
+          volume: { ...boxFillData.boxes[first].volume, nfpa_checked: false },
+        },
+      },
+    };
+    render(<App entries={[entryOf(copy)]} buildMode="production" />);
+    expect(screen.queryByText(copy.calcLabel)).toBeNull();
     expect(screen.getByTestId("empty-production")).toBeTruthy();
   });
 });

@@ -69,4 +69,25 @@ describe("BoxDiagram", () => {
     expect(container.innerHTML).not.toMatch(/https?:\/\//);
     expect(container.innerHTML).not.toMatch(/url\((?!#)/);
   });
+
+  it("shows cu in. on each category line, formatted like the result list", () => {
+    const { container } = render(
+      <BoxDiagram
+        result={{ ...fixture("within"), breakdown: { conductors: 1.0500000000000007, clamps: 0, devices: 20.875, grounds: 19 } }}
+        calcLabel="Test box"
+      />,
+    );
+    const lines = Array.from(container.querySelectorAll("[data-legend] text")).map((t) => t.textContent);
+    expect(lines).toEqual([
+      "Conductors: 1.05 cu in.",
+      "Clamps: 0 cu in.",
+      "Devices: 20.875 cu in.",
+      "Grounds: 19 cu in.",
+    ]);
+    // Each line stays inside the 360-wide drawing.
+    for (const t of Array.from(container.querySelectorAll("[data-legend] text"))) {
+      const width = (t.textContent ?? "").length * 11 * 0.6;
+      expect(Number(t.getAttribute("x")) + width).toBeLessThanOrEqual(360);
+    }
+  });
 });

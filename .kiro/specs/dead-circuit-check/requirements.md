@@ -376,6 +376,11 @@ Unresolved. Each item says what the requirements assume until the founder answer
 22. THE Live_Calculator SHALL NOT show a negative "Room left" and SHALL NOT show "Used" above 100%. WHEN the fill is over, THE Live_Calculator SHALL show "Over by" with the amount in place of "Room left" and "Used".
 23. WHEN every conductor is the same size and the count is within the limit only because of the round-up rule, THE Live_Calculator SHALL leave out the "Room left" and "Used" rows (not render them), SHALL show "Most this conduit holds" with the count, and SHALL show the line "Round-up rule applied" followed by the round-up citation from the Data_Set, and the founder's round-up note when the Data_Set holds one.
 24. THE Motor_Diagram SHALL wrap the small text inside and under each block so every line fits inside its block at desktop and phone width.
+25. THE Motor_Diagram SHALL draw the text inside each block on a solid surface backing, so that text inside a failing (hatched) block is readable in both themes and keeps the contrast ratios of criterion 11.
+26. THE Motor_Calculator view SHALL show the Standing_Note and the Breaker_Explanation_Line together in one framed callout headed "Motor circuit notes", each followed by its citations. The callout is always visible when the motor view is shown and is not collapsible.
+27. THE Box_Diagram SHALL show the unit "cu in." beside each Box_Category amount, formatted as the result list formats numbers.
+28. WHEN the same-size round-up applies, THE Live_Calculator SHALL show "Round-up rule applied", then the round-up citation from the Data_Set, then the round-up note from the Data_Set directly after it.
+29. THE shipped Data_Sets for box fill, conduit fill, and motor SHALL carry `founder_checked` true, as the founder has checked all three. The production gate is unchanged: a Data_Set with `founder_checked` not true, or with any Checked_Item whose `nfpa_checked` is not true, is Draft and is left out of a production build.
 
 ---
 

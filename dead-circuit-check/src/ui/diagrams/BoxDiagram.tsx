@@ -1,5 +1,7 @@
 import { useId } from "react";
 import { toDiagramVM, type CalcOk } from "../../logic/diagramModel";
+import { UNITS } from "../../copy/strings";
+import { formatWithUnit } from "../../logic/format";
 import { Hatch, hatchFill } from "./Hatch";
 
 export type BoxDiagramProps = {
@@ -24,9 +26,6 @@ const BOX_W = 160;
 const BOX_H = 150;
 const OVERFLOW_H = 30;
 
-function fmt(n: number): string {
-  return Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100);
-}
 
 /** Box cross-section. Fill height follows fillShare; over-limit never relies on color alone. */
 export function BoxDiagram({ result, calcLabel, hatchId }: BoxDiagramProps) {
@@ -135,7 +134,7 @@ export function BoxDiagram({ result, calcLabel, hatchId }: BoxDiagramProps) {
         return (
           <g key={b.key} data-legend={b.key}>
             <rect
-              x={196}
+              x={184}
               y={y}
               width={16}
               height={16}
@@ -143,8 +142,8 @@ export function BoxDiagram({ result, calcLabel, hatchId }: BoxDiagramProps) {
               fillOpacity={b.opacity}
               strokeWidth={1}
             />
-            <text x={218} y={y + 12} fontSize="12" className="fill-ink">
-              {`${b.label}: ${fmt(amount)}`}
+            <text x={206} y={y + 12} fontSize="11" className="fill-ink">
+              {`${b.label}: ${formatWithUnit(amount, UNITS.boxVolume) ?? ""}`.trim()}
             </text>
           </g>
         );

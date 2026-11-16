@@ -27,6 +27,18 @@ describe("MotorNotes", () => {
     expect(screen.getByTestId("breaker-explanation").textContent).toContain(breaker!.text);
   });
 
+  it("frames both notes in one callout under the heading Motor circuit notes", () => {
+    const { container } = render(<MotorNotes standingNote={standing} breakerExplanation={breaker} />);
+    const callout = screen.getByTestId("motor-notes");
+    expect(screen.getByRole("heading", { name: "Motor circuit notes" })).toBeTruthy();
+    expect(callout.getAttribute("aria-labelledby")).toBe("motor-notes-heading");
+    expect(callout.contains(screen.getByTestId("standing-note"))).toBe(true);
+    expect(callout.contains(screen.getByTestId("breaker-explanation"))).toBe(true);
+    for (const c of breaker!.citations) expect(screen.getByTestId("breaker-explanation").textContent).toContain(c);
+    // Not collapsible: no disclosure element and nothing hidden.
+    expect(container.querySelector("details, summary, [hidden], [aria-expanded]")).toBeNull();
+  });
+
   it("renders nothing when both notes are absent", () => {
     const { container } = render(<MotorNotes standingNote={null} breakerExplanation={null} />);
     expect(container.firstChild).toBeNull();

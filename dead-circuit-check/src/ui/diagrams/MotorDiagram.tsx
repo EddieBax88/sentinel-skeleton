@@ -72,6 +72,16 @@ function Block({ part, x, hatchId, testId, sizedFromTable }: BlockProps) {
         className={over ? stroke : within ? "stroke-ok" : stroke}
         data-testid={`${testId}-box`}
       />
+      {/* Solid backing so the text never sits on the red hatch. */}
+      <rect
+        x={x + 6}
+        y={BLOCK_Y + 6}
+        width={BLOCK_W - 12}
+        height={BLOCK_H - 12}
+        rx={3}
+        className="fill-surface"
+        data-testid={`${testId}-backing`}
+      />
       <text x={cx} y={BLOCK_Y + 26} textAnchor="middle" fontSize={14} fontWeight={700} className="fill-ink">
         {part.label}
       </text>

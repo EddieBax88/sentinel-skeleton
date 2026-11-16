@@ -1,6 +1,6 @@
 // Founder-entered conduit fill values. Every value was read in the NFPA 2026 source (nfpa_checked true).
-// founder_checked stays false, so this calculator is Draft.
-// Hint, round-up note, and any "why" wording are founder wording and are left empty or absent.
+// The founder has checked this calculator (founder_checked true).
+// The hint, the round-up note, and the preset "why" lines are founder wording, entered as written.
 
 import { makeTableValue } from "@sentinel/skeleton-core";
 import type { ConduitFillDataSet } from "./types";
@@ -13,7 +13,7 @@ const wire = (n: number) => makeTableValue(n, WIRE_SRC, true);
 export const conduitFillData: ConduitFillDataSet = {
   calcId: "conduit-fill",
   calcLabel: "Conduit fill",
-  founder_checked: false,
+  founder_checked: true,
   trails: {
     // Table of Contents only. Copied from conduitFillTrail in midnight-code-hunt/src/data/drillLibrary.ts.
     toc: {
@@ -26,7 +26,8 @@ export const conduitFillData: ConduitFillDataSet = {
       ],
     },
   },
-  hint: "",
+  hint:
+    "Add up the conductor areas from Table 5. Compare the total to the Table 4 column that matches your count. The columns are 1 wire, 2 wires, and over 2 wires.",
   citation: "Chapter 9, Tables 1, 4, and 5",
   // Input limit for this app. It is not an NEC value.
   ranges: { conductors: { min: 0, max: 60 } },
@@ -86,7 +87,8 @@ export const conduitFillData: ConduitFillDataSet = {
     maxTotalCount: makeTableValue(60, "App input limit, not an NEC value", true),
     roundUp: {
       threshold: makeTableValue(0.8, "Chapter 9, Notes to Tables, Note (7)", true),
-      note: "",
+      note:
+        "When every conductor is the same size, a count ending in 0.8 or more rounds up. With mixed sizes there is no rounding. Add the areas instead.",
       citation: "Chapter 9, Notes to Tables, Note (7)",
     },
   },
@@ -95,6 +97,14 @@ export const conduitFillData: ConduitFillDataSet = {
       label: "#12 in 1/2-inch EMT",
       conduit: "emt-1-2",
       conductors: { "12-awg": 9 },
+      why: {
+        findRule: "For conduit fill, use Table of Contents Lookup. Go to Chapter 9 and use Tables 4 and 5.",
+        lookUp:
+          "Table 5 gives the area of one 12 AWG conductor. Table 4 gives the area you may fill in 1/2 EMT. Use its column for more than two conductors.",
+        doMath: "Nine conductors at 0.0133 sq in. each is 0.1197 sq in.",
+        pickSize:
+          "1/2 EMT is the smallest size listed that covers 0.1197 sq in. Its over-2-wires area is 0.122 sq in.",
+      },
     },
   },
 };

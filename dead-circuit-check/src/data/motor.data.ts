@@ -1,6 +1,6 @@
 // Founder-entered motor branch circuit values. Every value was read in the NFPA 2026 source (nfpa_checked true).
-// founder_checked stays false, so this calculator is Draft.
-// Hint, standing note, breaker explanation, and any "why" wording are founder wording and are left empty or absent.
+// The founder has checked this calculator (founder_checked true).
+// The hint, the two notes, and the preset "why" lines are founder wording, entered as written.
 
 import { makeTableValue } from "@sentinel/skeleton-core";
 import { makeChecked } from "./types";
@@ -24,7 +24,7 @@ const BREAKER_RATINGS = [15, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100] as
 export const motorData: MotorDataSet = {
   calcId: "motor-branch-circuit",
   calcLabel: "Motor branch circuit",
-  founder_checked: false,
+  founder_checked: true,
   trails: {
     index: {
       keyword: "Full-load current motors",
@@ -47,7 +47,8 @@ export const motorData: MotorDataSet = {
       ],
     },
   },
-  hint: "",
+  hint:
+    "Start with the table current, not the nameplate. Take 125% for the conductor. For the motors here, take 250% for an inverse time breaker. If that falls between sizes, go up to the next standard breaker.",
   citation: "Article 430",
   // Input limit for this app. It is not an NEC value.
   ranges: { nameplate: { min: 0, max: 500 } },
@@ -114,12 +115,27 @@ export const motorData: MotorDataSet = {
     betweenSizes: makeChecked<"down" | "up">("up", "430.52(C)(1)(a)", true),
     breakerScopeMax: makeTableValue(100, "Table 240.6(A)", true),
   },
+  standingNote: {
+    text: "Table current sizes the conductors and the breaker. Nameplate current is for the motor's overload protection.",
+    citations: ["430.6(A)(1)", "430.6(A)(2)"],
+  },
+  breakerExplanation: {
+    text: "A motor breaker can be larger than the wire's usual limit. 240.4(G) sends motor circuits to Article 430. There the breaker covers short circuits and ground faults. Separate overload protection covers the motor and its conductors.",
+    citations: ["240.4(D)", "240.4(G)", "Table 430.52(C)(1)", "Article 430, Part III"],
+  },
   presets: {
     "five-hp-motor": {
       label: "5 HP motor",
       motor: "5-hp",
       voltage: "230-v",
       phase: "three-phase",
+      why: {
+        findRule: "Motor circuits are sized from the table current. The three-phase table is Table 430.250.",
+        lookUp: "Table 430.250 gives 15.2 A for a 5 HP, 230 V, three-phase motor.",
+        doMath: "430.22 sets the conductor at 125% of the table current. 15.2 A times 1.25 is 19 A.",
+        pickSize:
+          "14 AWG at 20 A is the smallest conductor that covers 19 A. 250% of 15.2 A is 38 A. The next standard breaker up is 40 A.",
+      },
     },
   },
 };

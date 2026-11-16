@@ -10,6 +10,7 @@ import {
   fictionalConduitRoundUp,
   fictionalConduitRoundUpWithNote,
 } from "../../test/fixtures/fictionalConduitRoundUp";
+import { conduitFillData } from "../data/conduitFill.data";
 import { fictionalMotor } from "../../test/fixtures/fictionalMotor";
 import { LABELS, PROSE, STATUS_WORDS } from "../copy/strings";
 import type { AnyDataSet } from "../logic/registry";
@@ -290,5 +291,30 @@ describe("same-size round-up case", () => {
     expect(screen.queryByTestId("live-round-up")).toBeNull();
     expect(rows()[LABELS.roomLeft]).toBe("1 sq in.");
     expect(rows()[LABELS.used]).toBe("80% of the allowed area");
+  });
+});
+
+describe("round-up line with the shipped founder note", () => {
+  it("shows the label, the citation, then the note directly after it", () => {
+    const plugin = buildConduitFill(conduitFillData);
+    // Find a same-size count that is within the limit only because of the round-up rule.
+    let found: { conduit: string; wire: string; count: number } | null = null;
+    for (const conduitKey of Object.keys(conduitFillData.conduits)) {
+      for (const wire of Object.keys(conduitFillData.conductors)) {
+        for (let count = 3; count <= 40 && found === null; count++) {
+          const r = plugin.calculate({ conduit: conduitKey, [`conductors.${wire}`]: count });
+          if (r.kind === "ok" && r.numbers.holdCount !== undefined && r.overall === "within" && r.numbers.totalArea > r.numbers.allowedArea) {
+            found = { conduit: conduitKey, wire, count };
+          }
+        }
+      }
+    }
+    expect(found).not.toBeNull();
+    conduit(conduitFillData);
+    set(/^Conduit/, found!.conduit);
+    set(new RegExp(`^${conduitFillData.conductors[found!.wire].label}`), String(found!.count));
+    const { citation, note } = conduitFillData.rules!.roundUp;
+    expect(note).not.toBe("");
+    expect(screen.getByTestId("live-round-up").textContent).toBe(`${LABELS.roundUpApplied}: ${citation}. ${note}`);
   });
 });

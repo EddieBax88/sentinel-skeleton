@@ -110,6 +110,8 @@ export const LABELS = {
   sizedFromTable: "Sized from table current",
   setsTableCurrent: "Sets table current",
   nothingToJudge: "Nothing to judge yet",
+  // Motor notes callout
+  motorNotesHeading: "Motor circuit notes",
 } as const;
 
 /** Share of the allowed area, for example "98% of the allowed area". */

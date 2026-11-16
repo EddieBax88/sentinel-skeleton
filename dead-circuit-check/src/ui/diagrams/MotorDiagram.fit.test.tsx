@@ -81,6 +81,31 @@ describe("MotorDiagram text fits its block", () => {
   });
 });
 
+describe("MotorDiagram text backing", () => {
+  it("puts a solid surface backing behind the text of every block, including a failing one", () => {
+    const { container } = render(<MotorDiagram vm={vmFor(cases[1] as Record<string, string>)} />);
+    for (const id of ["motor-block", "conductors-block", "breaker-block"]) {
+      const box = container.querySelector(`[data-testid="${id}-box"]`) as Element;
+      const backing = container.querySelector(`[data-testid="${id}-backing"]`) as Element;
+      expect(backing.getAttribute("class")).toContain("fill-surface");
+      // Backing sits inside the hatched outline and is drawn after it, so it covers the hatch.
+      expect(num(backing, "x")).toBeGreaterThan(num(box, "x"));
+      expect(num(backing, "x") + num(backing, "width")).toBeLessThan(num(box, "x") + num(box, "width"));
+      expect(num(backing, "y") + num(backing, "height")).toBeLessThan(num(box, "y") + num(box, "height"));
+      expect(box.compareDocumentPosition(backing) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      // Every line inside the block sits within the backing's vertical span.
+      const group = box.parentElement as Element;
+      for (const t of Array.from(group.querySelectorAll(":scope > text"))) {
+        const y = num(t, "y");
+        expect(y).toBeGreaterThan(num(backing, "y"));
+        expect(y).toBeLessThan(num(backing, "y") + num(backing, "height"));
+      }
+    }
+    const failing = container.querySelector('[data-testid="conductors-block-box"]') as Element;
+    expect(failing.getAttribute("fill")).toContain("url(#");
+  });
+});
+
 describe("wrapWords", () => {
   it("breaks at spaces and keeps a long word whole", () => {
     expect(wrapWords("Sized from table current", 14)).toEqual(["Sized from", "table current"]);
