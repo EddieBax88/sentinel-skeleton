@@ -328,7 +328,7 @@ Conventions used in this plan:
 - [x] 13. Checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 14. Final fresh-clone confirmation (manual, no CI)
+- [x] 14. Final fresh-clone confirmation (manual, no CI)
   - [x] 14.1 Write the fresh-clone check script
     - Add `packages/checked-facts-mcp/bin/fresh-clone-check.mjs` and a `check:fresh-clone` script in `package.json`. The script is not part of the package `verify` chain, which avoids recursion. There is no CI, so this check is a manual run.
     - Takes a base commit (the commit before this work) and the commit to test. It clones the repository to a temporary directory, runs `npm install`, then `npm run verify` at the root, and requires exit code 0. It prints the temporary path and always removes it.
@@ -338,7 +338,7 @@ Conventions used in this plan:
     - The new file must itself pass the Source_Scan (no literal banned word, pronoun, or number-before-step phrase). Run `npm run check:source` after writing it.
     - _Requirements: 1.8, 1.9, 2.3, 16.2, 16.4, 16.6, 17.1, 17.2_
 
-  - [~] 14.2 Run the fresh-clone check and confirm root `npm run verify` exits 0
+  - [x] 14.2 Run the fresh-clone check and confirm root `npm run verify` exits 0
     - Precondition: all work is committed (an uncommitted tree is not cloned). Do not commit on the founder's behalf. Ask the founder to commit, or for the commit to test.
     - Run `npm run check:fresh-clone` from `packages/checked-facts-mcp/` with the base and test commits. Confirm: the fresh-clone root `npm run verify` exits 0; `packages/skeleton-core` is unchanged; both apps' behavior (their tests) and bundles are unchanged. Report the result and the temporary path used.
     - If any step fails, report the failing package or check by name and stop. Do not weaken a check to make it pass.
