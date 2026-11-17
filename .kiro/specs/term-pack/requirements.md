@@ -221,7 +221,7 @@ Every piece of wording in a language other than English in the repository comes 
 3. WHEN Root_Verify runs after the changes of this spec, THE repository SHALL pass it.
 4. THE `check_name` tool SHALL keep its existing behavior, and SHALL search only the three Name_Source groups it searches before this spec.
 5. WHERE an existing test asserts that the server registers exactly seven tools, that its README lists seven tools, or that the Source_Data_Files number six, THE change set of this spec SHALL update that assertion to the new count of eight tools or ten files, and SHALL change no other assertion.
-6. THE founder gave written approval on November 17, 2026 for Gated Tasks 1, 2, and 3 exactly as listed in this document, and THE change set of this spec SHALL make those three edits only as tasks in this spec's task list, at build time, and SHALL change nothing in the named files beyond what the three items name.
+6. THE founder gave written approval on November 17, 2026 for Gated Tasks 1, 2, and 3 exactly as listed in this document, including item 4 of Gated Task 3 (the amendment of Requirement 17, criterion 9 of the `checked-facts-mcp` spec), and THE change set of this spec SHALL make those edits only as tasks in this spec's task list, at build time, and SHALL change nothing in the named files beyond what those items name.
 7. THE four data files, the Core additions, and the `check_term` tool SHALL contain no NEC quotation, no phrase `exact page`, no banned name, no gendered pronoun, no number placed before the word for a step in any method name or copy, and no promise of an exam outcome, as `.kiro/steering/nec-rules.md` requires.
 8. THE Core additions and the `check_term` tool SHALL use no runtime AI and no backend, and SHALL be pure and deterministic.
 
@@ -315,6 +315,7 @@ The founder decided these points in writing with the approval of November 17, 20
 5. **Source book title.** The founder supplies the exact book title in writing before the data files are created. The task that creates the data files is GATED on that. Until then no file holds a title. See Requirement 6 criterion 11 and Gated Task 4.
 6. **Contract for any language and any edition (Change 1).** The Language_Tag is non-blank text. The Source_Edition is a whole-number year. Each pack carries its own founder-supplied Edition_Label of 6 Words or fewer that contains the Source_Edition year. The two packs in this spec use `"es"`, 2023, and `"2023 Spanish edition"`. The Core holds no language name, edition year, or label text. The wording field is named for what it is, the wording in the pack's language. See Requirements 1 to 5.
 7. **Counts (Change 2).** With two term packs and two audit files, the Source_Data_Files number ten, and the server's tools number eight. See Requirements 7, 8, and 9.
+8. **Bundle-check coverage of Read_At values (Open Question 1, closed).** The founder approved in writing on November 17, 2026 amending the `checked-facts-mcp` spec, Requirement 17, criterion 9, so that the App_Bundle_Check also searches for Read_At values, matching Requirement 8, criterion 7 of this spec. This is item 4 of Gated Task 3. The amendment to the `checked-facts-mcp` spec is made only as a task at build time, not now.
 
 ## Judgment Calls
 
@@ -336,7 +337,7 @@ These choices fill gaps in the settled decisions. Each takes the stricter, simpl
 14. **Source_Edition range.** A whole-number year is read as an integer from 1000 to 9999, so that the year has four digits and can sit in the label as a digit run. The Language_Tag with white space at either end also fails. Both are stricter readings of the founder's text.
 15. **Audit file names and shape.** The founder gave no names. The audit files take the name `termPack.es2023.audit.ts` beside each pack, and each holds a plain list of records. No new contract function is added for them. The exported names are left to the design.
 16. **Audit_Import_Test reaches every folder.** The test covers the apps, the Core, and every config and script file, and not only app source files, because the founder's rule says only the server imports an audit file.
-17. **App_Bundle_Check also searches for Read_At values.** The founder asked for bundle coverage of the audit files. The check reads the audit values at run time and holds no copy.
+17. **App_Bundle_Check also searches for Read_At values.** The founder asked for bundle coverage of the audit files. The check reads the audit values at run time and holds no copy. The founder approved this in writing on November 17, 2026 (see Founder Decision 8).
 18. **No change to `validate_data_set`.** The new validators are Core functions and are not exposed through an existing tool. The description asks for one new tool only.
 19. **The source book title is founder-supplied text, and this document does not write it.** The title is in the pack's language, so the requirements hold no copy of it.
 20. **Gated Task 3 carries the new counts.** The founder approved Gated Tasks 1, 2, and 3 as listed and asked for the counts to be updated. Item 3 now names ten files and eight tools. Items 1 and 2 are unchanged word for word.
@@ -350,7 +351,7 @@ These conflicts exist between the settled rules and the existing specs or steeri
 3. **Name_Source search is closed.** The `checked-facts-mcp` spec, Requirement 10 criterion 4, says `check_name` searches only drills, calculator data sets, and names files. This spec leaves `check_name` unchanged and puts term packs in a separate tool, so there is no conflict in behavior. The English terms in a pack do not appear in `check_name` results.
 4. **Contracts named in steering and in the core spec.** `.kiro/steering/structure.md` says the core holds the `defineCalcPlugin` and `defineCodeTrail` contracts only. `.kiro/steering/product.md` lists two contracts under Shared Core, item 3. The `skeleton-core` spec says the core exports three things. A third contract contradicts all three. The founder approved the edits as Gated Tasks 1, 2, and 3.
 5. **Server-written text is limited to the Fixed_Vocabulary.** The `checked-facts-mcp` spec, Requirement 13 criterion 2, allows only Fixed_Vocabulary as server-written text. The Edition_Label, the source book title, the Read_At, and the data-file path are values copied from data files and not written by the server. The old spec's Fixed_Vocabulary wording is amended by Gated Task 3.
-6. **Bundle check searches only the Marker_Strings.** The `checked-facts-mcp` spec, Requirement 17 criterion 9, says the App_Bundle_Check searches only the Marker_Strings. Requirement 8 criterion 7 adds a search for Read_At values from the Audit_Data_Files. The founder's approval covers only the three items of Gated Task 3 and does not name this wording. See Open Question 1.
+6. **Bundle check searches only the Marker_Strings.** The `checked-facts-mcp` spec, Requirement 17 criterion 9, says the App_Bundle_Check searches only the Marker_Strings. Requirement 8 criterion 7 adds a search for Read_At values from the Audit_Data_Files. The founder approved amending this wording in writing on November 17, 2026, as item 4 of Gated Task 3. The amendment is made only as a task at build time.
 7. **Source_Scan 12-character floor on founder text.** The scan treats every string of 12 or more characters in a Source_Data_File as a value to find in package files. The founder's wording and Read_At text will enter that list, so any package file that holds the same text will fail the scan. The founder decided that no exemption is added, so this spec keeps that behavior.
 8. **nec-rules rule 2 and the verification source.** Rule 2 says each citation and table value is unverified until the founder confirms it against the NFPA 2026 source, and it asks for a `nfpa_checked` flag. Term pack entries are confirmed against another published edition, and use a `checked` flag. See Judgment Call 10.
 9. **Page language.** Both app specs set the page language to English and render one level-one heading per screen. A later screen that shows wording in another language will need language marking on that text. The founder assigned language marking to the later screen spec (Requirement 13 criterion 4).
@@ -359,7 +360,9 @@ These conflicts exist between the settled rules and the existing specs or steeri
 
 ## Open Questions
 
-1. **Old bundle-check wording.** Requirement 8 criterion 7 extends the App_Bundle_Check to search for Read_At values. The `checked-facts-mcp` spec, Requirement 17 criterion 9, says the check searches only the Marker_Strings. Does the founder approve amending that one criterion as an added item of Gated Task 3? Until the founder answers, the old spec wording stays unchanged and this spec builds the extended check.
+No open questions remain.
+
+Closed: Question 1 (old bundle-check wording). The founder approved the amendment in writing on November 17, 2026. It is recorded as Founder Decision 8 and as item 4 of Gated Task 3.
 
 ## Gated Tasks
 
@@ -367,5 +370,9 @@ The founder approved Gated Tasks 1, 2, and 3 in writing on November 17, 2026, ex
 
 1. **GATED: edit `.kiro/steering/structure.md`.** Name the `defineTermPack` contract beside `defineCalcPlugin` and `defineCodeTrail` in the Rules section, and state that term pack data files live in the app folders. (Approved November 17, 2026.)
 2. **GATED: edit `.kiro/steering/product.md`.** Name the third contract under Shared Core, item 3 ("Exported extension contracts"), and state that the term pack shows Spanish wording from the 2023 Spanish edition beside the English term. (Approved November 17, 2026.)
-3. **GATED: amend the existing specs that conflict.** Update the wording of the `checked-facts-mcp` spec (the seven-tool list becomes eight tools, the six-file definition becomes ten files, and the Fixed_Vocabulary) and the `skeleton-core` spec (the list of exported contracts) to match this spec. (Approved November 17, 2026.)
+3. **GATED: amend the existing specs that conflict.** Make these amendments, and no others, to match this spec. (Approved November 17, 2026.)
+   1. Update the `checked-facts-mcp` spec seven-tool list to eight tools.
+   2. Update the `checked-facts-mcp` spec six-file definition to ten files.
+   3. Update the `checked-facts-mcp` spec Fixed_Vocabulary wording, and update the `skeleton-core` spec list of exported contracts.
+   4. Amend the `checked-facts-mcp` spec, Requirement 17, criterion 9, so that the App_Bundle_Check also searches for Read_At values, matching Requirement 8, criterion 7 of this spec. (Approved by the founder in writing, November 17, 2026. The amendment is made only as a task at build time.)
 4. **GATED: create the four data files.** Create the two Term_Pack_Data_Files and the two Audit_Data_Files only after the founder supplies the exact source book title in writing. Until then no file in the repository holds a title. (Waiting on the founder.)
