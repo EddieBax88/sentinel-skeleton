@@ -6,6 +6,8 @@
 
 The server lives in a new workspace package at `packages/checked-facts-mcp/`. It talks to Kiro over standard input and output, and it is registered in `.kiro/settings/mcp.json` so Kiro CLI loads it. It imports six existing data files and the existing calculators and validators from the two apps. It does not copy any of them. It adds no NEC content of its own.
 
+The folder Kiro CLI starts the server from is not documented. It is checked once with `/mcp` after the build, and every path inside the package resolves from the location of the file that holds it, so the start folder does not change the result. Windows is out of scope. No CI exists, and the static deploys build only the two apps and never run this server.
+
 This document states what the server does. How the server finds its imports, how the start path stays valid, how the reading-level helper is shared, and what could break each of these belong in the design document.
 
 ## Glossary
@@ -22,20 +24,23 @@ This document states what the server does. How the server finds its imports, how
 - **Name_Source**: One place a Checked_Name is read from. There are exactly three groups, and no other file or field is searched:
   1. Drill_Library: for each drill record whose `founder_checked` is true, the `keyword` and every step value on its Table_Of_Contents_Trail. WHERE that drill also has `index_checked` true, the `keyword` and every step value on its Index_Trail are included too.
   2. Calculator trails: for each Calculator_Data_Set whose `founder_checked` is true, the `keyword` and every step value on each of its trails (`trails.toc`, and `trails.index` when present).
-  3. Checked_Names_File entries: for each entry whose `checked` is true, the entry's `shortDescription`.
+  3. Checked_Names_File entries: for each entry whose `checked` is true, the entry's `shortDescription`. The name of a Checked_Names_File entry is its `shortDescription`, never its `key`.
 - **Correct_Trail_Step**: A step in the `legs` of a trail the founder wrote as the correct path. Options in the drill option trees that are wrong or moved are not Correct_Trail_Steps.
 - **Index_Trail**: In a drill record, the trail in `def.trails` whose first step has level `"index"`. In a Calculator_Data_Set, the trail at `trails.index`.
 - **Table_Of_Contents_Trail**: In a drill record, a trail in `def.trails` that has no step with level `"index"`. In a Calculator_Data_Set, the trail at `trails.toc`.
-- **Lookup_Method**: The label of the way a trail is walked, either `"Index Keyword Lookup"` (an Index_Trail) or `"Table of Contents Lookup"` (a Table_Of_Contents_Trail). A Name_Source from a Checked_Names_File has no trail, so its Lookup_Method is the fixed label `"not applicable"`.
-- **Trail_Level**: The `level` of the step where the name was found (`chapter`, `article`, `part`, `section`, `table`, `notes`, `annex`, or `index`), or the fixed label `"keyword"` WHEN the name is the `keyword` of a trail. A Checked_Names_File entry has no trail, so its Trail_Level is the fixed label `"not recorded"`.
+- **Lookup_Method**: The label of the way a trail is walked, either `"Index Keyword Lookup"` (an Index_Trail) or `"Table of Contents Lookup"` (a Table_Of_Contents_Trail). A Name_Source from a Checked_Names_File has no trail, so its Lookup_Method is always the fixed label `"not applicable"`, and the Lookup_Method is never read from its `key`.
+- **Trail_Level**: The `level` of the step where the name was found (`chapter`, `article`, `part`, `section`, `table`, `notes`, `annex`, or `index`), or the fixed label `"keyword"` WHEN the name is the `keyword` of a trail. The `keyword` of any drill trail or Calculator_Data_Set trail always has the Trail_Level `"keyword"`. A Checked_Names_File entry has no trail, and its `key` is never read for a level, so its Trail_Level is always the fixed label `"not recorded"`.
 - **Name_Hit**: One place where a name was found. It has a source kind (`"drill"`, `"calculator"`, or `"names_file"`), an identifier (drill id, `calcId`, or the entry `key`), a Lookup_Method, and an edition marker.
-- **Edition_Marker**: The edition the Name_Source records (2023 or 2026), or the fixed label `"not recorded"`. Drill records and Calculator_Data_Sets record no edition, so their Edition_Marker is `"not recorded"`. A Checked_Names_File records its edition.
+- **Edition_Marker**: The edition the Name_Source records (2023 or 2026), or the fixed label `"not recorded"`. Drill records and Calculator_Data_Sets record no edition, so their Edition_Marker is `"not recorded"`. A Checked_Names_File records its edition. The Checked_Facts_Server never assumes an edition for a Name_Source that records none.
 - **Not_In_Checked_Data_Result**: The one fixed tool result that means "not in the checked data". It carries `status` equal to `"not_in_checked_data"`, the requested input echoed back, and no other field. The echoed input of `check_name` is the supplied name and, WHEN supplied, the supplied edition.
 - **Plain_Text_Output**: Tool output that contains only labels, headings, Index words, numbers, sources, flags, and validator or calculator messages that already exist in the repository.
 - **App_Calculators**: The existing functions `buildBoxFill`, `buildConduitFill`, and `buildMotor` in `dead-circuit-check/src/logic/calc/`.
 - **Existing_Validators**: The existing functions `validateCodeTrail` (from `packages/skeleton-core`), `validateDataSet` (from `dead-circuit-check/src/data/validateDataSet.ts`), and `validateDrillData` (from `midnight-code-hunt/src/data/validateDrillData.ts`).
-- **Reading_Level_Rule**: The rule implemented by `analyzeText` in `dead-circuit-check/test/support/readingLevel.ts` (Flesch-Kincaid grade, average sentence length), with the limits the existing content tests apply to prose.
+- **Reading_Level_Rule**: The rule implemented by `analyzeText` in `dead-circuit-check/test/support/readingLevel.ts` (Flesch-Kincaid grade, average sentence length), with the limits the existing content tests apply to prose. Those limits live in one constant named `READING_LIMITS`, next to the helper in `dead-circuit-check/test/support/readingLevel.ts`, and the content tests import it.
 - **Source_Scan**: The automated check that reads every file under `packages/checked-facts-mcp/` and reports any text that duplicates content of the Source_Data_Files.
+- **Rules_File**: The one file inside `packages/checked-facts-mcp/` where the pronoun patterns and step-word patterns are written plainly. It is the only file exempt from Requirement 18 criterion 2 and from the pronoun check of Requirement 18 criterion 4.
+- **Marker_String**: A string the App_Bundle check searches for. The Marker_Strings are the package name of the Checked_Facts_Server and the `@modelcontextprotocol/sdk` name. `zod` is not a Marker_String.
+- **Build_Task**: The implementation task that creates the package and its files from this document.
 - **Verify_Script**: The root `npm run verify` command, which runs the `verify` script of every workspace package.
 - **App_Bundle**: The `dist/` output of `midnight-code-hunt` or `dead-circuit-check` produced by `vite build`.
 - **Tool_Name_Limit**: 64 characters.
@@ -49,14 +54,16 @@ This document states what the server does. How the server finds its imports, how
 #### Acceptance Criteria
 
 1. THE Checked_Facts_Server SHALL reside in the workspace package `packages/checked-facts-mcp/`, with a `package.json` whose `name` field is unique among the workspace packages and which is listed by `npm ls --workspaces`.
-2. THE Checked_Facts_Server SHALL implement the MCP server role using `@modelcontextprotocol/sdk` over the stdio transport, reading requests from standard input and writing responses to standard output.
-3. WHEN a Kiro CLI client sends an MCP initialize request over stdio, THE Checked_Facts_Server SHALL return an initialize response within 2000 milliseconds that includes the server name, a version, and its tools capability.
-4. THE Checked_Facts_Server SHALL declare `@modelcontextprotocol/sdk` in the `dependencies` of `packages/checked-facts-mcp/package.json` and in no other `package.json` in the workspace, including the root `package.json`.
+2. THE Checked_Facts_Server SHALL implement the MCP server role using `@modelcontextprotocol/sdk` major version 1 over the stdio transport, reading requests from standard input and writing responses to standard output.
+3. WHEN a Kiro CLI client sends an MCP initialize request over stdio, THE Checked_Facts_Server SHALL return an initialize response that includes the server name, a version, and its tools capability, within 10 seconds as the hard limit. The 2000 millisecond figure is a soft target that is measured and reported by Requirement 14 criterion 10 and does not fail a test.
+4. THE Checked_Facts_Server SHALL declare `@modelcontextprotocol/sdk` in the `dependencies` of `packages/checked-facts-mcp/package.json` with a version range that stays on major version 1 and excludes major version 2, and in no other `package.json` in the workspace, including the root `package.json`.
 5. THE Checked_Facts_Server SHALL write nothing to standard output other than MCP protocol messages, and SHALL write all diagnostic output to standard error.
 6. THE Checked_Facts_Server SHALL open no network listener and make no outbound network request during startup, request handling, or shutdown.
 7. IF the Checked_Facts_Server fails to start (for example, a required data file is missing or unreadable), THEN THE Checked_Facts_Server SHALL write an error message identifying the cause to standard error and exit with a non-zero exit code, without writing any non-protocol text to standard output.
 8. THE Checked_Facts_Server SHALL leave every file under `packages/skeleton-core/` byte-for-byte unchanged.
-9. THE Checked_Facts_Server SHALL leave the source files and the existing Vitest test results of `midnight-code-hunt/` and `dead-circuit-check/` unchanged, with every test that passed before the change still passing.
+9. THE Checked_Facts_Server SHALL leave the app source files and the app behavior of `midnight-code-hunt/` and `dead-circuit-check/` unchanged. The only permitted edits under those two folders are the four reading-level test files (`midnight-code-hunt/test/support/readingLevel.ts`, `dead-circuit-check/test/support/readingLevel.ts`, and the two `readingLevel.test.ts` content tests), which MAY add and import a `READING_LIMITS` constant with unchanged limit values. Every test that passed before the change SHALL still pass.
+
+10. THE `packages/checked-facts-mcp/package.json` file SHALL declare `engines.node` as `>=20.6`.
 
 ### Requirement 2: Kiro registration
 
@@ -66,10 +73,13 @@ This document states what the server does. How the server finds its imports, how
 
 1. THE `.kiro/settings/mcp.json` file SHALL contain exactly one server entry for the Checked_Facts_Server, and that entry's command SHALL start the Checked_Facts_Server on the stdio transport.
 2. THE server entry SHALL contain no absolute path, no user name, no home-directory reference, and no secret (token, key, or password), and every path in the entry SHALL be relative to the repository root.
-3. WHEN Kiro CLI is started from the repository root on a fresh clone after `npm install` has finished, THE Checked_Facts_Server SHALL start and complete the MCP initialize exchange within 10 seconds, with no other build, setup, or manual step.
+3. WHEN Kiro CLI is started from the repository root on a fresh clone after `npm install` has finished, THE Checked_Facts_Server SHALL start and complete the MCP initialize exchange within 10 seconds as the hard limit, with no other build, setup, or manual step. The 2000 millisecond figure is a soft target that Requirement 14 criterion 10 reports and that does not fail a test.
 4. WHEN the Checked_Facts_Server is started with any working folder, THE Checked_Facts_Server SHALL resolve every Source_Data_File and every import relative to its own location, so that the MCP initialize exchange completes with the same result whichever working folder is used.
 5. IF the Checked_Facts_Server cannot load any Source_Data_File at startup (because the file is missing, unreadable, or fails to parse), THEN THE Checked_Facts_Server SHALL write a reason that names the failing file to stderr and exit with a non-zero code before it writes any byte to stdout.
 6. IF the Checked_Facts_Server cannot start for any other reason (for example, a missing dependency), THEN THE Checked_Facts_Server SHALL write the reason to stderr and exit with a non-zero code before it writes any byte to stdout.
+7. THE server entry SHALL contain no `autoApprove` entry.
+8. THE `.kiro/settings/mcp.json` file does not exist before the build, and THE Build_Task SHALL create it with the one server entry and a path relative to the repository root.
+9. THE Checked_Facts_Server SHALL support Linux and macOS, and Windows SHALL be out of scope.
 
 ### Requirement 3: Protocol channel and logging
 
@@ -90,16 +100,27 @@ This document states what the server does. How the server finds its imports, how
 
 #### Acceptance Criteria
 
-1. THE Checked_Facts_Server SHALL obtain every NEC number, table value, heading, and Index word from the Source_Data_Files by import, with zero copies of those values held in any file under `packages/checked-facts-mcp/`.
-2. THE Checked_Facts_Server SHALL obtain calculator results from the App_Calculators by import, with zero reimplementations of calculator logic under `packages/checked-facts-mcp/`.
-3. THE Checked_Facts_Server SHALL obtain validation results from the Existing_Validators by import, with zero reimplementations of validation logic under `packages/checked-facts-mcp/`.
-4. IF any file under `packages/checked-facts-mcp/`, including source, tests, fixtures, configuration, and documentation, contains a string value, citation-shaped token, or numeric table value that also appears in the Source_Data_Files, THEN THE Source_Scan SHALL report a failure.
-5. WHEN the Source_Scan starts, THE Source_Scan SHALL read the Source_Data_Files at run time to build its list of values, with zero values typed in the Source_Scan.
-6. IF the Source_Scan cannot read or parse any Source_Data_File, THEN THE Source_Scan SHALL report a failure that names the unreadable file and SHALL NOT report a pass.
-7. WHEN the Source_Scan runs, THE Source_Scan SHALL include its own source file in the set of files it scans.
-8. WHEN the Source_Scan reports a failure, THE Verify_Script SHALL exit with a non-zero exit code.
-9. WHEN the Source_Scan finds no failure, THE Verify_Script SHALL continue its remaining checks and SHALL NOT exit non-zero because of the Source_Scan.
-10. IF a file under `packages/checked-facts-mcp/` contains Source_Data_Files content, THEN THE Source_Scan SHALL print one line to stderr for each match, giving the file path and the matched token.
+1. THE Checked_Facts_Server SHALL obtain every NEC number, table value, heading, and Index word it returns from the Source_Data_Files by import, with zero copies of those values held in any file under `packages/checked-facts-mcp/`.
+2. THE Checked_Facts_Server SHALL obtain every calculator result it returns from the App_Calculators by import, with zero reimplementations of calculator logic under `packages/checked-facts-mcp/`. For the same inputs, the returned result SHALL equal the result of calling the App_Calculators directly.
+3. THE Checked_Facts_Server SHALL obtain every validation result it returns from the Existing_Validators by import, with zero reimplementations of validation logic under `packages/checked-facts-mcp/`. For the same inputs, the returned result SHALL equal the result of calling the Existing_Validators directly.
+4. WHEN the Source_Scan runs, THE Source_Scan SHALL scan every file under `packages/checked-facts-mcp/`, including source, tests, fixtures, configuration, and documentation, and SHALL apply the 12-character string floor of criterion 11 and the numeric rule of criterion 12 (Option A: sourced `value` fields and `ranges` only, whole tokens only, whole numbers of fewer than three digits ignored).
+5. IF a scanned file contains a match, THEN THE Source_Scan SHALL report a failure. A match is any one of:
+   - a string value from the Source_Data_Files that meets the 12-character floor of criterion 11,
+   - a citation-shaped token that also appears in the Source_Data_Files,
+   - a number that meets the numeric rule of criterion 12 and also appears in the Source_Data_Files.
+6. WHEN the Source_Scan starts, THE Source_Scan SHALL read the Source_Data_Files at run time to build its list of values, with zero values typed in the Source_Scan.
+7. IF the Source_Scan cannot read or parse any Source_Data_File, THEN THE Source_Scan SHALL report a failure that names the unreadable file and SHALL NOT report a pass.
+8. WHEN the Source_Scan runs, THE Source_Scan SHALL include its own source file in the set of files it scans, and that file SHALL produce no match.
+9. WHEN the Source_Scan reports one or more failures (match failures under criterion 5 or read/parse failures under criterion 7), THE Verify_Script SHALL exit with a non-zero exit code.
+10. WHEN the Source_Scan reports no failure, THE Verify_Script SHALL continue its remaining checks and SHALL NOT exit non-zero because of the Source_Scan.
+11. THE Source_Scan SHALL match a prose or string value from the Source_Data_Files only IF the value is at least 12 characters long. Values of 11 characters or fewer SHALL NOT be matched.
+12. THE Source_Scan SHALL match numbers by this numeric rule:
+    - it considers only the sourced `value` fields and the `ranges` of the Source_Data_Files,
+    - it matches whole tokens only, so a number that is a substring of a longer numeric token is not a match,
+    - it ignores whole numbers of fewer than three digits.
+13. IF a match collides with legitimate package text, THEN THE Build_Task SHALL rename the package text so that the match no longer occurs, and SHALL list every such collision in its build readout.
+14. THE Source_Scan SHALL read no allow-list, exclusion list, or ignore file to suppress a match.
+15. WHEN the Source_Scan reports a match, THE Source_Scan SHALL print one line to stderr for each match, giving the file path and the matched token.
 
 ### Requirement 5: Tool set and tool names
 
@@ -115,6 +136,7 @@ This document states what the server does. How the server finds its imports, how
 6. IF a tool call supplies input that does not match that tool's declared input schema, THEN THE Checked_Facts_Server SHALL reject the call with an error indicating which parameter is missing or invalid, return no result value, and leave all checked data unchanged.
 7. THE Checked_Facts_Server SHALL use no step count (a numeral or number word placed directly before the word "step" or "steps") in any tool name or tool description.
 8. THE Checked_Facts_Server SHALL include no NEC article, section, or table number, no table value, no code-book heading, and no Index word in any tool name, tool description, or input schema (including parameter names, enum values, defaults, and examples).
+9. THE Checked_Facts_Server SHALL declare these input bounds in the input schemas and reject any call that exceeds them under criterion 6: a `name` of at most 200 characters, a fields object of at most 50 keys, field key names of at most 64 characters, and string values of at most 200 characters.
 
 ### Requirement 6: The gate and the "not in the checked data" result
 
@@ -122,16 +144,21 @@ This document states what the server does. How the server finds its imports, how
 
 #### Acceptance Criteria
 
-1. WHEN a value lookup (`get_checked_value` or `run_calculator`) names a Calculator_Data_Set that does not pass the Production_Gate, THE Checked_Facts_Server SHALL return the Not_In_Checked_Data_Result for every value requested from that Calculator_Data_Set, including values whose own `nfpa_checked` flag is true.
-2. WHEN a lookup names a sourced value whose `nfpa_checked` flag is missing, null, a string, a number, or any value other than the boolean true, THE Checked_Facts_Server SHALL return the Not_In_Checked_Data_Result.
-3. WHEN `check_name` reads a Name_Source whose governing flag is missing, null, a string, a number, or any value other than the boolean true, THE Checked_Facts_Server SHALL treat that Name_Source as absent and SHALL NOT return a Name_Hit for it. The governing flag is `founder_checked` for a drill trail or a Calculator_Data_Set trail, `index_checked` in addition for an Index_Trail of a drill, and `checked` for a Checked_Names_File entry. WHEN no Name_Source remains for the name, THE Checked_Facts_Server SHALL return the Not_In_Checked_Data_Result.
-4. WHEN a lookup names a calculator, key, or name that has no exact, case-sensitive match in the Source_Data_Files, THE Checked_Facts_Server SHALL return the Not_In_Checked_Data_Result.
-5. THE Checked_Facts_Server SHALL return a Not_In_Checked_Data_Result whose content is identical, field for field, for an absent entry and for an entry refused by the gate, so that a caller cannot tell the two cases apart.
-6. THE Checked_Facts_Server SHALL return no nearest match, no suggestion, no default, no partial value, no fuzzy match, and no value from a different entry in place of a requested item.
+1. WHEN a value lookup (`get_checked_value` or `run_calculator`) names a Calculator_Data_Set that does not pass the Production_Gate, THE Checked_Facts_Server SHALL return the Not_In_Checked_Data_Result for every value requested from that Calculator_Data_Set, including values whose own `nfpa_checked` flag is the boolean true. This applies whether or not the requested key exists in that Calculator_Data_Set.
+2. WHEN a value lookup names a sourced value whose `nfpa_checked` flag is missing, null, a string, a number, or any value other than the boolean true, THE Checked_Facts_Server SHALL return the Not_In_Checked_Data_Result.
+3. WHEN `check_name` reads a Name_Source whose governing flag is missing, null, a string, a number, or any value other than the boolean true, THE Checked_Facts_Server SHALL treat that Name_Source as absent and SHALL NOT return a Name_Hit for it. The governing flags are:
+   - a drill trail or a Calculator_Data_Set trail: `founder_checked` must be the boolean true;
+   - an Index_Trail of a drill: both `founder_checked` and `index_checked` must be the boolean true;
+   - a Checked_Names_File entry: `checked` must be the boolean true.
+
+   WHEN no Name_Source remains for the name, THE Checked_Facts_Server SHALL return the Not_In_Checked_Data_Result. WHEN at least one Name_Source remains, THE Checked_Facts_Server SHALL return a Name_Hit built only from the remaining Name_Sources.
+4. WHEN a lookup names a calculator, key, or name that has no exact, case-sensitive match in the Source_Data_Files, THE Checked_Facts_Server SHALL return the Not_In_Checked_Data_Result. Matching SHALL NOT trim whitespace or normalize characters in the supplied argument.
+5. THE Checked_Facts_Server SHALL return a Not_In_Checked_Data_Result for a request that names an absent entry that is identical, field for field, to the one it returns for a request with the same tool and the same arguments that names an entry refused by the gate or by a flag, so that a caller cannot tell the two cases apart from the response.
+6. THE Checked_Facts_Server SHALL NOT return, in place of a requested item, any nearest match, suggestion, default, partial value, fuzzy match, or value belonging to a different entry.
 7. THE Checked_Facts_Server SHALL apply the Production_Gate to value lookups by calling the existing `isDraft` function and SHALL contain no second implementation of the draft rule.
-8. THE Checked_Facts_Server SHALL give the same Production_Gate result as the Dead Circuit Check production build for every Calculator_Data_Set in the Source_Data_Files, for value lookups and for `list_calculators`.
-9. IF a lookup request has a missing, empty, non-string, or otherwise unusable calculator, key, or name argument, THEN THE Checked_Facts_Server SHALL reject the call as an input error under Requirement 5 criterion 6 and SHALL NOT return any data from the Source_Data_Files.
-10. IF a Source_Data_File cannot be read or parsed, or the Production_Gate check for a Calculator_Data_Set raises an error, THEN THE Checked_Facts_Server SHALL return the Not_In_Checked_Data_Result for lookups against that data and SHALL keep serving lookups against other Calculator_Data_Sets that pass the gate.
+8. THE Checked_Facts_Server SHALL give the same Production_Gate result (pass or not pass) as the Dead Circuit Check production build for every Calculator_Data_Set in the Source_Data_Files, for value lookups and for `list_calculators`.
+9. IF a lookup request has a `calcId` or `name` argument that is missing, an empty string, not a string, or otherwise unusable, THEN THE Checked_Facts_Server SHALL reject the call as an input error under Requirement 5 criterion 6 and SHALL NOT return any data from the Source_Data_Files. An empty key is not an input error, and under Requirement 8 criterion 3 it returns the Not_In_Checked_Data_Result.
+10. IF the Production_Gate check for a Calculator_Data_Set raises an error after startup, THEN THE Checked_Facts_Server SHALL return the Not_In_Checked_Data_Result for every value lookup against that Calculator_Data_Set and SHALL keep serving value lookups against other Calculator_Data_Sets that pass the gate. A Source_Data_File that fails to load at startup is governed by Requirement 2 criterion 5 and the server exits.
 11. THE Checked_Facts_Server SHALL NOT apply the Production_Gate to `check_name`, so that a Calculator_Data_Set with `founder_checked` true whose sourced values are not all `nfpa_checked` still contributes its trail names to `check_name`.
 
 ### Requirement 7: Tool `list_calculators`
@@ -173,6 +200,7 @@ This document states what the server does. How the server finds its imports, how
 4. IF the `calcId` is unknown or the Calculator_Data_Set does not pass the Production_Gate, THEN THE Checked_Facts_Server SHALL return the Not_In_Checked_Data_Result, run no calculation, and leave all stored data sets unchanged.
 5. THE Checked_Facts_Server SHALL return every number in the App_Calculator result with the identical numeric value and digits the App_Calculator produced, with no rounding, no reformatting, and no added numbers or fields.
 6. IF the call to `run_calculator` omits `calcId`, omits the calculator fields, or supplies a `calcId` or fields value of the wrong type, THEN THE Checked_Facts_Server SHALL reject the call as an input error under Requirement 5 criterion 6, run no calculation, and leave all stored data sets unchanged.
+7. IF the calculator fields have more than 50 keys, a key name longer than 64 characters, or a string value longer than 200 characters, THEN THE Checked_Facts_Server SHALL reject the call as an input error under Requirement 5 criterion 6 and run no calculation.
 
 ### Requirement 10: Tool `check_name`
 
@@ -180,25 +208,27 @@ This document states what the server does. How the server finds its imports, how
 
 #### Acceptance Criteria
 
-1. WHEN `check_name` is called with a name that equals exactly one stored name found in at least one Name_Source, THE Checked_Facts_Server SHALL return `status` equal to `"found"`, the name exactly as stored, and a `matches` list.
-2. THE Checked_Facts_Server SHALL give the `matches` list one element for each distinct Trail_Level at which the name was found, ordered by this fixed sequence of Trail_Level labels: `keyword`, `chapter`, `article`, `part`, `section`, `table`, `notes`, `annex`, `index`, `not recorded`. Each element SHALL contain the Trail_Level and a `sources` list of every Name_Hit at that level.
-3. THE Checked_Facts_Server SHALL give each Name_Hit its source kind, its identifier (drill id, `calcId`, or entry `key`), its Lookup_Method, and its Edition_Marker, and SHALL order the Name_Hits within an element by source kind (`drill`, `calculator`, `names_file`), then by identifier in ascending order, then by Lookup_Method (`Index Keyword Lookup` before `Table of Contents Lookup`).
-4. THE Checked_Facts_Server SHALL search exactly the three Name_Source groups and no other file, field, or data, and SHALL exclude every wrong option, moved option, `movedFrom` trail step, `tableValues` entry, answer, and citation.
-5. THE Checked_Facts_Server SHALL compare names by exact string equality after removing leading and trailing whitespace from the supplied name, with no case folding, no partial match, and no change to whitespace inside the name.
-6. WHEN the same name appears at the same Trail_Level in several drills, several Calculator_Data_Sets, or both, THE Checked_Facts_Server SHALL return it as one name with one Name_Hit per source and SHALL NOT return an error, a duplicate fault, or a repeated element for that Trail_Level.
+1. WHEN `check_name` is called with a name that, after trimming under criterion 5, equals a stored name in at least one in-scope Name_Source, and criterion 15 does not apply, THE Checked_Facts_Server SHALL return `status` equal to `"found"`, the name exactly as stored, and a `matches` list. A Name_Source is in scope when neither the governing flag (Requirement 6 criterion 3) nor the supplied `edition` excludes it.
+2. THE Checked_Facts_Server SHALL give the `matches` list one element for each distinct Trail_Level at which the name was found, ordered by this fixed sequence of Trail_Level labels: `keyword`, `chapter`, `article`, `part`, `section`, `table`, `notes`, `annex`, `index`, `not recorded`. Each element SHALL contain the Trail_Level and a `sources` list of every Name_Hit at that level. THE Checked_Facts_Server SHALL NOT return an error because a name appears at more than one Trail_Level.
+3. THE Checked_Facts_Server SHALL give each Name_Hit its source kind (`drill`, `calculator`, or `names_file`), its identifier (drill id, `calcId`, or entry `key`), its Lookup_Method, and its Edition_Marker. THE Checked_Facts_Server SHALL order the Name_Hits within an element by source kind (`drill`, `calculator`, `names_file`), then by identifier in ascending code-point order, then by Lookup_Method (`Index Keyword Lookup`, then `Table of Contents Lookup`, then `"not applicable"`).
+4. THE Checked_Facts_Server SHALL search only drills, Calculator_Data_Sets, and Checked_Names_Files, and no other file, field, or data. THE Checked_Facts_Server SHALL exclude every wrong option, moved option, `movedFrom` trail step, `tableValues` entry, answer, and citation.
+5. THE Checked_Facts_Server SHALL compare names by exact string equality after removing leading and trailing Unicode White_Space characters from the supplied name. The comparison SHALL use no case folding and no partial match, and SHALL NOT change whitespace inside the name.
+6. WHEN the same name appears at the same Trail_Level in several drills, several Calculator_Data_Sets, several Checked_Names_Files, or any mix of these, THE Checked_Facts_Server SHALL return one element for that Trail_Level with one Name_Hit per source record and Lookup_Method. THE Checked_Facts_Server SHALL NOT return an error, a duplicate fault, or a repeated element for that Trail_Level, except as criterion 15 requires.
 7. WHEN the same name appears more than once on one trail of one source at the same Trail_Level, THE Checked_Facts_Server SHALL return one Name_Hit for that source and Lookup_Method.
 8. WHERE the `edition` argument is supplied as 2023 or 2026, THE Checked_Facts_Server SHALL search only Name_Sources whose Edition_Marker equals that edition, and SHALL NOT return a Name_Hit whose Edition_Marker is `"not recorded"`.
-9. WHERE the `edition` argument is omitted, THE Checked_Facts_Server SHALL search all three Name_Source groups and SHALL label every Name_Hit with its Edition_Marker.
-10. THE Checked_Facts_Server SHALL NOT assume an edition for any Name_Source that records none, and SHALL report such a Name_Hit with the Edition_Marker `"not recorded"`.
-11. IF no Name_Source holds the name, THEN THE Checked_Facts_Server SHALL return the Not_In_Checked_Data_Result and SHALL NOT return a Trail_Level, a Name_Hit, or any stored field.
-12. IF the name exists only in a Name_Source that the governing flag excludes (Requirement 6 criterion 3) or that the supplied `edition` excludes, THEN THE Checked_Facts_Server SHALL return the Not_In_Checked_Data_Result with content identical to the content returned for an absent name given the same input shape, and SHALL NOT return data from the excluded Name_Source.
-13. IF the supplied edition is present and is not 2023 or 2026, THEN THE Checked_Facts_Server SHALL return an MCP input error that names the `edition` field and SHALL NOT perform a lookup.
-14. IF the name is missing, is not a string, or is empty after whitespace trimming, THEN THE Checked_Facts_Server SHALL return an MCP input error that names the `name` field and SHALL NOT perform a lookup.
-15. IF two entries with `checked` true in one Checked_Names_File share the same stored name and have different `key` values, THEN WHEN `check_name` is called with that name, THE Checked_Facts_Server SHALL return an MCP error stating that the match is ambiguous and SHALL NOT return any Name_Hit for that name from any Name_Source group.
-16. WHERE two entries with `checked` true in one Checked_Names_File share the same stored name and the same `key`, THE Checked_Facts_Server SHALL return one Name_Hit for that file and key.
-17. WHERE a Checked_Names_File entry that produced a Name_Hit stores `printed` wording, THE Checked_Facts_Server SHALL return that wording unchanged in that Name_Hit. WHERE the entry stores no `printed` wording, THE Checked_Facts_Server SHALL omit the `printed` field and SHALL NOT supply wording written by the server.
+9. WHERE the `edition` argument is omitted, THE Checked_Facts_Server SHALL search every Name_Source not excluded by the governing flag and SHALL label every Name_Hit with its Edition_Marker. The `edition` argument is optional.
+10. THE Checked_Facts_Server SHALL NOT assume an edition for any Name_Source that records none, and SHALL report every Name_Hit from a drill or a Calculator_Data_Set with the Edition_Marker `"not recorded"`.
+11. IF no in-scope Name_Source holds the name, THEN THE Checked_Facts_Server SHALL return the Not_In_Checked_Data_Result and SHALL NOT return a Trail_Level, a Name_Hit, or any stored field.
+12. IF the name exists only in a Name_Source that the governing flag excludes (Requirement 6 criterion 3) or that the supplied `edition` excludes, THEN THE Checked_Facts_Server SHALL return the Not_In_Checked_Data_Result, identical in structure and in every field except fields that echo the supplied name or edition to the result returned for an absent name with the same `edition` argument. THE Checked_Facts_Server SHALL NOT return data from the excluded Name_Source.
+13. IF the supplied `edition` is present and is not 2023 or 2026, THEN THE Checked_Facts_Server SHALL return an MCP input error that names the `edition` field and SHALL NOT perform a lookup.
+14. IF the name is missing, is not a string, is longer than 200 Unicode code points as supplied, or is empty after whitespace trimming under criterion 5, THEN THE Checked_Facts_Server SHALL return an MCP input error that names the `name` field and SHALL NOT perform a lookup. IF both `name` and `edition` are invalid, THEN the error SHALL name both fields.
+15. IF two entries with `checked` true in one Checked_Names_File share the same stored name and have different `key` values, THEN WHEN `check_name` is called with that name and the `edition` argument is omitted or equals the edition of that file, THE Checked_Facts_Server SHALL return an MCP error stating that the match is ambiguous and SHALL NOT return any Name_Hit for that name from any Name_Source, including drills and Calculator_Data_Sets. WHEN the supplied `edition` differs from the edition of that file, THE Checked_Facts_Server SHALL NOT apply this error.
+16. IF two entries with `checked` true in one Checked_Names_File share the same stored name and the same `key`, THEN THE Checked_Facts_Server SHALL return one Name_Hit for that file and key.
+17. WHERE a Checked_Names_File entry that produced a Name_Hit stores `printed` wording, THE Checked_Facts_Server SHALL return that wording unchanged in a `printed` field of that Name_Hit. WHERE the entry stores no `printed` wording, THE Checked_Facts_Server SHALL omit the `printed` field and SHALL NOT supply wording written by the server.
 18. IF a Name_Source record cannot be read, or its flags cannot be evaluated, THEN THE Checked_Facts_Server SHALL treat that record as absent for `check_name`, SHALL write the cause to stderr, and SHALL keep searching the other records.
 19. WHEN `check_name` is called repeatedly with the same input and unchanged Source_Data_Files, THE Checked_Facts_Server SHALL return byte-identical results.
+20. THE Checked_Facts_Server SHALL report every Name_Hit from a Checked_Names_File entry with the Trail_Level `"not recorded"` and the Lookup_Method `"not applicable"`, SHALL take the name of that entry from its `shortDescription`, and SHALL NOT read a level or a method from its `key`.
+21. WHEN the name equals the `keyword` of a trail, THE Checked_Facts_Server SHALL report the Name_Hit from that trail with the Trail_Level `"keyword"`. THE Checked_Facts_Server SHALL treat as the Index_Trail of a drill the trail whose first step has the level `"index"`, and as the Index_Trail of a Calculator_Data_Set the trail at `trails.index`. THE Checked_Facts_Server SHALL report a Name_Hit from an Index_Trail with the Lookup_Method `Index Keyword Lookup`, and a Name_Hit from any other trail with the Lookup_Method `Table of Contents Lookup`.
 
 ### Requirement 11: Tools `validate_code_trail` and `validate_data_set`
 
@@ -215,6 +245,7 @@ This document states what the server does. How the server finds its imports, how
 7. IF `validate_data_set` is called with a missing `calcId` and no `"drills"` target, or with a `calcId` that is not a string, THEN THE Checked_Facts_Server SHALL return an input error under Requirement 5 criterion 6 and SHALL NOT call any validator.
 8. WHERE a Calculator_Data_Set does not pass the Production_Gate, THE Checked_Facts_Server SHALL still validate it and report its validator issues, because validation reads no value for display.
 9. WHILE validating, THE Checked_Facts_Server SHALL leave the input and every Source_Data_File byte-for-byte unchanged.
+10. IF `validate_data_set` is called with both a `calcId` and a `target`, THEN THE Checked_Facts_Server SHALL return an input error under Requirement 5 criterion 6 and SHALL NOT call any validator.
 
 ### Requirement 12: Tool `check_reading_level`
 
@@ -224,7 +255,7 @@ This document states what the server does. How the server finds its imports, how
 
 1. WHEN `check_reading_level` is called with a text block of 1 to 20000 characters, THE Checked_Facts_Server SHALL return the sentence count, word count, syllable count, average sentence length, and Flesch-Kincaid grade computed by `analyzeText` from the Reading_Level_Rule.
 2. WHEN `check_reading_level` is called with a text block of 1 to 20000 characters, THE Checked_Facts_Server SHALL return a separate pass or fail verdict for the average sentence length limit and for the grade limit of the Reading_Level_Rule, each reported together with the measured value and the limit value it was compared against.
-3. THE Checked_Facts_Server SHALL use the same implementation of `analyzeText` and the same limit values as the existing content tests, with no second copy of either.
+3. THE Checked_Facts_Server SHALL import the same implementation of `analyzeText` and the limit values from the one `READING_LIMITS` constant that lives next to the helper, and the existing content tests SHALL import that same constant, with no second copy of either.
 4. WHEN the text is 1 to 20000 characters and contains no sentence or no word, THE Checked_Facts_Server SHALL return 0 for the average sentence length and the Flesch-Kincaid grade, return the actual counts for any of sentence, word, and syllable that are present, and return a pass verdict for both limits.
 5. IF the text is missing, is an empty string, contains only whitespace, is not a string, or is longer than 20000 characters, THEN THE Checked_Facts_Server SHALL return an MCP input error that names the text field and states which of these conditions failed, and THE Checked_Facts_Server SHALL NOT return any computed measure or verdict.
 6. WHEN `check_reading_level` is called more than once with identical text, THE Checked_Facts_Server SHALL return identical measures and verdicts on every call.
@@ -257,6 +288,7 @@ This document states what the server does. How the server finds its imports, how
 7. IF `.kiro/settings/mcp.json` has no Checked_Facts_Server entry, THEN THE test suite SHALL fail with a message that names the missing entry and SHALL NOT attempt to launch any process. IF the entry exists and the declared command cannot be launched, THEN THE test suite SHALL fail with a message that names the failed command.
 8. IF the child process exits, or the initialize or a tool call receives no response, within 10 seconds, THEN THE test suite SHALL fail that test, report the child's exit code and captured stderr, and terminate the child process.
 9. WHEN a test finishes, whether it passes or fails, THE test suite SHALL close the client connection and terminate the child process, so that no Checked_Facts_Server process remains running after the suite ends.
+10. WHEN the test suite runs an initialize exchange, THE test suite SHALL record the measured initialize time and report it against the 2000 millisecond soft target, and SHALL fail the test only WHEN the exchange takes 10 seconds or longer.
 
 ### Requirement 15: Property tests
 
@@ -264,16 +296,16 @@ This document states what the server does. How the server finds its imports, how
 
 #### Acceptance Criteria
 
-1. FOR ALL generated names and keys that are not present in the Source_Data_Files (for `check_name`, not present in any Name_Source), THE tools `get_checked_value`, `check_name`, `run_calculator`, and `validate_data_set` SHALL return the Not_In_Checked_Data_Result, with no other value, label, or `source` in the response (guarantee a).
-2. FOR ALL generated field sets that pass each calculator's field validation, THE result of `run_calculator` SHALL deep-equal the result of the matching App_Calculator called directly with the same fields (guarantee b).
-3. FOR ALL generated tool calls, including calls whose inputs are invalid or absent from the data, THE tool result SHALL contain only values, labels, headings, Index words, numbers, and `source` strings that appear in the Source_Data_Files, and each returned value SHALL carry the same `source` as its entry in the Source_Data_Files (guarantee c).
+1. FOR ALL generated names and keys that are not present in the Source_Data_Files (for `check_name`, not present in any Name_Source), THE tools `get_checked_value`, `check_name`, `run_calculator`, and `validate_data_set` SHALL return the Not_In_Checked_Data_Result, and the response SHALL contain no value, label, or `source` other than those that make up the Not_In_Checked_Data_Result (guarantee a).
+2. FOR ALL generated field sets that pass the field validation of the targeted calculator, THE result of `run_calculator` SHALL deep-equal the result of the matching App_Calculator called directly with the same fields (guarantee b).
+3. FOR ALL generated calls to `get_checked_value`, `check_name`, and `list_calculators`, including calls whose inputs are invalid or absent from the data, EVERY value, label, heading, Index word, number, and `source` string in the tool result SHALL appear in the Source_Data_Files, and each returned value SHALL carry the same `source` as its entry in the Source_Data_Files (guarantee c). Computed calculator numbers and validator messages are exempt from this criterion, because guarantee b and Requirements 9 and 11 cover them.
 4. THE property tests SHALL use fast-check.
-5. THE property tests SHALL read their expected values and their "not in the data" inputs from the Source_Data_Files at run time, and no NEC value, heading, Index word, or number SHALL appear as a literal in a property test file.
-6. THE property tests SHALL run each property for at least 100 generated cases, and each case SHALL call the tool through the real client and not through a mock or a direct function call.
-7. IF a failing property test reports a counterexample, THEN THE property tests SHALL print the fast-check seed and the shrunk counterexample, so that a maintainer can replay the failure.
-8. WHEN a Calculator_Data_Set fails the Production_Gate in a test fixture built from the real data with exactly one flag changed, THE property tests SHALL assert that `get_checked_value`, `run_calculator`, and `validate_data_set` return the same Not_In_Checked_Data_Result for that data set as they return for an absent data set, for every generated input.
-9. WHEN a Name_Source fails its governing flag in a test fixture built from the real data with exactly one flag changed, THE property tests SHALL assert that `check_name` returns no Name_Hit from that Name_Source for every name that Name_Source held, and that a name held by no other Name_Source returns the Not_In_Checked_Data_Result.
-10. FOR ALL names found in any Name_Source, THE property tests SHALL assert that the `check_name` result lists every Name_Hit that a run-time scan of the Source_Data_Files finds for that name, with no extra Name_Hit and no missing Name_Hit, and that the returned name equals the stored name character for character.
+5. THE property tests SHALL read their expected values and their "not in the data" inputs from the Source_Data_Files at run time, and no NEC value, heading, Index word, or number taken from the Source_Data_Files SHALL appear as a literal in any property test file.
+6. THE property tests SHALL run each property for at least 100 generated cases, and in every case SHALL call the tool through the real client, not through a mock or a direct function call. The direct App_Calculator call in criterion 2 is the only permitted direct call, and it serves as the expected-value oracle.
+7. IF a property test fails with a counterexample, THEN THE property tests SHALL print the fast-check seed and the shrunk counterexample in the test output.
+8. WHEN a Calculator_Data_Set fails the Production_Gate in a test fixture built from the real data with exactly one flag changed, THE property tests SHALL assert, for every generated input and for each of `get_checked_value` and `run_calculator`, that the result for that data set equals the Not_In_Checked_Data_Result returned for an absent data set. Requirement 11 criterion 8 governs `validate_data_set` for such a data set, so this criterion does not cover it.
+9. WHEN a Name_Source fails its governing flag in a test fixture built from the real data with exactly one flag changed, THE property tests SHALL assert both of the following for `check_name`: (a) for every name that Name_Source held, the result contains no Name_Hit from that Name_Source; (b) for every such name that no other Name_Source holds, the result is the Not_In_Checked_Data_Result.
+10. FOR ALL names found in any Name_Source, THE property tests SHALL assert that the `check_name` result lists exactly the set of Name_Hits that a run-time scan of the Source_Data_Files finds for that name (no extra and no missing Name_Hit), and that the returned name equals the stored name character for character.
 
 ### Requirement 16: Verify script and fresh clone
 
@@ -288,6 +320,7 @@ This document states what the server does. How the server finds its imports, how
 5. IF any check in the `verify` script of `packages/checked-facts-mcp/` fails, THEN THE Verify_Script SHALL exit with a non-zero code, print the name of the failing check and the failure output to stderr, and not report overall success on stdout.
 6. WHEN `npm run verify` runs at the repository root, THE Verify_Script SHALL run the `verify` scripts of the existing `packages/skeleton-core`, `midnight-code-hunt`, and `dead-circuit-check` packages in addition to that of `packages/checked-facts-mcp/`, and SHALL exit with code 0 only if all four exit with code 0. This exit-code rule applies only WHILE the root verify script is running, and makes no claim about any other invocation.
 7. IF a check in the `verify` script of `packages/checked-facts-mcp/` fails, THEN THE Verify_Script SHALL still run the `verify` scripts of the other three packages and SHALL report each failing package by name in stderr, so that one failure does not hide another.
+8. THE Verify_Script SHALL be a local command. No CI workflow is required, and the static deploys SHALL build only the two apps and SHALL NOT run the Checked_Facts_Server.
 
 ### Requirement 17: App bundles stay clean
 
@@ -303,6 +336,7 @@ This document states what the server does. How the server finds its imports, how
 6. IF a `dist/` folder contains zero scannable files, whether it was present before the check or was just built by the check, THEN THE App_Bundle check SHALL exit with a non-zero exit code and write to stderr a message naming the app and stating that no files were found to scan.
 7. THE `package.json` of `midnight-code-hunt` and of `dead-circuit-check` SHALL list no dependency on `packages/checked-facts-mcp` and no dependency on `@modelcontextprotocol/sdk` in any of `dependencies`, `devDependencies`, `peerDependencies`, or `optionalDependencies`.
 8. THE source files of `midnight-code-hunt` and of `dead-circuit-check` SHALL contain zero import statements, dynamic imports, or require calls that resolve to `packages/checked-facts-mcp` or to `@modelcontextprotocol/sdk`.
+9. THE App_Bundle check SHALL search for the Marker_Strings only, and SHALL NOT treat `zod` as a Marker_String.
 
 ### Requirement 18: Content rules for this package
 
@@ -311,12 +345,14 @@ This document states what the server does. How the server finds its imports, how
 #### Acceptance Criteria
 
 1. THE `packages/checked-facts-mcp/` files, including documentation, descriptions, and tests, SHALL contain no quoted NEC text, meaning no double-quoted string, blockquote, or code-comment passage longer than 8 consecutive words that is presented as NEC wording. Each reference to NEC content SHALL be a paraphrase that cites an article, section, or table.
-2. THE `packages/checked-facts-mcp/` files SHALL contain no method name, description, documentation, test title, or message that pairs a number (a numeral from 1 to 20, or a number word from "one" to "twenty") with the word "step" or "steps", whether separated by a space or a hyphen and in any letter case.
-3. THE `packages/checked-facts-mcp/` files SHALL contain none of the words or names listed as banned in `.kiro/steering/nec-rules.md`, matched case-insensitively. Those entries are the five banned names and phrases in that file and any wording that promises passing an exam.
-4. THE `packages/checked-facts-mcp/` files SHALL contain no gendered pronouns (he, him, his, himself, she, her, hers, herself) and no gendered terms, and SHALL contain no testimonial, meaning a quote, review, or endorsement attributed to a user, instructor, or other person. Official credential names, such as Journeyman Electrician, are exempt.
-5. WHEN the Source_Scan reports a content failure, THE Source_Scan SHALL list each entry of the banned-word list from `.kiro/steering/nec-rules.md`. THE Source_Scan SHALL obtain that list by reading the steering file at run time, or from one single definition inside the package that cites the steering file as its source. The scan SHALL exempt that single definition from its own banned-word matching.
-6. IF the Source_Scan finds a violation of criteria 1 to 4, THEN THE Source_Scan SHALL report the file path, line number, and violated rule for each violation, and SHALL exit with a nonzero status.
-7. IF the Source_Scan cannot read `.kiro/steering/nec-rules.md` or cannot extract a banned-word list from it, THEN THE Source_Scan SHALL exit with a nonzero status and print an error stating that the banned-word list is unavailable. It SHALL NOT report a passing result. The Source_Scan SHALL still run its other independent checks in that case and report their results together with the unavailable-list error.
+2. THE `packages/checked-facts-mcp/` files, other than the Rules_File, SHALL contain no method name, description, documentation, test title, or message that pairs a number (a numeral from 1 to 20, or a number word from "one" to "twenty") with the word "step" or "steps", whether separated by a space or a hyphen and in any letter case.
+3. THE `packages/checked-facts-mcp/` files SHALL contain none of the entries extracted from `.kiro/steering/nec-rules.md` as banned words or names, matched case-insensitively. THE Source_Scan SHALL match every entry it extracts from that file, and SHALL NOT use a fixed or hardcoded entry list or entry count. IF the steering file lists wording that promises passing an exam, THEN THE Source_Scan SHALL treat that wording as one of the extracted entries.
+4. THE Source_Scan SHALL check the `packages/checked-facts-mcp/` files for the eight pronouns he, him, his, himself, she, her, hers, and herself. It SHALL match them as whole words (a word bounded by non-letter characters or by the start or end of a line), in any letter case. It SHALL report each occurrence outside the Rules_File. Official credential names, such as Journeyman Electrician, are exempt. THE Source_Scan SHALL NOT match testimonial words (for example, "review" is ordinary).
+5. THE Rules_File SHALL be a single file inside `packages/checked-facts-mcp/`. It SHALL hold the pronoun patterns and step-word patterns, and each pattern SHALL appear in it as one contiguous literal, not assembled from fragments. THE Source_Scan SHALL exempt that one file, and no other, from criterion 2 and from the pronoun check of criterion 4. THE Rules_File SHALL remain subject to criteria 1 and 3. Test files SHALL stay inside the scan.
+6. THE test suite SHALL assert that the exemption of criterion 5 covers exactly the Rules_File and no other file. It SHALL do so by running the Source_Scan on a file other than the Rules_File that contains an exempted pattern, and checking that the scan reports it. WHEN a test needs violating text, THE test SHALL read it at run time from the Rules_File or from `.kiro/steering/nec-rules.md` and write it into a temporary folder. No test file SHALL hold a banned word, pronoun, or step phrase as a literal.
+7. IF the Source_Scan cannot read `.kiro/steering/nec-rules.md` or cannot extract at least one banned-word entry from it, THEN THE Source_Scan SHALL exit with a nonzero status and print an error stating that the banned-word list is unavailable. It SHALL NOT report a passing result. THE Source_Scan SHALL still run the checks of criteria 1, 2, and 4 in that case and report their results together with the unavailable-list error.
+8. IF the Source_Scan finds a violation of criteria 1 to 4, THEN THE Source_Scan SHALL report the file path, line number, and violated rule for each violation, and SHALL exit with a nonzero status. WHEN the Source_Scan reports any violation of criteria 1 to 4 and the banned-word list was read successfully, THE Source_Scan SHALL also list each entry of that list, as read from `.kiro/steering/nec-rules.md` at run time.
+9. THE Build_Task SHALL write the `packages/checked-facts-mcp/` files with no gendered terms and with no testimonial (a quote, review, or endorsement attributed to a user, instructor, or other person). These are writing rules, and the Source_Scan SHALL NOT check them beyond the eight pronouns of criterion 4.
 
 ### Requirement 19: Documentation
 
