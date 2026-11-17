@@ -299,6 +299,8 @@ describe("Property 17: Source_Scan reports every planted violation", () => {
         fc.constantFrom(...stepPhraseSamples()),
         async (layout, word, lead, trail, mask, step) => {
           fc.pre(lead.length + trail.length > 0);
+          // Skip a longer word that is itself on the pronoun list, in any letter case.
+          fc.pre(!pronounSamples().includes(`${lead}${word}${trail}`.toLowerCase()));
           const inside = `${lead}${applyCase(word, mask)}${trail}`;
           const result = await plant(layout, inside);
           expect(reportedRules(result, "pronoun")).toEqual([]);
