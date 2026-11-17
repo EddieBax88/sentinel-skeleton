@@ -4,15 +4,15 @@
 
 `checked-facts-mcp` is a local stdio MCP server in a new workspace package, `packages/checked-facts-mcp/`. It answers questions from the repository's own checked data and from nothing else. It imports the six Source_Data_Files, the three App_Calculators, `isDraft`, and the three Existing_Validators. It holds no NEC content. A request for a value or name that is absent, or that the checked data refuses, returns one fixed result, the Not_In_Checked_Data_Result.
 
-The design makes eleven decisions that the requirements leave open. Each is justified in the section named in brackets.
+The design makes eleven decisions that the requirements leave open. Each is justified in the section named in brackets. Every smaller choice is listed under Judgment calls for the build readout.
 
 1. The server starts from a plain Node launcher, `bin/start.mjs`. The launcher registers `tsx` and a one-line import alias for `@sentinel/skeleton-core`, both located from the launcher's own file location, then imports the TypeScript server. [Start path]
 2. The reading-level helper is imported from `dead-circuit-check/test/support/readingLevel.ts`. The two limits move next to that helper as an exported `READING_LIMITS` constant, and the content tests import it. The edit is approved and limited to four files (founder decision C1; gated task 1.1). [Reading-level reuse]
 3. Tool results are compact JSON text, built in fixed key order, with fixed `status` values. [Tools]
 4. Value lookups call `isDraft`. `check_name` never calls it and reads per-source flags. [Gate logic]
 5. The name index is built once at startup from the imported data. [Name index]
-6. Source_Scan reads the data by import, scans every file under the package including itself and the test files, and reads the banned-word list from the steering file at run time. The pronoun and step-word patterns are written plainly in one Rules_File, which is the only file exempt from the step-count rule and the pronoun check. The numeric rule is Option A (decided). [Source_Scan]
-7. The App_Bundle check builds an app when its `dist/` is absent. Its markers are the package name and the SDK name, read from `package.json` at run time. [Bundle check]
+6. Source_Scan reads the data by import and scans every Package_File (every text file that belongs to the package, defined in Source_Scan, not an exclusion list). Its writing-rule checks are rules 2, 3, and 4 of Requirement 18 only. The pronoun and step-word word lists sit in one Rules_File, the only file exempt from the step-count rule and the pronoun check. The numeric rule matches decimal-point numbers in sourced `value` fields only. [Source_Scan]
+7. The App_Bundle check builds an app when its `dist/` is absent. Its Marker_Strings are the package name and the SDK name, read from `package.json` at run time. [Bundle check]
 8. The root `verify` script is unchanged. The new package's own `verify` builds what it needs. [Root verify]
 9. Tests use the SDK `Client` with `StdioClientTransport` against the real server. Fixtures with one changed flag are built as a copy of the needed source tree in a temporary folder, so no test-only hook exists in production code. [Testing Strategy]
 10. All output is deterministic: no clock, no random value, sorted lists, code-unit string order. [Determinism]
@@ -106,7 +106,7 @@ Every path is computed from `import.meta.url` and converted with `fileURLToPath`
 
 **Alias drift guard.** The alias target is one line in `bin/alias-hooks.mjs`. A test (T-alias) parses both apps' `tsconfig.json` `paths` entry for `@sentinel/skeleton-core`, resolves it relative to each app folder, and asserts that it equals the launcher's target.
 
-**The `mcp.json` file.** `.kiro/settings/mcp.json` does not exist, and neither does the `.kiro/settings/` folder. Task 5.2 creates both with the one entry below. If the file appears before that task runs, the task must not overwrite it (it adds the one entry and removes none). The entry's shape:
+**The `mcp.json` file.** `.kiro/settings/mcp.json` does not exist, and neither does the `.kiro/settings/` folder. Task 5.2 creates both with the one entry below when the file is absent. If the file exists when that task runs, the task adds only the Checked_Facts_Server entry and keeps every other server and setting unchanged. The entry's shape:
 
 ```json
 {
@@ -202,9 +202,10 @@ packages/checked-facts-mcp/
 │   │   └── checkReadingLevel.ts
 │   ├── scan/
 │   │   ├── sourceScan.ts    # scanPackage(options): Violation[]
+│   │   ├── packageFiles.ts  # the Package_File definition (text, not node_modules, not ignored, not binary)
 │   │   ├── tokens.ts        # data token extraction
-│   │   ├── rulesFile.ts     # the Rules_File: pronoun and step-word patterns, plain contiguous literals
-│   │   ├── contentRules.ts  # rules 1 to 4 of Requirement 18, imports the patterns from rulesFile.ts
+│   │   ├── rulesFile.ts     # the Rules_File: PRONOUN_WORDS and STEP_PHRASE_SAMPLES, plain contiguous literals
+│   │   ├── contentRules.ts  # rules 2, 3, and 4 of Requirement 18, builds its patterns from the lists in rulesFile.ts
 │   │   ├── banned.ts        # reads the steering file at run time
 │   │   └── cli.ts
 │   └── bundle/
@@ -269,7 +270,7 @@ Environment `node`, an alias for `@sentinel/skeleton-core` built from `import.me
 
 `sources.ts` holds a table of six entries. Each entry has a path (a `URL` built from `paths.ts`), an export name, and for calculator entries the existing builder (`buildBoxFill`, `buildConduitFill`, `buildMotor`). It imports each file with a dynamic `import()` inside its own `try`/`catch`, so a failure names the file: `checked-facts-mcp: cannot load <path>: <cause>`, then exit 1 (Requirement 2.5). Each entry's `registryKey` is its export name (a code identifier such as the data object's variable name), not a data value. It is used only for the placeholder entry of Requirement 7.8. A guard test asserts that no `registryKey` equals any data string, because the Source_Scan would flag it.
 
-Requirement 2.5 exits at startup on any data load or import failure. Requirement 6.10 (limited by decision C9 to gate errors after startup) applies only to an error raised while evaluating the gate for one data set. The design evaluates each gate once, inside a `try`/`catch`, after all six files have loaded. A throw there is not a load failure. It records an `error` state for that data set, and the server keeps serving the others. Whether this is reachable after startup is an open question.
+Requirement 2.5 exits at startup on any data load or import failure. Requirement 6.10 (limited by decision C9 to gate errors after startup) applies only to an error raised while evaluating the gate for one data set. The design evaluates each gate once, inside a `try`/`catch`, after all six files have loaded. A throw there is not a load failure. It records an `error` state for that data set, and the server keeps serving the others. The same narrowing applies to Requirements 7.8 and 10.18: they cover errors raised after startup, and a file that fails to load at startup exits under Requirement 2.5. These paths are defensive and are tested with injected faults in a fixture copy.
 
 ### Gate logic (`gate.ts`)
 
@@ -289,7 +290,7 @@ function gateOf(dataSet: AnyDataSet): GateState {
 - A resolved node counts as a Checked_Value only when `checkedItems(dataSet)` contains that exact object. This reuses the app's own definition of a sourced item and avoids a second shape test. Because the gate already requires every item's `nfpa_checked` to be exactly `true`, a node returned from a passing data set carries `nfpa_checked: true`.
 - `check_name` never imports `gate.ts`. The Production_Gate governs value lookups only (decision C-gate, Glossary). A test (T-no-gate) asserts that `nameIndex.ts` does not import it.
 
-Gates are computed once at startup and stored. The data is static, so this equals computing per call. This is one reading of Requirement 6.10 (see Open Questions).
+Gates are computed once at startup and stored. The data is static, so this equals computing per call. This is the reading of Requirement 6.10 used here (see Judgment calls).
 
 ### Dotted-key resolution (`lookup.ts`)
 
@@ -385,7 +386,7 @@ type RunCalculatorOutput =
   | NotInCheckedData<{ calcId: string }>;
 ```
 
-The value type of `fields` matches the app's `Fields` type (`string | number`). The handler finds the registry entry whose data set has this `calcId`, checks the gate, builds the plugin once at startup with the existing builder, and calls `plugin.calculate(fields)`. The result field is the app result with no change. An invalid result keeps its `kind: "invalid"`, `message`, and `field`. The bounds (50 fields, 64 and 200 characters) come from Requirements 5.9 and 9.7. Both calls with a missing, wrong-typed, or oversized argument are input errors, not Not_In_Checked_Data_Results. A `calcId` that is an empty string is an input error (decision C6, Requirement 6.9).
+The value type of `fields` matches the app's `Fields` type (`string | number`). The handler finds the registry entry whose data set has this `calcId`, checks the gate, builds the plugin once at startup with the existing builder, and calls `plugin.calculate(fields)`. The result field is the app result with no change. An invalid result keeps its `kind: "invalid"`, `message`, and `field`. The bounds (50 fields, 64 and 200 characters) come from Requirements 5.9 and 9.7. After the gate passes, the handler also checks that every sourced item in the data set (`checkedItems`) has `nfpa_checked` equal to the boolean true. If any does not, the whole call returns the Not_In_Checked_Data_Result, no calculation runs, and no partial result is returned (Requirement 9.8). The design checks every item, not only those the calculation reads, because the stricter check is simpler and cannot miss a needed one. Because `isDraft` already requires every item to be true, a one-flag fixture is refused at the gate, and this second check is a defensive layer that no client test can reach without a mock. It is therefore not tested separately, and the one-flag fixtures of Property 2 show the observable behavior. Both calls with a missing, wrong-typed, or oversized argument are input errors, not Not_In_Checked_Data_Results. A `calcId` that is an empty string is an input error (decision C6, Requirement 6.9).
 
 #### Tool 4: `check_name`
 
@@ -409,7 +410,7 @@ type CheckNameOutput =
   | NotInCheckedData<{ name: string; edition?: number }>;
 ```
 
-`EDITION_VALUES` is read from the `edition` field of the two names files at startup, so no edition number appears in any package file. The `edition` argument is optional, and the server never assumes one (Requirement 10.9, 10.10). Whether the argument is a number or may also be a string or `null` is an open question. The echoed `name` in the Not_In_Checked_Data_Result is the supplied string as received. The `name` in a found result is the stored string. The Zod `max` check counts UTF-16 units, so the 200 limit on `name` uses the code-point refinement shown. The other 200-character limits (Requirement 5.9) count UTF-16 units. The requirements say "characters" for those, which is a small ambiguity.
+`EDITION_VALUES` is read from the `edition` field of the two names files at startup, so no edition number appears in any package file. The `edition` argument is optional, and the server never assumes one (Requirement 10.9, 10.10). The `edition` argument must be the number 2023 or the number 2026 when present. A string such as `"2023"`, or `null`, is an input error that names `edition`, because the zod literal union rejects it and no coercion is applied. An omitted `edition` is absent and is not an error (Requirement 10.13). The echoed `name` in the Not_In_Checked_Data_Result is the supplied string as received. The `name` in a found result is the stored string. The Zod `max` check counts UTF-16 units, so the 200 limit on `name` uses the code-point refinement shown (Requirement 10.14). Every other limit (Requirement 5.9) counts UTF-16 units, as Zod `max` does.
 
 Three rules from the founder decisions fix how a hit is labeled:
 
@@ -435,7 +436,7 @@ const validateCodeTrailInput = {
 type ValidateCodeTrailOutput = { status: "validated"; ok: boolean; failures: Array<{ field: string; message: string }> };
 ```
 
-The schema checks only that the input has the shape of a trail or a drill definition. It does not check levels or leg contents, because judging those is the validator's job (Requirement 11.1 needs the validator's own failures, and a strict schema would turn them into input errors). The schema has no size bound, because Requirement 5.9 sets none for this input. That is an open question. The handler casts the parsed object to the validator's parameter type and calls `validateCodeTrail`. If the validator throws, the handler returns a tool failure.
+The schema checks only that the input has the shape of a trail or a drill definition. It does not check levels or leg contents, because judging those is the validator's job (Requirement 11.1 needs the validator's own failures, and a strict schema would turn them into input errors). The input is capped at 20000 characters of its serialized form (`JSON.stringify(trail).length`, checked by a `refine` that runs before the validator; a value that cannot be serialized is also an input error). An input over the cap is an input error that names `trail` with the reason `too long`, and `validateCodeTrail` is not called (Requirement 11.2). The handler casts the parsed object to the validator's parameter type and calls `validateCodeTrail`. If the validator throws, the handler returns a tool failure.
 
 #### Tool 6: `validate_data_set`
 
@@ -451,7 +452,7 @@ type ValidateDataSetOutput =
   | NotInCheckedData<{ calcId: string }>;
 ```
 
-With a `calcId` the handler calls `validateDataSet(dataSet, allDataSets)`, with the three imported data sets as the second argument, which is how the app's own shipped-data test calls it. With `target` `"drills"` it calls `validateDrillData(DRILL_LIBRARY, { y2023, y2026 })` with the two imported names files. Neither argument, or a non-string `calcId`, is an input error. Both together is an input error with reason `use exactly one of calcId or target` (Requirement 11.10, founder decision). The gate is not applied (Requirement 11.8). A `target` other than `"drills"` is rejected by the schema, and the requirements do not say what other targets might be, which is an open question.
+With a `calcId` the handler calls `validateDataSet(dataSet, allDataSets)`, with the three imported data sets as the second argument, which is how the app's own shipped-data test calls it. With `target` `"drills"` it calls `validateDrillData(DRILL_LIBRARY, { y2023, y2026 })` with the two imported names files. Neither argument, or a non-string `calcId`, is an input error. Both together is an input error with reason `use exactly one of calcId or target` (Requirement 11.10, founder decision). The gate is not applied (Requirement 11.8). The 64-character `calcId` bound of the schema applies here too. A `target` other than `"drills"` is rejected by the schema and is an input error that names `target`, with no validator called (Requirement 11.10). A `calcId` together with any `target` is an input error too.
 
 #### Tool 7: `check_reading_level`
 
@@ -526,40 +527,52 @@ The option trees (`record.trees`), `movedFrom`, `tableValues`, `answer`, `citati
 
 **Inputs read at run time.**
 
-- The six data files, by import through the same loader as the server. The scan walks the exported objects and collects strings, numbers, and citation-shaped tokens. No value is typed in the scan.
+- The six data files, by import through the same loader as the server. The scan walks the exported objects and collects strings, citation-shaped tokens, and decimal numbers. No value is typed in the scan.
 - The banned-word list, from `.kiro/steering/nec-rules.md`, resolved relative to the scan's own location.
-- The file list: every file under `packages/checked-facts-mcp/` except folders named `node_modules`. This includes the scan's own source files (Requirement 4.8), `bin/`, `README.md`, `package.json`, the Rules_File, and every test file. Whether build output, binary files, and lock files are scanned is an open question.
+- The file list, defined next.
 
-**Data tokens and match rules.**
+**Package_File (the scan's coverage).** A Package_File is every text file that belongs to the package. `packageFiles.ts` implements the glossary definition and nothing more:
+
+- a file under `packages/checked-facts-mcp/` at any depth, so it includes the scan's own source files (Requirement 4.8), `bin/`, `README.md`, `package.json`, the configuration files, the Rules_File, and every test file;
+- not a file under a folder named `node_modules`;
+- not a file that version control ignores (such as build output). The module asks `git check-ignore` about the candidate paths, with the package root as the working folder. When the folder is not inside a git work tree (a temporary copy in a test), nothing is ignored. This errs toward scanning more, which is the stricter reading;
+- not a binary file. A file is binary when its first 8000 bytes contain a NUL byte. Every other file is read as UTF-8 text.
+
+This is a definition of the set of scanned files. It is not an allow-list, an exclusion list, or an ignore file that the scan reads to suppress a match (Requirement 4.14), and the module reads no list of its own.
+
+**Data tokens and match rules** (Requirement 4.5 and criteria 11, 12, 16, 17).
 
 | Class | Collected from data | Matched in package files |
 |---|---|---|
-| Strings | Every string leaf of 12 or more characters. Strings of 11 characters or fewer are never collected (Requirement 4.11). | A string literal, a JSON string value, a Markdown inline-code span, or a case-sensitive substring of a comment or Markdown prose, equal to or containing a collected string |
-| Citation-shaped tokens | Tokens found in the data by the citation patterns (the pattern definition is an open question) | The same patterns, kept only when the token is in the data. The design does not apply the 12-character floor to these. That is an open question. |
-| Numbers | Numbers from the `value` fields of sourced items (found with `checkedItems`) and from `ranges`, nowhere else. Whole numbers of fewer than three digits are dropped when collected. | Whole numeric tokens only. A lookaround rule excludes a token with a digit, a dot followed by a digit, or a letter next to it, so a number inside a longer token or a dotted version is not a match. |
+| Plain strings | Every string leaf of 12 or more characters (UTF-16 length). A shorter string is never collected. The floor applies to this class only. | A case-sensitive substring of a Package_File that equals or contains a collected string |
+| Citation_Shaped_Token | Every whole token in the data that has one of the two shapes below. No length floor. | The same two shapes, kept only when the whole token is in the data. A token is matched whole, so a token that is a substring of a longer token of the same kind is not a match. |
+| Decimal_Value_Number | Numbers that have a decimal point and sit in a sourced `value` field (found with `checkedItems`). `ranges` are not read. Whole numbers are never collected. | Whole numeric tokens only. A lookaround rule excludes a token with a digit, or a dot followed by a digit, or a letter, next to it, so a number inside a longer token is not a match. |
 
-This is numeric Option A, approved by the founder (decision C11). The edition numbers are read from the names files at run time and are kept out of every package file, so they do not collide.
+The two Citation_Shaped_Token shapes are defined in words. No NEC value appears in this design or in the code.
 
-**No suppression.** The scan reads no allow-list, exclusion list, ignore file, or inline exemption marker (Requirement 4.14). The earlier idea of a computed exclusion set (level names, method labels, data keys) is dropped, because it works as an exclusion list. A collision is fixed by renaming the package text (Requirement 4.13), usually by importing the label from the app instead of typing it. The Build_Task lists every collision it renamed in its build readout.
+1. *Section-number shape:* two or more groups of digits joined by dots, optionally followed by one or more parenthesized groups, each holding a letter or digits.
+2. *Table-reference shape:* the word for a table, a space, and a section-number shape.
 
-**The Rules_File.** `src/scan/rulesFile.ts` is the one Rules_File. It holds the pronoun patterns and the step-word patterns as plain, contiguous literals, not assembled from fragments (decision C10, reversed from the first design):
+A shape match counts only when the entire token also appears in the Source_Data_Files. The shapes are patterns for finding tokens, not data, so the package holds no citation.
 
-- `PRONOUN_PATTERN`: one regular-expression literal for the eight pronouns of Requirement 18.4, whole word, any letter case.
-- `STEP_PATTERN`: one regular-expression literal for a numeral from 1 to 20 or a number word from "one" to "twenty", then a space or hyphen, then the word for a step or steps, any letter case.
-- `PRONOUN_WORDS` and `STEP_PHRASE_SAMPLES`: plain literal lists that tests import to build violating text at run time (see Testing Strategy). Adding these two lists is a design addition, listed in Open Questions.
+**Numeric rule.** Whole numbers are ignored in every file, so test settings such as the case count, the time limit, and the character caps need no workaround. The Build_Task and the scan build no number or token at run time (for example by joining fragments) to avoid a match (Requirement 4.17). A decimal number in package text that matches a sourced `value` is a collision. It is fixed by renaming or by importing the value, and an unavoidable collision is reported in the Build_Readout and is not worked around.
 
-The scan takes the exempt path from its options and compares it with each scanned file by exact resolved path, never by file name. The exemption has two parts, each naming only that path: the step-count rule (Requirement 18.2) and the pronoun check (Requirement 18.4). Everything else still applies to the Rules_File: the data-string, citation, and number matches (Requirement 4), the quoted-text rule (18.1), and the banned-word rule (18.3). Test files are never exempt. The Rules_File holds no banned entry. A test confirms that it passes the scan.
+**No suppression.** The scan reads no allow-list, exclusion list, ignore file, or inline exemption marker (Requirement 4.14), and it builds no computed exclusion set (level names, method labels, data keys). A collision is fixed by renaming the package text (Requirement 4.13), usually by importing the label from the app instead of typing it. The Build_Readout lists every collision that was renamed and every one that could not be.
 
-**Content rules (Requirement 18).**
+**The Rules_File.** `src/scan/rulesFile.ts` is the one Rules_File. It holds two plain literal lists, each entry one contiguous literal and never assembled from fragments:
 
-- *Rule 1, quoted NEC text.* Whether a passage is "presented as NEC wording" cannot be known by a program. The operational rule proposed here: a violation is any run of nine consecutive words in a package file that also appears, after whitespace normalisation and case folding, in any string of the Source_Data_Files, and any Markdown blockquote line longer than eight words. The founder has not decided this rule. It stays open.
-- *Rule 2, number before step.* `STEP_PATTERN` from the Rules_File, applied to every scanned file except the Rules_File.
-- *Rule 3, banned words.* Entries extracted from the steering file, matched case-insensitively, in every scanned file including the Rules_File.
-- *Rule 4, pronouns.* `PRONOUN_PATTERN` from the Rules_File, applied to every scanned file except the Rules_File. The scan checks the eight pronouns only. It does not check testimonial words or other gendered terms. Those remain writing rules that the Build_Task follows (Requirement 18.9).
+- `PRONOUN_WORDS`: the eight pronouns of Requirement 18.4.
+- `STEP_PHRASE_SAMPLES`: sample phrases that pair a number with the step word, in several separators and letter cases, used by tests to build violating text at run time.
 
-**Reading the banned-word list.** `banned.ts` reads the steering file and extracts entries from the numbered rules whose bold heading begins with "Never say", "Never use the word", "Never use the names", or "Never promise": quoted phrases, names listed after "the word" or "the names" split on " or ", and the wording after "Never promise" for the exam-promise rule. The step-count rule is covered by Rule 2, not by an extracted entry. The scan has no fixed entry list and no fixed count (Requirement 18.3). The steering file names four explicit entries and no fifth, so the design assumes no entry count. The extractor is tied to the file's current wording, so it fails loudly. If the file is unreadable, or the extractor finds no entries, the scan reports "banned-word list is unavailable", still runs its other checks, and exits 1 (Requirement 18.7). On any violation of rules 1 to 4, with the list read, the scan prints each extracted entry (Requirement 18.8).
+Both lists are approved. `contentRules.ts` builds its patterns from them and from number-word alternations that never sit next to the step word, so `contentRules.ts` is not itself a match and is not exempt. The scan takes the exempt path from its options and compares it with each scanned file by exact resolved path, never by file name. The exemption has two parts, each naming only that path: the step-count rule (Requirement 18.2) and the pronoun check (Requirement 18.4). Everything else still applies to the Rules_File: the string, citation, and number matches (Requirement 4) and the banned-word rule (18.3). Test files are never exempt. A test confirms that the Rules_File passes the scan.
 
-The exam-promise rule is covered only by the extracted wording. The first design used a promise-phrase pattern built from fragments. That pattern is dropped, because it would need either fragments (reversed) or a literal in a non-exempt file. Whether wider promise detection is wanted is an open question.
+**Scan-checked content rules (Requirement 18).** Only rules 2, 3, and 4 are checked. Rule 1 (quoted NEC text, 18.1) is a writing rule that the Build_Task follows. The scan has no nine-word overlap test and no blockquote test. A data string copied into a package file is already caught by the string match of Requirement 4.
+
+- *Rule 2, number before step.* A numeral from 1 to 20 or a number word from "one" to "twenty", then a space or hyphen, then the word for a step or steps, in any letter case. Applied to every Package_File except the Rules_File.
+- *Rule 3, banned words.* Entries extracted from the steering file, matched case-insensitively, in every Package_File including the Rules_File.
+- *Rule 4, pronouns.* The eight words of `PRONOUN_WORDS`, matched as whole words (bounded by non-letter characters or by the start or end of a line) in any letter case. Applied to every Package_File except the Rules_File, with one report per occurrence. Official credential names are exempt. The scan checks no testimonial word and no other gendered term. Those are writing rules (Requirement 18.9).
+
+**Reading the banned-word list.** `banned.ts` reads the steering file and extracts entries from the numbered rules whose bold heading begins with "Never say", "Never use the word", "Never use the names", or "Never promise": quoted phrases, and names listed after "the word" or "the names" split on " or ". For the exam-promise rule, the scan matches only entries it extracts as quoted text from the file. It applies no promise pattern of its own. The wording of a promise is a writing rule that the Build_Task follows (Requirement 18.3). The step-count rule is covered by Rule 2, not by an extracted entry. The scan has no fixed entry list and no fixed count, and the steering file today names no fixed number of entries. The extractor is tied to the file's current wording, so it fails loudly. If the file is unreadable, or the extractor finds no entries, the scan reports "banned-word list is unavailable", still runs the checks of rules 2 and 4 and its string, citation, and number checks, and exits 1 (Requirement 18.7). On any violation of rule 2, 3, or 4 with the list read, the scan prints each extracted entry (Requirement 18.8).
 
 A test cannot hold a banned word as a literal (Requirement 18.6). The test of the extractor therefore asserts three things: it returns at least one entry, every returned entry appears in the steering file text read at run time, and it returns at least as many entries as an independent count of the matching heading lines.
 
@@ -578,7 +591,7 @@ For each app:
 - this package's `name` from its `package.json` (`@sentinel/checked-facts-mcp`);
 - the SDK name, taken from the key in this package's `dependencies` that begins with `@modelcontextprotocol/`.
 
-`zod` is not a marker (Requirement 17.9, founder decision), so a future app use of `zod` cannot fail the check. `tsx`, the folder name on its own, the seven tool names, and the scope segment are no longer markers, because Requirement 17.9 limits the search to the Marker_Strings. This narrows the first design. A bundle that held only the folder name or a tool name would pass. That is listed in Open Questions.
+`zod` is not a Marker_String (Requirement 17.9), so a future app use of `zod` cannot fail the check. `tsx`, the folder name on its own, the seven tool names, and the scope segment are not searched, because Requirement 17.9 limits the search to the Marker_Strings. A bundle that held only one of those would pass.
 
 If a `dist/` folder exists but is stale, the check scans what is there. A stale `dist/` can only hide a marker that a newer build would add. The apps' own `verify` scripts rebuild later in the same root run.
 
@@ -630,7 +643,7 @@ Oracles in these properties come from importing the real data in the test proces
 
 ### Property 2: Refused value lookups equal absent ones
 
-*For any* generated input, and for any Calculator_Data_Set that fails the Production_Gate in a fixture built from the real data with exactly one flag changed (a governing flag set to false, a string, a number, `null`, or removed, or one `nfpa_checked` flag changed the same ways), `get_checked_value` and `run_calculator` return the same Not_In_Checked_Data_Result that they return for an unknown calculator id with the same input shape, including for keys that name values whose own `nfpa_checked` is true.
+*For any* generated input, and for any Calculator_Data_Set that fails the Production_Gate in a fixture built from the real data with exactly one flag changed (a governing flag set to false, a string, a number, `null`, or removed, or one `nfpa_checked` flag changed the same ways), `get_checked_value` and `run_calculator` return the same Not_In_Checked_Data_Result that they return for an unknown calculator id with the same input shape, including for keys that name values whose own `nfpa_checked` is true. A refused `run_calculator` call returns no partial result.
 
 **Validates: Requirements 6.1, 6.2, 6.5, 9.4, 15.8**
 
@@ -660,7 +673,7 @@ Oracles in these properties come from importing the real data in the test proces
 
 ### Property 7: `check_name` results are ordered and deduplicated
 
-*For any* name that is found, the `matches` list has one element per distinct level, ordered by the fixed level sequence, and each `sources` list is ordered by source kind, then identifier in code-unit order, then lookup method with Index Keyword Lookup first, and contains no two hits with the same kind, identifier, lookup method, and edition. A name found at two or more levels returns a `found` result with one element for each level and no error.
+*For any* name that is found, the `matches` list has one element per distinct level, ordered by the fixed level sequence, and each `sources` list is ordered by source kind, then identifier in code-unit order, then lookup method with Index Keyword Lookup first, and contains no two hits with the same kind, identifier, lookup method, and edition. A name found at two or more levels returns a `found` result with one element for each level and no error. A name that is both the `keyword` of a trail and a step value on that same trail returns two hits for that trail, one in the `keyword` element and one in the element of the step's level.
 
 **Validates: Requirements 10.2, 10.3, 10.6, 10.7**
 
@@ -696,7 +709,7 @@ Oracles in these properties come from importing the real data in the test proces
 
 ### Property 13: Invalid input is rejected naming the field
 
-*For any* arguments that violate a tool's input schema (a missing field, a wrong type, a blank, empty, or over-long string, a field object over the declared bounds, an unsupported edition, a non-object trail, an empty or whitespace-only text, a missing `calcId` with no `"drills"` target, both `calcId` and `target`), the call returns an error result whose text names the offending field (both fields when two are invalid), holds no data value, and returns no result value, and the next valid call returns the same result as before the invalid call. An empty `key` is not such a violation. It returns the Not_In_Checked_Data_Result.
+*For any* arguments that violate a tool's input schema (a missing field, a wrong type, a blank, empty, or over-long string, a field object over the declared bounds, an `edition` that is a string or `null` or any number other than a supported edition, a `key` that is missing or not a string, a trail that is not an object or whose serialized form is over 20000 characters, an empty or whitespace-only text, a `target` other than `"drills"`, a missing `calcId` with no `"drills"` target, both `calcId` and `target`), the call returns an error result whose text names the offending field (both fields when two are invalid), holds no data value, and returns no result value, and the next valid call returns the same result as before the invalid call. An omitted `edition` is not a violation, and an empty `key` is not a violation: it returns the Not_In_Checked_Data_Result.
 
 **Validates: Requirements 5.6, 5.9, 6.9, 8.3, 8.4, 9.6, 9.7, 10.13, 10.14, 11.2, 11.7, 11.10, 12.5**
 
@@ -708,7 +721,7 @@ Oracles in these properties come from importing the real data in the test proces
 
 ### Property 15: Results hold only repository content
 
-*For any* tool call to `get_checked_value`, `check_name`, or `list_calculators` (valid, invalid, or absent), every value, label, heading, Index word, number, and `source` string in the result is in the union of: the strings and numbers of the Source_Data_Files, the fixed `status` values and field names from `contracts`, and the echoed input. Each returned `source` equals the `source` of its entry in the data. *For any* call to any of the seven tools, every content item is of type text. Computed calculator numbers and validator messages are outside the data check, because Properties 5 and 11 cover them against the direct app calls. The fixed labels that the requirements define but the data does not hold (the gate words, the level and method labels `keyword`, `not recorded`, and `not applicable`) are not yet listed as permitted strings in Requirements 13.2 and 15.3. That is an open question. Until it is settled, the test accepts them from `contracts`.
+*For any* call to `get_checked_value`, `check_name`, or `list_calculators` (valid, invalid, or absent), every value, label, heading, Index word, number, and `source` string in the result is in the union of: the strings and numbers of the Source_Data_Files, the Fixed_Vocabulary, and the echoed input. The Fixed_Vocabulary is the `status` values, the field names, `"passes"`, `"does not pass"`, `"keyword"`, `"not recorded"`, `"not applicable"`, and the two Lookup_Method labels. The test reads the two Lookup_Method labels from the apps' own `METHOD_LABELS` and reads the other members from `contracts`, so no label is typed in a test or in the package. Each returned `source` equals the `source` of its entry in the data. *For any* call to any of the seven tools, every content item is of type text. Computed calculator numbers and validator messages are outside the data check, because Properties 5 and 11 cover them against the direct app calls.
 
 **Validates: Requirements 13.1, 13.2, 13.3, 15.3**
 
@@ -720,9 +733,9 @@ Oracles in these properties come from importing the real data in the test proces
 
 ### Property 17: Source_Scan reports every planted violation
 
-*For any* file content into which a token is inserted, at any line, in any scanned file other than the Rules_File (a data string of 12 or more characters, a citation-shaped token from the data, a number that meets the numeric rule, a numeral or number word paired with a step word in any case and separator, an entry extracted from the steering file, one of the eight pronouns, a nine-word window from a data string), the scan on a temporary copy of the package reports that file, that line, the rule, and the token, prints one stderr line per match, and exits non-zero. The test builds every planted token at run time from the imported data, the steering file, or the lists exported by the Rules_File. No test file holds a planted token as a literal. *For any* package copy with no planted token, the scan reports no violation. *For any* data string of 11 characters or fewer, and any whole number of fewer than three digits, planting it is not reported. A planted banned entry is reported in the Rules_File too. The scan includes its own source file and every test file in the scanned set. Removing a data file or the steering file from the roots makes the scan fail naming that file, while its other checks still run.
+*For any* file content into which a token is inserted, at any line, in any Package_File other than the Rules_File, the scan on a temporary copy of the package reports that file, that line, the rule, and the token, prints one stderr line per match, and exits non-zero. The planted tokens are: a plain data string of 12 or more characters; a Citation_Shaped_Token that is in the data, whole, of any length; a decimal number from a sourced `value` field, as a whole token; a numeral or number word paired with a step word in any case and separator; an entry extracted from the steering file; and one of the eight pronouns, as a whole word in any letter case. The test builds every planted token at run time from the imported data, the steering file, or the lists exported by the Rules_File. No test file holds a planted token as a literal. *For any* package copy with no planted token, the scan reports no violation. The scan does not report, for any input: a plain data string of 11 characters or fewer, a whole number, a number from `ranges`, a decimal number that is a substring of a longer numeric token, a citation-shaped token that is not in the data, a pronoun that is part of a longer word, or a long run of words that merely resembles data wording. A planted banned entry is reported in the Rules_File too. The scan includes its own source file and every test file in the scanned set, and it scans a text file at any depth, skips `node_modules`, skips a binary file, and in a copy inside a git work tree skips a file that version control ignores. Removing a data file or the steering file from the roots makes the scan fail naming that file, while its other checks still run.
 
-**Validates: Requirements 4.4, 4.5, 4.6, 4.7, 4.8, 4.10, 4.11, 4.12, 4.14, 4.15, 18.1, 18.2, 18.3, 18.4, 18.6, 18.7, 18.8**
+**Validates: Requirements 4.4, 4.5, 4.6, 4.7, 4.8, 4.10, 4.11, 4.12, 4.14, 4.15, 4.16, 4.17, 18.2, 18.3, 18.4, 18.6, 18.7, 18.8**
 
 ### Property 18: Bundle check reports every planted marker
 
@@ -732,7 +745,7 @@ Oracles in these properties come from importing the real data in the test proces
 
 ### Property 19: The scan exemption covers exactly the Rules_File
 
-*For any* pattern the Rules_File exempts (a step-word phrase or a pronoun, built at run time from the lists the Rules_File exports), the scan reports no step-count or pronoun violation when that text is in the Rules_File path, and reports it, with file and line, when the same text is in any other file, including a test file, a file with the same name in another folder, a copy of the Rules_File content under another name, and a file inside the package at any depth. The set of exempt paths that the scan reports it used has exactly one member, the Rules_File. The Rules_File is still reported for a planted data string, a planted banned entry, and a nine-word data window.
+*For any* pattern the Rules_File exempts (a step-word phrase or a pronoun, built at run time from the lists the Rules_File exports), the scan reports no step-count or pronoun violation when that text is in the Rules_File path, and reports it, with file and line, when the same text is in any other file, including a test file, a file with the same name in another folder, a copy of the Rules_File content under another name, and a file inside the package at any depth. The set of exempt paths that the scan reports it used has exactly one member, the Rules_File. The Rules_File is still reported for a planted data string, a planted citation-shaped token, a planted decimal number, and a planted banned entry.
 
 **Validates: Requirements 18.2, 18.4, 18.5, 18.6**
 
@@ -798,7 +811,7 @@ Because a copy works on the same machine as the real tree, it also runs the faul
 |---|---|---|
 | T-protocol | Tool list equals the seven names; initialize returns name, version, tools capability; first stdout line is the initialize response | 1.2, 1.3, 3.6, 5.1, 14.2 |
 | T-tools | Every tool once with valid input (non-error) and once with invalid input (error) | 14.3 |
-| T-meta | Names at most 64 characters; descriptions of one to three sentences; lookup tools state the not-in-checked-data behavior; every tool has an input schema; no step-count phrase (the pattern is imported from the Rules_File); no data string in names, descriptions, or schemas | 5.2 to 5.5, 5.7, 5.8 |
+| T-meta | Names at most 64 characters; descriptions of one to three sentences; lookup tools state the not-in-checked-data behavior; every tool has an input schema; no step-count phrase (the pattern comes from `contentRules.ts`, built from the Rules_File lists); no data string in names, descriptions, or schemas | 5.2 to 5.5, 5.7, 5.8 |
 | T-cwd | Initialize from the repository root, a subfolder, and a temporary folder gives the same name and protocol version | 2.4, 14.4 |
 | T-mcpjson | Reads the entry by `MCP_ENTRY_KEY`, checks it has no absolute path, user name, home reference, secret, or `autoApprove`, launches exactly its command, arguments, and environment from the repository root, and initializes. A missing entry fails with a message naming it and launches nothing. A command that cannot launch fails naming the command. | 2.1, 2.2, 2.3, 2.7, 14.6, 14.7 |
 | T-startfail | Fixtures for each of the six data files, `tsx`, and a Node-version failure: exit non-zero, named cause on stderr, zero bytes on stdout | 1.7, 2.5, 2.6 |
@@ -836,13 +849,13 @@ The founder settled these. They replace the earlier conflict list and the earlie
 | C7 | `validate_data_set` is dropped from Requirement 15.8. | Property 2, Property 11 |
 | C8 | Requirement 15.3 is narrowed to the lookup, name, and list tools. | Property 15 |
 | C9 | Requirement 6.10 is limited to gate errors after startup. Load failures exit under Requirement 2.5. | Source loading, Gate logic, Error handling |
-| C10 (reversed) | The pronoun and step-word patterns are written plainly, as contiguous literals, in one Rules_File inside the package. Only that file is exempt from the step-count rule (18.2) and the pronoun check (18.4). A test shows the exemption covers exactly that file. Test files stay in the scan. A test that needs violating text reads it at run time from the Rules_File or the steering file and writes it to a temporary folder. No test file holds a banned word, pronoun, or step phrase as a literal. | Source_Scan, Testing Strategy, Properties 17 and 19 |
-| C11 | Numeric Option A: sourced `value` fields and `ranges`, whole tokens only, whole numbers under three digits ignored. 12-character floor for strings. Rename on collision. No allow-list. The build readout lists every collision. | Source_Scan |
+| C10 | The word lists are written plainly, as contiguous literals, in one Rules_File inside the package: `PRONOUN_WORDS` and `STEP_PHRASE_SAMPLES` (approved). Only that file is exempt from the step-count rule (18.2) and the pronoun check (18.4). A test shows the exemption covers exactly that file. Test files stay in the scan. A test that needs violating text reads it at run time from the Rules_File or the steering file and writes it to a temporary folder. No test file holds a banned word, pronoun, or step phrase as a literal. | Source_Scan, Testing Strategy, Properties 17 and 19 |
+| C11 | Numeric rule: only sourced `value` fields, decimal-point numbers only, every whole number ignored, no ranges. 12-character floor for plain strings only. Citation_Shaped_Tokens have no floor and match whole, only when in the data. Rename on collision, no allow-list, no run-time number building. The Build_Readout lists every collision. | Source_Scan |
 | C12 | The root `verify` script is left alone. | Root verify integration |
 | C13 | The 2000 ms figure is soft. The test records and prints the measured initialize time and fails at 10 seconds. The build readout reports the measured time. | Initialize timing, T-timing |
 | R10.15 | A duplicate-name fault in one names file suppresses every hit for that name. It applies only when that file is in scope (edition omitted or equal to the file's edition). | Name index (Ambiguity), T-ambig |
 
-Answers to the earlier open questions, recorded here so they are not asked again:
+Earlier answers, recorded so they are not asked again:
 
 - The `edition` argument is optional. Drill and calculator hits carry `"not recorded"`. The server never assumes an edition.
 - The keyword level is the fixed label `"keyword"`. `movedFrom` is excluded. The drill Index_Trail is the trail whose first step has level `"index"`, and the calculator Index_Trail is `trails.index`.
@@ -850,36 +863,29 @@ Answers to the earlier open questions, recorded here so they are not asked again
 - Kiro documents no start folder for a local server and no workspace-folder variable. The relative path stays in `mcp.json`, and every path inside the package resolves from its file's own location. The founder checks the start folder once with `/mcp` after the build.
 - `.kiro/settings/mcp.json` and its folder do not exist. Task 5.2 creates the file with the one entry and never overwrites it if it appears.
 - The steering file names four banned entries and there is no fifth. The scan reads entries at run time and assumes no count.
-- The scan checks the eight pronouns only, not testimonial words. Requirement 18.4 otherwise stays a writing rule.
-- `validate_data_set` with both `calcId` and `target` is an input error.
+- The scan checks the eight pronouns only, not testimonial words. Requirement 18.1 (quoted text) and 18.9 are writing rules that the scan does not check.
+- `validate_data_set` with both `calcId` and `target`, or with a `target` other than `"drills"`, is an input error.
 - Input bounds are accepted: a `name` of at most 200 characters, 50 field keys, key names of at most 64 characters, string values of at most 200 characters.
 - The SDK stays on `@modelcontextprotocol/sdk` 1.x. `engines.node` is `>=20.6`. No CI. The deploys build the two apps only and never run this server.
 - `mcp.json` has no `autoApprove`. Windows is not required.
 - `zod` is not a bundle marker.
 
-## OPEN QUESTIONS
+## Judgment calls for the build readout
 
-These come from the requirements refinement and from this patch. None is decided in the design. The design states the reading it uses where one was needed.
+The specification is settled. These are the small choices the design made where the requirements were silent. Each took the stricter, simpler option. The Build_Readout is the Build_Task's final message, not a file, and it lists these, every renamed collision, every collision that could not be avoided, and the measured initialize time.
 
-1. **Fixed server-authored labels.** The labels `"passes"`, `"does not pass"`, the two Lookup_Method labels, `"not recorded"`, `"not applicable"`, and `"keyword"` are authored by the server, not copied from the data. Should Requirements 13.2 and 15.3 list them as permitted fixed strings? Property 15 accepts them from `contracts` for now.
-2. **The 12-character floor and citation-shaped tokens.** Does the floor apply to citation-shaped tokens? The design does not apply it.
-3. **Numeric literals in tests.** Literals such as 100 cases, 10000 ms, and 20000 characters may collide with the numeric rule. The rule ignores whole numbers under three digits and matches only values and ranges in the data, so a collision depends on the data. The first scan run will show it.
-4. **Reachability of Requirements 7.8 and 10.18 after the change to 6.10.** The design evaluates gates once after load, inside a `try`/`catch`. It is unclear when a gate error, or an unreadable record, can occur after startup.
-5. **A name that equals both a trail's keyword and a step on the same trail.** The result has two levels (`keyword` and the step's level) from one trail. The design returns one element for each level, each with one hit. Confirm.
-6. **Edition as a string or `null`.** The design takes `edition` as the number 2023 or 2026. Should the string `"2023"` or `null` be accepted, or rejected as an input error?
-7. **`run_calculator` whole-call refusal.** If one table value the calculator needs has `nfpa_checked` not true, the data set already fails the gate, so the call returns the Not_In_Checked_Data_Result. Should a per-value refusal exist apart from the gate?
-8. **`get_checked_value` with a missing or non-string key.** Requirement 8.4 makes it an input error. Requirement 6.9 now names only `calcId` and `name`. Confirm that 8.4 governs the key.
-9. **Files the scan covers.** The design skips only `node_modules`. Are build output, binary files, and lock files in or out? Requirement 4.4 says every file.
-10. **Test launch working folder.** From which folder do the tests launch the server by default? The design uses the repository root, and T-cwd uses two others.
-11. **Unbounded inputs.** `validate_code_trail` has no size bound, and `validate_data_set` accepts only the target `"drills"`. Should either have a bound or a wider target set?
-12. **Quoted NEC text rule for the scan (Requirement 18.1).** The design proposes a nine-word overlap with a data string and a ban on blockquote lines over eight words. The founder has not decided it.
-13. **Citation-shaped token pattern.** What is the exact pattern, and what are the token boundaries? The design describes the pattern in words only.
-
-Found while writing this patch, not asked before:
-
-14. **Exam-promise detection.** The pattern built from fragments is dropped. The scan now matches only the wording the steering file gives after the rule's lead words. Is that enough, or should wider detection be added?
-15. **Lists exported by the Rules_File.** The design adds `PRONOUN_WORDS` and `STEP_PHRASE_SAMPLES` as plain lists so tests can build violating text at run time. Requirement 18.5 says the Rules_File holds the patterns. Is a sample list acceptable in the same file?
-16. **Marker set narrowed.** With Requirement 17.9, the check searches the package name and the SDK name only. The folder name alone, `tsx`, and the tool names are no longer searched. Is that intended?
-17. **Computed exclusion set dropped.** The first design excluded level names, method labels, and data keys from string matching. Requirement 4.14 forbids an exclusion list, so the design drops it. A collision is fixed by renaming. Confirm.
-18. **Character counts.** Requirement 10.14 counts Unicode code points for `name`. The other 200-character limits count UTF-16 units in the design. Should they also count code points?
-19. **Unchecked task numbers.** Tasks 1.1, 5.2, 12.1, and 12.2 are cited by the founder's numbers. `tasks.md` was not read in this patch. It may need its own patch to match.
+1. **Fixed vocabulary.** The Fixed_Vocabulary is permitted in tool results (Requirements 13.2, 15.3). The two Lookup_Method labels are imported from the apps' `METHOD_LABELS` and never typed. The other members live in `contracts`. Property 15 uses this set.
+2. **Citation_Shaped_Token shapes.** They are described in words (dotted digit groups with optional parenthesized groups, and the table word plus that shape) and implemented as patterns that hold no NEC value. A token counts only when it is whole and also in the data.
+3. **Package_File.** A text file under the package that is not under `node_modules`, not ignored by version control, and not binary. Binary means a NUL byte in the first 8000 bytes. Ignore status comes from `git check-ignore`. Outside a git work tree nothing is ignored, which scans more files.
+4. **Rules_File lists.** `PRONOUN_WORDS` and `STEP_PHRASE_SAMPLES` only. The scan patterns live in `contentRules.ts` and are built from `PRONOUN_WORDS` and from number-word alternations that never sit next to the step word, so `contentRules.ts` is not exempt.
+5. **Exam-promise wording and quoted NEC text.** Writing rules only. The scan has no promise pattern, no nine-word overlap, and no blockquote rule.
+6. **Numeric collisions.** Test numbers such as case counts and time limits are whole numbers and are ignored, so no workaround exists. A decimal number that collides is renamed or reported, and never built at run time.
+7. **`run_calculator` second check.** After the gate, every sourced item in the data set must have `nfpa_checked` true, or the whole call returns the Not_In_Checked_Data_Result. It checks every item, not only the ones the calculation reads. It is defensive and has no separate test, because `isDraft` refuses first.
+8. **Post-startup error paths.** The gate error (6.10), the placeholder entry (7.8), and the skipped name record (10.18) are defensive and are tested with injected faults in fixture copies only where a fault can be injected without a mock.
+9. **Serialized size.** The `validate_code_trail` cap of 20000 characters counts `JSON.stringify(trail).length` in UTF-16 units. A value that cannot be serialized is an input error.
+10. **Character counts.** UTF-16 units for the bounds of Requirement 5.9. Code points for the `check_name` `name` (Requirement 10.14).
+11. **`edition` type.** Only the numbers 2023 and 2026 are accepted, and the supported values are read from the names files at startup. No coercion is applied.
+12. **Bundle markers.** The package name and the SDK name only, read from `package.json` at run time. `zod` is not a marker.
+13. **`mcp.json`.** Created when absent. When present, only the `checked-facts` entry is added or replaced and everything else is kept. The launch test runs from the repository root.
+14. **Collisions with the Rules_File lists.** An unavoidable collision is reported in the Build_Readout. No computed exclusion set exists.
+15. **Task numbers.** Tasks 1.1, 5.2, 12.1, and 12.2 are cited by the founder's numbers. `tasks.md` was not read in this patch and may need its own patch.

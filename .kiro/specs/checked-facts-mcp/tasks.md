@@ -46,11 +46,11 @@ Conventions used in this plan:
 
   - [ ] 2.2 Create contracts, encoding, errors, logging, and paths modules
     - `src/paths.ts`: repository root and file URLs derived from `import.meta.url` only, using `fileURLToPath` and `pathToFileURL`.
-    - `src/contracts/names.ts`: the seven tool names, `MCP_ENTRY_KEY`, and the fixed `status` constants. It imports nothing from the SDK.
-    - `src/contracts/inputs.ts`: zod input shapes for all seven tools with the input bounds: a `name` of at most 200 code points, a fields object of at most 50 keys, field key names of at most 64 characters, string values of at most 200 characters, a `calcId` of at most 64 characters. An empty `key` is allowed (it returns the not-in-checked-data result). An empty `calcId` and a blank `name` are input errors. `check_name` takes an optional `edition` whose supported values are read from the two names files at startup. `validate_data_set` takes optional `calcId` and optional target `"drills"`.
+    - `src/contracts/names.ts`: the seven tool names, `MCP_ENTRY_KEY`, the fixed `status` constants, and the other Fixed_Vocabulary members (`"passes"`, `"does not pass"`, `"keyword"`, `"not recorded"`, `"not applicable"`), exported so tests read them from here. It imports nothing from the SDK.
+    - `src/contracts/inputs.ts`: zod input shapes for all seven tools with the input bounds: a `name` of at most 200 code points, a fields object of at most 50 keys, field key names of at most 64 characters, string values of at most 200 characters, a `calcId` of at most 64 characters, a `key` of at most 200 characters. A `key` that is missing or not a string is an input error naming `key`. An empty `key` is allowed (it returns the not-in-checked-data result). An empty `calcId` and a blank `name` are input errors. `check_name` takes an optional `edition` that accepts only the numbers read from the two names files at startup (a string or null is an input error, no coercion). `validate_data_set` takes optional `calcId` and optional target `"drills"` (any other target is an input error).
     - `src/contracts/outputs.ts`: output types, `LEVEL_ORDER`, `KIND_ORDER`, the `notInData(input)` builder (the only place the not-in-data status is written), and zod output schemas used as a drift guard.
     - `src/io/encode.ts` (compact JSON text in fixed key order, one text content item), `src/io/errors.ts` (`InputError`, `AmbiguousMatchError`, fixed-template error results with no data values; two invalid fields are both named), `src/io/log.ts` (stderr-only logger).
-    - Import the two method labels from the existing method model of `midnight-code-hunt`. Do not retype them. Do not write any data string in these files.
+    - Import the two Lookup_Method labels from `METHOD_LABELS` in the existing method model of `midnight-code-hunt`. **Never type a method label** anywhere in the package. Do not write any data string in these files.
     - _Requirements: 5.5, 5.6, 5.9, 6.5, 6.9, 8.3, 8.4, 9.7, 10.13, 10.14, 13.1, 13.2, 13.6, 3.2_
 
 - [ ] 3. Launcher, source loading, and test support
@@ -64,7 +64,7 @@ Conventions used in this plan:
 
   - [ ] 3.2 Implement source loading, gate, and key lookup libraries
     - `src/sources.ts`: table of the six Source_Data_Files by URL and export name, each loaded with its own dynamic `import()` in its own `try`/`catch`. A failure writes `checked-facts-mcp: cannot load <path>: <cause>` to stderr and exits 1 before any stdout byte. Build each calculator once with the existing builders. The `registryKey` is the export identifier, never a data value.
-    - `src/gate.ts`: wrap the existing `isDraft` in a per-data-set `try`/`catch` returning `passes`, `refused`, or `error`, computed once after all files load. No second implementation of the draft rule. The gate serves value lookups and `list_calculators` only.
+    - `src/gate.ts`: wrap the existing `isDraft` in a per-data-set `try`/`catch` returning `passes`, `refused`, or `error`, computed once after all files load. A gate error after startup refuses that data set only. No second implementation of the draft rule. The gate serves value lookups and `list_calculators` only.
     - `src/lookup.ts`: split the dotted key on each `.`, resolve each segment with an own-property check (no trimming, case folding, or pattern matching), and return a value only when the resolved node is one of the data set's `checkedItems`.
     - _Requirements: 2.5, 4.1, 4.2, 6.1, 6.2, 6.7, 6.8, 6.10, 8.1, 8.2, 8.3_
 
@@ -72,41 +72,41 @@ Conventions used in this plan:
     - `test/support/mcpClient.ts`: spawn the real server with `StdioClientTransport` (`process.execPath` and the absolute path of `bin/start.mjs`), capture every stdout line and all stderr, fail any initialize or call with no answer in 10 seconds (report exit code and stderr, kill the child), always close the client and kill the child, and treat both a thrown protocol error and `isError: true` as an error result. Measure the time from spawn to the initialize response with `process.hrtime.bigint()` and print one line, `initialize time: <n> ms (soft target 2000 ms)`, adding the word `exceeded` when the time is over 2000 ms. Fail only at 10 seconds or more.
     - `test/support/settings.ts`: `numRuns` of at least 100 and an `fc.assert` wrapper that prints the seed and the shrunk counterexample on failure.
     - `test/support/mirror.ts`: build a temporary copy of the needed source tree (package `bin`, `src`, `package.json`; core `src` and `package.json`; each app's `src`, `package.json`, and `test/support/readingLevel.ts`; no `dist`, no test files), link `node_modules`, then change exactly one flag in one copied data file with a non-true replacement (false, string, number, null, or removal). Record which occurrence changed. Add a helper that duplicates one names-file entry (same name, same key, or same name with a different key) for the ambiguity tests.
-    - `test/support/oracle.ts`: independent brute-force name and value oracles built from the imported real data, with no precomputed index. The name oracle applies the three Name_Source groups and their flags.
+    - `test/support/oracle.ts`: independent brute-force name and value oracles built from the imported real data, with no precomputed index. The name oracle applies the three Name_Source groups and their flags. It also builds the permitted-content set for Property 15: the strings and numbers of the Source_Data_Files, the Fixed_Vocabulary (the two method labels read from the apps' `METHOD_LABELS`, the other members read from `contracts`), and the echoed input.
     - `test/support/arbitraries.ts`: fast-check generators built from the data at run time (calculator ids, key paths, field ranges and choices, stored names, absent strings).
     - No NEC value, heading, Index word, or number appears as a literal in any of these files. No banned word, pronoun, or number-before-step phrase appears in them either.
     - _Requirements: 14.1, 14.8, 14.9, 14.10, 15.4, 15.5, 15.6, 15.7, 18.6_
 
 - [ ] 4. Tool handlers
   - [ ] 4.1 Implement `list_calculators`
-    - `src/tools/listCalculators.ts`: no input; one entry per data set with exactly `calcId`, label, `founder_checked` as a boolean, and gate result "passes" or "does not pass"; sorted by `calcId` in code-unit order. A data set that cannot be read, or whose gate state is `error`, becomes the safe placeholder (registry key, null label, `founder_checked` false, "does not pass") with nothing copied from the data. An empty registry returns an empty list.
+    - `src/tools/listCalculators.ts`: no input; one entry per data set with exactly `calcId`, label, `founder_checked` as a boolean, and gate result "passes" or "does not pass"; sorted by `calcId` in code-unit order. A data set that cannot be read, or whose gate state is `error`, after startup becomes the safe placeholder (registry key, null label, `founder_checked` false, "does not pass") with nothing copied from the data. A file that fails to load at startup exits under Requirement 2.5 and is not this case. An empty registry returns an empty list.
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 6.8_
 
   - [ ] 4.2 Implement `get_checked_value`
-    - `src/tools/getCheckedValue.ts`: return the value, `source`, and `nfpa_checked` exactly as stored for a gate-passing data set and a checked item. Unknown `calcId`, unknown or empty key, a refused data set, or a node that is not a checked item returns `notInData(input)`. A missing or wrong-typed `calcId` or key is an input error. An empty key is not an input error.
+    - `src/tools/getCheckedValue.ts`: return the value, `source`, and `nfpa_checked` exactly as stored for a gate-passing data set and a checked item. Unknown `calcId`, unknown or empty key, a refused data set, or a node that is not a checked item returns `notInData(input)`. A missing or wrong-typed `calcId`, and a missing or non-string key, are input errors that name the field. An empty-string key is not an input error: it returns `notInData(input)`.
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 6.1, 6.2, 6.4, 6.5, 6.6, 6.9, 13.4, 13.5_
 
   - [ ] 4.3 Implement `run_calculator`
-    - `src/tools/runCalculator.ts`: find the data set by `calcId`, check the gate, call the plugin built at startup with the supplied fields, and return the app result unchanged (valid or invalid, with message and field identical). Unknown or refused data sets return `notInData(input)` and run nothing. Do not round or reformat numbers. Reject a missing or wrong-typed `calcId` or fields value, more than 50 field keys, a key over 64 characters, or a string value over 200 characters, as an input error before any calculation.
-    - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 6.9, 4.2_
+    - `src/tools/runCalculator.ts`: find the data set by `calcId`, check the gate, call the plugin built at startup with the supplied fields, and return the app result unchanged (valid or invalid, with message and field identical). Unknown or refused data sets return `notInData(input)` and run nothing. After the gate passes, also check that every sourced item (`checkedItems`) has `nfpa_checked` equal to the boolean true. If any does not, **refuse the whole call** with `notInData(input)`, run no calculation, and return no partial result (stricter and simpler than checking only the values a calculation reads; note it as a judgment call in the readout). Do not round or reformat numbers. Reject a missing or wrong-typed `calcId` or fields value, more than 50 field keys, a key over 64 characters, or a string value over 200 characters, as an input error before any calculation.
+    - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 6.9, 4.2_
 
   - [ ] 4.4 Implement the name index and `check_name`
     - `src/nameIndex.ts`: build once at startup from exactly **three source groups** and nothing else, each with its own flag test (`=== true`, so a string, number, null, or missing field excludes the source):
       1. Drills: for each drill with `founder_checked` true, the trail `keyword` and every step value of each Table of Contents trail. Trails whose first step has level `"index"` are included only when the drill also has `index_checked` true.
       2. Calculator data sets: for each data set with `founder_checked` true, the `keyword` and every step value of `trails.toc` and, when present, `trails.index`. The production gate is never used here.
       3. Names files: for each entry with `checked` true, the entry's `shortDescription` as the name. The hit has level `"not recorded"` and lookup method `"not applicable"`. Neither is read from the entry `key`, which serves only as the hit identifier. `printed` is added only when the entry stores it.
-    - A name equal to a trail `keyword` is recorded at the fixed level `"keyword"`. Other trail steps use their own `level`. Drill and calculator hits carry the edition marker `"not recorded"`. A names-file hit carries its file's edition. Never read option trees, `movedFrom`, `tableValues`, answers, or citations.
-    - Deduplicate hits by name, level, source kind, id, lookup method, and edition. Process each record in its own `try`/`catch`, log the cause to stderr, and skip it.
+    - A name equal to a trail `keyword` is recorded at the fixed level `"keyword"`. Other trail steps use their own `level`. When a name is the `keyword` of a trail and also a step value on that same trail, record two hits for that trail, one at level `"keyword"` and one at the step's level, so `matches` has two elements (the dedup key includes the level, so neither is dropped). Drill and calculator hits carry the edition marker `"not recorded"`. A names-file hit carries its file's edition. Never read option trees, `movedFrom`, `tableValues`, answers, or citations.
+    - Deduplicate hits by name, level, source kind, id, lookup method, and edition. Process each record in its own `try`/`catch`, log the cause to stderr, and skip it. This covers errors raised after startup only. A file that fails to load at startup exits under Requirement 2.5.
     - Record ambiguity: two `checked` entries in one names file with the same `shortDescription` and different keys. Two identical entries with the same key give one hit.
     - `src/tools/checkName.ts`: trim the supplied name (Unicode white space at both ends only), then do an exact `Map` lookup with no case folding or partial match. The `edition` argument is optional. When supplied (2023 or 2026, values read from the names files), keep only hits whose edition equals it and drop every hit marked `"not recorded"`. When omitted, search every source not excluded by its flag and label every hit with its edition marker, never assuming one. Return one `matches` element per distinct level, ordered by `LEVEL_ORDER`, and a name found at several levels is not an error. Order hits within an element by source kind, then id in code-unit order, then lookup method (Index Keyword Lookup, Table of Contents Lookup, not applicable).
     - **Ambiguity** applies only when the names file that holds the duplicate is in scope (`edition` omitted, or equal to that file's edition). In that case return the ambiguous-match error and **no hit from any source**, including drills and calculators. When the supplied edition differs from that file's edition, do not raise it.
-    - A name found in no in-scope source returns `notInData(input)`, identical in every field except the echoed name and edition to the result for an absent name. An unsupported `edition`, a missing, non-string, over-200-code-point, or blank `name` is an input error that names the field (both fields when both are invalid).
+    - A name found in no in-scope source returns `notInData(input)`, identical in every field except the echoed name and edition to the result for an absent name. The `edition` is number-only: an `edition` that is a string (such as a quoted year) or null, or any number other than a supported edition, is an input error that names `edition`, with no lookup. A missing, non-string, over-200-code-point, or blank `name` is an input error that names `name` (both fields when both are invalid). An omitted `edition` is not an error.
     - Do not import `gate.ts` or `isDraft` in `nameIndex.ts`.
-    - _Requirements: 6.3, 6.11, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 10.9, 10.10, 10.11, 10.12, 10.13, 10.14, 10.15, 10.16, 10.17, 10.18, 10.19, 10.20, 10.21_
+    - _Requirements: 6.3, 6.11, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 10.9, 10.10, 10.11, 10.12, 10.13, 10.14, 10.15, 10.16, 10.17, 10.18, 10.19, 10.20, 10.21, 10.22_
 
   - [ ] 4.5 Implement `validate_code_trail` and `validate_data_set`
-    - `src/tools/validateCodeTrail.ts`: loose shape check only (trail or drill definition), then call the existing `validateCodeTrail` and return its failures in order. A throwing validator becomes a `tool failed` result.
-    - `src/tools/validateDataSet.ts`: with `calcId`, call the existing `validateDataSet` with the data set and all three data sets; with target `"drills"`, call the existing `validateDrillData` with the drill library and both names files. Return issues unaltered and in order, with an explicit empty list when none. Unknown `calcId` returns `notInData(input)`. Neither `calcId` nor target is an input error. **Both `calcId` and target together is an input error** (reason `use exactly one of calcId or target`), and no validator is called. The gate is not applied. Handlers never write into imported data.
+    - `src/tools/validateCodeTrail.ts`: loose shape check only (trail or drill definition) plus a cap of 20000 characters on `JSON.stringify(trail).length` (UTF-16 units; a value that cannot be serialized is also an input error). A missing, non-object, wrong-shape, or over-cap input is an input error naming `trail`, and `validateCodeTrail` is not called. Otherwise call the existing `validateCodeTrail` and return its failures in order. A throwing validator becomes a `tool failed` result.
+    - `src/tools/validateDataSet.ts`: with `calcId`, call the existing `validateDataSet` with the data set and all three data sets; with target `"drills"`, call the existing `validateDrillData` with the drill library and both names files. Return issues unaltered and in order, with an explicit empty list when none. Unknown `calcId` returns `notInData(input)`. Neither `calcId` nor target is an input error, and so is a `calcId` that is not a string. **A target other than `"drills"` is an input error** naming `target`, and no validator is called. **Both `calcId` and target together is an input error** (reason `use exactly one of calcId or target`), and no validator is called. The gate is not applied. Handlers never write into imported data.
     - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7, 11.8, 11.9, 11.10, 4.3_
 
   - [ ] 4.6 Implement `check_reading_level`
@@ -123,7 +123,7 @@ Conventions used in this plan:
 
   - [ ] 5.2 Create `.kiro/settings/mcp.json`
     - `.kiro/settings/mcp.json` does not exist, and neither does the `.kiro/settings/` folder. Check first, then create the folder and the file with exactly one `mcpServers` entry.
-    - If the file has appeared since the plan was written, **never overwrite it**. Parse it and add only the entry keyed by `MCP_ENTRY_KEY` if it is absent, leaving every other server and field as they are. If it does not parse as JSON, stop and report instead of writing.
+    - If the file exists when the task runs, **never overwrite it**. Parse it and add only the entry keyed by `MCP_ENTRY_KEY` (replace only that entry if it is already there), leaving every other server and setting as they are. If it does not parse as JSON, stop and report instead of writing.
     - Entry shape: command `node`, args with the single repository-root-relative path `packages/checked-facts-mcp/bin/start.mjs`, empty `env`, `disabled` false, **no `autoApprove`**. No absolute path, user name, home reference, or secret.
     - _Requirements: 2.1, 2.2, 2.7, 2.8_
 
@@ -135,7 +135,7 @@ Conventions used in this plan:
 
   - [ ] 5.4 Write working-folder and `mcp.json` tests (T-cwd, T-mcpjson)
     - Initialize from the repository root, a subfolder, and a temporary folder outside the repository; server name and protocol version identical across folders.
-    - Read the entry by `MCP_ENTRY_KEY`; check no absolute path, user name, home reference, secret, or `autoApprove`; launch exactly the declared command, arguments, and environment from the repository root; initialize. A missing entry fails naming the entry and launches nothing. A command that cannot launch fails naming the command.
+    - Run the test **from the repository root** (set the working folder explicitly). Read the entry by `MCP_ENTRY_KEY`; check no absolute path, user name, home reference, secret, or `autoApprove`; launch exactly the declared command, arguments, and environment from the repository root; initialize. A missing entry fails naming the entry and launches nothing. A command that cannot launch fails naming the command.
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.7, 14.4, 14.6, 14.7_
 
   - [ ] 5.5 Write startup-failure and channel tests (T-startfail, T-stdout-import, T-async-throw, T-nodist, T-alias)
@@ -166,8 +166,8 @@ Conventions used in this plan:
 
   - [ ] 7.2 Write property test for refused value lookups
     - **Property 2: Refused value lookups equal absent ones**
-    - Uses one-flag-changed mirror fixtures. Covers `get_checked_value` and `run_calculator` only. `validate_data_set` is excluded because Requirement 11.8 still validates a gate-failing data set.
-    - **Validates: Requirements 6.1, 6.2, 6.5, 9.4, 15.8**
+    - Uses one-flag-changed mirror fixtures. A data set with a non-true `nfpa_checked` flag refuses the whole `run_calculator` call. Covers `get_checked_value` and `run_calculator` only. `validate_data_set` is excluded because Requirement 11.8 still validates a gate-failing data set.
+    - **Validates: Requirements 6.1, 6.2, 6.5, 9.4, 9.8, 15.8**
 
   - [ ] 7.3 Write property test for the gate matching `isDraft`
     - **Property 3: The gate matches isDraft**
@@ -190,7 +190,8 @@ Conventions used in this plan:
   - [ ] 7.7 Write property test for ordering and deduplication
     - **Property 7: check_name results are ordered and deduplicated**
     - A name at several levels returns one element per level and no error.
-    - **Validates: Requirements 10.2, 10.3, 10.6, 10.7**
+    - Include a call with a name that is both the `keyword` of a trail and a step value on that same trail: two hits in two `matches` elements.
+    - **Validates: Requirements 10.2, 10.3, 10.6, 10.7, 10.22**
 
   - [ ] 7.8 Write property test for exact matching after trimming
     - **Property 8: Name matching is exact after trimming**
@@ -217,7 +218,7 @@ Conventions used in this plan:
 
   - [ ] 7.13 Write property test for invalid input
     - **Property 13: Invalid input is rejected naming the field**
-    - Cover the input bounds (a `name` over 200 code points, over 50 field keys, a key name over 64 characters, a string value over 200 characters), an unsupported `edition`, an empty `calcId`, a blank `name`, and `validate_data_set` with both `calcId` and `target` (and with neither). An empty `key` is not an invalid input. Two invalid fields are both named. The next valid call returns the same result as before the invalid call.
+    - Cover the input bounds (a `name` over 200 code points, over 50 field keys, a key name over 64 characters, a string value over 200 characters), an unsupported `edition`, an empty `calcId`, a blank `name`, and `validate_data_set` with both `calcId` and `target` (and with neither). An empty `key` is not an invalid input, but a missing or non-string `key` is. An `edition` that is a string or null is invalid; an omitted `edition` is not. A `validate_data_set` target other than `"drills"` is invalid. A `validate_code_trail` input whose serialized form is over 20000 characters is invalid. Two invalid fields are both named. The next valid call returns the same result as before the invalid call.
     - **Validates: Requirements 5.6, 5.9, 6.9, 8.3, 8.4, 9.6, 9.7, 10.13, 10.14, 11.2, 11.7, 11.10, 12.5**
 
   - [ ] 7.14 Write property test for determinism
@@ -227,7 +228,7 @@ Conventions used in this plan:
 
   - [ ] 7.15 Write property test for repository-only content
     - **Property 15: Results hold only repository content**
-    - Covers `get_checked_value`, `check_name`, and `list_calculators` only, with the widened oracle in the design (data strings, fixed vocabulary, echoed input). Every content item of every tool is text.
+    - Covers `get_checked_value`, `check_name`, and `list_calculators` only. The permitted set is the strings and numbers of the Source_Data_Files, the Fixed_Vocabulary, and the echoed input. The two method labels are read from the apps' `METHOD_LABELS` and the other Fixed_Vocabulary members from `contracts`, so no label is typed in the test. Each returned `source` equals its entry's `source`. Every content item of every tool is text.
     - **Validates: Requirements 13.1, 13.2, 13.3, 15.3**
 
   - [ ] 7.16 Write unit tests for edge cases
@@ -243,20 +244,25 @@ Conventions used in this plan:
 
 - [ ] 9. Source_Scan and Rules_File
   - [ ] 9.1 Implement the Source_Scan and the Rules_File
-    - `src/scan/rulesFile.ts` is the **Rules_File**, the one file exempt from the number-before-step rule (18.2) and the pronoun check (18.4). It holds `PRONOUN_PATTERN` (one regular-expression literal for the **eight pronouns only**: he, him, his, himself, she, her, hers, herself; whole word, any letter case) and `STEP_PATTERN` (one regular-expression literal for a numeral 1 to 20 or number word one to twenty, then a space or hyphen, then the word for a step or steps, any letter case). Each pattern is **one contiguous literal**, not assembled from fragments. It also exports `PRONOUN_WORDS` and `STEP_PHRASE_SAMPLES` as plain literal lists for tests to read at run time.
-    - `src/scan/sourceScan.ts`: `scanPackage(options)` taking the package root, the data modules, the steering file path, and the Rules_File path, and returning violations of `{ file, line, rule, token }`. It compares the exempt path with each scanned file by exact resolved path, never by file name. Only the Rules_File is exempt, and only from rules 2 and 4. The Rules_File is still subject to the data-match rules, rule 1, and rule 3.
-    - `src/scan/tokens.ts`: build the value list from the six data files at run time with **no typed values**. Strings use the **12-character floor** (values of 11 characters or fewer are never matched). Numbers follow **numeric Option A**: only sourced `value` fields and `ranges`, whole tokens only, whole numbers of fewer than three digits ignored. Citation-shaped tokens follow the design's pattern.
-    - `src/scan/contentRules.ts`: rules 1 to 4 of Requirement 18. Rule 2 and rule 4 import their patterns from the Rules_File. For rule 1, apply the design's proposed operational rule (nine consecutive words matching a data string, and blockquote lines over eight words). The founder has not decided that rule, so keep it in one function that can be changed and flag it in the build readout.
-    - `src/scan/banned.ts`: read the banned-word entries from `.kiro/steering/nec-rules.md` at run time and **extract them from the file with no fixed list and no entry count**. If the file is unreadable or yields no entry, report that the banned-word list is unavailable, still run the other checks, and exit non-zero.
-    - `src/scan/cli.ts`: print one stderr line per violation (`<path>:<line>: <rule>: <token>`), and when any violation is reported and the list was read, also print each extracted banned entry. Exit 1 on any violation or unreadable input, while still running the other checks.
-    - Scan every file under the package except `node_modules`, including the scan's own source, `bin/`, the README, `package.json`, and all tests. **No allow-list, ignore file, or inline exemption marker.**
-    - **Rename on collision.** When a match collides with legitimate package text, rename the package text (usually by importing the label from the app) so the match no longer occurs. Record every collision, with the file, the token, and the rename, in a list kept for the build readout (task 15.1). Do not suppress a match.
-    - _Requirements: 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 4.10, 4.11, 4.12, 4.13, 4.14, 4.15, 18.1, 18.2, 18.3, 18.4, 18.5, 18.7, 18.8_
+    - `src/scan/rulesFile.ts` is the **Rules_File**, the one file inside the package that holds `PRONOUN_WORDS` (the eight pronouns: he, him, his, himself, she, her, hers, herself) and `STEP_PHRASE_SAMPLES` (sample phrases that pair a number with the step word, in several separators and letter cases). Both are plain literal lists, and each entry is one contiguous literal, not assembled from fragments. Only that exact file is exempt, and only from the number-before-step rule (18.2) and the pronoun check (18.4). It stays subject to the data-match rules and the banned-word rule.
+    - `src/scan/packageFiles.ts`: the **Package_File** definition and nothing more. A Package_File is a text file at any depth under `packages/checked-facts-mcp/` that is not under `node_modules`, not ignored by version control (ask `git check-ignore` with the package root as working folder; outside a git work tree nothing is ignored), and not binary (a NUL byte in the first 8000 bytes). The module reads no list of its own. The scan's own source files are in the set.
+    - `src/scan/sourceScan.ts`: `scanPackage(options)` taking the package root, the data modules, the steering file path, and the Rules_File path, and returning violations of `{ file, line, rule, token }`. It compares the exempt path with each scanned file by exact resolved path, never by file name, so the exempt set has exactly one member.
+    - `src/scan/tokens.ts`: build the value list from the six data files at run time with **no typed values**. Three classes:
+      1. **Plain strings**: every string leaf of 12 or more characters. Strings of 11 or fewer are never matched. The 12-character floor applies to plain strings only.
+      2. **Citation_Shaped_Tokens** (section-number shape; table word plus section-number shape): no length floor. A token is matched whole only, and only when that whole token is in the data.
+      3. **Decimal_Value_Numbers**: numbers with a decimal point in sourced `value` fields only (found with `checkedItems`). No `ranges`. No whole numbers. Whole tokens only, so a number inside a longer numeric token is not a match.
+    - The scan and the package build **no number or token at run time** (for example by joining fragments) to avoid a match.
+    - `src/scan/contentRules.ts`: the scan-checked content rules are **2, 3, and 4 only**. Rule 2 (number before step word) and rule 4 (the eight pronouns as whole words, any letter case) build their patterns from the Rules_File lists and from number-word alternations that never sit next to the step word, so `contentRules.ts` is not exempt. Rule 3 (banned entries) is applied to every Package_File including the Rules_File. **Requirement 18.1 (no quoted NEC text) and exam-promise wording are writing rules only.** Do not write a nine-word overlap check, a blockquote check, or any promise pattern.
+    - `src/scan/banned.ts`: read the banned entries from `.kiro/steering/nec-rules.md` at run time and **extract them from the file with no fixed list and no entry count**. If the file is unreadable or yields no entry, report that the banned-word list is unavailable, still run the rule 2 and rule 4 checks and the data matches, and exit non-zero.
+    - `src/scan/cli.ts`: print one stderr line per violation (`<path>:<line>: <rule>: <token>`), and when any rule 2, 3, or 4 violation is reported and the list was read, also print each extracted banned entry. Exit 1 on any violation or unreadable input, while still running the other checks.
+    - **No allow-list, exclusion list, ignore file, or inline exemption marker.**
+    - **Rename on collision.** When a match collides with legitimate package text, rename the package text (usually by importing the value or label from the app) so the match no longer occurs. Record every collision, with the file, the token, and the rename, for the build readout (task 15.1). **If an unavoidable collision cannot be solved by importing the value, do not work around it: report it in the build readout and do not suppress the match.**
+    - _Requirements: 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 4.10, 4.11, 4.12, 4.13, 4.14, 4.15, 4.16, 4.17, 18.2, 18.3, 18.4, 18.5, 18.7, 18.8_
 
   - [ ] 9.2 Write property test for planted violations
     - **Property 17: Source_Scan reports every planted violation**
-    - Run `scanPackage` on temporary copies. Planted text is built at run time (see task 9.5). Cover: a data string of 12 or more characters, a data string of 11 or fewer (not reported), a number of three or more digits (reported), a whole number under three digits (not reported), a number inside a longer token (not reported), a step phrase, an extracted banned entry (also reported inside the Rules_File), a pronoun, a nine-word window. A copy with no planted token reports none. Removing a data file or the steering file makes the scan fail naming it while the other checks still run. The report prints file, line, rule, and token, and lists the banned entries.
-    - **Validates: Requirements 4.4, 4.5, 4.6, 4.7, 4.10, 4.11, 4.12, 4.14, 4.15, 18.1, 18.2, 18.3, 18.4, 18.6, 18.7, 18.8**
+    - Run `scanPackage` on temporary copies. Every planted token is built at run time (see task 9.5). Cover: a data string of 12 or more characters; a data string of 11 or fewer (not reported); a citation-shaped token that is in the data, of any length (reported whole); a citation-shaped token not in the data (not reported); a decimal number from a sourced `value` field (reported); a whole number, a number from `ranges`, and a decimal number inside a longer numeric token (not reported); a step phrase; an extracted banned entry (also reported inside the Rules_File); a pronoun as a whole word in any letter case, and a pronoun inside a longer word (not reported). A text file at any depth is scanned. A file under `node_modules` and a binary file are skipped, and in a copy inside a git work tree an ignored file is skipped. A copy with no planted token reports none. Removing a data file or the steering file makes the scan fail naming it while the other checks still run. The report prints file, line, rule, and token, and lists the banned entries.
+    - **Validates: Requirements 4.4, 4.5, 4.6, 4.7, 4.10, 4.11, 4.12, 4.14, 4.15, 4.16, 4.17, 18.2, 18.3, 18.4, 18.6, 18.7, 18.8**
 
   - [ ] 9.3 Write whole-package scan and import-guard tests (T-scan-real, T-no-gate)
     - The real package passes the scan. The scan's own source, the Rules_File, and every test file are in the scanned set, and the Rules_File passes the scan. `nameIndex.ts` does not import `gate.ts` or `isDraft`.
@@ -265,11 +271,11 @@ Conventions used in this plan:
 
   - [ ] 9.4 Write the exemption test and Property 19
     - **Property 19: The scan exemption covers exactly the Rules_File**
-    - Test that the exemption covers exactly the Rules_File and no other file. Take exempted patterns at run time from the Rules_File lists, write them into a temporary folder, and run the scan. The scan reports no step or pronoun violation in the Rules_File path, and reports it with file and line in any other file: a test file, a file with the same name in another folder, a copy of the Rules_File content under another name, and a file at any depth in the package. The set of exempt paths the scan reports using has exactly one member.
+    - Test of exactly one exempt file. Take step phrases and pronouns at run time from the Rules_File lists, write them into a temporary folder, and run the scan. The scan reports no step or pronoun violation in the Rules_File path, and reports it with file and line in any other file: a test file, a file with the same name in another folder, a copy of the Rules_File content under another name, and a file at any depth in the package. The set of exempt paths the scan reports using has exactly one member. The Rules_File is still reported for a planted data string, citation-shaped token, decimal number, and banned entry.
     - **Validates: Requirements 18.2, 18.4, 18.5, 18.6**
 
   - [ ] 9.5 Write the run-time violating-text support and the extractor test (T-extract)
-    - `test/support/violations.ts`: helpers that read pronouns and step phrases from the Rules_File lists, banned entries from the steering file through the extractor, and data strings from the imported data, and write the text into a temporary folder for scanning. Tests name a rule by its identifier, never by its wording.
+    - `test/support/violations.ts`: helpers that read pronouns and step phrases from the Rules_File lists, banned entries from the steering file through the extractor, and data strings, citation-shaped tokens, and decimal numbers from the imported data, and write the text into a temporary folder for scanning. Tests that build violating text do so at run time and name a rule by its identifier, never by its wording.
     - T-extract: the extractor returns at least one entry, every returned entry appears in the steering file text read at run time, and it returns at least as many entries as an independent count of the matching heading lines. No entry and no entry count is typed in the test.
     - A test that reads every test file and asserts that none contains a pronoun, step phrase, or extracted banned entry as a literal, using patterns and entries read at run time.
     - _Requirements: 18.3, 18.6, 18.7_
@@ -316,7 +322,7 @@ Conventions used in this plan:
 
   - [ ] 12.2 Amend the dead-circuit-check spec item C7 (founder-approved)
     - **Approved by the founder.** The build may run this task. In `.kiro/specs/dead-circuit-check/requirements.md`, item C7 says no cross-app import and no fourth workspace package. Amend C7 to name `packages/checked-facts-mcp` as a deliberate exception. **Change no other item.**
-    - If `design.md` or `tasks.md` in that spec repeat the C7 wording, report them to the founder in the build readout instead of editing them.
+    - If `design.md` or `tasks.md` in that spec, or any other file, repeat the C7 wording, **do not edit them**. Report each repeat (file and line) to the founder in the build readout.
     - _Requirements: 4.1, 1.1_
 
 - [ ] 13. Checkpoint - Ensure all tests pass
@@ -340,11 +346,11 @@ Conventions used in this plan:
 
 - [ ] 15. Build readout
   - [ ] 15.1 Report the build readout to the founder
-    - Give the readout in the final message of the build. Do not write it to a file inside the package, because every file there is in the Source_Scan set.
+    - Give the readout as the **final message of the build**. Do not write it to a file inside the package, because every file there is in the Source_Scan set.
     - The readout lists:
-      1. **Collisions renamed** by the Source_Scan rule (task 9.1): each file, the matched token, and the rename. State "none" when there were none.
+      1. **Collisions renamed** by the Source_Scan rule (task 9.1): each file, the matched token, and the rename. State "none" when there were none. Also list every **unavoidable collision** that could not be solved by importing the value, reported and not worked around.
       2. **Measured initialize time**, copied from the line printed by task 5.7, with the 2000 ms soft target and whether it was exceeded. The hard limit is 10 seconds.
-      3. **Every decision that needed judgment**, including: how the pinned SDK 1.x reports an input-validation failure (task 5.1), how the rule-1 quoted-text check was implemented (task 9.1), any `mcp.json` found already present (task 5.2), any spec that repeats the C7 wording (task 12.2), and any other place where requirements and design left a choice open.
+      3. **Every judgment call**, including each item of the design's "Judgment calls for the build readout" list (Fixed_Vocabulary; Citation_Shaped_Token patterns; Package_File definition and binary test; Rules_File lists; exam-promise wording and quoted NEC text as writing rules only; numeric collisions; the `run_calculator` whole-call second check over every sourced item; post-startup error paths; serialized-size cap; character counts; number-only `edition`; bundle markers; `mcp.json` handling; collisions with the Rules_File lists), and also: how the pinned SDK 1.x reports an input-validation failure (task 5.1), any `mcp.json` found already present (task 5.2), every repeat of the C7 wording found (task 12.2), and any other place where requirements and design left a choice open and the stricter, simpler option was taken.
       4. The result of the fresh-clone check (task 14.2), or that it is waiting on a founder commit.
     - Remind the founder to run `/mcp` once in Kiro CLI to confirm the start folder.
     - _Requirements: 4.13, 14.10, 1.3, 2.3_
@@ -353,8 +359,8 @@ Conventions used in this plan:
 
 - All tasks are required, including every test task. There is no optional task and nothing may be skipped.
 - Founder approval is recorded for tasks 1.1, 12.1, and 12.2. They are in the normal build order and carry exact scope limits in their own text.
-- Resolved founder decisions (see `design.md`, RESOLVED DECISIONS) shape these tasks: the gate governs value lookups only and `check_name` reads per-source flags; `validate_data_set` is outside Requirement 15.8; Requirement 15.3 covers the lookup, name, and list tools; numeric Option A; Rules_File with plain contiguous literals; the soft 2000 ms initialize target; no `autoApprove`; `zod` is not a bundle marker.
-- Still undecided by the founder and handled as the design proposes: the operational rule for quoted NEC text (task 9.1), the citation-shaped token pattern and whether the 12-character floor applies to it, whether build output and lock files are scanned, and wider detection of exam-promise wording.
+- Resolved founder decisions (see `design.md`, RESOLVED DECISIONS) shape these tasks: the gate governs value lookups only and `check_name` reads per-source flags; `validate_data_set` is outside Requirement 15.8; Requirement 15.3 covers the lookup, name, and list tools; the numeric rule reads decimal-point numbers in sourced `value` fields only; the Rules_File holds `PRONOUN_WORDS` and `STEP_PHRASE_SAMPLES` as plain contiguous literals and is the only exempt file; the scan checks content rules 2, 3, and 4 only (quoted NEC text and exam-promise wording are writing rules); the Fixed_Vocabulary is permitted in outputs; the soft 2000 ms initialize target; no `autoApprove`; `zod` is not a bundle marker.
+- Small choices left open by the requirements take the stricter, simpler option and are listed in the build readout (task 15.1).
 - The fresh-clone check cannot run inside the Vitest suite without recursion, so it is a separate script (14.1) and a separate manual run (14.2). No CI exists.
 - Each task references specific requirements for traceability. Checkpoints ensure incremental validation. Property tests validate universal correctness properties. Unit tests validate specific examples and edge cases.
 
@@ -367,8 +373,8 @@ Conventions used in this plan:
     { "id": 1, "tasks": ["1.2", "2.2"] },
     { "id": 2, "tasks": ["3.1", "3.2", "3.3"] },
     { "id": 3, "tasks": ["4.1", "4.2", "4.3", "4.4", "4.5", "4.6", "9.1", "10.1"] },
-    { "id": 4, "tasks": ["5.1"] },
-    { "id": 5, "tasks": ["5.2", "5.3", "5.5", "5.6", "5.7", "7.1", "7.2", "7.3", "7.4", "7.5", "7.6", "7.7", "7.8", "7.9", "7.10", "7.11", "7.12", "7.13", "7.14", "7.15", "7.16", "7.17", "9.2", "9.4", "9.5", "10.2", "10.3", "11.1", "12.1", "12.2"] },
+    { "id": 4, "tasks": ["5.1", "9.5"] },
+    { "id": 5, "tasks": ["5.2", "5.3", "5.5", "5.6", "5.7", "7.1", "7.2", "7.3", "7.4", "7.5", "7.6", "7.7", "7.8", "7.9", "7.10", "7.11", "7.12", "7.13", "7.14", "7.15", "7.16", "7.17", "9.2", "9.4", "10.2", "10.3", "11.1", "12.1", "12.2"] },
     { "id": 6, "tasks": ["5.4", "11.2", "11.3"] },
     { "id": 7, "tasks": ["9.3"] },
     { "id": 8, "tasks": ["14.1"] },
