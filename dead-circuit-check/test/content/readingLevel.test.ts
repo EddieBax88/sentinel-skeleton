@@ -3,7 +3,7 @@ import { PROSE } from "../../src/copy/strings";
 import { boxFillData } from "../../src/data/boxFill.data";
 import { conduitFillData } from "../../src/data/conduitFill.data";
 import { motorData } from "../../src/data/motor.data";
-import { analyzeText } from "../support/readingLevel";
+import { READING_LIMITS, analyzeText } from "../support/readingLevel";
 
 // Validates: Requirements 4.16, 20.9
 // Measured as App 1 measures it. FIXED strings (footer, labels, buttons) are exempt.
@@ -44,30 +44,30 @@ describe("UI copy reading level", () => {
     expect(proseEntries.length).toBeGreaterThan(0);
   });
 
-  it.each(proseEntries)("PROSE.%s averages 15 words or fewer per sentence", (_key, text) => {
-    expect(analyzeText(text).averageSentenceLength).toBeLessThanOrEqual(15);
+  it.each(proseEntries)(`PROSE.%s averages ${READING_LIMITS.maxAverageSentenceLength} words or fewer per sentence`, (_key, text) => {
+    expect(analyzeText(text).averageSentenceLength).toBeLessThanOrEqual(READING_LIMITS.maxAverageSentenceLength);
   });
 
-  it("PROSE is Flesch-Kincaid grade 7.0 or lower", () => {
-    expect(analyzeText(proseEntries.map(([, v]) => v)).grade).toBeLessThanOrEqual(7.0);
+  it(`PROSE is Flesch-Kincaid grade ${READING_LIMITS.maxGrade.toFixed(1)} or lower`, () => {
+    expect(analyzeText(proseEntries.map(([, v]) => v)).grade).toBeLessThanOrEqual(READING_LIMITS.maxGrade);
   });
 });
 
 describe("Data_Set text reading level", () => {
-  it.each(dataEntries)("%s averages 15 words or fewer per sentence", (_path, text) => {
-    expect(analyzeText(text).averageSentenceLength).toBeLessThanOrEqual(15);
+  it.each(dataEntries)(`%s averages ${READING_LIMITS.maxAverageSentenceLength} words or fewer per sentence`, (_path, text) => {
+    expect(analyzeText(text).averageSentenceLength).toBeLessThanOrEqual(READING_LIMITS.maxAverageSentenceLength);
   });
 
-  it("all Data_Set text is Flesch-Kincaid grade 7.0 or lower", () => {
+  it(`all Data_Set text is Flesch-Kincaid grade ${READING_LIMITS.maxGrade.toFixed(1)} or lower`, () => {
     if (dataEntries.length === 0) return;
-    expect(analyzeText(dataEntries.map(([, v]) => v)).grade).toBeLessThanOrEqual(7.0);
+    expect(analyzeText(dataEntries.map(([, v]) => v)).grade).toBeLessThanOrEqual(READING_LIMITS.maxGrade);
   });
 });
 
 describe("combined copy", () => {
-  it("averages 15 words or fewer per sentence at grade 7.0 or lower", () => {
+  it(`averages ${READING_LIMITS.maxAverageSentenceLength} words or fewer per sentence at grade ${READING_LIMITS.maxGrade.toFixed(1)} or lower`, () => {
     const stats = analyzeText(all);
-    expect(stats.averageSentenceLength).toBeLessThanOrEqual(15);
-    expect(stats.grade).toBeLessThanOrEqual(7.0);
+    expect(stats.averageSentenceLength).toBeLessThanOrEqual(READING_LIMITS.maxAverageSentenceLength);
+    expect(stats.grade).toBeLessThanOrEqual(READING_LIMITS.maxGrade);
   });
 });

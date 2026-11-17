@@ -1,0 +1,28 @@
+{
+  "name": "@sentinel/checked-facts-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.6"
+  },
+  "scripts": {
+    "start": "node bin/start.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest --run",
+    "check:source": "node bin/run-check.mjs scan",
+    "check:bundle": "node bin/run-check.mjs bundle",
+    "verify": "npm run typecheck && npm run test && npm run check:source && npm run check:bundle"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "tsx": "4.23.15",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.43",
+    "fast-check": "4.10.2",
+    "typescript": "5.9.3",
+    "vitest": "3.2.7"
+  }
+}

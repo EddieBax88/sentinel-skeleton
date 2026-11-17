@@ -9,6 +9,12 @@
  * Flesch-Kincaid grade = 0.39 * (words / sentences) + 11.8 * (syllables / words) - 15.59
  */
 
+/** Reading-level limits enforced by the content tests. */
+export const READING_LIMITS = {
+  maxAverageSentenceLength: 15,
+  maxGrade: 7.0,
+} as const;
+
 /** Split text into sentences on ., !, or ? followed by whitespace or the end of the text. */
 export function splitSentences(text: string): string[] {
   return text

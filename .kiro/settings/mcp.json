@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "checked-facts": {
+      "command": "node",
+      "args": [
+        "packages/checked-facts-mcp/bin/start.mjs"
+      ],
+      "env": {},
+      "disabled": false
+    }
+  }
+}

@@ -7,10 +7,15 @@ inclusion: always
 ```
 sentinel-skeleton/
 ├── packages/
-│   └── skeleton-core/     # Shared engine and extension contracts only
+│   ├── skeleton-core/         # Shared engine and extension contracts only
+│   └── checked-facts-mcp/     # Local developer tool (MCP server), NOT an app
 ├── midnight-code-hunt/    # App 1 — timed NEC navigation drills
 └── dead-circuit-check/    # App 2 — field calculators
 ```
+
+The repository is still **one shared core** (`packages/skeleton-core`), **two separate apps in two separate folders** (`midnight-code-hunt` and `dead-circuit-check`), and **one local developer tool that is not an app** (`packages/checked-facts-mcp`). The tool imports app data and logic and holds none of its own.
+
+The server is a local, offline developer tool and not part of the deploys.
 
 ## Rules
 
