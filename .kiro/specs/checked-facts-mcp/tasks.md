@@ -155,7 +155,7 @@ Conventions used in this plan:
     - The printed line is copied into the build readout (task 15.1).
     - _Requirements: 1.3, 2.3, 14.10_
 
-- [~] 6. Checkpoint - Ensure all tests pass
+- [x] 6. Checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [x] 7. Tool behavior tests through the real client
@@ -239,7 +239,7 @@ Conventions used in this plan:
     - Using a mirror fixture with two `checked` entries in one names file that share a stored name and have different keys: a call with the edition omitted, and a call with that file's edition, each return the ambiguous-match error and no hit from any source, including drills and calculators. A call with the other edition does not raise the error. Two entries with the same name and the same key give one hit.
     - _Requirements: 10.15, 10.16_
 
-- [~] 8. Checkpoint - Ensure all tests pass
+- [x] 8. Checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [x] 9. Source_Scan and Rules_File
@@ -325,7 +325,7 @@ Conventions used in this plan:
     - If `design.md` or `tasks.md` in that spec, or any other file, repeat the C7 wording, **do not edit them**. Report each repeat (file and line) to the founder in the build readout.
     - _Requirements: 4.1, 1.1_
 
-- [~] 13. Checkpoint - Ensure all tests pass
+- [x] 13. Checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 14. Final fresh-clone confirmation (manual, no CI)
