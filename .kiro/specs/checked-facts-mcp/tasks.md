@@ -155,10 +155,10 @@ Conventions used in this plan:
     - The printed line is copied into the build readout (task 15.1).
     - _Requirements: 1.3, 2.3, 14.10_
 
-- [ ] 6. Checkpoint - Ensure all tests pass
+- [~] 6. Checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 7. Tool behavior tests through the real client
+- [x] 7. Tool behavior tests through the real client
   - [x] 7.1 Write property test for absent subjects
     - **Property 1: Absent subjects return the fixed result**
     - Include near-miss inputs (case change, truncation, padding, one-character edit of a stored name). An empty key returns the not-in-checked-data result.
@@ -226,23 +226,23 @@ Conventions used in this plan:
     - Compare two calls on one server and a call on a fresh server process, byte for byte.
     - **Validates: Requirements 7.2, 8.5, 10.19, 12.6, 13.6**
 
-  - [ ] 7.15 Write property test for repository-only content
+  - [x] 7.15 Write property test for repository-only content
     - **Property 15: Results hold only repository content**
     - Covers `get_checked_value`, `check_name`, and `list_calculators` only. The permitted set is the strings and numbers of the Source_Data_Files, the Fixed_Vocabulary, and the echoed input. The two method labels are read from the apps' `METHOD_LABELS` and the other Fixed_Vocabulary members from `contracts`, so no label is typed in the test. Each returned `source` equals its entry's `source`. Every content item of every tool is text.
     - **Validates: Requirements 13.1, 13.2, 13.3, 15.3**
 
-  - [ ] 7.16 Write unit tests for edge cases
+  - [x] 7.16 Write unit tests for edge cases
     - Empty registry returns an empty list; a throwing accessor yields the placeholder entry; the index builder skips a throwing record and logs the cause; deep-frozen imported data survives every handler; no registry key equals any data string; shipped calculators return no non-finite number.
     - _Requirements: 7.7, 7.8, 8.5, 10.18, 11.9_
 
-  - [ ] 7.17 Write the ambiguity test (T-ambig)
+  - [x] 7.17 Write the ambiguity test (T-ambig)
     - Using a mirror fixture with two `checked` entries in one names file that share a stored name and have different keys: a call with the edition omitted, and a call with that file's edition, each return the ambiguous-match error and no hit from any source, including drills and calculators. A call with the other edition does not raise the error. Two entries with the same name and the same key give one hit.
     - _Requirements: 10.15, 10.16_
 
-- [ ] 8. Checkpoint - Ensure all tests pass
+- [~] 8. Checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 9. Source_Scan and Rules_File
+- [x] 9. Source_Scan and Rules_File
   - [x] 9.1 Implement the Source_Scan and the Rules_File
     - `src/scan/rulesFile.ts` is the **Rules_File**, the one file inside the package that holds `PRONOUN_WORDS` (the eight pronouns: he, him, his, himself, she, her, hers, herself) and `STEP_PHRASE_SAMPLES` (sample phrases that pair a number with the step word, in several separators and letter cases). Both are plain literal lists, and each entry is one contiguous literal, not assembled from fragments. Only that exact file is exempt, and only from the number-before-step rule (18.2) and the pronoun check (18.4). It stays subject to the data-match rules and the banned-word rule.
     - `src/scan/packageFiles.ts`: the **Package_File** definition and nothing more. A Package_File is a text file at any depth under `packages/checked-facts-mcp/` that is not under `node_modules`, not ignored by version control (ask `git check-ignore` with the package root as working folder; outside a git work tree nothing is ignored), and not binary (a NUL byte in the first 8000 bytes). The module reads no list of its own. The scan's own source files are in the set.
@@ -264,7 +264,7 @@ Conventions used in this plan:
     - Run `scanPackage` on temporary copies. Every planted token is built at run time (see task 9.5). Cover: a data string of 12 or more characters; a data string of 11 or fewer (not reported); a citation-shaped token that is in the data, of any length (reported whole); a citation-shaped token not in the data (not reported); a decimal number from a sourced `value` field (reported); a whole number, a number from `ranges`, and a decimal number inside a longer numeric token (not reported); a step phrase; an extracted banned entry (also reported inside the Rules_File); a pronoun as a whole word in any letter case, and a pronoun inside a longer word (not reported). A text file at any depth is scanned. A file under `node_modules` and a binary file are skipped, and in a copy inside a git work tree an ignored file is skipped. A copy with no planted token reports none. Removing a data file or the steering file makes the scan fail naming it while the other checks still run. The report prints file, line, rule, and token, and lists the banned entries.
     - **Validates: Requirements 4.4, 4.5, 4.6, 4.7, 4.10, 4.11, 4.12, 4.14, 4.15, 4.16, 4.17, 18.2, 18.3, 18.4, 18.6, 18.7, 18.8**
 
-  - [ ] 9.3 Write whole-package scan and import-guard tests (T-scan-real, T-no-gate)
+  - [x] 9.3 Write whole-package scan and import-guard tests (T-scan-real, T-no-gate)
     - The real package passes the scan. The scan's own source, the Rules_File, and every test file are in the scanned set, and the Rules_File passes the scan. `nameIndex.ts` does not import `gate.ts` or `isDraft`.
     - Runs after every file in the package, including the README and the test files of tasks 9.4 and 9.5, exists.
     - _Requirements: 4.1, 4.8, 4.9, 6.11, 15.5, 18.5, 19.4, 19.5_
@@ -280,7 +280,7 @@ Conventions used in this plan:
     - A test that reads every test file and asserts that none contains a pronoun, step phrase, or extracted banned entry as a literal, using patterns and entries read at run time.
     - _Requirements: 18.3, 18.6, 18.7_
 
-- [ ] 10. App_Bundle check
+- [x] 10. App_Bundle check
   - [x] 10.1 Implement the App_Bundle check
     - `src/bundle/checkBundles.ts` with `checkBundles(options)` and `src/bundle/cli.ts`. For each app: build with the app's `build` script when `dist/` is absent (using `npm_execpath` with a fallback to `npm`), never build when `dist/` is present; report "build failed" naming the app; report "no files found to scan" for an empty `dist/`; scan every file as bytes for each marker and print app, file, and marker on a hit. The CLI exits 1 on any finding.
     - The only markers are the two Marker_Strings, read at run time from this package's `package.json`: the package name, and the `@modelcontextprotocol/` key in `dependencies`. **`zod` is not a marker**, and neither are `tsx`, the folder name, the tool names, or the scope segment. Type no marker string.
@@ -291,23 +291,23 @@ Conventions used in this plan:
     - Include a folder whose files mention `zod`, which reports no finding.
     - **Validates: Requirements 17.1, 17.2, 17.3, 17.6, 17.9**
 
-  - [ ] 10.3 Write build-on-absent-dist tests (T-bundle-build)
+  - [x] 10.3 Write build-on-absent-dist tests (T-bundle-build)
     - A temporary app with a fake build script and no `dist/` is built before the scan. A failing build reports "build failed" naming the app. An existing `dist/` is not rebuilt.
     - _Requirements: 17.4, 17.5_
 
-- [ ] 11. Documentation and verify integration
-  - [ ] 11.1 Write `packages/checked-facts-mcp/README.md`
+- [x] 11. Documentation and verify integration
+  - [x] 11.1 Write `packages/checked-facts-mcp/README.md`
     - One-sentence purpose; all seven tools by exact registered name; the exact single-run test command and the exact command for each check; setup naming the `mcp.json` entry and the start command; a statement that any request whose subject is absent or refused returns the not-in-checked-data result; troubleshooting for the working-folder and `node`-on-path failures; a line that the server is a local developer tool with no CI, and that the fresh-clone check is run by hand.
     - No NEC numbers, table values, headings, or Index words. Follows the content rules for this package (no quoted NEC text, no number before a step word, no banned names, no gendered terms, no testimonials).
     - _Requirements: 19.1, 19.2, 19.3, 19.4, 19.5, 18.1, 18.2, 18.3, 18.4_
 
-  - [ ] 11.2 Write package, README, and app-isolation tests (T-pkg, T-readme, T-apps)
+  - [x] 11.2 Write package, README, and app-isolation tests (T-pkg, T-readme, T-apps)
     - T-pkg: package name unique across workspaces; SDK declared only in this package with a range that stays on major 1 and excludes major 2; `tsx`, `zod`, and the SDK in `dependencies`; `engines.node` equals `>=20.6`; `verify` order and each script once.
     - T-readme: README lists the seven names from the registry, the single-run test command, each check command, the `mcp.json` entry, and the not-in-data statement.
     - T-apps: neither app's `package.json` lists this package or the SDK in any dependency field; neither app's source imports resolve to this package or the SDK.
     - _Requirements: 1.1, 1.4, 1.10, 16.1, 16.3, 17.7, 17.8, 19.1, 19.2, 19.3_
 
-  - [ ] 11.3 Write root-verify behavior test (T-rootverify)
+  - [x] 11.3 Write root-verify behavior test (T-rootverify)
     - Modelled on the apps' existing root-verify tests. In a temporary workspace using the unchanged root script string, a failing package gives a non-zero exit code, the next package still runs, and the failing package is named on stderr.
     - _Requirements: 16.5, 16.6, 16.7_
 
@@ -325,11 +325,11 @@ Conventions used in this plan:
     - If `design.md` or `tasks.md` in that spec, or any other file, repeat the C7 wording, **do not edit them**. Report each repeat (file and line) to the founder in the build readout.
     - _Requirements: 4.1, 1.1_
 
-- [ ] 13. Checkpoint - Ensure all tests pass
+- [~] 13. Checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 14. Final fresh-clone confirmation (manual, no CI)
-  - [ ] 14.1 Write the fresh-clone check script
+  - [x] 14.1 Write the fresh-clone check script
     - Add `packages/checked-facts-mcp/bin/fresh-clone-check.mjs` and a `check:fresh-clone` script in `package.json`. The script is not part of the package `verify` chain, which avoids recursion. There is no CI, so this check is a manual run.
     - Takes a base commit (the commit before this work) and the commit to test. It clones the repository to a temporary directory, runs `npm install`, then `npm run verify` at the root, and requires exit code 0. It prints the temporary path and always removes it.
     - It then confirms, against the base commit: `git diff` over `packages/skeleton-core/` is empty; `git diff` over both apps' `src/` folders, their `package.json` files, and their config files is empty; the only app files that differ are the four files of task 1.1; and the `dist/` output of each app built in the fresh clone is byte-identical to the `dist/` output built from the base commit (compare file lists and content hashes).
@@ -338,14 +338,14 @@ Conventions used in this plan:
     - The new file must itself pass the Source_Scan (no literal banned word, pronoun, or number-before-step phrase). Run `npm run check:source` after writing it.
     - _Requirements: 1.8, 1.9, 2.3, 16.2, 16.4, 16.6, 17.1, 17.2_
 
-  - [ ] 14.2 Run the fresh-clone check and confirm root `npm run verify` exits 0
+  - [~] 14.2 Run the fresh-clone check and confirm root `npm run verify` exits 0
     - Precondition: all work is committed (an uncommitted tree is not cloned). Do not commit on the founder's behalf. Ask the founder to commit, or for the commit to test.
     - Run `npm run check:fresh-clone` from `packages/checked-facts-mcp/` with the base and test commits. Confirm: the fresh-clone root `npm run verify` exits 0; `packages/skeleton-core` is unchanged; both apps' behavior (their tests) and bundles are unchanged. Report the result and the temporary path used.
     - If any step fails, report the failing package or check by name and stop. Do not weaken a check to make it pass.
     - _Requirements: 1.8, 1.9, 2.3, 16.2, 16.4, 16.6, 17.1, 17.2_
 
 - [ ] 15. Build readout
-  - [ ] 15.1 Report the build readout to the founder
+  - [~] 15.1 Report the build readout to the founder
     - Give the readout as the **final message of the build**. Do not write it to a file inside the package, because every file there is in the Source_Scan set.
     - The readout lists:
       1. **Collisions renamed** by the Source_Scan rule (task 9.1): each file, the matched token, and the rename. State "none" when there were none. Also list every **unavoidable collision** that could not be solved by importing the value, reported and not worked around.

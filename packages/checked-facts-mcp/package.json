@@ -12,6 +12,7 @@
     "test": "vitest --run",
     "check:source": "node bin/run-check.mjs scan",
     "check:bundle": "node bin/run-check.mjs bundle",
+    "check:fresh-clone": "node bin/fresh-clone-check.mjs",
     "verify": "npm run typecheck && npm run test && npm run check:source && npm run check:bundle"
   },
   "dependencies": {

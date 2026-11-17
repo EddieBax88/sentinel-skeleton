@@ -18,7 +18,7 @@
     },
     "7.15 Write property test for repository-only content": {
       "status": "passed",
-      "lastRunTimestamp": 1794880560888
+      "lastRunTimestamp": 1794888043930
     }
   },
   "executionHistory": {
@@ -377,6 +377,11 @@
         "executionId": "c0c3aa12-65f5-4a44-b521-b2ac6f246369",
         "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
         "timestamp": 1794877110083
+      },
+      {
+        "executionId": "a9331132-a27f-4795-b8cf-3bb70f76f797",
+        "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
+        "timestamp": 1794887996271
       }
     ],
     "7.1 Write property test for absent subjects": [
@@ -627,6 +632,21 @@
         "executionId": "c0c3aa12-65f5-4a44-b521-b2ac6f246369",
         "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
         "timestamp": 1794880490905
+      },
+      {
+        "executionId": "a9331132-a27f-4795-b8cf-3bb70f76f797",
+        "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
+        "timestamp": 1794887996279
+      },
+      {
+        "executionId": "a9331132-a27f-4795-b8cf-3bb70f76f797",
+        "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
+        "timestamp": 1794888001311
+      },
+      {
+        "executionId": "a9331132-a27f-4795-b8cf-3bb70f76f797",
+        "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
+        "timestamp": 1794888288512
       }
     ],
     "7.16 Write unit tests for edge cases": [
@@ -639,6 +659,21 @@
         "executionId": "c0c3aa12-65f5-4a44-b521-b2ac6f246369",
         "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
         "timestamp": 1794880491904
+      },
+      {
+        "executionId": "a9331132-a27f-4795-b8cf-3bb70f76f797",
+        "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
+        "timestamp": 1794887996294
+      },
+      {
+        "executionId": "a9331132-a27f-4795-b8cf-3bb70f76f797",
+        "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
+        "timestamp": 1794888001855
+      },
+      {
+        "executionId": "a9331132-a27f-4795-b8cf-3bb70f76f797",
+        "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
+        "timestamp": 1794888289308
       }
     ],
     "7.17 Write the ambiguity test (T-ambig)": [
@@ -651,6 +686,21 @@
         "executionId": "c0c3aa12-65f5-4a44-b521-b2ac6f246369",
         "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
         "timestamp": 1794880492770
+      },
+      {
+        "executionId": "a9331132-a27f-4795-b8cf-3bb70f76f797",
+        "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
+        "timestamp": 1794887996324
+      },
+      {
+        "executionId": "a9331132-a27f-4795-b8cf-3bb70f76f797",
+        "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
+        "timestamp": 1794888002675
+      },
+      {
+        "executionId": "a9331132-a27f-4795-b8cf-3bb70f76f797",
+        "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
+        "timestamp": 1794888290119
       }
     ],
     "8. Checkpoint - Ensure all tests pass": [
@@ -658,6 +708,11 @@
         "executionId": "c0c3aa12-65f5-4a44-b521-b2ac6f246369",
         "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
         "timestamp": 1794877110120
+      },
+      {
+        "executionId": "a9331132-a27f-4795-b8cf-3bb70f76f797",
+        "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
+        "timestamp": 1794887996333
       }
     ],
     "9.1 Implement the Source_Scan and the Rules_File": [
@@ -699,6 +754,21 @@
         "executionId": "c0c3aa12-65f5-4a44-b521-b2ac6f246369",
         "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
         "timestamp": 1794877110125
+      },
+      {
+        "executionId": "a9331132-a27f-4795-b8cf-3bb70f76f797",
+        "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
+        "timestamp": 1794887996340
+      },
+      {
+        "executionId": "a9331132-a27f-4795-b8cf-3bb70f76f797",
+        "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
+        "timestamp": 1794888360150
+      },
+      {
+        "executionId": "a9331132-a27f-4795-b8cf-3bb70f76f797",
+        "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
+        "timestamp": 1794888428987
       }
     ],
     "9.4 Write the exemption test and Property 19": [
@@ -779,6 +849,21 @@
         "executionId": "c0c3aa12-65f5-4a44-b521-b2ac6f246369",
         "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
         "timestamp": 1794880493876
+      },
+      {
+        "executionId": "a9331132-a27f-4795-b8cf-3bb70f76f797",
+        "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
+        "timestamp": 1794887996344
+      },
+      {
+        "executionId": "a9331132-a27f-4795-b8cf-3bb70f76f797",
+        "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
+        "timestamp": 1794888003472
+      },
+      {
+        "executionId": "a9331132-a27f-4795-b8cf-3bb70f76f797",
+        "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
+        "timestamp": 1794888290946
       }
     ],
     "11.1 Write `packages/checked-facts-mcp/README.md`": [
@@ -791,6 +876,21 @@
         "executionId": "c0c3aa12-65f5-4a44-b521-b2ac6f246369",
         "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
         "timestamp": 1794880494589
+      },
+      {
+        "executionId": "a9331132-a27f-4795-b8cf-3bb70f76f797",
+        "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
+        "timestamp": 1794887996347
+      },
+      {
+        "executionId": "a9331132-a27f-4795-b8cf-3bb70f76f797",
+        "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
+        "timestamp": 1794888004142
+      },
+      {
+        "executionId": "a9331132-a27f-4795-b8cf-3bb70f76f797",
+        "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
+        "timestamp": 1794888291435
       }
     ],
     "11.2 Write package, README, and app-isolation tests (T-pkg, T-readme, T-apps)": [
@@ -798,6 +898,21 @@
         "executionId": "c0c3aa12-65f5-4a44-b521-b2ac6f246369",
         "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
         "timestamp": 1794877110139
+      },
+      {
+        "executionId": "a9331132-a27f-4795-b8cf-3bb70f76f797",
+        "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
+        "timestamp": 1794887996355
+      },
+      {
+        "executionId": "a9331132-a27f-4795-b8cf-3bb70f76f797",
+        "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
+        "timestamp": 1794888297436
+      },
+      {
+        "executionId": "a9331132-a27f-4795-b8cf-3bb70f76f797",
+        "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
+        "timestamp": 1794888357852
       }
     ],
     "11.3 Write root-verify behavior test (T-rootverify)": [
@@ -805,6 +920,21 @@
         "executionId": "c0c3aa12-65f5-4a44-b521-b2ac6f246369",
         "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
         "timestamp": 1794877110141
+      },
+      {
+        "executionId": "a9331132-a27f-4795-b8cf-3bb70f76f797",
+        "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
+        "timestamp": 1794887996360
+      },
+      {
+        "executionId": "a9331132-a27f-4795-b8cf-3bb70f76f797",
+        "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
+        "timestamp": 1794888297943
+      },
+      {
+        "executionId": "a9331132-a27f-4795-b8cf-3bb70f76f797",
+        "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
+        "timestamp": 1794888356786
       }
     ],
     "12.1 Add the new package to the steering files (founder-approved)": [
@@ -846,6 +976,11 @@
         "executionId": "c0c3aa12-65f5-4a44-b521-b2ac6f246369",
         "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
         "timestamp": 1794877110147
+      },
+      {
+        "executionId": "a9331132-a27f-4795-b8cf-3bb70f76f797",
+        "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
+        "timestamp": 1794887996364
       }
     ],
     "14.1 Write the fresh-clone check script": [
@@ -853,6 +988,21 @@
         "executionId": "c0c3aa12-65f5-4a44-b521-b2ac6f246369",
         "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
         "timestamp": 1794877110149
+      },
+      {
+        "executionId": "a9331132-a27f-4795-b8cf-3bb70f76f797",
+        "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
+        "timestamp": 1794887996366
+      },
+      {
+        "executionId": "a9331132-a27f-4795-b8cf-3bb70f76f797",
+        "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
+        "timestamp": 1794888432451
+      },
+      {
+        "executionId": "a9331132-a27f-4795-b8cf-3bb70f76f797",
+        "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
+        "timestamp": 1794888497935
       }
     ],
     "14.2 Run the fresh-clone check and confirm root `npm run verify` exits 0": [
@@ -860,6 +1010,11 @@
         "executionId": "c0c3aa12-65f5-4a44-b521-b2ac6f246369",
         "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
         "timestamp": 1794877110151
+      },
+      {
+        "executionId": "a9331132-a27f-4795-b8cf-3bb70f76f797",
+        "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
+        "timestamp": 1794887996369
       }
     ],
     "15.1 Report the build readout to the founder": [
@@ -867,6 +1022,11 @@
         "executionId": "c0c3aa12-65f5-4a44-b521-b2ac6f246369",
         "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
         "timestamp": 1794877110152
+      },
+      {
+        "executionId": "a9331132-a27f-4795-b8cf-3bb70f76f797",
+        "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
+        "timestamp": 1794887996371
       }
     ],
     "1. Shared reading-level limits": [
@@ -909,6 +1069,34 @@
         "executionId": "c0c3aa12-65f5-4a44-b521-b2ac6f246369",
         "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
         "timestamp": 1794880487786
+      }
+    ],
+    "7. Tool behavior tests through the real client": [
+      {
+        "executionId": "a9331132-a27f-4795-b8cf-3bb70f76f797",
+        "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
+        "timestamp": 1794888290126
+      }
+    ],
+    "10. App_Bundle check": [
+      {
+        "executionId": "a9331132-a27f-4795-b8cf-3bb70f76f797",
+        "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
+        "timestamp": 1794888290960
+      }
+    ],
+    "11. Documentation and verify integration": [
+      {
+        "executionId": "a9331132-a27f-4795-b8cf-3bb70f76f797",
+        "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
+        "timestamp": 1794888357855
+      }
+    ],
+    "9. Source_Scan and Rules_File": [
+      {
+        "executionId": "a9331132-a27f-4795-b8cf-3bb70f76f797",
+        "chatSessionId": "sess_694c5852-a3d5-4644-8ff4-d0e988894c7b",
+        "timestamp": 1794888428995
       }
     ]
   }
