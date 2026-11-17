@@ -344,8 +344,8 @@ Conventions used in this plan:
     - If any step fails, report the failing package or check by name and stop. Do not weaken a check to make it pass.
     - _Requirements: 1.8, 1.9, 2.3, 16.2, 16.4, 16.6, 17.1, 17.2_
 
-- [ ] 15. Build readout
-  - [~] 15.1 Report the build readout to the founder
+- [x] 15. Build readout
+  - [x] 15.1 Report the build readout to the founder
     - Give the readout as the **final message of the build**. Do not write it to a file inside the package, because every file there is in the Source_Scan set.
     - The readout lists:
       1. **Collisions renamed** by the Source_Scan rule (task 9.1): each file, the matched token, and the rename. State "none" when there were none. Also list every **unavoidable collision** that could not be solved by importing the value, reported and not worked around.
