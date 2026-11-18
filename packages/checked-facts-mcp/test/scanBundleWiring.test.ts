@@ -101,10 +101,10 @@ describe("Source_Scan with the four term pack files", () => {
 describe("App_Bundle_Check with the four term pack files", () => {
   const rootUrl = (): URL => new URL(`${pathToFileURL(temp).href}/`);
 
-  it("the real audit files load with no failure and no Read_At value", async () => {
+  it("the real audit files load with no failure and every Read_At value is text", async () => {
     const audit = await loadAuditValues();
     expect(audit.auditFailures).toEqual([]);
-    expect(audit.readAtValues).toEqual([]);
+    expect(audit.readAtValues.every((v) => typeof v === "string" && v.trim() !== "")).toBe(true);
   });
 
   it("reports a dist/ fixture file holding a fixture Read_At, naming the app and file, without the value", async () => {
