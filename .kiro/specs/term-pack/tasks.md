@@ -17,7 +17,7 @@ No task writes any title or any wording in a language other than English. Tests 
     - Hold no language name, edition year, or label text in Core
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 2.1, 2.2, 2.3, 4.4, 5.21_
 
-  - [ ]* 1.2 Write property test for `defineTermPack`
+  - [ ] 1.2 Write property test for `defineTermPack`
     - **Property 1: defineTermPack is the identity**
     - Add unit tests that `defineTermPack` is exported from the index
     - **Validates: Requirements 1.2, 10.11**
@@ -30,26 +30,26 @@ No task writes any title or any wording in a language other than English. Tests 
     - Copy `english` and `wording` from the entry and `editionLabel` from the pack; no audit input, no Read_At
     - _Requirements: 2.6, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 3.10, 3.11, 3.12, 3.13, 3.14, 4.2, 4.3_
 
-  - [ ]* 2.2 Write property test for a found, checked, unique entry
+  - [ ] 2.2 Write property test for a found, checked, unique entry
     - **Property 2: A found, checked, unique entry yields exactly its stored wording and its pack's label**
     - Generate packs with varied Language_Tags, Source_Edition years, and Edition_Labels from Placeholder_Strings
     - **Validates: Requirements 2.6, 3.1, 3.2, 3.3, 3.11, 4.2, 4.3, 10.6, 10.7**
 
-  - [ ]* 2.3 Write property test for non-qualifying entries
+  - [ ] 2.3 Write property test for non-qualifying entries
     - **Property 3: Non-qualifying entries never yield wording**
     - Cover unchecked entries, `"hold"` and `"not_in_book"` entries given wording and a true flag, and duplicate checked entries
     - **Validates: Requirements 3.4, 3.5, 3.6, 3.7, 10.2, 10.3**
 
-  - [ ]* 2.4 Write property test for inner changes to the term
+  - [ ] 2.4 Write property test for inner changes to the term
     - **Property 4: Inner changes to the term never match**
     - Insert, delete, or substitute one Inner_Character
     - **Validates: Requirements 3.4, 3.8, 3.9, 10.4**
 
-  - [ ]* 2.5 Write property test for end white space
+  - [ ] 2.5 Write property test for end white space
     - **Property 5: White space at the ends of the term is ignored**
     - **Validates: Requirements 3.8, 10.5**
 
-  - [ ]* 2.6 Write property test for totality and purity
+  - [ ] 2.6 Write property test for totality and purity
     - **Property 6: lookupTerm is total, pure, and non-mutating**
     - Include non-text terms and a deep copy comparison of the pack
     - **Validates: Requirements 3.10, 3.12, 3.13, 3.14**
@@ -63,21 +63,21 @@ No task writes any title or any wording in a language other than English. Tests 
     - Never throw, never mutate, never repair
     - _Requirements: 2.4, 2.5, 2.7, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 5.10, 5.11, 5.12, 5.13, 5.14, 5.15, 5.16, 5.17, 5.18, 5.19, 5.20, 5.21, 5.22, 5.23_
 
-  - [ ]* 3.2 Write property test for valid packs and fault coverage
+  - [ ] 3.2 Write property test for valid packs and fault coverage
     - **Property 8: A valid pack is accepted and an invalid one reports every fault**
     - **Validates: Requirements 5.1, 5.3, 10.8**
 
-  - [ ]* 3.3 Write property test for wording and entry rules
+  - [ ] 3.3 Write property test for wording and entry rules
     - **Property 9: Wording and entry rules**
     - One property per rejection listed in the design; include the 15-Word accept and 16-Word reject boundary and the entry field named for a Read_At
     - **Validates: Requirements 2.4, 2.5, 2.7, 5.6, 5.7, 5.8, 5.9, 5.10, 5.11, 5.12, 5.13, 5.14, 5.15, 10.9**
 
-  - [ ]* 3.4 Write property test for pack-level rules
+  - [ ] 3.4 Write property test for pack-level rules
     - **Property 10: Pack-level rules**
     - Include the 6-Word accept and 7-Word reject boundary and the longer-digit-run case
     - **Validates: Requirements 4.6, 5.16, 5.17, 5.18, 5.19, 5.20, 10.10**
 
-  - [ ]* 3.5 Write property test for script-independent word counts
+  - [ ] 3.5 Write property test for script-independent word counts
     - **Property 12: Word counts do not depend on letter script**
     - Use non-ASCII placeholder letters and mixed Unicode White_Space separators
     - **Validates: Requirements 5.21, 10.12, 11.14**
@@ -89,16 +89,16 @@ No task writes any title or any wording in a language other than English. Tests 
     - Fixed message templates, no input values in messages, never throw
     - _Requirements: 4.4, 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7, 11.8, 11.9, 11.10, 11.11, 11.12, 11.13, 11.14, 11.15, 11.16, 12.6_
 
-  - [ ]* 4.2 Write property test for audit validator rules
+  - [ ] 4.2 Write property test for audit validator rules
     - **Property 11: Audit validator rules**
     - **Validates: Requirements 11.5, 11.6, 11.7, 11.8, 11.9, 11.10, 11.11, 11.12, 11.13, 10.14**
 
-  - [ ]* 4.3 Write property test for validator totality and fixed messages
+  - [ ] 4.3 Write property test for validator totality and fixed messages
     - **Property 7: Both validators are total, pure, non-mutating, and use fixed messages**
     - Cover both `validateTermPack` and `validateTermPackAudit` with arbitrary values
     - **Validates: Requirements 5.2, 5.3, 5.4, 5.5, 5.22, 5.23, 10.8, 11.2, 11.3, 11.15, 11.16**
 
-  - [ ]* 4.4 Write example tests for the Core boundary
+  - [ ] 4.4 Write example tests for the Core boundary
     - Assert the index exports `defineTermPack`, `lookupTerm`, `validateTermPack`, `validateTermPackAudit`, and the types
     - Assert Core exports no function that sets `checked`, imports no audit file, and has no `fast-check` reference in the main entry graph
     - **Validates: Requirements 1.1, 1.7, 1.8, 4.4, 12.6**
@@ -128,30 +128,30 @@ No task writes any title or any wording in a language other than English. Tests 
     - Create `test/support/oracle.ts`, an independent implementation of the multi-pack agreement rule, for Property 14
     - _Requirements: 10.1, 10.16, 10.17_
 
-  - [ ]* 6.5 Write property test for input rejection
+  - [ ] 6.5 Write property test for input rejection
     - **Property 13: check_term rejects bad input before any lookup**
     - Run through a real MCP client with missing, non-string, over-long, and blank terms
     - **Validates: Requirements 7.2, 7.12, 10.20**
 
-  - [ ]* 6.6 Write property test for the agreement rule
+  - [ ] 6.6 Write property test for the agreement rule
     - **Property 14: check_term follows the multi-pack agreement rule**
     - Compare against the oracle; assert no wording and no Read_At in the ambiguous-match error; assert non-Usable_Packs behave as absent
     - **Validates: Requirements 7.3, 7.4, 7.5, 7.6, 7.9, 7.10, 4.5, 10.18**
 
-  - [ ]* 6.7 Write property test for not-in-data results
+  - [ ] 6.7 Write property test for not-in-data results
     - **Property 15: Absent, unchecked, and negative-only terms give the same not-in-data result**
     - **Validates: Requirements 7.7, 7.8, 10.15**
 
-  - [ ]* 6.8 Write property test for determinism
+  - [ ] 6.8 Write property test for determinism
     - **Property 16: check_term is deterministic**
     - **Validates: Requirements 7.15**
 
-  - [ ]* 6.9 Write property test for unchecked entries
+  - [ ] 6.9 Write property test for unchecked entries
     - **Property 17: Unchecked entries never change the result**
     - Include the case where the term also sits in a conflicting pair of checked entries
     - **Validates: Requirements 7.11, 10.17**
 
-  - [ ]* 6.10 Write example tests through a real MCP client
+  - [ ] 6.10 Write example tests through a real MCP client
     - Cover found, unchecked, `"hold"`, `"not_in_book"`, two-entry conflict, identical wording across two packs (both sources in path order), and the one-character, label, language, and found-against-negative conflicts
     - Assert the tool list has exactly eight names, the Audit_Result holds the Edition_Label and Read_At, no other tool result holds a Read_At, and the `check_term` name, description, and schema hold no NEC number, heading, or Index word
     - **Validates: Requirements 7.1, 7.16, 7.18, 10.16, 10.17, 10.19, 10.23**
@@ -164,7 +164,7 @@ No task writes any title or any wording in a language other than English. Tests 
     - No skip, no expiry, no condition tied to this spec
     - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.6, 6.10_
 
-  - [ ]* 7.2 Write property test and negative case for audit import detection
+  - [ ] 7.2 Write property test and negative case for audit import detection
     - **Property 18: Audit import detection**
     - Add a negative case that writes a fixture app file importing a fixture audit file into a temporary folder and asserts it is reported
     - **Validates: Requirements 12.2, 12.3, 12.5**
@@ -205,6 +205,7 @@ No task writes any title or any wording in a language other than English. Tests 
     - Term pack files: export `termPackEs2023` via `defineTermPack` with language `"es"`, edition 2023, label `"2023 Spanish edition"`, the founder-supplied title, and empty entries; start with the required comment; import only from the Core index
     - Audit files: export `termPackEs2023Audit` as an empty list; start with the audit-only comment; import only types from the Core index
     - Add no import of these files to any app source file
+    - Title rule: the founder-supplied title is written only in these two files, exactly as given: `midnight-code-hunt/src/data/termPack.es2023.ts` and `dead-circuit-check/src/data/termPack.es2023.ts`. It appears in no other file: no audit file, no test, no comment outside those two files, no README, no steering file, and no spec document
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 6.9, 6.10, 6.11, 8.10_
 
   - [ ] 12.2 GATED: Extend the source table and load the Pack_Pairs
@@ -219,12 +220,13 @@ No task writes any title or any wording in a language other than English. Tests 
     - Keep every existing rule and marker string, and add no exemption
     - _Requirements: 8.4, 8.5, 8.6, 8.7, 8.8, 8.9_
 
-  - [ ]* 12.4 GATED: Write tests that read the shipped data files
-    - Assert each shipped Pack_Pair is a Usable_Pack, and that `check_term` returns the not-in-data result for a Placeholder_String term
-    - Assert the Core files added by this spec hold none of the shipped Language_Tag, Source_Edition, or Edition_Label as a literal, read at run time
+  - [ ] 12.4 GATED: Write tests that read the shipped data files
+    - Test a: each shipped Pack_Pair is a Usable_Pack. It lives in `packages/checked-facts-mcp/test/shippedPackUsable.test.ts` and reads the shipped data through the server's source table, which loads the four data files by import
+    - Test b: `check_term` returns the not-in-data result for a Placeholder_String term. It lives in `packages/checked-facts-mcp/test/shippedCheckTerm.test.ts` and runs against the shipped data loaded by the server
+    - Test c (Requirement 10 criterion 13): the Core files added by this spec hold none of the shipped Language_Tag, Source_Edition, or Edition_Label as a literal. This is a Core test in `packages/skeleton-core/src/termPack/shippedLiterals.test.ts`. It reads these two files as text by file path: `midnight-code-hunt/src/data/termPack.es2023.ts` and `dead-circuit-check/src/data/termPack.es2023.ts`. It must not import any file from an app folder. If reading the files as text cannot meet criterion 13, do not work around it; stop and tell the user why
     - **Validates: Requirements 6.8, 10.13, 10.21**
 
-  - [ ]* 12.5 GATED: Write wiring tests for the scan and bundle check
+  - [ ] 12.5 GATED: Write wiring tests for the scan and bundle check
     - Assert `SOURCE_FILES` holds ten files and the README shows the eight tool names
     - Assert Source_Scan and App_Bundle_Check pass with the four files in place, Source_Scan reports a package file holding a string from a fixture term pack and from a fixture audit file, and App_Bundle_Check reports a `dist/` fixture file holding a fixture Read_At and nothing for an empty list
     - **Validates: Requirements 8.4, 8.7, 8.8, 10.22, 10.23**
@@ -234,7 +236,7 @@ No task writes any title or any wording in a language other than English. Tests 
 
 ## Notes
 
-- Tasks marked with `*` are optional and can be skipped for a faster MVP.
+- All tasks are required, including every test task. A test task is finished only when its test exists and passes. Requirement 10 requires these tests.
 - Tasks 9, 10, and 11 are the founder-approved Gated Tasks 1, 2, and 3. Each changes only what it names.
 - Task 12 is GATED on the founder's written book title. Do not create any data file or write any title before then.
 - Every fixture, arbitrary, and example uses Placeholder_Strings. No task adds wording in a language other than English.
