@@ -2,7 +2,7 @@
 
 ## Introduction
 
-`packages/skeleton-core` is the shared engine that powers both the Midnight Code Hunt and Dead Circuit Check applications. It contains no app-specific code and no NEC table data. It exports three things: the `CodeTrail` type system and trail-grading logic, the `defineCalcPlugin` contract for field calculators, and the `defineCodeTrail` contract for drill packs. Every value taken from an NEC table is expressed through the `TableValue` data shape, which carries a `source` field and an `nfpa_checked` flag so the founder can audit each entry before publishing.
+`packages/skeleton-core` is the shared engine that powers both the Midnight Code Hunt and Dead Circuit Check applications. It contains no app-specific code and no NEC table data. It exports four things: the `CodeTrail` type system and trail-grading logic, the `defineCalcPlugin` contract for field calculators, the `defineCodeTrail` contract for drill packs, and the `defineTermPack` contract for term packs. Every value taken from an NEC table is expressed through the `TableValue` data shape, which carries a `source` field and an `nfpa_checked` flag so the founder can audit each entry before publishing.
 
 ## Glossary
 

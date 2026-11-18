@@ -3,6 +3,7 @@ import type { ZodType } from "zod";
 import {
   checkNameInput,
   checkReadingLevelInput,
+  checkTermInput,
   getCheckedValueInput,
   listCalculatorsInput,
   runCalculatorInput,
@@ -17,9 +18,11 @@ import { toErrorResult } from "../io/errors";
 import { log } from "../io/log";
 import type { NameIndex } from "../nameIndex";
 import type { CalcSource, LoadedSources } from "../sources";
+import type { TermIndex } from "../termIndex";
 import type { AnyDataSet } from "../../../../dead-circuit-check/src/logic/filterCalculators";
 import { checkName } from "./checkName";
 import { checkReadingLevelTool } from "./checkReadingLevel";
+import { checkTerm } from "./checkTerm";
 import { getCheckedValue, type GetCheckedValueInput } from "./getCheckedValue";
 import { listCalculators } from "./listCalculators";
 import { runCalculator, type RunCalculatorInput } from "./runCalculator";
@@ -30,6 +33,7 @@ export type ToolContext = {
   readonly sources: LoadedSources;
   readonly gates: ReadonlyMap<AnyDataSet, GateState>;
   readonly nameIndex: NameIndex;
+  readonly termIndex: TermIndex;
 };
 
 type Entry = {
@@ -41,7 +45,7 @@ type Entry = {
 };
 
 function entries(ctx: ToolContext): readonly Entry[] {
-  const { sources, gates, nameIndex } = ctx;
+  const { sources, gates, nameIndex, termIndex } = ctx;
   const dataSets: readonly AnyDataSet[] = sources.calculators.map((c: CalcSource) => c.dataSet);
   const [names2026, names2023] = sources.namesFiles;
   return [
@@ -102,10 +106,18 @@ function entries(ctx: ToolContext): readonly Entry[] {
       schema: outputSchemas.checkReadingLevel,
       run: (args) => checkReadingLevelTool(args),
     },
+    {
+      name: TOOL_NAMES.checkTerm,
+      description:
+        "Returns the stored wording, edition label, and read-at sources for an exact English term from the checked term packs. Returns the not-in-checked-data result when the term is not found.",
+      inputSchema: checkTermInput,
+      schema: outputSchemas.checkTerm,
+      run: (args) => checkTerm(termIndex, args),
+    },
   ];
 }
 
-/** Register all seven tools from one table. A handler throw becomes a fixed-template error result. */
+/** Register all eight tools from one table. A handler throw becomes a fixed-template error result. */
 export function registerTools(server: McpServer, ctx: ToolContext): void {
   for (const entry of entries(ctx)) {
     server.registerTool(

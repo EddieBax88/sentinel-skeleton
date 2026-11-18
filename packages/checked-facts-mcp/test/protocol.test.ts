@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ALLOWED_LEVELS } from "@sentinel/skeleton-core";
 import { LEVEL_KEYWORD, MCP_ENTRY_KEY, TOOL_NAME_LIST, TOOL_NAMES, STATUS } from "../src/contracts/names";
 import { numberBeforeStepPattern } from "../src/scan/contentRules";
+import { loadSources } from "../src/sources";
 import { arbValidFields } from "./support/arbitraries";
 import { type ServerSession, startServer, useSessionCleanup } from "./support/mcpClient";
 import { checkedPaths, nonNameStrings, realData, storedNames } from "./support/oracle";
@@ -13,6 +14,12 @@ import { checkedPaths, nonNameStrings, realData, storedNames } from "./support/o
 useSessionCleanup();
 
 const data = realData();
+
+// The English term of a checked found entry in a shipped term pack, read at run time.
+// Undefined when no shipped pack holds such an entry.
+const shippedCheckedTerm: string | undefined = (await loadSources()).termPacks
+  .flatMap((pair) => pair.pack.entries)
+  .find((entry) => entry.status === "found" && entry.checked === true)?.english;
 
 type ToolInfo = { name: string; description?: string; inputSchema: unknown };
 
@@ -33,9 +40,9 @@ const packageVersion: string = (
 ).version;
 
 describe("T-protocol", () => {
-  it("lists exactly the seven registered tool names", () => {
+  it("lists exactly the eight registered tool names", () => {
     expect(tools.map((t) => t.name).sort()).toEqual([...TOOL_NAME_LIST].sort());
-    expect(tools).toHaveLength(7);
+    expect(tools).toHaveLength(8);
   });
 
   it("initialize returns server name, version, and the tools capability", () => {
@@ -68,6 +75,7 @@ function validInputs(): Record<string, Record<string, unknown>> {
     [TOOL_NAMES.validateCodeTrail]: { trail },
     [TOOL_NAMES.validateDataSet]: { calcId: calc },
     [TOOL_NAMES.checkReadingLevel]: { text: "The box is full. Count each wire." },
+    [TOOL_NAMES.checkTerm]: { term: shippedCheckedTerm ?? "placeholder term" },
   };
 }
 
@@ -90,7 +98,12 @@ describe("T-tools", () => {
       expect(outcome.isError, outcome.text).toBe(false);
       const parsed = JSON.parse(outcome.text) as { status?: string };
       expect(typeof parsed.status).toBe("string");
-      expect(parsed.status).not.toBe(STATUS.notInData);
+      if (name === TOOL_NAMES.checkTerm && shippedCheckedTerm === undefined) {
+        // No shipped pack holds a checked found entry, so not-in-data is the only correct answer.
+        expect(parsed.status).toBe(STATUS.notInData);
+      } else {
+        expect(parsed.status).not.toBe(STATUS.notInData);
+      }
     });
   }
 

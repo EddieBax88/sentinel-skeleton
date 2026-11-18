@@ -9,6 +9,7 @@ export const TOOL_NAMES = {
   validateCodeTrail: "validate_code_trail",
   validateDataSet: "validate_data_set",
   checkReadingLevel: "check_reading_level",
+  checkTerm: "check_term",
 } as const;
 
 export type ToolName = (typeof TOOL_NAMES)[keyof typeof TOOL_NAMES];
@@ -21,6 +22,7 @@ export const TOOL_NAME_LIST: readonly ToolName[] = [
   TOOL_NAMES.validateCodeTrail,
   TOOL_NAMES.validateDataSet,
   TOOL_NAMES.checkReadingLevel,
+  TOOL_NAMES.checkTerm,
 ];
 
 /** Key of the server entry in the Kiro settings file. */

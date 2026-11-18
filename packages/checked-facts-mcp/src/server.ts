@@ -4,6 +4,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { buildGateMap } from "./gate";
 import { buildNameIndex } from "./nameIndex";
 import { loadSources } from "./sources";
+import { buildTermIndex } from "./termIndex";
 import { registerTools } from "./tools/index";
 
 const SERVER_NAME = "checked-facts";
@@ -19,7 +20,8 @@ export async function main(protocolOut: Writable): Promise<void> {
   const nameIndex = buildNameIndex(sources);
 
   const server = new McpServer({ name: SERVER_NAME, version: SERVER_VERSION });
-  registerTools(server, { sources, gates, nameIndex });
+  const termIndex = buildTermIndex(sources.termPacks);
+  registerTools(server, { sources, gates, nameIndex, termIndex });
 
   await server.connect(new StdioServerTransport(process.stdin, protocolOut));
 }

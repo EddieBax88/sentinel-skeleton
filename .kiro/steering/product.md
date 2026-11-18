@@ -14,7 +14,7 @@ The `packages/skeleton-core` package powers both apps. It provides:
    - **Index Keyword Lookup** (the main method, always listed first and selected by default) — Keyword (the Index heading word alone), Index (the entry path and the number it gives), then Section (walk the headings down, including lettered and numbered subdivisions).
    - **Table of Contents Lookup** (the second method) — Keyword, Chapter, Article, Part (only when the Article has Parts), Section. For a Chapter 9 table the steps are Keyword, Chapter, Table, Row.
 2. **Calculator plug-in contract** — every calculator ships with property-based tests and conforms to the `defineCalcPlugin` extension contract.
-3. **Exported extension contracts** — `defineCalcPlugin` and `defineCodeTrail` let a developer add a new calculator or drill pack without modifying core.
+3. **Exported extension contracts** — `defineCalcPlugin`, `defineCodeTrail`, and `defineTermPack` let a developer add a new calculator, drill pack, or term pack without modifying core. The term pack (`defineTermPack`) shows Spanish wording from the 2023 Spanish edition beside the English term.
 
 ## App 1 — Midnight Code Hunt
 

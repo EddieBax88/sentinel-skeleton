@@ -58,6 +58,18 @@ export type CheckNameOutput =
   | { status: typeof STATUS.found; name: string; matches: Array<{ level: TrailLevelLabel; sources: NameHit[] }> }
   | NotInCheckedData<{ name: string; edition?: number }>;
 
+export type TermSource = { path: string; title: string; readAt: string };
+
+export type CheckTermOutput =
+  | {
+      status: typeof STATUS.found;
+      english: string;
+      wording: string;
+      editionLabel: string;
+      sources: TermSource[];
+    }
+  | NotInCheckedData<{ term: string }>;
+
 export type ValidateCodeTrailOutput = {
   status: typeof STATUS.validated;
   ok: boolean;
@@ -175,6 +187,22 @@ export const outputSchemas = {
       status: z.literal(STATUS.validated),
       target: z.enum(["calculator", TARGET_DRILLS]),
       issues: z.array(z.record(z.string(), z.unknown())),
+    }),
+    notInDataSchema,
+  ]),
+  checkTerm: z.union([
+    z.strictObject({
+      status: z.literal(STATUS.found),
+      english: z.string(),
+      wording: z.string(),
+      editionLabel: z.string(),
+      sources: z.array(
+        z.strictObject({
+          path: z.string(),
+          title: z.string(),
+          readAt: z.string(),
+        }),
+      ),
     }),
     notInDataSchema,
   ]),

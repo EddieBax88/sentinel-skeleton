@@ -13,6 +13,7 @@ The server is a local developer tool. No CI runs it, and the static deploys neve
 - `validate_code_trail`
 - `validate_data_set`
 - `check_reading_level`
+- `check_term`
 
 ## Not in the checked data
 

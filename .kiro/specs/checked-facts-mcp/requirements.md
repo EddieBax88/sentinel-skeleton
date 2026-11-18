@@ -14,7 +14,7 @@ This document states what the server does. How the server finds its imports, how
 
 - **Checked_Facts_Server**: The local stdio MCP server in `packages/checked-facts-mcp/`.
 - **Kiro_Client**: Any MCP client that connects to the Checked_Facts_Server, including Kiro CLI and the MCP client used in tests.
-- **Source_Data_Files**: The six existing files the Checked_Facts_Server reads by import: `dead-circuit-check/src/data/boxFill.data.ts`, `dead-circuit-check/src/data/conduitFill.data.ts`, `dead-circuit-check/src/data/motor.data.ts`, `midnight-code-hunt/src/data/checkedNames2026.ts`, `midnight-code-hunt/src/data/checkedNames2023.ts`, and `midnight-code-hunt/src/data/drillLibrary.ts`.
+- **Source_Data_Files**: The ten files the Checked_Facts_Server reads by import: `dead-circuit-check/src/data/boxFill.data.ts`, `dead-circuit-check/src/data/conduitFill.data.ts`, `dead-circuit-check/src/data/motor.data.ts`, `midnight-code-hunt/src/data/checkedNames2026.ts`, `midnight-code-hunt/src/data/checkedNames2023.ts`, `midnight-code-hunt/src/data/drillLibrary.ts`, `midnight-code-hunt/src/data/termPack.es2023.ts`, `midnight-code-hunt/src/data/termPack.es2023.audit.ts`, `dead-circuit-check/src/data/termPack.es2023.ts`, and `dead-circuit-check/src/data/termPack.es2023.audit.ts`.
 - **Calculator_Data_Set**: One of the three data sets exported by the first three Source_Data_Files. Each has a `calcId`, a `founder_checked` flag, and sourced values that carry a `source` field and an `nfpa_checked` flag.
 - **Checked_Names_File**: One of the two files `checkedNames2026.ts` and `checkedNames2023.ts`. Each file records its own `edition` (2023 or 2026). Each entry has a `key`, a `shortDescription`, a `checked` flag, and an optional `printed` field.
 - **Drill_Library**: The list of drill records exported by `midnight-code-hunt/src/data/drillLibrary.ts`.
@@ -42,7 +42,7 @@ This document states what the server does. How the server finds its imports, how
 - **Decimal_Value_Number**: A number that has a decimal point and that is held in a sourced `value` field of a Source_Data_File. Whole numbers and `ranges` are not Decimal_Value_Numbers.
 - **Citation_Shaped_Token**: A token that has one of these shapes: (a) a section-number shape, meaning two or more groups of digits joined by dots, optionally followed by one or more parenthesized groups each holding a letter or digits; (b) a table-reference shape, meaning the word "Table" followed by a space and a section-number shape. A token is matched as a whole only.
 - **Rules_File**: The one file inside `packages/checked-facts-mcp/` that holds `PRONOUN_WORDS` and `STEP_PHRASE_SAMPLES`, each a plain literal list. It is the only file exempt from Requirement 18 criterion 2 and from the pronoun check of Requirement 18 criterion 4.
-- **Fixed_Vocabulary**: The only server-authored strings permitted in a tool result: the `status` values, the field names, `"passes"`, `"does not pass"`, `"keyword"`, `"not recorded"`, `"not applicable"`, and the two Lookup_Method labels. The Lookup_Method labels are imported from the apps and are never typed in the package.
+- **Fixed_Vocabulary**: The only server-authored strings permitted in a tool result: the `status` values, the field names, `"passes"`, `"does not pass"`, `"keyword"`, `"not recorded"`, `"not applicable"`, and the two Lookup_Method labels. The Lookup_Method labels are imported from the apps and are never typed in the package. Values copied unchanged from a data file at run time are also permitted: the Edition_Label, the source book title, the Read_At, and the data-file path.
 - **Build_Readout**: The final message the Build_Task writes when it finishes. It is a message, not a file.
 - **Marker_String**: A string the App_Bundle check searches for. The Marker_Strings are the package name of the Checked_Facts_Server and the `@modelcontextprotocol/sdk` name. `zod` is not a Marker_String.
 - **Build_Task**: The implementation task that creates the package and its files from this document.
@@ -136,7 +136,7 @@ This document states what the server does. How the server finds its imports, how
 
 #### Acceptance Criteria
 
-1. THE Checked_Facts_Server SHALL register exactly these seven tools and no others: `list_calculators`, `get_checked_value`, `run_calculator`, `check_name`, `validate_code_trail`, `validate_data_set`, and `check_reading_level`.
+1. THE Checked_Facts_Server SHALL register exactly these eight tools and no others: `list_calculators`, `get_checked_value`, `run_calculator`, `check_name`, `validate_code_trail`, `validate_data_set`, `check_reading_level`, and `check_term`.
 2. THE Checked_Facts_Server SHALL give every tool a name whose length in characters is at most the Tool_Name_Limit.
 3. THE Checked_Facts_Server SHALL give every tool a description of one to three sentences that states what the tool returns.
 4. WHERE a tool looks up checked data, THE Checked_Facts_Server SHALL include in that tool's description a sentence stating that a missing value returns the Not_In_Checked_Data_Result.
@@ -346,7 +346,7 @@ This document states what the server does. How the server finds its imports, how
 6. IF a `dist/` folder contains zero scannable files, whether it was present before the check or was just built by the check, THEN THE App_Bundle check SHALL exit with a non-zero exit code and write to stderr a message naming the app and stating that no files were found to scan.
 7. THE `package.json` of `midnight-code-hunt` and of `dead-circuit-check` SHALL list no dependency on `packages/checked-facts-mcp` and no dependency on `@modelcontextprotocol/sdk` in any of `dependencies`, `devDependencies`, `peerDependencies`, or `optionalDependencies`.
 8. THE source files of `midnight-code-hunt` and of `dead-circuit-check` SHALL contain zero import statements, dynamic imports, or require calls that resolve to `packages/checked-facts-mcp` or to `@modelcontextprotocol/sdk`.
-9. THE App_Bundle check SHALL search for the Marker_Strings only, and SHALL NOT treat `zod` as a Marker_String.
+9. THE App_Bundle check SHALL search for the Marker_Strings and for the Read_At values read from the two Audit_Data_Files at run time, and SHALL NOT treat `zod` as a Marker_String.
 
 ### Requirement 18: Content rules for this package
 

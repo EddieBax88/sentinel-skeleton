@@ -96,8 +96,8 @@ describe("T-readme: README content", () => {
   const readme = readFileSync(join(pkgDir, "README.md"), "utf8");
   const workspace = `--workspace ${thisPkg.name}`;
 
-  it("lists all seven registered tool names", () => {
-    expect(TOOL_NAME_LIST).toHaveLength(7);
+  it("lists all eight registered tool names", () => {
+    expect(TOOL_NAME_LIST).toHaveLength(8);
     for (const name of TOOL_NAME_LIST) expect(readme).toContain(`\`${name}\``);
   });
 

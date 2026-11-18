@@ -47,13 +47,22 @@ export const runCalculatorInput = {
     .refine((record) => Object.keys(record).length <= BOUNDS.fieldKeys, REASONS.tooLong),
 };
 
+/** One text field with the 200 code point limit and the blank check. Shared by check_name and check_term. */
+function boundedTextField() {
+  return z
+    .string(typeError)
+    .refine((s) => codePointLength(s) <= BOUNDS.nameCodePoints, REASONS.tooLong)
+    .refine((s) => s.trim().length > 0, REASONS.blank);
+}
+
+export const checkTermInput = {
+  term: boundedTextField(),
+};
+
 /** `editions` are the numbers read from the two names files at startup. */
 export function checkNameInput(editions: readonly number[]) {
   return {
-    name: z
-      .string(typeError)
-      .refine((s) => codePointLength(s) <= BOUNDS.nameCodePoints, REASONS.tooLong)
-      .refine((s) => s.trim().length > 0, REASONS.blank),
+    name: boundedTextField(),
     // Numbers only. A string or null is rejected, with no coercion.
     edition: z
       .number({ error: REASONS.unsupported })

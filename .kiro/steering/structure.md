@@ -19,6 +19,7 @@ The server is a local, offline developer tool and not part of the deploys.
 
 ## Rules
 
-- `packages/skeleton-core` holds the shared engine and the `defineCalcPlugin` / `defineCodeTrail` contracts only. No app-specific code belongs here.
+- `packages/skeleton-core` holds the shared engine and the `defineCalcPlugin` / `defineCodeTrail` / `defineTermPack` contracts only. No app-specific code belongs here.
 - Calculator plug-ins and drill packs live inside their respective app folder (`midnight-code-hunt/` or `dead-circuit-check/`), never in the core.
+- Term pack data files live in the app folders (`midnight-code-hunt/` or `dead-circuit-check/`), never in the core.
 - Each app folder is a standalone Vite + React workspace package.

@@ -33,6 +33,21 @@ export { defineCalcPlugin } from "./plugin/defineCalcPlugin.js";
 export type { CodeTrailDef } from "./drill/types.js";
 export { defineCodeTrail } from "./drill/defineCodeTrail.js";
 
+// Term pack
+export type {
+  TermStatus,
+  TermEntry,
+  TermPack,
+  AuditRecord,
+  WordingResult,
+  NoWordingResult,
+  LearnerResult,
+} from "./termPack/types.js";
+export { defineTermPack } from "./termPack/defineTermPack.js";
+export { lookupTerm } from "./termPack/lookupTerm.js";
+export { validateTermPack } from "./termPack/validateTermPack.js";
+export { validateTermPackAudit } from "./termPack/validateTermPackAudit.js";
+
 // Table
 export type { TableValue } from "./table/types.js";
 export { makeTableValue } from "./table/makeTableValue.js";

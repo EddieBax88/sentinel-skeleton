@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import type { CalcPluginDef } from "@sentinel/skeleton-core";
+import type { AuditRecord, CalcPluginDef, TermPack } from "@sentinel/skeleton-core";
 import { buildBoxFill } from "../../../dead-circuit-check/src/logic/calc/boxFill";
 import { buildConduitFill } from "../../../dead-circuit-check/src/logic/calc/conduitFill";
 import { buildMotor } from "../../../dead-circuit-check/src/logic/calc/motor";
@@ -25,6 +25,14 @@ export type CalcSource = {
   readonly plugin: CalcPlugin;
 };
 
+/** One term pack with its audit list. Paths are repository-relative. */
+export type PackPair = {
+  readonly packPath: string;
+  readonly auditPath: string;
+  readonly pack: TermPack;
+  readonly audit: readonly AuditRecord[];
+};
+
 export type LoadedSources = {
   /** Sorted by registryKey in code-unit order. */
   readonly calculators: readonly CalcSource[];
@@ -33,6 +41,8 @@ export type LoadedSources = {
   readonly boxFill: BoxFillDataSet;
   readonly conduitFill: ConduitFillDataSet;
   readonly motor: MotorDataSet;
+  /** Empty until the term pack data files are wired in. */
+  readonly termPacks: readonly PackPair[];
 };
 
 type FileEntry = { readonly path: string; readonly exportName: string };
@@ -107,5 +117,6 @@ export async function loadSources(): Promise<LoadedSources> {
     boxFill,
     conduitFill,
     motor,
+    termPacks: [],
   };
 }
