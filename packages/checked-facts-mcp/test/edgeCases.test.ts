@@ -163,7 +163,7 @@ describe("no registry key equals any data string", () => {
     for (const c of data.calculators) walk(c.dataSet);
 
     expect(strings.size).toBeGreaterThan(0);
-    expect(SOURCE_FILES.length).toBe(6);
+    expect(SOURCE_FILES.length).toBe(10);
     for (const file of SOURCE_FILES) expect(strings.has(file.exportName)).toBe(false);
   });
 });

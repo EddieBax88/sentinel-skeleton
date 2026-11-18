@@ -47,6 +47,26 @@
     "4.3 Write property test for validator totality and fixed messages": {
       "status": "passed",
       "lastRunTimestamp": 1794978485151
+    },
+    "6.7 Write property test for not-in-data results": {
+      "status": "passed",
+      "lastRunTimestamp": 1795025660161
+    },
+    "6.9 Write property test for unchecked entries": {
+      "status": "passed",
+      "lastRunTimestamp": 1795025673217
+    },
+    "6.8 Write property test for determinism": {
+      "status": "passed",
+      "lastRunTimestamp": 1795025678723
+    },
+    "6.6 Write property test for the agreement rule": {
+      "status": "passed",
+      "lastRunTimestamp": 1795025679796
+    },
+    "6.5 Write property test for input rejection": {
+      "status": "passed",
+      "lastRunTimestamp": 1795025693924
     }
   },
   "executionHistory": {
@@ -349,6 +369,16 @@
         "executionId": "600e1a2c-b380-4a51-8dd4-bdfbaf926fb8",
         "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
         "timestamp": 1794982818675
+      },
+      {
+        "executionId": "1ccc98fc-5ed4-4bdf-9dd4-f3e24b0d8959",
+        "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
+        "timestamp": 1795025505980
+      },
+      {
+        "executionId": "1ccc98fc-5ed4-4bdf-9dd4-f3e24b0d8959",
+        "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
+        "timestamp": 1795025505996
       }
     ],
     "6.1 Add the `check_term` contracts": [
@@ -407,6 +437,16 @@
         "executionId": "f173f87f-38a2-4b06-8962-c3934e99f612",
         "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
         "timestamp": 1794977131831
+      },
+      {
+        "executionId": "1ccc98fc-5ed4-4bdf-9dd4-f3e24b0d8959",
+        "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
+        "timestamp": 1795025512093
+      },
+      {
+        "executionId": "1ccc98fc-5ed4-4bdf-9dd4-f3e24b0d8959",
+        "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
+        "timestamp": 1795025612171
       }
     ],
     "6.5 Write property test for input rejection": [
@@ -414,6 +454,16 @@
         "executionId": "f173f87f-38a2-4b06-8962-c3934e99f612",
         "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
         "timestamp": 1794977131835
+      },
+      {
+        "executionId": "1ccc98fc-5ed4-4bdf-9dd4-f3e24b0d8959",
+        "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
+        "timestamp": 1795025614508
+      },
+      {
+        "executionId": "1ccc98fc-5ed4-4bdf-9dd4-f3e24b0d8959",
+        "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
+        "timestamp": 1795025701661
       }
     ],
     "6.6 Write property test for the agreement rule": [
@@ -421,6 +471,16 @@
         "executionId": "f173f87f-38a2-4b06-8962-c3934e99f612",
         "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
         "timestamp": 1794977131837
+      },
+      {
+        "executionId": "1ccc98fc-5ed4-4bdf-9dd4-f3e24b0d8959",
+        "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
+        "timestamp": 1795025615351
+      },
+      {
+        "executionId": "1ccc98fc-5ed4-4bdf-9dd4-f3e24b0d8959",
+        "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
+        "timestamp": 1795025702329
       }
     ],
     "6.7 Write property test for not-in-data results": [
@@ -428,6 +488,16 @@
         "executionId": "f173f87f-38a2-4b06-8962-c3934e99f612",
         "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
         "timestamp": 1794977131840
+      },
+      {
+        "executionId": "1ccc98fc-5ed4-4bdf-9dd4-f3e24b0d8959",
+        "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
+        "timestamp": 1795025616137
+      },
+      {
+        "executionId": "1ccc98fc-5ed4-4bdf-9dd4-f3e24b0d8959",
+        "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
+        "timestamp": 1795025703166
       }
     ],
     "6.8 Write property test for determinism": [
@@ -435,6 +505,16 @@
         "executionId": "f173f87f-38a2-4b06-8962-c3934e99f612",
         "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
         "timestamp": 1794977131843
+      },
+      {
+        "executionId": "1ccc98fc-5ed4-4bdf-9dd4-f3e24b0d8959",
+        "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
+        "timestamp": 1795025616916
+      },
+      {
+        "executionId": "1ccc98fc-5ed4-4bdf-9dd4-f3e24b0d8959",
+        "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
+        "timestamp": 1795025704128
       }
     ],
     "6.9 Write property test for unchecked entries": [
@@ -442,6 +522,16 @@
         "executionId": "f173f87f-38a2-4b06-8962-c3934e99f612",
         "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
         "timestamp": 1794977131846
+      },
+      {
+        "executionId": "1ccc98fc-5ed4-4bdf-9dd4-f3e24b0d8959",
+        "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
+        "timestamp": 1795025617407
+      },
+      {
+        "executionId": "1ccc98fc-5ed4-4bdf-9dd4-f3e24b0d8959",
+        "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
+        "timestamp": 1795025704619
       }
     ],
     "6.10 Write example tests through a real MCP client": [
@@ -449,6 +539,16 @@
         "executionId": "f173f87f-38a2-4b06-8962-c3934e99f612",
         "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
         "timestamp": 1794977131850
+      },
+      {
+        "executionId": "1ccc98fc-5ed4-4bdf-9dd4-f3e24b0d8959",
+        "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
+        "timestamp": 1795025705228
+      },
+      {
+        "executionId": "1ccc98fc-5ed4-4bdf-9dd4-f3e24b0d8959",
+        "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
+        "timestamp": 1795025802521
       }
     ],
     "7.1 Implement the Audit_Import_Test": [
@@ -582,6 +682,16 @@
         "executionId": "f173f87f-38a2-4b06-8962-c3934e99f612",
         "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
         "timestamp": 1794977131913
+      },
+      {
+        "executionId": "1ccc98fc-5ed4-4bdf-9dd4-f3e24b0d8959",
+        "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
+        "timestamp": 1795026351307
+      },
+      {
+        "executionId": "1ccc98fc-5ed4-4bdf-9dd4-f3e24b0d8959",
+        "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
+        "timestamp": 1795026391050
       }
     ],
     "12.2 GATED: Extend the source table and load the Pack_Pairs": [
@@ -589,6 +699,11 @@
         "executionId": "f173f87f-38a2-4b06-8962-c3934e99f612",
         "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
         "timestamp": 1794977131932
+      },
+      {
+        "executionId": "1ccc98fc-5ed4-4bdf-9dd4-f3e24b0d8959",
+        "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
+        "timestamp": 1795026393679
       }
     ],
     "12.3 GATED: Extend the Source_Scan and App_Bundle_Check": [
@@ -596,6 +711,16 @@
         "executionId": "f173f87f-38a2-4b06-8962-c3934e99f612",
         "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
         "timestamp": 1794977131934
+      },
+      {
+        "executionId": "1ccc98fc-5ed4-4bdf-9dd4-f3e24b0d8959",
+        "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
+        "timestamp": 1795026394289
+      },
+      {
+        "executionId": "1ccc98fc-5ed4-4bdf-9dd4-f3e24b0d8959",
+        "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
+        "timestamp": 1795026398435
       }
     ],
     "12.4 GATED: Write tests that read the shipped data files": [
@@ -673,6 +798,13 @@
         "executionId": "f173f87f-38a2-4b06-8962-c3934e99f612",
         "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
         "timestamp": 1794978495267
+      }
+    ],
+    "6. Server tool `check_term`": [
+      {
+        "executionId": "1ccc98fc-5ed4-4bdf-9dd4-f3e24b0d8959",
+        "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
+        "timestamp": 1795025802530
       }
     ]
   }

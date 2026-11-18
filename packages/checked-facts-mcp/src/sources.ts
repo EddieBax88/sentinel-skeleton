@@ -41,7 +41,7 @@ export type LoadedSources = {
   readonly boxFill: BoxFillDataSet;
   readonly conduitFill: ConduitFillDataSet;
   readonly motor: MotorDataSet;
-  /** Empty until the term pack data files are wired in. */
+  /** One pair per term pack data file, sorted by packPath in code point order. */
   readonly termPacks: readonly PackPair[];
 };
 
@@ -66,8 +66,41 @@ const DRILLS: FileEntry = {
   exportName: "DRILL_LIBRARY",
 };
 
-/** The six Source_Data_Files by URL and export name. */
-export const SOURCE_FILES: readonly FileEntry[] = [BOX, CONDUIT, MOTOR, NAMES_2026, NAMES_2023, DRILLS];
+const PACK_DEAD: FileEntry = {
+  path: "dead-circuit-check/src/data/termPack.es2023.ts",
+  exportName: "termPackEs2023",
+};
+const AUDIT_DEAD: FileEntry = {
+  path: "dead-circuit-check/src/data/termPack.es2023.audit.ts",
+  exportName: "termPackEs2023Audit",
+};
+const PACK_MIDNIGHT: FileEntry = {
+  path: "midnight-code-hunt/src/data/termPack.es2023.ts",
+  exportName: "termPackEs2023",
+};
+const AUDIT_MIDNIGHT: FileEntry = {
+  path: "midnight-code-hunt/src/data/termPack.es2023.audit.ts",
+  exportName: "termPackEs2023Audit",
+};
+
+/** The ten Source_Data_Files by URL and export name. */
+export const SOURCE_FILES: readonly FileEntry[] = [
+  BOX,
+  CONDUIT,
+  MOTOR,
+  NAMES_2026,
+  NAMES_2023,
+  DRILLS,
+  PACK_DEAD,
+  AUDIT_DEAD,
+  PACK_MIDNIGHT,
+  AUDIT_MIDNIGHT,
+];
+
+const PACK_PAIR_ENTRIES: readonly { readonly pack: FileEntry; readonly audit: FileEntry }[] = [
+  { pack: PACK_DEAD, audit: AUDIT_DEAD },
+  { pack: PACK_MIDNIGHT, audit: AUDIT_MIDNIGHT },
+];
 
 function fail(path: string, cause: unknown): never {
   const text = cause instanceof Error ? cause.message : String(cause);
@@ -95,7 +128,7 @@ function byKey(a: CalcSource, b: CalcSource): number {
   return a.registryKey < b.registryKey ? -1 : a.registryKey > b.registryKey ? 1 : 0;
 }
 
-/** Load all six files, build each calculator once, and return them. Exits 1 on any load failure. */
+/** Load all ten files, build each calculator once, and return them. Exits 1 on any load failure. */
 export async function loadSources(): Promise<LoadedSources> {
   const boxFill = (await loadExport(BOX)) as BoxFillDataSet;
   const conduitFill = (await loadExport(CONDUIT)) as ConduitFillDataSet;
@@ -103,6 +136,15 @@ export async function loadSources(): Promise<LoadedSources> {
   const names2026 = (await loadExport(NAMES_2026)) as CheckedNamesFile;
   const names2023 = (await loadExport(NAMES_2023)) as CheckedNamesFile;
   const drills = (await loadExport(DRILLS)) as readonly DrillRecord[];
+
+  const termPacks: PackPair[] = [];
+  for (const pair of PACK_PAIR_ENTRIES) {
+    const pack = (await loadExport(pair.pack)) as TermPack;
+    const audit = (await loadExport(pair.audit)) as readonly AuditRecord[];
+    termPacks.push({ packPath: pair.pack.path, auditPath: pair.audit.path, pack, audit });
+  }
+  // Code point order, not locale order.
+  termPacks.sort((a, b) => (a.packPath < b.packPath ? -1 : a.packPath > b.packPath ? 1 : 0));
 
   const calculators: CalcSource[] = [
     { registryKey: BOX.exportName, dataSet: boxFill, plugin: buildBoxFill(boxFill) },
@@ -117,6 +159,6 @@ export async function loadSources(): Promise<LoadedSources> {
     boxFill,
     conduitFill,
     motor,
-    termPacks: [],
+    termPacks,
   };
 }

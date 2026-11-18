@@ -103,10 +103,10 @@ No task writes any title or any wording in a language other than English. Tests 
     - Assert Core exports no function that sets `checked`, imports no audit file, and has no `fast-check` reference in the main entry graph
     - **Validates: Requirements 1.1, 1.7, 1.8, 4.4, 12.6**
 
-- [-] 5. Checkpoint - Ensure all tests pass
+- [~] 5. Checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 6. Server tool `check_term`
+- [x] 6. Server tool `check_term`
   - [x] 6.1 Add the `check_term` contracts
     - In `packages/checked-facts-mcp/src/contracts/`, add `TOOL_NAMES.checkTerm = "check_term"` to `names.ts`, `checkTermInput` to `inputs.ts` (built from the same helper as `check_name`'s `name` field), and the `checkTerm` output union to `outputs.ts` (strict Audit_Result with keys `status`, `english`, `wording`, `editionLabel`, `sources`, or the existing not-in-data schema)
     - _Requirements: 7.1, 7.2, 7.5, 7.13_
@@ -124,35 +124,35 @@ No task writes any title or any wording in a language other than English. Tests 
     - Approved change beyond the counts: `test/protocol.test.ts` gives `check_term` a valid input read from the shipped term packs and expects the not-in-data result when no shipped pack holds a checked found entry
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9, 7.10, 7.11, 7.12, 7.13, 7.14, 7.15, 7.16, 7.17, 7.18, 7.19, 8.11, 8.12, 9.4, 9.5, 9.9_
 
-  - [~] 6.4 Add server test support for fixture packs
+  - [x] 6.4 Add server test support for fixture packs
     - Create fixture builders that make Pack_Pairs from Placeholder_Strings and inject them into the tool through the same `buildTermIndex`
     - Create `test/support/oracle.ts`, an independent implementation of the multi-pack agreement rule, for Property 14
     - _Requirements: 10.1, 10.16, 10.17_
 
-  - [~] 6.5 Write property test for input rejection
+  - [x] 6.5 Write property test for input rejection
     - **Property 13: check_term rejects bad input before any lookup**
     - Run through a real MCP client with missing, non-string, over-long, and blank terms
     - **Validates: Requirements 7.2, 7.12, 10.20**
 
-  - [~] 6.6 Write property test for the agreement rule
+  - [x] 6.6 Write property test for the agreement rule
     - **Property 14: check_term follows the multi-pack agreement rule**
     - Compare against the oracle; assert no wording and no Read_At in the ambiguous-match error; assert non-Usable_Packs behave as absent
     - **Validates: Requirements 7.3, 7.4, 7.5, 7.6, 7.9, 7.10, 4.5, 10.18**
 
-  - [~] 6.7 Write property test for not-in-data results
+  - [x] 6.7 Write property test for not-in-data results
     - **Property 15: Absent, unchecked, and negative-only terms give the same not-in-data result**
     - **Validates: Requirements 7.7, 7.8, 10.15**
 
-  - [~] 6.8 Write property test for determinism
+  - [x] 6.8 Write property test for determinism
     - **Property 16: check_term is deterministic**
     - **Validates: Requirements 7.15**
 
-  - [~] 6.9 Write property test for unchecked entries
+  - [x] 6.9 Write property test for unchecked entries
     - **Property 17: Unchecked entries never change the result**
     - Include the case where the term also sits in a conflicting pair of checked entries
     - **Validates: Requirements 7.11, 10.17**
 
-  - [~] 6.10 Write example tests through a real MCP client
+  - [x] 6.10 Write example tests through a real MCP client
     - Cover found, unchecked, `"hold"`, `"not_in_book"`, two-entry conflict, identical wording across two packs (both sources in path order), and the one-character, label, language, and found-against-negative conflicts
     - Assert the tool list has exactly eight names, the Audit_Result holds the Edition_Label and Read_At, no other tool result holds a Read_At, and the `check_term` name, description, and schema hold no NEC number, heading, or Index word
     - **Validates: Requirements 7.1, 7.16, 7.18, 10.16, 10.17, 10.19, 10.23**
@@ -200,7 +200,7 @@ No task writes any title or any wording in a language other than English. Tests 
     - _Requirements: 9.6_
 
 - [ ] 12. GATED Task 4: create the four data files and wire them in (GATED on the founder's written book title)
-  - [~] 12.1 GATED: Create the four data files
+  - [x] 12.1 GATED: Create the four data files
     - Do not start until the founder supplies the exact source book title in writing. Until then no file in the repository holds a title
     - Create `termPack.es2023.ts` and `termPack.es2023.audit.ts` in both `midnight-code-hunt/src/data/` and `dead-circuit-check/src/data/`
     - Term pack files: export `termPackEs2023` via `defineTermPack` with language `"es"`, edition 2023, label `"2023 Spanish edition"`, the founder-supplied title, and empty entries; start with the required comment; import only from the Core index
@@ -209,7 +209,7 @@ No task writes any title or any wording in a language other than English. Tests 
     - Title rule: the founder-supplied title is written only in these two files, exactly as given: `midnight-code-hunt/src/data/termPack.es2023.ts` and `dead-circuit-check/src/data/termPack.es2023.ts`. It appears in no other file: no audit file, no test, no comment outside those two files, no README, no steering file, and no spec document
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 6.9, 6.10, 6.11, 8.10_
 
-  - [~] 12.2 GATED: Extend the source table and load the Pack_Pairs
+  - [-] 12.2 GATED: Extend the source table and load the Pack_Pairs
     - In `packages/checked-facts-mcp/src/sources.ts`, add the four `FileEntry` constants so `SOURCE_FILES` holds ten files, load each through `loadExport`, and fill `termPacks` sorted by `packPath` in code point order
     - A load failure writes a reason naming the file to standard error and exits 1 before any standard output byte
     - Update only the count assertion in `test/edgeCases.test.ts` (6 to 10)

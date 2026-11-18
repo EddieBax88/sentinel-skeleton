@@ -509,3 +509,87 @@ export function isFixedErrorText(text: string): boolean {
       return m !== null && reasons.has(m[2]);
     });
 }
+
+// ---- check_term agreement rule (design Property 14) -------------------------
+// Written from the design text, without the tool's code. Usability uses the Core
+// validators, because a Usable_Pack is defined by them.
+
+import { validateTermPack, validateTermPackAudit } from "@sentinel/skeleton-core";
+import type { AuditRecord, TermPack } from "@sentinel/skeleton-core";
+
+export type TermPairInput = {
+  readonly packPath: string;
+  readonly pack: TermPack;
+  readonly audit: readonly AuditRecord[];
+};
+
+export type TermAnswer =
+  | { kind: "notInData" }
+  | { kind: "ambiguous" }
+  | {
+      kind: "result";
+      english: string;
+      wording: string;
+      editionLabel: string;
+      sources: Array<{ path: string; title: string; readAt: string }>;
+    };
+
+/** Trim Unicode white space at both ends, one code point at a time. */
+export function oracleTrimTerm(term: string): string {
+  const points = Array.from(term);
+  const space = (p: string) => /^\p{White_Space}$/u.test(p);
+  let from = 0;
+  let to = points.length;
+  while (from < to && space(points[from]!)) from += 1;
+  while (to > from && space(points[to - 1]!)) to -= 1;
+  return points.slice(from, to).join("");
+}
+
+export function isUsablePair(pair: TermPairInput): boolean {
+  return validateTermPack(pair.pack).ok && validateTermPackAudit(pair.pack, pair.audit).ok;
+}
+
+function comparePoints(a: string, b: string): number {
+  const x = Array.from(a, (c) => c.codePointAt(0)!);
+  const y = Array.from(b, (c) => c.codePointAt(0)!);
+  for (let i = 0; i < Math.min(x.length, y.length); i += 1) {
+    if (x[i] !== y[i]) return x[i]! < y[i]! ? -1 : 1;
+  }
+  return x.length === y.length ? 0 : x.length < y.length ? -1 : 1;
+}
+
+/** What check_term must answer for a supplied term, given the fixture pairs. */
+export function oracleTerm(pairs: readonly TermPairInput[], suppliedTerm: string): TermAnswer {
+  const term = oracleTrimTerm(suppliedTerm);
+  const positive: Array<{ pair: TermPairInput; wording: string | undefined }> = [];
+  let negatives = 0;
+  for (const pair of pairs) {
+    if (!isUsablePair(pair)) continue;
+    for (const entry of pair.pack.entries) {
+      if (entry.checked !== true || entry.english !== term) continue;
+      if (entry.status === "found") positive.push({ pair, wording: entry.wording });
+      else negatives += 1;
+    }
+  }
+  if (positive.length === 0) return { kind: "notInData" };
+  if (negatives > 0) return { kind: "ambiguous" };
+
+  const lead = positive[0]!;
+  for (const other of positive) {
+    const same =
+      other.wording === lead.wording &&
+      other.pair.pack.editionLabel === lead.pair.pack.editionLabel &&
+      other.pair.pack.language === lead.pair.pack.language;
+    if (!same) return { kind: "ambiguous" };
+  }
+  if (lead.wording === undefined) return { kind: "ambiguous" };
+
+  const sources = positive
+    .map(({ pair }) => ({
+      path: pair.packPath,
+      title: pair.pack.sourceTitle,
+      readAt: pair.audit.find((r) => r.english === term)?.readAt ?? "",
+    }))
+    .sort((a, b) => comparePoints(a.path, b.path));
+  return { kind: "result", english: term, wording: lead.wording, editionLabel: lead.pair.pack.editionLabel, sources };
+}
