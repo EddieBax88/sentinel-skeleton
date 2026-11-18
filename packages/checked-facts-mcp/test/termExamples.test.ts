@@ -212,7 +212,7 @@ describe("tool list and Read_At boundaries", () => {
   it("the check_term name, description, and schema hold no NEC number, heading, or Index word", async () => {
     const tool = (await session.listTools()).find((t) => t.name === TOOL_NAMES.checkTerm)!;
     const text = JSON.stringify({ name: tool.name, description: tool.description, schema: tool.inputSchema });
-    // An NEC number such as 314.16 or 210.8(A), or an Article or Table citation.
+    // A section number made of digits around a dot, or an Article or Table citation.
     expect(text).not.toMatch(/\b\d{1,3}\.\d+/);
     expect(text).not.toMatch(/\b(Article|Chapter|Table|Section|Part|Index|Keyword|Annex)\b/i);
   });

@@ -103,7 +103,7 @@ No task writes any title or any wording in a language other than English. Tests 
     - Assert Core exports no function that sets `checked`, imports no audit file, and has no `fast-check` reference in the main entry graph
     - **Validates: Requirements 1.1, 1.7, 1.8, 4.4, 12.6**
 
-- [~] 5. Checkpoint - Ensure all tests pass
+- [x] 5. Checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [x] 6. Server tool `check_term`
@@ -175,7 +175,7 @@ No task writes any title or any wording in a language other than English. Tests 
     - Add no exemption
     - _Requirements: 13.1, 13.2, 13.3, 10.24_
 
-- [~] 8. Checkpoint - Ensure all tests pass
+- [x] 8. Checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [x] 9. GATED Task 1: steering structure file (founder approved November 17, 2026)
@@ -199,7 +199,7 @@ No task writes any title or any wording in a language other than English. Tests 
     - Update only the list of exported contracts to include `defineTermPack`
     - _Requirements: 9.6_
 
-- [ ] 12. GATED Task 4: create the four data files and wire them in (GATED on the founder's written book title)
+- [x] 12. GATED Task 4: create the four data files and wire them in (GATED on the founder's written book title)
   - [x] 12.1 GATED: Create the four data files
     - Do not start until the founder supplies the exact source book title in writing. Until then no file in the repository holds a title
     - Create `termPack.es2023.ts` and `termPack.es2023.audit.ts` in both `midnight-code-hunt/src/data/` and `dead-circuit-check/src/data/`
@@ -209,30 +209,30 @@ No task writes any title or any wording in a language other than English. Tests 
     - Title rule: the founder-supplied title is written only in these two files, exactly as given: `midnight-code-hunt/src/data/termPack.es2023.ts` and `dead-circuit-check/src/data/termPack.es2023.ts`. It appears in no other file: no audit file, no test, no comment outside those two files, no README, no steering file, and no spec document
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 6.9, 6.10, 6.11, 8.10_
 
-  - [-] 12.2 GATED: Extend the source table and load the Pack_Pairs
+  - [x] 12.2 GATED: Extend the source table and load the Pack_Pairs
     - In `packages/checked-facts-mcp/src/sources.ts`, add the four `FileEntry` constants so `SOURCE_FILES` holds ten files, load each through `loadExport`, and fill `termPacks` sorted by `packPath` in code point order
     - A load failure writes a reason naming the file to standard error and exits 1 before any standard output byte
     - Update only the count assertion in `test/edgeCases.test.ts` (6 to 10)
     - _Requirements: 8.1, 8.2, 8.3, 9.5, 9.9_
 
-  - [~] 12.3 GATED: Extend the Source_Scan and App_Bundle_Check
+  - [x] 12.3 GATED: Extend the Source_Scan and App_Bundle_Check
     - Source_Scan: read the four new files at run time through the extended table; report a failure naming the file if one cannot be read or parsed
     - App_Bundle_Check: add the `"read-at value"` finding in `src/bundle/checkBundles.ts`, naming the app and the `dist/` file; no finding for an empty audit list; a failure naming the file if an audit file cannot be read or parsed
     - Keep every existing rule and marker string, and add no exemption
     - _Requirements: 8.4, 8.5, 8.6, 8.7, 8.8, 8.9_
 
-  - [~] 12.4 GATED: Write tests that read the shipped data files
+  - [x] 12.4 GATED: Write tests that read the shipped data files
     - Test a: each shipped Pack_Pair is a Usable_Pack. It lives in `packages/checked-facts-mcp/test/shippedPackUsable.test.ts` and reads the shipped data through the server's source table, which loads the four data files by import
     - Test b: `check_term` returns the not-in-data result for a Placeholder_String term. It lives in `packages/checked-facts-mcp/test/shippedCheckTerm.test.ts` and runs against the shipped data loaded by the server
     - Test c (Requirement 10 criterion 13): the Core files added by this spec hold none of the shipped Language_Tag, Source_Edition, or Edition_Label as a literal. This is a Core test in `packages/skeleton-core/src/termPack/shippedLiterals.test.ts`. It reads these two files as text by file path: `midnight-code-hunt/src/data/termPack.es2023.ts` and `dead-circuit-check/src/data/termPack.es2023.ts`. It must not import any file from an app folder. If reading the files as text cannot meet criterion 13, do not work around it; stop and tell the user why
     - **Validates: Requirements 6.8, 10.13, 10.21**
 
-  - [~] 12.5 GATED: Write wiring tests for the scan and bundle check
+  - [x] 12.5 GATED: Write wiring tests for the scan and bundle check
     - Assert `SOURCE_FILES` holds ten files and the README shows the eight tool names
     - Assert Source_Scan and App_Bundle_Check pass with the four files in place, Source_Scan reports a package file holding a string from a fixture term pack and from a fixture audit file, and App_Bundle_Check reports a `dist/` fixture file holding a fixture Read_At and nothing for an empty list
     - **Validates: Requirements 8.4, 8.7, 8.8, 10.22, 10.23**
 
-- [~] 13. Final checkpoint - Run Root_Verify
+- [x] 13. Final checkpoint - Run Root_Verify
   - Run `npm run verify` at the repository root. Ensure all tests pass, ask the user if questions arise.
 
 ## Notes

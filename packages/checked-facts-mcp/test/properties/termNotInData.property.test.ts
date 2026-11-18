@@ -39,6 +39,7 @@ describe("Property 15: Absent, unchecked, and negative-only terms give the same 
 
         expect(result).toStrictEqual(notInData({ term: supplied }));
         expect(Object.keys(result).sort()).toEqual(["input", "status"]);
+        if (result.status !== "not_in_checked_data") throw new Error("expected the not-in-data result");
         expect(Object.keys(result.input)).toEqual(["term"]);
 
         // Differs from the absent-term result only in the echoed term.

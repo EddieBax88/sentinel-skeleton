@@ -89,17 +89,18 @@ export function indexOf(pairs: readonly PackPair[]): TermIndex {
 
 const SOURCES_FILE = "packages/checked-facts-mcp/src/sources.ts";
 const FIXTURE_FILE = "packages/checked-facts-mcp/src/fixtureTermPacks.ts";
-const EMPTY_LIST = "termPacks: [],";
+/** The `termPacks` line of the object `loadSources` returns. */
+const RETURNED_PACKS = /^(\s*)termPacks,$/m;
 
 /**
- * Makes a mirror's server load the given pairs. The copy of `sources.ts` takes
- * them in place of the shipped empty list, and the real server then passes them
+ * Makes a mirror's server load the given pairs. The copy of `sources.ts` returns
+ * them in place of the shipped Pack_Pairs, and the real server then passes them
  * to the same `buildTermIndex`. Only the copy changes.
  */
 export function injectTermPacks(mirror: Mirror, pairs: readonly PackPair[]): void {
   const source = mirror.readText(SOURCES_FILE);
-  if (!source.includes(EMPTY_LIST)) throw new Error("unexpected shape of sources.ts");
+  if (!RETURNED_PACKS.test(source)) throw new Error("unexpected shape of sources.ts");
   mirror.writeText(FIXTURE_FILE, `export const FIXTURE_PAIRS = ${JSON.stringify(pairs, null, 2)} as never;\n`);
   const withImport = `import { FIXTURE_PAIRS } from "./fixtureTermPacks";\n${source}`;
-  mirror.writeText(SOURCES_FILE, withImport.replace(EMPTY_LIST, () => "termPacks: FIXTURE_PAIRS,"));
+  mirror.writeText(SOURCES_FILE, withImport.replace(RETURNED_PACKS, (_m, indent: string) => `${indent}termPacks: FIXTURE_PAIRS,`));
 }

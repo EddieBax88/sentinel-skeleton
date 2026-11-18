@@ -1,5 +1,5 @@
 // Feature: term-pack, Property 14: check_term follows the multi-pack agreement rule
-// Validates: Requirements 7.3, 7.4, 7.5, 7.6, 7.9, 7.10, 4.5, 10.18
+// Validates: the check_term requirements on agreement across packs (group 7 and group 10)
 import { describe, it, expect } from "vitest";
 import * as fc from "fast-check";
 import type { TermEntry, TermStatus } from "@sentinel/skeleton-core";

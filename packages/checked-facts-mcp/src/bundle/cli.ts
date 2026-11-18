@@ -1,6 +1,6 @@
 import { checkRepositoryBundles, formatFinding } from "./checkBundles.js";
 
-const findings = checkRepositoryBundles();
+const findings = await checkRepositoryBundles();
 if (findings.length > 0) {
   for (const finding of findings) process.stderr.write(`${formatFinding(finding)}\n`);
   process.exitCode = 1;

@@ -379,6 +379,16 @@
         "executionId": "1ccc98fc-5ed4-4bdf-9dd4-f3e24b0d8959",
         "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
         "timestamp": 1795025505996
+      },
+      {
+        "executionId": "95f63856-2ac7-46c5-a7b1-727618165058",
+        "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
+        "timestamp": 1795027884613
+      },
+      {
+        "executionId": "95f63856-2ac7-46c5-a7b1-727618165058",
+        "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
+        "timestamp": 1795027907578
       }
     ],
     "6.1 Add the `check_term` contracts": [
@@ -607,6 +617,16 @@
         "executionId": "f173f87f-38a2-4b06-8962-c3934e99f612",
         "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
         "timestamp": 1794977131875
+      },
+      {
+        "executionId": "95f63856-2ac7-46c5-a7b1-727618165058",
+        "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
+        "timestamp": 1795027910870
+      },
+      {
+        "executionId": "95f63856-2ac7-46c5-a7b1-727618165058",
+        "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
+        "timestamp": 1795028101053
       }
     ],
     "9.1 Edit `.kiro/steering/structure.md`": [
@@ -704,6 +724,26 @@
         "executionId": "1ccc98fc-5ed4-4bdf-9dd4-f3e24b0d8959",
         "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
         "timestamp": 1795026393679
+      },
+      {
+        "executionId": "95f63856-2ac7-46c5-a7b1-727618165058",
+        "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
+        "timestamp": 1795026829885
+      },
+      {
+        "executionId": "95f63856-2ac7-46c5-a7b1-727618165058",
+        "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
+        "timestamp": 1795026829897
+      },
+      {
+        "executionId": "95f63856-2ac7-46c5-a7b1-727618165058",
+        "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
+        "timestamp": 1795026835116
+      },
+      {
+        "executionId": "95f63856-2ac7-46c5-a7b1-727618165058",
+        "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
+        "timestamp": 1795027768595
       }
     ],
     "12.3 GATED: Extend the Source_Scan and App_Bundle_Check": [
@@ -721,6 +761,16 @@
         "executionId": "1ccc98fc-5ed4-4bdf-9dd4-f3e24b0d8959",
         "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
         "timestamp": 1795026398435
+      },
+      {
+        "executionId": "95f63856-2ac7-46c5-a7b1-727618165058",
+        "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
+        "timestamp": 1795026835214
+      },
+      {
+        "executionId": "95f63856-2ac7-46c5-a7b1-727618165058",
+        "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
+        "timestamp": 1795027768616
       }
     ],
     "12.4 GATED: Write tests that read the shipped data files": [
@@ -728,6 +778,16 @@
         "executionId": "f173f87f-38a2-4b06-8962-c3934e99f612",
         "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
         "timestamp": 1794977131937
+      },
+      {
+        "executionId": "95f63856-2ac7-46c5-a7b1-727618165058",
+        "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
+        "timestamp": 1795027770667
+      },
+      {
+        "executionId": "95f63856-2ac7-46c5-a7b1-727618165058",
+        "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
+        "timestamp": 1795027880851
       }
     ],
     "12.5 GATED: Write wiring tests for the scan and bundle check": [
@@ -735,6 +795,16 @@
         "executionId": "f173f87f-38a2-4b06-8962-c3934e99f612",
         "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
         "timestamp": 1794977131938
+      },
+      {
+        "executionId": "95f63856-2ac7-46c5-a7b1-727618165058",
+        "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
+        "timestamp": 1795027771261
+      },
+      {
+        "executionId": "95f63856-2ac7-46c5-a7b1-727618165058",
+        "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
+        "timestamp": 1795027881066
       }
     ],
     "13. Final checkpoint - Run Root_Verify": [
@@ -742,6 +812,16 @@
         "executionId": "f173f87f-38a2-4b06-8962-c3934e99f612",
         "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
         "timestamp": 1794977131951
+      },
+      {
+        "executionId": "95f63856-2ac7-46c5-a7b1-727618165058",
+        "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
+        "timestamp": 1795028103942
+      },
+      {
+        "executionId": "95f63856-2ac7-46c5-a7b1-727618165058",
+        "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
+        "timestamp": 1795028390221
       }
     ],
     "9. GATED Task 1: steering structure file (founder approved November 17, 2026)": [
@@ -805,6 +885,13 @@
         "executionId": "1ccc98fc-5ed4-4bdf-9dd4-f3e24b0d8959",
         "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
         "timestamp": 1795025802530
+      }
+    ],
+    "12. GATED Task 4: create the four data files and wire them in (GATED on the founder's written book title)": [
+      {
+        "executionId": "95f63856-2ac7-46c5-a7b1-727618165058",
+        "chatSessionId": "sess_345f9ab5-5bc3-4b37-a385-19bc619b0b23",
+        "timestamp": 1795027881068
       }
     ]
   }
