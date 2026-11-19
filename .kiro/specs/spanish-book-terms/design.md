@@ -62,9 +62,10 @@ Screen flow stays as it is in `src/App.tsx`. The picker, the drill screen, and t
 | `midnight-code-hunt/src/ui/SpanishTerms.tsx` | Provider, hook, checkbox block, read-only indicator, and `TermText`. |
 | `midnight-code-hunt/src/logic/spanishTerms.property.test.ts` | fast-check properties for storage parsing and for lookup rules that do not need the DOM. |
 | `midnight-code-hunt/src/ui/SpanishTerms.property.test.tsx` | fast-check properties that render. |
-| `midnight-code-hunt/src/ui/SpanishTerms.test.tsx` | Component, keyboard, saved-choice, and off-state oracle tests. |
+| `midnight-code-hunt/src/ui/SpanishTerms.test.tsx` | Component, keyboard, saved-choice, off-state oracle, control position, and wording-separation tests. |
+| `midnight-code-hunt/src/ui/SpanishTerms.shipped.test.tsx` | The shipped-state test only. It renders screens. It imports the shipped pack and does not import the reading-level measure. |
 | `midnight-code-hunt/test/fixtures/spanishPacks.ts` | Fixture packs built from placeholder strings through `defineTermPack`. No production file imports this folder. |
-| `midnight-code-hunt/test/content/spanishTerms.gates.test.ts` | Import gate, literal gate, and the "no audit import" scan. This file may import the pack. It does not import the reading-level measure. |
+| `midnight-code-hunt/test/content/spanishTerms.gates.test.ts` | Import gate, literal gate, and the "no audit import" scan. It may import the pack. It does not render screens, it does not hold the shipped-state test, and it does not import the reading-level measure. |
 
 ### Existing files the build changes
 
@@ -72,7 +73,7 @@ Screen flow stays as it is in `src/App.tsx`. The picker, the drill screen, and t
 |---|---|
 | `midnight-code-hunt/src/copy/strings.ts` | Add the fixed label and the three founder prose lines. No other copy. |
 | `midnight-code-hunt/src/App.tsx` | Mount `SpanishTermsProvider` once around the tree in the default `App` export. |
-| `midnight-code-hunt/src/ui/DrillPicker.tsx` | Render `SpanishTermsControl` after the drill list (or after the empty message). |
+| `midnight-code-hunt/src/ui/DrillPicker.tsx` | Render `SpanishTermsControl` after the two existing prose lines and before the drill list, or before the empty message when there are no drills. |
 | `midnight-code-hunt/src/ui/DrillScreen.tsx` | Render `SpanishTermsIndicator` as the first child of the running section only. The result phase already returns `ResultScreen` alone, so it does not also show an indicator here. |
 | `midnight-code-hunt/src/ui/GuidedScreen.tsx` | Same, on the guiding section only. The finished phase returns `GuidedEndScreen` alone. |
 | `midnight-code-hunt/src/ui/StepFlow.tsx` | Pass each option's `text` through `TermText` inside the existing `<span>`. |
@@ -82,7 +83,7 @@ Screen flow stays as it is in `src/App.tsx`. The picker, the drill screen, and t
 
 ### Not changed
 
-`packages/skeleton-core`, `packages/checked-facts-mcp`, `dead-circuit-check`, every data file, every drill file, `src/logic/bestTimes.ts`, `src/logic/displayName.ts`, `src/logic/grading.ts`, `src/logic/guided.ts`, `src/logic/stepEngine.ts`, `src/ui/providers.tsx`, `src/ui/Shell.tsx`, `index.html`, `scripts/check-bundle.mjs`, `scripts/check-static.mjs`, and the existing test files. No new package and no new dependency.
+`packages/skeleton-core`, `packages/checked-facts-mcp`, `dead-circuit-check`, every data file, every drill file, `src/logic/bestTimes.ts`, `src/logic/displayName.ts`, `src/logic/grading.ts`, `src/logic/guided.ts`, `src/logic/stepEngine.ts`, `src/ui/providers.tsx`, `src/ui/Shell.tsx`, `index.html`, `scripts/check-bundle.mjs`, and `scripts/check-static.mjs`. No existing test file is edited except the one Tab step in Gated Edit 3. No new package and no new dependency.
 
 ### Gated tasks (approved, not done in this design)
 
@@ -90,6 +91,7 @@ The founder approved these in writing on November 18, 2026. They are separate bu
 
 1. Amend `.kiro/specs/midnight-code-hunt` for Conflicts items 2, 3, and 5 of the requirements (Timed display code, picker copy, result and end rows).
 2. Edit `.kiro/steering/product.md` so App 1 describes Spanish Book Terms.
+3. In `midnight-code-hunt/src/ui/accessibility.test.tsx`, in the test "opens a drill, picks options, and checks using Enter and Space only (Req 14.1)", add exactly one Tab step before the two existing ones, so the three Tab presses land on the checkbox, then the first drill's Guided button, then the first drill's Timed button. Change no assertion and nothing else in that file. This is requirements Gated Edit 3, approved November 18, 2026.
 
 ## Interfaces and state
 
@@ -172,7 +174,7 @@ Guided still saves no best time. The terms key is not a best-time key, and Guide
 
 ## Drill picker
 
-`DrillPicker` (`src/ui/DrillPicker.tsx`) keeps its `<section aria-label={FIXED.pickerHeading}>`, the two paragraphs `PROSE.pickerBenefit` and `PROSE.pickerNecNote`, then either the empty status paragraph or the `<ul>` of drills. `SpanishTermsControl` is rendered after that block, still inside the section, never inside the `<ul>`.
+`DrillPicker` (`src/ui/DrillPicker.tsx`) keeps its `<section aria-label={FIXED.pickerHeading}>`. Inside that section the order is: the two paragraphs `PROSE.pickerBenefit` and `PROSE.pickerNecNote`, then `SpanishTermsControl`, then either the `<ul>` of drills or the empty status paragraph when there are no drills. The control stays inside the section and outside the `<ul>`. The founder decided this on November 18, 2026: the control is the lead feature, and below the whole drill list it is off screen on a phone.
 
 ```tsx
 <label className={`${TARGET_CLASS} inline-flex items-center ${GAP_CLASS}`}>
@@ -192,7 +194,7 @@ The three lines show in both states. `TARGET_CLASS` and `GAP_CLASS` come from `s
 
 The checkbox is a native input. It has role `checkbox`, not `button`. The label text is the accessible name `Spanish Book Terms`. The three lines are `<p>` elements. None of these is a `button`, `list`, `listitem`, or `heading`.
 
-Existing picker tests count `button` and `listitem` and, on the empty picker, expect zero buttons (`src/ui/DrillPicker.test.tsx`). A checkbox and three paragraphs do not change those counts. The first keyboard test in `src/ui/accessibility.test.tsx` tabs once to the first drill's Guided button and once more to Timed. The header switcher is absent in that test. Placing the checkbox after the list keeps those two tabs on the drill buttons. Tab order still matches reading order, because the control is read after the drills.
+Existing picker tests count `button` and `listitem` and, on the empty picker, expect zero buttons (`src/ui/DrillPicker.test.tsx`). A checkbox and three paragraphs do not change those counts. The two prose lines are not focusable, so the checkbox is the first tab stop inside the picker section. Tab order matches reading order (Requirement 11 criterion 2). With the switcher link absent, as in `src/ui/accessibility.test.tsx`, the first Tab from the document lands on the checkbox. That file's test "opens a drill, picks options, and checks using Enter and Space only (Req 14.1)" is updated only by Gated Edit 3, which adds one Tab step and changes no assertion.
 
 ## Other screens
 
@@ -212,25 +214,33 @@ Not looked up: step headings, the row-line table walk, fork sentences, why sente
 
 ### DOM when there is no wording
 
-`TermText` returns the string itself (a text node, no element). The parent `<span>` is the same element the screen uses today. This covers feature off, a missing term, an unchecked entry, `"hold"`, `"not_in_book"`, and a `NoWordingResult`. No placeholder, no empty element, no extra label.
+`TermText` returns the string itself (a text node, no element) and adds no white space. The parent `<span>` is the same element the screen uses today. This covers feature off, a missing term, an unchecked entry, `"hold"`, `"not_in_book"`, and a `NoWordingResult`. No placeholder, no empty element, no extra label.
 
 ### DOM when `lookupTerm` returns a wording result
 
-Inside the same parent `<span>`, in this order:
+`TermText` returns three parts with a space character between them. Each space is its own text node. It is outside the wording element and outside the label element, so the wording element's text is exactly `result.wording` and the label element's text is exactly `result.editionLabel`. The separation is in the text, so it holds with or without styles.
 
 ```tsx
 <>
   {text}
+  {" "}
   <span lang={language} className="text-muted text-sm">{result.wording}</span>
+  {" "}
   <span className="text-muted text-sm">{result.editionLabel}</span>
 </>
 ```
 
-`language` is the context value (the pack's `language` at run time). `result.editionLabel` is the field on the wording result, not a string written in the component. `text-muted` is the existing `--color-muted` token from `src/styles/theme.css`. `text-sm` is smaller than the surrounding English, which inherits the body size (options) or stays in its current element. No new color token. The wording is plain text (React escapes it).
+`language` is the context value (the pack's `language` at run time). `result.editionLabel` is the field on the wording result, not a string written in the component. `text-muted` is the existing `--color-muted` token from `src/styles/theme.css`. `text-sm` is smaller than the surrounding English. No new color token and no class that starts a new line. The wording is plain text (React escapes it). The `lang` attribute sits on the wording `<span>` only. The edition `<span>`, the English text, the indicator, and `<html>` do not get one. `index.html` keeps `lang="en"`.
 
-The `lang` attribute sits on the wording `<span>` only. The edition `<span>`, the English text, the indicator, and `<html>` do not get one. `index.html` keeps `lang="en"`.
+The five surfaces use that same fragment. What differs is the parent already on the screen.
 
-Because the extra spans sit inside the option `<button>`, the button's visible text and its accessible name stay in the same order: English, wording, edition label. That matches Requirement 14 criterion 9 of the midnight-code-hunt spec (the accessible name contains the visible text).
+1. **Timed option** (`StepFlow.tsx`). The fragment sits in the existing `<span>` inside the existing `<button>`. The button is `inline-flex`. The span's contents are inline, so the English text, the wording, and the label stay on the same line and wrap with it.
+2. **Guided open option** (`GuidedStepFlow.tsx`). Same fragment in the existing `<span>` inside the `<button>`. When the option was not tried, that span is the only child, so the three parts stay on the same line. When it was tried, the button also renders a sibling `<span>` with `(incorrect)`. The button is `inline-flex` with `gap-2`, so that sibling sits on the same row, 8px after the text span. The space characters stay inside the text span. The incorrect span is not inside the wording element or the label element.
+3. **Guided accepted pick** (`GuidedStepFlow.tsx`). The fragment sits in the existing text `<span>` inside the existing `<p>`. A sibling `<span>` follows, and that span already begins with a space and `\u2013` plus the correct verdict. The paragraph is inline, so the check mark, the English text, the wording, the label, and the verdict stay on the same line. The space before the dash is in the verdict span, outside `TermText`.
+4. **Result trail step** (`ResultScreen.tsx`). The fragment replaces `row.pickText` inside the existing `<span>`. That span is one item in a `flex flex-col` row, so the English text, the wording, and the label share that line. The verdict is the next flex item, on the next line, as it is today. `FIXED.noPickText` is not passed through `TermText`.
+5. **Guided end trail step** (`GuidedEndScreen.tsx`). Same as the result pick: one flex item, so the three parts share that line. A why sentence, when present, is the next flex item and stays on the next line.
+
+Because the fragment sits inside the option `<button>`, the button's visible text and its accessible name stay in the same order: English text, a space, wording, a space, edition label. That matches Requirement 5 criterion 9 and Requirement 14 criterion 9 of the midnight-code-hunt spec.
 
 ### Indicator
 
@@ -298,7 +308,7 @@ The control and the indicator both read `FIXED.spanishBookTerms`. The three para
 | No new dependency | `package.json` is not edited. `lookupTerm` and `defineTermPack` come from the existing `@sentinel/skeleton-core` dependency. |
 | Static check | The new logic file imports `@sentinel/skeleton-core` from the package index only. It does not call `fetch`, `XMLHttpRequest`, `WebSocket`, or `sendBeacon`. It does not import `fast-check` (tests do). |
 | Reading-level boundary | No file imports both the reading-level measure (`readingLevel` or `checkReadingLevel`) and a term-pack data file. The new gate test imports the pack and does not import the measure. `readingLevel.test.ts` is not given a pack import. |
-| Existing tests | No assertion in an existing test is edited. The checkbox is not a button, the indicator is not focusable, and the control sits after the drill buttons. |
+| Existing tests | No assertion in an existing test is edited. The only edit to an existing test file is the one Tab step in Gated Edit 3. The checkbox is not a button, and the indicator is not focusable. |
 | Guided storage | Guided and the end screen do not call `setOn`. Their "write nothing" behavior stays true. |
 | Root verify | `npm run verify` at the repo root is the proof. It already runs the app typecheck, static check, tests, build, and `check-bundle`, plus the server bundle check. |
 
@@ -324,7 +334,7 @@ A later edit to a screen updates the view functions and this oracle together. A 
 
 ## Shipped-state test
 
-`spanishTerms.gates.test.ts` (or the component file, but not a file that imports the reading-level measure) imports the shipped pack and `lookupTerm`. It renders the shipped drills, feature on, through the real picker and both modes, and reads `DRILL_LIBRARY` plus the checked-names files the app already uses.
+The shipped-state test lives only in `midnight-code-hunt/src/ui/SpanishTerms.shipped.test.tsx`. It imports the shipped pack and `lookupTerm`. It does not import the reading-level measure. It renders the shipped drills, feature on, through the real picker and both modes, and reads `DRILL_LIBRARY` plus the checked-names files the app already uses.
 
 For every option label and trail-step string on screen it calls `lookupTerm(shippedPack, text)` at run time:
 
@@ -334,7 +344,7 @@ For every option label and trail-step string on screen it calls `lookupTerm(ship
 
 The test source contains no pack wording, no accented character, and no numeric literal for a checked-entry count. Expected strings are taken from the result object and from `pack.language` at run time.
 
-A second test in the same file reads `language` and `editionLabel` at run time and scans non-test files under `midnight-code-hunt/src`. It fails if any file other than the data files and the three `PROSE` entries holds a quoted literal equal to either value. Matching is on quoted literals, not on substrings, so a short language tag does not match inside ordinary words. `strings.ts` may contain the edition label only inside `PROSE.spanishEditionNote`, where the founder sentence names the edition in words (requirements Judgment Call 8).
+The literal scan is not in that file. It is in `midnight-code-hunt/test/content/spanishTerms.gates.test.ts`, which reads `language` and `editionLabel` at run time and scans non-test files under `midnight-code-hunt/src`. It fails if any file other than the data files and the three `PROSE` entries holds a quoted literal equal to either value. Matching is on quoted literals, not on substrings, so a short language tag does not match inside ordinary words. `strings.ts` may contain the edition label only inside `PROSE.spanishEditionNote`, where the founder sentence names the edition in words (requirements Judgment Call 8).
 
 ## Test plan
 
@@ -355,21 +365,23 @@ Each fast-check property runs at least 100 times. Fixture packs use placeholder 
 | Id | Test | What it locks |
 |---|---|---|
 | D1 | Off-state oracle on the picker, timed drill, guided drill, result, and guided end, with a fully checked fixture pack. | 15.3, 9.2, 9.4, 3.5 |
-| D2 | Shipped-pack render, feature on, expectations taken from `lookupTerm` at run time. Includes the "nothing rendered while no entry is checked" case without a literal count. | 15.4, 7.4, 7.5 |
-| D3 | One checked fixture entry: exact wording, run-time edition label, and run-time `lang` on a matching option and a matching trail step, in Guided and Timed, on the drill screens, the result screen, and the guided end screen. | 15.6, 4.1, 4.2, 4.3, 5.1, 5.7 |
+| D2 | Shipped-pack render in `src/ui/SpanishTerms.shipped.test.tsx` only, feature on, expectations taken from `lookupTerm` at run time. Includes the "nothing rendered while no entry is checked" case without a literal count. That file does not import the reading-level measure. | 15.4, 7.4, 7.5 |
+| D3 | One checked fixture entry: exact wording, run-time edition label, and run-time `lang` on a matching option and a matching trail step, in Guided and Timed, on the drill screens, the result screen, and the guided end screen. The string passed to lookup is that whole displayed English text, with no split and no second try. The label element follows the wording and its text is the edition label. | 15.6, 4.1, 4.2, 4.3, 4.4, 5.1, 5.3, 5.7 |
 | D4 | Missing, unchecked, `"hold"`, and `"not_in_book"` fixture entries render the English string alone, with a DOM equal to the off DOM for that string. | 7.1, 7.2, 7.3 |
 | D5 | Choice survives an unmount and a new provider with the same storage. Unavailable storage, a throw, a missing value, and an invalid value leave the feature off and the checkbox usable. | 2.3, 2.4, 2.7, 2.8, 2.9, 15.11 |
 | D6 | A counting storage sees no write of `mch.terms.v1` at start or on a screen change, and sees one write when the checkbox changes. Best-time keys are untouched. | 2.5, 2.6, 2.10, 2.11, 15.12, 14.5 |
-| D7 | Accessible name, checked state, Tab, Shift+Tab, Space, no Enter toggle, focus outline, 44px label, one `h1`, page `lang` stays `en` in both states. Indicator text equals the fixed label and has no other words. Indicator is not focusable. | 11.1, 11.2, 11.3, 11.4, 11.7, 15.13, 3.2, 3.3 |
+| D7 | Accessible name, checked state, Tab, Shift+Tab, Space, no Enter toggle, focus outline, 44px label, one `h1`, page `lang` stays `en` on every screen in both states. Indicator text equals the fixed label and has no other words. Indicator is not focusable. | 11.1, 11.2, 11.3, 11.4, 11.7, 15.13, 5.5, 3.2, 3.3 |
 | D8 | The fixed label and the three lines equal the founder text. They live in `FIXED` and `PROSE`. The existing reading-level test includes the three lines. A scan shows the reading-level measure is not run on pack wording. | 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 12.1, 12.2, 15.14 |
-| D9 | The only non-test import of a term pack is `termPack.es2023.ts` inside `spanishTerms.ts`. No non-test file imports an audit file. `spanishTerms.ts` does not mention `.sourceTitle`, `.entries`, `.wording`, or `readAt`. The literal scan of D2's partner test passes. The new gate file does not import the reading-level measure. | 1.2, 1.3, 1.5, 1.6, 13.2, 13.4, 15.8, 15.15 |
-| D10 | With the feature on, the only text added versus off is the indicator plus wording and edition labels from wording results. No other element or attribute appears. Live-region text is identical on and off. | 15.16, 4.5, 4.6, 5.8, 5.11, 5.12, 9.1, 12.3, 12.4 |
+| D9 | In `test/content/spanishTerms.gates.test.ts`: the only non-test import of a term pack is `termPack.es2023.ts` inside `spanishTerms.ts`. No non-test file imports an audit file. `spanishTerms.ts` does not mention `.sourceTitle`, `.entries`, `.wording`, or `readAt`. The literal scan lives in this gate file, not in the shipped-state file. Neither file imports the reading-level measure. | 1.2, 1.3, 1.5, 1.6, 13.2, 13.4, 15.8, 15.15 |
+| D10 | With the feature on, the only text added versus off is the indicator, the wording, the edition labels from wording results, and the space characters between those three parts. No other element or attribute appears. Live-region text is identical on and off. | 15.16, 4.5, 4.6, 5.8, 5.11, 5.12, 9.1, 12.3, 12.4 |
 | D11 | Picker role counts: the control adds no `button`, `list`, `listitem`, or `heading`. It is outside the drill `<ul>`. Empty picker still has zero buttons. | 2.1, 2.2, 3.6, 9.3 |
 | D12 | One indicator on each of the four screens while on, including when the fixture has no checked entries. None while off. | 3.1, 3.4, 3.5 |
 | D13 | `lookupDisplayed` returns no wording if `lookupTerm` throws (the wrapper is given a stand-in that throws). The English string still renders. | 8.1, 8.6 |
 | D14 | Wording wraps inside the parent span (no new wide element). The label meets 44 by 44 and 8px separation. Contrast tokens stay inside the set `contrast.test.ts` already checks. | 5.2, 5.9, 5.10, 11.5 |
 | D15 | Fixture packs live under `midnight-code-hunt/test/fixtures`. No production file imports that folder. No test writes `checked: true` into the shipped pack. Properties declare at least 100 runs. | 15.1, 15.2, 15.17, 1.1, 1.7 |
-| D16 | `npm run verify` at the repository root, which runs the existing suites plus the new tests, the app static check, the app bundle check, and the server bundle check. No existing assertion is edited. No file under `packages/` or `dead-circuit-check/` changes. The two gated paths are not part of the app change set. | 13.1, 13.3, 13.5, 14.1, 14.2, 14.3, 14.4 |
+| D16 | `npm run verify` at the repository root, which runs the existing suites plus the new tests, the app static check, the app bundle check, and the server bundle check. No existing assertion is edited. The only edit to an existing test is the one Tab step in Gated Edit 3. No file under `packages/` or `dead-circuit-check/` changes. The three gated paths are separate build tasks, not part of the app change set. | 13.1, 13.3, 13.5, 14.1, 14.2, 14.3, 14.4 |
+| D17 | In the picker DOM, the control comes after `PROSE.pickerBenefit` and `PROSE.pickerNecNote` and before the drill list, or before the empty message when there are no drills. The checkbox is outside the list. Inside the picker section, the checkbox is the first tab stop. | 2.2, 11.2 |
+| D18 | For a checked fixture entry, on an option button and on a trail step: the text holds the English text, then the wording, then the edition label, with white space between each; the button's accessible name holds the same order; the wording element's text equals the wording exactly; the label element's text equals the edition label exactly. With no wording result, the text is the bare English string and no white space is added. | 5.1, 5.3, 5.9 |
 
 ### Criterion map
 
@@ -383,7 +395,7 @@ Each fast-check property runs at least 100 times. Fixture packs use placeholder 
 | 1.6 | D9 |
 | 1.7 | D15 |
 | 2.1 | D11 |
-| 2.2 | D11 |
+| 2.2 | D11, D17 |
 | 2.3 | D5 |
 | 2.4 | D5 |
 | 2.5 | D6 |
@@ -405,15 +417,15 @@ Each fast-check property runs at least 100 times. Fixture packs use placeholder 
 | 4.4 | D3 |
 | 4.5 | D10 |
 | 4.6 | D10 |
-| 5.1 | D3 |
+| 5.1 | D3, D18 |
 | 5.2 | D14 |
-| 5.3 | P2, D3 |
+| 5.3 | P2, D3, D18 |
 | 5.4 | P2 |
 | 5.5 | D7 |
 | 5.6 | P2 |
 | 5.7 | D3 |
 | 5.8 | D10 |
-| 5.9 | D14 |
+| 5.9 | D14, D18 |
 | 5.10 | D14 |
 | 5.11 | D10 |
 | 5.12 | D10 |
@@ -445,7 +457,7 @@ Each fast-check property runs at least 100 times. Fixture packs use placeholder 
 | 10.4 | P4 |
 | 10.5 | P4 |
 | 11.1 | D7 |
-| 11.2 | D7 |
+| 11.2 | D7, D17 |
 | 11.3 | D7 |
 | 11.4 | D7 |
 | 11.5 | D14 |
@@ -560,7 +572,7 @@ Five shipped entries are `"not_in_book"` and are outside this count. None is `"h
 
 ## Judgment Calls
 
-1. **The control sits after the drill list.** The requirements do not say it must be first. `src/ui/accessibility.test.tsx` tabs once and expects the first drill's Guided button. Putting the checkbox after the list keeps that test true and keeps tab order equal to reading order.
+1. **The control sits above the drill list.** The founder decided this on November 18, 2026. Inside the picker section it comes after the two existing prose lines and before the list, or before the empty message. Tab order matches that reading order. The one existing test this breaks is fixed only by Gated Edit 3.
 2. **The control is a native checkbox, not a switch.** Space toggles it. Enter does not, and no key handler is added, because a native checkbox does not toggle on Enter. Requirement 11 criterion 2 allows Enter only where the control type allows it.
 3. **The context default is off.** Tests that render a screen without the provider keep today's DOM, plus the checkbox and three lines on the picker. The default `setOn` does nothing, so those tests do not write storage.
 4. **Stored values are the exact strings `true` and `false`.** That matches `JSON.stringify` of a boolean and rejects every other text without a parser that would accept lookalikes.
@@ -570,11 +582,12 @@ Five shipped entries are `"not_in_book"` and are outside this count. None is `"h
 8. **Secondary text uses `text-muted` and `text-sm`.** Both already exist. No new theme token, so the contrast test still covers the color.
 9. **The indicator is a `<p>` and the first child of the screen section, never a row in the path list.** Result and end tests read `firstElementChild` of each row. A paragraph inside a row would change that.
 10. **The off-state test uses a live oracle, not saved HTML.** Described above. It cannot go stale when a view function changes, and it does not store wording.
+11. **Wording stays on the same line as the English text.** The separator is a space character in the DOM, not a line break and not a style. `text-muted` and `text-sm` do not change that. On a tried Guided option the `(incorrect)` span stays a flex sibling on that same row. On an accepted Guided pick the verdict span stays in the same paragraph. On the result and end screens the verdict, and a why sentence when there is one, stay on the next line because they were already the next flex item.
 
 ## Conflicts
 
-None beyond the nine in the requirements, which already have a founder status. This design does not resolve any of them differently.
+Requirements Conflicts 1 through 9 stand as written there. Requirements Conflict 10 is the picker keyboard test: with the control above the list, the first Tab in "opens a drill, picks options, and checks using Enter and Space only (Req 14.1)" lands on the checkbox. The founder decided on November 18, 2026 that the control sits above the list, and approved Gated Edit 3 to add one Tab step and change no assertion. This design does not make that edit.
 
-The keyboard test would have failed if the checkbox were the first tab stop. Judgment Call 1 places the control so that test still passes. That is a placement choice, not a new conflict, and no existing assertion is changed.
+No other existing test was found that tabs from the picker before a drill is open. The other `tab` calls in `src/ui/accessibility.test.tsx` run after a drill, Guided, result, or end screen is already open, or they focus a named button first.
 
 Both bundle checks still pass, as stated above. No workaround is added.
