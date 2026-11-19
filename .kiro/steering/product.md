@@ -25,6 +25,8 @@ Every drill can be run two ways, listed in this order: Guided and Timed. Both wa
 
 Includes drills covering articles that moved between the 2023 and 2026 NEC.
 
+**Spanish Book Terms** is a setting on the drill picker. It is off by default, and the choice is saved on the device. While it is on, each code term shown in English also shows, beside it, the checked wording from NFPA's 2023 Spanish edition, followed by that edition's label. Only code terms get this wording. Buttons, instructions, and messages stay in English. The setting changes no grading, option order, or timing.
+
 Theme: Sentinel dark — background `#050607`, primary `oklch(0.83 0.185 88)`.
 
 ## App 2 — Dead Circuit Check

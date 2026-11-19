@@ -4,6 +4,7 @@ import { formatTime } from "../logic/timer";
 import { METHOD_LABELS, METHOD_ORDER } from "../model/methods";
 import { GAP_CLASS, STACK_CLASS, TARGET_CLASS } from "./layout";
 import { useBestTimes } from "./providers";
+import { SpanishTermsControl } from "./SpanishTerms";
 
 export type DrillMode = "guided" | "timed";
 
@@ -35,6 +36,7 @@ export function DrillPicker({ entries, buildMode, onOpen }: DrillPickerProps) {
     <section className={STACK_CLASS} aria-label={FIXED.pickerHeading}>
       <p>{PROSE.pickerBenefit}</p>
       <p>{PROSE.pickerNecNote}</p>
+      <SpanishTermsControl />
       {entries.length === 0 ? (
         <p role="status">{emptyMessage}</p>
       ) : (

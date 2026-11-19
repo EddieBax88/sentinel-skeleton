@@ -6,6 +6,7 @@ import type { StepLabel } from "../logic/stepEngine";
 import type { DrillRecord, MethodId } from "../model/types";
 import { GAP_CLASS, STACK_CLASS, TARGET_CLASS } from "./layout";
 import { useAnnouncer, useNames } from "./providers";
+import { SpanishTermsIndicator, TermText } from "./SpanishTerms";
 
 export interface GuidedEndScreenProps {
   drill: DrillRecord;
@@ -49,7 +50,9 @@ function RowItem({ row }: { row: PathRow }) {
   return (
     <li className={box}>
       <span className="font-semibold">{title}</span>
-      <span>{row.pickText}</span>
+      <span>
+        <TermText text={row.pickText} />
+      </span>
       {row.why !== undefined && row.why !== "" ? (
         <span className="text-muted">{row.why}</span>
       ) : null}
@@ -81,6 +84,7 @@ export function GuidedEndScreen({ drill, method, picks, onRunTimed, onBack }: Gu
 
   return (
     <section className={STACK_CLASS} aria-label={FIXED.guidedEndHeading}>
+      <SpanishTermsIndicator />
       <p>{PROSE.guidedEndIntro}</p>
 
       <ol className={STACK_CLASS}>

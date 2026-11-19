@@ -5,6 +5,7 @@ import type { ResultModel, ResultRow, Verdict } from "../logic/grading";
 import { formatTime } from "../logic/timer";
 import { GAP_CLASS, STACK_CLASS, TARGET_CLASS } from "./layout";
 import { useAnnouncer } from "./providers";
+import { SpanishTermsIndicator, TermText } from "./SpanishTerms";
 
 export interface ResultScreenProps {
   model: ResultModel;
@@ -85,7 +86,7 @@ function RowItem({ row }: { row: ResultRow }) {
   return (
     <li className={box}>
       <span className="font-semibold">{rowTitle(row)}</span>
-      <span>{pick}</span>
+      <span>{row.pickText !== undefined ? <TermText text={row.pickText} /> : pick}</span>
       <VerdictLabel verdict={verdict} />
       {row.kind === "step" && row.forkSentence !== undefined ? (
         <span className="text-muted">{row.forkSentence}</span>
@@ -121,6 +122,7 @@ export function ResultScreen({
 
   return (
     <section className={STACK_CLASS} aria-label={FIXED.resultHeading}>
+      <SpanishTermsIndicator />
       <p className="text-xl font-bold">
         {correct ? FIXED.overallCorrect : FIXED.overallIncorrect}
       </p>

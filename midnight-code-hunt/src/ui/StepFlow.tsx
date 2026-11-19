@@ -1,6 +1,7 @@
 import { useId, useLayoutEffect, useRef } from "react";
 import { FIXED, PROSE } from "../copy/strings";
 import type { ClickView, FlowView, StepLabel, StepView } from "../logic/stepEngine";
+import { TermText } from "./SpanishTerms";
 
 export interface StepFlowProps {
   view: FlowView;
@@ -52,7 +53,9 @@ function OptionGroup(props: {
           <span aria-hidden="true" className="inline-block w-5 text-primary">
             {o.selected ? "\u2713" : ""}
           </span>
-          <span>{o.text}</span>
+          <span>
+            <TermText text={o.text} />
+          </span>
         </button>
       ))}
     </div>

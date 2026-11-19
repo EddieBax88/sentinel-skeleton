@@ -49,6 +49,12 @@ export const PROSE = {
   guidedPickAgain: "That pick is not right. Pick again at this step.",
   guidedPathComplete: "You found the answer. The path is complete.",
   guidedEndIntro: "Here is the full path you followed, with the answer and its citation.",
+
+  // Spanish Book Terms (founder copy, word for word)
+  spanishWordingNote: "Show the Spanish wording from the code book beside each English term.",
+  spanishEditionNote:
+    "The Spanish comes from the 2023 Spanish edition. NFPA has no Spanish 2026 edition yet.",
+  spanishScopeNote: "Only code terms have Spanish. Buttons and instructions stay in English.",
 } as const;
 
 export const FIXED = {
@@ -117,6 +123,9 @@ export const FIXED = {
   showFullPathButton: "Show the full path",
   runTimedButton: "Run this drill Timed",
   guidedEndHeading: "Your full path",
+
+  // Spanish Book Terms: the control label and the read-only indicator text.
+  spanishBookTerms: "Spanish Book Terms",
 } as const;
 
 /** Result URL for the Sentinel link. */

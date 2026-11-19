@@ -11,6 +11,7 @@ import { STACK_CLASS, TARGET_CLASS } from "./layout";
 import { MethodSelector } from "./MethodSelector";
 import { useBestTimes, useClock, useNames } from "./providers";
 import { ResultScreen } from "./ResultScreen";
+import { SpanishTermsIndicator } from "./SpanishTerms";
 import { StepFlow } from "./StepFlow";
 import { TimerDisplay } from "./TimerDisplay";
 
@@ -147,6 +148,7 @@ function ActiveDrill({
 
   return (
     <section className={STACK_CLASS} aria-label={drill.def.label}>
+      <SpanishTermsIndicator />
       {showDraft ? <p>{FIXED.draftBadge}</p> : null}
       <p className="text-lg">{state.drill.question}</p>
       <TimerDisplay

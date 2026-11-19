@@ -193,6 +193,7 @@ describe("accessibility: method radio group", () => {
 describe("accessibility: keyboard operation and disabled state", () => {
   it("opens a drill, picks options, and checks using Enter and Space only (Req 14.1)", async () => {
     const { user } = setup();
+    await user.tab(); // the Spanish Book Terms checkbox
     await user.tab(); // first drill's Guided button
     await user.tab(); // first drill's Timed button
     await user.keyboard("{Enter}");

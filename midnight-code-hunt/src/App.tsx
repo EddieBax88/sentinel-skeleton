@@ -13,6 +13,7 @@ import { GuidedScreen } from "./ui/GuidedScreen";
 import { STACK_CLASS, TARGET_CLASS } from "./ui/layout";
 import { NamesContext, useBestTimes } from "./ui/providers";
 import { Shell } from "./ui/Shell";
+import { SpanishTermsProvider } from "./ui/SpanishTerms";
 
 /** Shown when a drill throws while rendering (corrupt data, Req 17.9). */
 function UnavailableDrill({ onBack }: { onBack: () => void }) {
@@ -131,8 +132,10 @@ export default function App() {
     [],
   );
   return (
-    <NamesContext.Provider value={names}>
-      <AppView entries={entries} buildMode={BUILD_MODE} />
-    </NamesContext.Provider>
+    <SpanishTermsProvider>
+      <NamesContext.Provider value={names}>
+        <AppView entries={entries} buildMode={BUILD_MODE} />
+      </NamesContext.Provider>
+    </SpanishTermsProvider>
   );
 }

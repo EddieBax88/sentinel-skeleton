@@ -10,6 +10,7 @@ import { GuidedStepFlow } from "./GuidedStepFlow";
 import { STACK_CLASS, TARGET_CLASS } from "./layout";
 import { MethodSelector } from "./MethodSelector";
 import { useAnnouncer, useNames } from "./providers";
+import { SpanishTermsIndicator } from "./SpanishTerms";
 
 export interface GuidedScreenProps {
   /** Id of the drill to run. */
@@ -147,6 +148,7 @@ function ActiveGuided({
 
   return (
     <section className={STACK_CLASS} aria-label={drill.def.label}>
+      <SpanishTermsIndicator />
       {showDraft ? <p>{FIXED.draftBadge}</p> : null}
       <p className="text-lg">{state.drill.question}</p>
       <MethodSelector

@@ -2,6 +2,7 @@ import { useId, useLayoutEffect, useRef } from "react";
 import { FIXED, PROSE } from "../copy/strings";
 import type { GuidedView } from "../logic/guided";
 import type { ClickView, StepLabel, StepView } from "../logic/stepEngine";
+import { TermText } from "./SpanishTerms";
 
 export interface GuidedStepFlowProps {
   view: GuidedView;
@@ -43,7 +44,9 @@ function AnsweredClick(props: {
         <span aria-hidden="true" className="text-primary">
           {"\u2713 "}
         </span>
-        <span>{picked?.text ?? click.selected}</span>
+        <span>
+          <TermText text={picked?.text ?? click.selected ?? ""} />
+        </span>
         <span>{` \u2013 ${FIXED.verdictCorrect}`}</span>
       </p>
       {why !== undefined && why !== "" ? <p className="text-ink">{why}</p> : null}
@@ -78,7 +81,9 @@ function OpenClick(props: {
               tried ? "border-primary bg-surface" : "border-muted bg-night"
             }`}
           >
-            <span>{o.text}</span>
+            <span>
+              <TermText text={o.text} />
+            </span>
             {tried ? <span>{`(${FIXED.verdictIncorrect})`}</span> : null}
           </button>
         );
