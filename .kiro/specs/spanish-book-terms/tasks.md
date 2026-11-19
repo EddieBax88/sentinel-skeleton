@@ -14,6 +14,7 @@ Rules for every task:
 - Tests build fixture packs from placeholder strings only. Each fast-check property declares at least 100 runs.
 - Known gap outside this spec: the `calculatorPassThrough` property test in `packages/checked-facts-mcp` can fail on a random seed. If a checkpoint fails only there, report the seed, run the checkpoint once more, and change nothing in that package.
 - Each checkpoint runs `npm run verify` at the repository root and reads the exit code, not the tail of the output.
+- Tasks run in the listed order. A checkpoint must pass before any later task starts. If tasks run in parallel, no task after a checkpoint may start before that checkpoint has passed, and tasks 4.2 and 5.1 are both finished before checkpoint 6 runs.
 
 ## Tasks
 
@@ -47,7 +48,7 @@ Rules for every task:
 
   - [ ] 2.3 Write deterministic test D13
     - File: `midnight-code-hunt/src/logic/spanishTerms.property.test.ts`
-    - D13: with a stand-in lookup that throws, `lookupDisplayed` returns no wording and the English string still renders through the UI path used by the module contract.
+    - D13 (first half): with a stand-in for the `lookupTerm` call that throws, `lookupDisplayed` returns the no-wording result and does not throw. The second half of D13, the render, is written in task 8.1.
     - _Requirements: 8.1, 8.6_
 
 - [ ] 3. Spanish Terms UI components
@@ -131,7 +132,8 @@ Rules for every task:
     - D14: wording wraps inside the parent span with no new wide element; the label meets 44 by 44 and 8px separation; contrast tokens stay inside the existing checked set.
     - D17: in the picker DOM the control comes after the two existing prose lines and before the list or empty message; the checkbox is outside the list and is the first tab stop inside the picker section.
     - D18: for a checked fixture entry, on an option button and on a trail step, the text holds English, wording, and label in that order with white space between each; the accessible name holds the same order; the wording element text equals the wording exactly; the label element text equals the edition label exactly; with no wording result the text is the bare English string.
-    - _Requirements: 15.3, 15.6, 7.1, 7.2, 7.3, 2.3, 2.4, 2.7, 2.8, 2.9, 15.11, 2.5, 2.6, 2.10, 2.11, 15.12, 14.5, 11.1, 11.2, 11.3, 11.4, 11.7, 15.13, 5.5, 3.2, 3.3, 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 12.1, 12.2, 15.14, 15.16, 4.5, 4.6, 5.8, 5.11, 5.12, 9.1, 12.3, 12.4, 2.1, 2.2, 3.6, 9.3, 3.1, 3.4, 3.5, 5.2, 5.9, 5.10, 11.5, 15.6, 4.1, 4.2, 4.3, 4.4, 5.1, 5.3, 5.7_
+    - D13 (second half): with the feature on and the `lookupTerm` call replaced by a stand-in that throws, for this one test only and restored afterward, render the Timed drill screen for a fixture drill through the real provider and the default `lookupDisplayed`. Assert that the render does not throw and that the unavailable-drill message is absent. Assert that every option button's text equals the English text the existing view functions return for it. Assert that no element has a `lang` attribute and that no wording text, no edition label, and no placeholder text is present. Assert that the Spanish Book Terms indicator is still shown. The first half of D13 is in task 2.3.
+    - _Requirements: 15.3, 15.6, 7.1, 7.2, 7.3, 2.3, 2.4, 2.7, 2.8, 2.9, 15.11, 2.5, 2.6, 2.10, 2.11, 15.12, 14.5, 11.1, 11.2, 11.3, 11.4, 11.7, 15.13, 5.5, 3.2, 3.3, 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 12.1, 12.2, 15.14, 15.16, 4.5, 4.6, 5.8, 5.11, 5.12, 9.1, 12.3, 12.4, 2.1, 2.2, 3.6, 9.3, 3.1, 3.4, 3.5, 5.2, 5.9, 5.10, 11.5, 15.6, 4.1, 4.2, 4.3, 4.4, 5.1, 5.3, 5.7, 8.1, 8.6_
 
 - [ ] 9. Rendered property tests
   - [ ] 9.1 Write property tests P1, P2, P3, and P4
@@ -176,6 +178,7 @@ Rules for every task:
   - [ ] 14.1 Add the App 1 feature description
     - File: `.kiro/steering/product.md`
     - Describe Spanish Book Terms under App 1 only.
+    - Use only facts stated in `requirements.md`. Use the name Spanish Book Terms. Write no Spanish words. Make no claim about results for learners. Change nothing about any other app or feature.
     - Change nothing else in that file.
     - This is Gated Edit 2, approved November 18, 2026.
     - _Requirements: 14.3, Gated Edit 2_
@@ -184,5 +187,7 @@ Rules for every task:
   - Run `npm run verify` at the repository root and read the exit code; it must be 0.
   - Run `git status --short` and confirm the only paths listed are files from the design's two files tables, the three gated paths, and `.kiro/specs/spanish-book-terms/tasks.md`.
   - If `npm run verify` fails only in the `calculatorPassThrough` property test in `packages/checked-facts-mcp`, report the seed and run this final verification once more; change nothing in that package.
+  - Commit the work to the `spanish-book-terms` branch and push it. Never commit to `main` and never merge. If the session opens a pull request, leave it open and unmerged.
+  - Then report: the exit code and the test counts of each checkpoint and of the final run; any seed reported; every file changed; and any task that stopped, with the check and its output.
   - This final task covers D16 and closes the spec.
   - _Requirements: 13.1, 13.3, 13.5, 14.1, 14.2, 14.3, 14.4, 15.1 through 15.17_
