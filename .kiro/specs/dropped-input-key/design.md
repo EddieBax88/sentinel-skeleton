@@ -2,6 +2,8 @@
 
 Spec type: Bugfix. Phase: Design. This file follows `bugfix.md` of the same folder (Revision 2 and the founder rulings of November 20, 2026). Item numbers such as 2.6 or 3.5 are the items of `bugfix.md`. Paths are relative to the repository root unless they start with `src/` or `test/`, which are under `packages/checked-facts-mcp/`. No tasks are created in this phase.
 
+Status: the founder accepted this design on November 20, 2026. The founder's amendments of the same date are written into the sections they change.
+
 ## Overview
 
 The fix in five lines:
@@ -43,6 +45,7 @@ Both defects live in one place for `fields`: the schema at `inputs.ts` lines 45 
 | `test/regression/knownSeeds.test.ts` (added) | Tests T16 to T20. | P3. |
 | `test/preservation.test.ts` (added) | Tests T21 to T27. | P4 and P7. |
 | `test/keyGuards.test.ts` (added) | Tests T28 to T30. | Unit tests of the new module. |
+| `.kiro/specs/dropped-input-key/verification.md` (added by the build) | The records of the build, in plain ASCII (section 7). | One place for the fail-before-fix record, the full runs, the exit code of the root verify, and the outputs of V3 and V4. |
 
 Nothing else changes. In particular these files are not touched: `src/server.ts`, `src/io/errors.ts`, `src/io/encode.ts`, `src/contracts/outputs.ts`, `src/contracts/names.ts`, `src/tools/*`, every `package.json`, `package-lock.json`, `test/support/mcpClient.ts`, `test/support/oracle.ts`, `test/support/settings.ts`, and every existing test file. `README.md` of the package does not describe input rules, so it needs no edit. The older `.kiro/specs/checked-facts-mcp/design.md` and `tasks.md` repeat the wording of Requirement 9 criterion 7 (lines 389, 714; 50, 90, 91, 222) and are not edited, as `bugfix.md` records.
 
@@ -229,6 +232,10 @@ All three are equal. The published `fields` and `trail` schemas are inside that 
 - Seeds `112279053` and `-1831620152` on `calculatorPassThrough.property.test.ts`: with the patch alone they still fail (the generator still sends the key and the fixed server refuses it); with the patch and Edit B they pass. Seed `-527119254` on `invalidInput.property.test.ts` passes with the patch alone.
 - A test can start `vitest` as a child process with a fixed seed: three such runs (the three seeds) took about 2 seconds each and returned exit code 0 with the patch and Edit B. This is the basis of tests T16 to T18.
 
+### 5.5 Founder-side check
+
+On November 20, 2026 the code of section 2.2 was applied to a separate copy of commit `58698f8` and checked outside this session. The type check, the source scan, and the bundle check passed. The tool list hash equaled item 3.5. Raw calls through the real server gave the texts of section 5.1 for: the key in `fields` (plain, escaped, and nested); the key on a trail, on a leg step, and on `movedFrom`; a key of 65 characters; an empty key; all three together; and the ignored top-level key. The three seeds behaved as section 5.4 says, with the fix alone and with Edit B. Five full default-seed runs of the package suite passed with the fix and Edit B, 214 of 214 each.
+
 ## 6. Test plan
 
 All new tests are under `packages/checked-facts-mcp`, follow the existing conventions (real client through `startServer` from `test/support/mcpClient.ts`, `assertProperty` from `test/support/settings.ts` with at least 100 runs, seed and shrunk counterexample printed on failure, a `Feature:` tag comment), and read every data value from the data at run time. The package source scan reads test files too (Requirement 4 criterion 4 and Requirement 15 criterion 5), so no test file may hold a calculator id, a field value, or any other data string as a literal.
@@ -242,6 +249,8 @@ All new tests are under `packages/checked-facts-mcp`, follow the existing conven
 ### 6.2 Named tests
 
 "Runs" means fast-check runs per property. The tag format is `Feature: dropped-input-key, Property <id>: <title>`.
+
+The title of every new test starts with its ID (T01 to T30) and a space. Where one planned test is written as several test calls, each call carries that ID.
 
 | ID | Test | File | Kind | Runs |
 |---|---|---|---|---|
@@ -304,7 +313,7 @@ Shared by T01, T04, T08, T09, T11, T12, T14, and T15. They use the existing `arb
 
 `test/regression/knownSeeds.test.ts` runs on every test run.
 
-- T16, T17, T18 start `vitest --run` as a child process (with `process.execPath` and the `vitest` binary found through `createRequire(import.meta.url).resolve("vitest/vitest.mjs")`) on `test/properties/calculatorPassThrough.property.test.ts` with `CHECKED_FACTS_SEED` set to `112279053` and `-1831620152`, and on `test/properties/invalidInput.property.test.ts` with `-527119254`. The environment passed to the child removes every variable that starts with `VITEST`, so the child behaves as a fresh run. Each test asserts exit code 0. Those existing test files are used as they are (no change), which is why a child run is used instead of copying their properties. Each child run took about 2 seconds, so the default test timeout is enough.
+- T16, T17, T18 start `vitest --run` as a child process (with `process.execPath` and the `vitest` binary found through `createRequire(import.meta.url).resolve("vitest/vitest.mjs")`) on `test/properties/calculatorPassThrough.property.test.ts` with `CHECKED_FACTS_SEED` set to `112279053` and `-1831620152`, and on `test/properties/invalidInput.property.test.ts` with `-527119254`. The environment passed to the child removes every variable that starts with `VITEST`, so the child behaves as a fresh run. Each test asserts exit code 0. Those existing test files are used as they are (no change), which is why a child run is used instead of copying their properties. Each of T16, T17, and T18 sets its own test timeout of 120000 ms. Each child run has a hard limit of 90000 ms: when the limit passes, the test kills the child and fails. The test captures the child's output and prints it when the exit code is not 0 or the child was killed. Reason: on the founder side, a prototype of these tests took about 2.3 seconds per child run inside one full run of the package suite, so the limits are margin for slower machines. These are new tests setting their own limits, which section 6.7 allows. No existing timeout changes.
 - T19 runs `fc.check` with the same arbitrary composition as the pass-through test (`arbCalcId` chained to `arbInvalidFields`), seeds `112279053` and `-1831620152`, and 100 runs, and asserts that no generated `fields` has an own `__proto__` key. On the current code it fails for both seeds, because the existing test finds its counterexample with each of them (at run 14 for the first seed).
 - T20 asserts the same with random seeds and 200 runs.
 
@@ -325,7 +334,7 @@ Order for the build: (1) add the helpers and the test files, with `src/` and `te
 | Pass (preservation and control) | T03, T06, T15, T21, T22, T23, T24, T25, T26, T27 |
 | Pass almost always (random seeds); T19 is the reliable one | T20 |
 
-The record lists the failing test names and their messages. A test in the "Fail" row that passes on the current code is a defect in the test, and the build stops there. Edit B must not be applied before step (2), because it makes T16 and T17 pass on the current code.
+The build writes the record into `.kiro/specs/dropped-input-key/verification.md` (section 7). For each failing test the record holds only the test ID, the test title, the first line of the failure message, and the seed if the message prints one. A test in the "Fail" row that passes on the current code is a defect in the test, and the build stops there. Edit B must not be applied before step (2), because it makes T16 and T17 pass on the current code.
 
 ### 6.7 Preservation tests
 
@@ -381,9 +390,11 @@ Run by a script over this file before it was committed.
 
 ## 7. Final verification the build will run
 
+The build writes its records into one new file, `.kiro/specs/dropped-input-key/verification.md`, in plain ASCII: (a) the fail-before-fix record of section 6.6; (b) every full run of item 1, with its result and test counts; (c) the exit code of the root `npm run verify` (item 2); (d) the outputs of V3 and V4 (items 3 and 4). For a failing test, the record holds only the test ID, the test title, the first line of the failure message, and the seed if the message prints one.
+
 1. The full suite of `packages/checked-facts-mcp` (`npx vitest --run`, default seeds, no `CHECKED_FACTS_SEED`) at least five times in a row. Each run is recorded as pass, or as the failing test with its seed. A failing run is never repeated until it passes. It is investigated, and the seed goes into the readout.
 2. The root `npm run verify`, written to a log file, with the exit code read from the command and not from the tail of the output: `npm run verify > <log> 2>&1; echo "exit code: $?"`. The expected exit code is 0. If it is not 0, the build reports which package and check failed, with the failing seed if any.
-3. V3 (scope check): `git diff --name-only main` lists only the files of 2.1 (and the spec folder), and `git diff --stat main -- dead-circuit-check midnight-code-hunt packages/skeleton-core package.json package-lock.json packages/checked-facts-mcp/package.json` is empty.
+3. V3 (scope check), against the commit the branch started from, `53ccc98`, and not against a branch name: `git diff --name-only 53ccc98` lists only the files of 2.1 and this spec's folder, and `git diff --numstat 53ccc98 -- dead-circuit-check midnight-code-hunt packages/skeleton-core package.json package-lock.json packages/checked-facts-mcp/package.json` prints nothing.
 4. V4 (reproduction): the two seedless commands and the two seed commands of `bugfix.md` Reproduction, run on the unfixed code and on the fixed code, with the outputs recorded.
 5. The type check, the source scan (`npm run check:source`), and the bundle check (`npm run check:bundle`) of the package, as `npm run verify` of the package runs them.
 
@@ -427,34 +438,36 @@ Order in the build: G-B only after the tests of 6.6 have been run on the current
 
 ## 9. Conflicts
 
-None of these is resolved here. Each needs a founder ruling.
+Every item carries a founder status dated November 20, 2026.
 
-C1. **The deterministic example of `bugfix.md` cannot be a literal in a test file.** The Reproduction example uses a calculator id, field values, and option names taken from the data. The package source scan flags a plain data string of 12 or more characters in any package file (`src/scan/tokens.ts` line 5, Requirement 4 criteria 4, 5, and 11), and Requirement 15 criterion 5 forbids data literals in property test files. The calculator id alone is 20 characters. The plan builds the same kind of example from the data at run time (T02, T13), and the literal commands are run by hand in check V4. Founder status: open.
+C1. **The deterministic example of `bugfix.md` cannot be a literal in a test file.** The Reproduction example uses a calculator id, field values, and option names taken from the data. The package source scan flags a plain data string of 12 or more characters in any package file (`src/scan/tokens.ts` line 5, Requirement 4 criteria 4, 5, and 11), and Requirement 15 criterion 5 forbids data literals in property test files. The calculator id alone is 20 characters. The plan builds the same kind of example from the data at run time (T02, T13), and the literal commands are run by hand in check V4. Founder status (November 20, 2026): accepted. The tests build the example from the data at run time, and the literal commands are run in check V4.
 
-C2. **Item 3.8 has no permanent test.** A test that proves nothing changed under the three folders would have to compare against a fixed commit or a stored hash, and it would fail on every later legitimate change to those folders. It is a one-off check (V3) in the final verification. The founder asked that every item maps to a test, so this is an exception. The existing `bin/fresh-clone-check.mjs` is a manual check against a base commit and covers `packages/skeleton-core` and both apps. It does not cover the root `package.json` or the lock file. Founder status: open.
+C2. **Item 3.8 has no permanent test.** A test that proves nothing changed under the three folders would have to compare against a fixed commit or a stored hash, and it would fail on every later legitimate change to those folders. It is a one-off check (V3) in the final verification. The founder asked that every item maps to a test, so this is an exception. The existing `bin/fresh-clone-check.mjs` is a manual check against a base commit and covers `packages/skeleton-core` and both apps. It does not cover the root `package.json` or the lock file. Founder status (November 20, 2026): accepted. Item 3.8 is covered by the one-off check V3 and has no permanent test.
 
-C3. **The wording of Requirement 4 criterion 2 and Requirement 9 criterion 3 against a rejection.** Requirement 4 criterion 2 says that for the same inputs the returned result equals the app calculator's result, and Requirement 9 criterion 3 says that when the app reports invalid input the server returns that result. For a call that holds the key, the app reports invalid input (an unknown field) when called directly, but the server returns no result. The A1 sentence settles it: the key is refused and never passed to the app, so the app is never called and neither criterion applies to that call. Founder status: settled by the approved A1 text, listed here so it is not silent.
+C3. **The wording of Requirement 4 criterion 2 and Requirement 9 criterion 3 against a rejection.** Requirement 4 criterion 2 says that for the same inputs the returned result equals the app calculator's result, and Requirement 9 criterion 3 says that when the app reports invalid input the server returns that result. For a call that holds the key, the app reports invalid input (an unknown field) when called directly, but the server returns no result. The A1 sentence settles it: the key is refused and never passed to the app, so the app is never called and neither criterion applies to that call. Founder status (November 20, 2026): settled by the approved A1 text, listed here so it is not silent.
 
 ## 10. Judgment Calls
 
-J1. **A failing key rule hides value errors in the same call.** Because the first stage stops the pipe, a call with a refused or bad key reports only the key lines for `fields`. Before the fix it also reported value errors under other keys. A way to keep both would need a second, non-stopping check next to the record, which adds a schema branch for a benefit that lasts one more call. Founder status: open.
+J1. **A failing key rule hides value errors in the same call.** Because the first stage stops the pipe, a call with a refused or bad key reports only the key lines for `fields`. Before the fix it also reported value errors under other keys. A way to keep both would need a second, non-stopping check next to the record, which adds a schema branch for a benefit that lasts one more call. Founder status (November 20, 2026): accepted as written.
 
-J2. **The reason for a refused key inside `trail` is "not a supported value", not "not a code trail or drill definition".** The object can be a perfectly valid trail apart from the key, so the second reason would be false. Founder status: open.
+J2. **The reason for a refused key inside `trail` is "not a supported value", not "not a code trail or drill definition".** The object can be a perfectly valid trail apart from the key, so the second reason would be false. Founder status (November 20, 2026): accepted as written.
 
-J3. **The walk descends into every object and array inside `fields` and `trail`.** A call such as `fields` holding `{"a": {"__proto__": 1}}` used to give `wrong type at fields.a` and now gives `not a supported value at fields`, because item 2.1 says "at any depth". The first text held the key `a`, so it was a Defect 2 text anyway. The same holds when `fields` is an array that holds the key. Founder status: open.
+J3. **The walk descends into every object and array inside `fields` and `trail`.** A call such as `fields` holding `{"a": {"__proto__": 1}}` used to give `wrong type at fields.a` and now gives `not a supported value at fields`, because item 2.1 says "at any depth". The first text held the key `a`, so it was a Defect 2 text anyway. The same holds when `fields` is an array that holds the key. Founder status (November 20, 2026): accepted as written.
 
-J4. **The walk is iterative and keeps a visited set.** It cannot overflow the stack and cannot loop on a cycle. Measured: 200000 levels in 51 ms. It costs one pass over the value, the same order as the parse that the SDK already does. Founder status: open.
+J4. **The walk is iterative and keeps a visited set.** It cannot overflow the stack and cannot loop on a cycle. Measured: 200000 levels in 51 ms. It costs one pass over the value, the same order as the parse that the SDK already does. Founder status (November 20, 2026): accepted as written.
 
-J5. **The record's own key schema stays.** It is unreachable for key failures after the first stage, but the published schema uses it (2.4). Founder status: open.
+J5. **The record's own key schema stays.** It is unreachable for key failures after the first stage, but the published schema uses it (2.4). Founder status (November 20, 2026): accepted as written.
 
-J6. **T22 and T23 are permanent tests of values that may change on purpose.** A deliberate change to a tool description, a schema, or a dependency pin must update the stored value in the same change. The failure message says so. The alternative is a one-off comparison in the final verification only. I chose permanent tests because items 3.5 and 3.7 are rules this spec wants to keep. Founder status: open.
+J6. **T22 and T23 are permanent tests of values that may change on purpose.** A deliberate change to a tool description, a schema, or a dependency pin must update the stored value in the same change. The failure message says so. The alternative is a one-off comparison in the final verification only. I chose permanent tests because items 3.5 and 3.7 are rules this spec wants to keep. Founder status (November 20, 2026): accepted as written.
 
-J7. **New helpers go in new files.** `rawSession.ts`, `inputErrors.ts`, and `validArgs.ts` are added so that `mcpClient.ts`, `oracle.ts`, and `settings.ts` stay untouched and Edit B remains the only change to existing test code. Founder status: open.
+J7. **New helpers go in new files.** `rawSession.ts`, `inputErrors.ts`, and `validArgs.ts` are added so that `mcpClient.ts`, `oracle.ts`, and `settings.ts` stay untouched and Edit B remains the only change to existing test code. Founder status (November 20, 2026): accepted as written.
 
-J8. **The three seeds run as child test runs.** Copying the two properties into a new file would duplicate about 330 lines of `invalidInput.property.test.ts`, and editing those files to export the properties would change existing test code. The cost is a child process of about 2 seconds per seed. Founder status: open.
+J8. **The three seeds run as child test runs.** Copying the two properties into a new file would duplicate about 330 lines of `invalidInput.property.test.ts`, and editing those files to export the properties would change existing test code. The cost is a child process of about 2 seconds per seed. Founder status (November 20, 2026): accepted as written.
 
-J9. **The raw helper is used by example tests only.** Requirement 14 criterion 1 asks for a real client, and Requirement 15 criterion 6 asks that property tests go through it. T07 and T25 start the same real server and write to its standard input, with no mock. They are examples, not properties. Founder status: open.
+J9. **The raw helper is used by example tests only.** Requirement 14 criterion 1 asks for a real client, and Requirement 15 criterion 6 asks that property tests go through it. T07 and T25 start the same real server and write to its standard input, with no mock. They are examples, not properties. Founder status (November 20, 2026): accepted as written.
 
-J10. **A new object-accepting parameter is protected by a test, not by a type.** `refuseKeys` is a function the next author has to remember to use. T05 compares the declared parameters of the published tool list with its own table and refuses any parameter that accepts the key. A stronger guard (a shared helper that every object schema must come from) would be a larger change than this spec needs. Founder status: open.
+J10. **A new object-accepting parameter is protected by a test, not by a type.** `refuseKeys` is a function the next author has to remember to use. T05 compares the declared parameters of the published tool list with its own table and refuses any parameter that accepts the key. A stronger guard (a shared helper that every object schema must come from) would be a larger change than this spec needs. Founder status (November 20, 2026): accepted as written.
 
-J11. **No new tool, reason, error shape, dependency, or published schema.** Stated so that the list of what the fix does not do is complete. Founder status: open.
+J11. **No new tool, reason, error shape, dependency, or published schema.** Stated so that the list of what the fix does not do is complete. Founder status (November 20, 2026): accepted as written.
+
+J12. **Item 2.6 also names a calcId that fails the gate, and T08 covers the unknown calcId only.** No one-flag mirror test is added, for the reason section 6.3 already gives under T08. Founder status (November 20, 2026): accepted.
