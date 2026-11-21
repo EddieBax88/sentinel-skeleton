@@ -395,7 +395,7 @@ The build writes its records into one new file, `.kiro/specs/dropped-input-key/v
 1. The full suite of `packages/checked-facts-mcp` (`npx vitest --run`, default seeds, no `CHECKED_FACTS_SEED`) at least five times in a row. Each run is recorded as pass, or as the failing test with its seed. A failing run is never repeated until it passes. It is investigated, and the seed goes into the readout.
 2. The root `npm run verify`, written to a log file, with the exit code read from the command and not from the tail of the output: `npm run verify > <log> 2>&1; echo "exit code: $?"`. The expected exit code is 0. If it is not 0, the build reports which package and check failed, with the failing seed if any.
 3. V3 (scope check), against the commit the branch started from, `53ccc98`, and not against a branch name: `git diff --name-only 53ccc98` lists only the files of 2.1 and this spec's folder, and `git diff --numstat 53ccc98 -- dead-circuit-check midnight-code-hunt packages/skeleton-core package.json package-lock.json packages/checked-facts-mcp/package.json` prints nothing.
-4. V4 (reproduction): the two seedless commands and the two seed commands of `bugfix.md` Reproduction, run on the unfixed code and on the fixed code, with the outputs recorded.
+4. V4 (reproduction): the three seed commands and the three seedless commands of `bugfix.md` Reproduction, run on the unfixed code and on the fixed code, with the outputs recorded.
 5. The type check, the source scan (`npm run check:source`), and the bundle check (`npm run check:bundle`) of the package, as `npm run verify` of the package runs them.
 
 ## 8. Gated edits, as separate build tasks
