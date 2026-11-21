@@ -8,7 +8,7 @@ The rung is drawn by one shared, domain-agnostic view that lives outside both ap
 
 This document holds requirements only. It has no design, no task list, and no code. It adds no grading rule: the rung is a different picture of the result that `gradeTrail` and the app's grading already produce, and it changes no input or output of either.
 
-The founder's decisions of November 19 and 21, 2026 (D1 to D8) are recorded word for word in the section "Founder Decisions Recorded". Every on-screen string below is given as the founder wrote it. This document adds no wording of its own to any on-screen string. Where a decision cannot be built without changing an existing requirement, steering rule, or test, the case is listed under Conflicts with a proposed Gated Edit and is not decided here.
+The founder's decisions of November 19 and 21, 2026 (D1 to D8) are recorded word for word in the section "Founder Decisions Recorded". The founder's answers to the Gated Edits and the Open Questions of November 21, 2026 are recorded in the section "Founder Decisions of November 21" and in the Conflicts and Open Questions sections. Every on-screen string below is given as the founder wrote it. This document adds no wording of its own to any on-screen string. Where a decision cannot be built without changing an existing requirement, steering rule, or test, the case is listed under Conflicts with a Gated Edit and its founder status. No Gated Edit is carried out by this spec; each stays a build task.
 
 **Tiers.** The requirements are grouped so that later phases can order the work by tier.
 
@@ -48,12 +48,13 @@ Each requirement names the item of the founder's brief it covers (A to K).
 - **Shared_View**: The one implementation that draws a Trail_Rung. It lives in the Shared_Package.
 - **Shared_Package**: A workspace package outside `midnight-code-hunt/`, outside `dead-circuit-check/`, and outside `packages/skeleton-core`, that holds the Shared_View. Its name and folder are a design decision.
 - **Host_App**: An app that uses the Shared_View. Today that is Midnight_Code_Hunt only.
-- **Sweep**: The one animation: power moving along the rung from L1, one Contact at a time (Requirement 4).
+- **Sweep**: The one animation: power moving along the rung from L1, one Contact at a time, in ticks (Requirement 4). **Tick**: a single advance of the Sweep. Tick 0 is the unenergized start; the **final tick** ends the Sweep.
+- **Sweep_Driver**: The code that advances the Sweep one tick at a time from the injected time source (Requirement 4).
 - **Reduced_Motion**: The user setting `prefers-reduced-motion: reduce`.
-- **Sound_Switch**: The control labeled "Sound" with the values "Off" and "On" (Requirement 4).
+- **Sound_Switch**: The control labeled "Sound" with the values "Off" and "On" (Requirement 4). There is one, and it is the last item of the Shell header.
 - **Sound_State**: Whether Sound is Off or On for the current page session.
 - **Sound_Cue**: One of three sounds: the **relay click** (a Contact closes), the **tone** (the Light comes on), the **drop** (a dull sound at a Fault).
-- **Narrow_Layout**: The layout at viewport widths below the wide breakpoint, checked at 390 CSS pixels. **Wide_Layout**: the layout at and above the wide breakpoint. The breakpoint is 768 CSS pixels, the existing `md` step that `src/ui/layout.ts` already uses (see Open Question 7).
+- **Narrow_Layout**: The layout at viewport widths below the wide breakpoint, checked at 390 CSS pixels. **Wide_Layout**: the layout at and above the wide breakpoint. The breakpoint is 768 CSS pixels, the existing `md` step that `src/ui/layout.ts` already uses (Open Question 7, answered).
 - **Body_Text_Size**: The size of ordinary body text on the screen that shows the rung.
 - **Result_Screen, Drill_Screen, Guided_Screen, Guided_End_Screen, Shell, Drill_Picker, Timed, Guided, Overall_Result, Why_Sentence, Drill_Record, Option, Table_Walk, Footer_Disclaimer, Switcher_Link**: As defined in the `midnight-code-hunt` spec.
 - **Spanish_Book_Terms, Feature_On, Feature_Off, Pack_Wording, Edition_Label, Wording_Element, Label_Element, Wording_Result**: As defined in the `spanish-book-terms` spec.
@@ -91,6 +92,20 @@ Edward Baxter, November 19 and November 21, 2026. Written in as given.
 
 (D5 originally says "current tab session". This document says "page session" because the content scan of `midnight-code-hunt` bans the whole word "tab" in app source and docs. The meaning is the same.)
 
+## Founder Decisions of November 21
+
+Edward Baxter, November 21, 2026. Each Gated Edit keeps its text in the Conflicts section, with its founder status. Each Open Question is answered in the Open Questions section. In short:
+
+- Approved as written: Gated Edits 1 (a to f), 2 (a, b, d, e), 3 (a, b, c), 4, 5 (a to d), 6, 9, 10, 12, 13, 15, 16, and 17. The older `midnight-code-hunt` `design.md` and `tasks.md` stay as they are; they are history.
+- Gated Edit 8 is approved: the package is `packages/trail-rung`, workspace name `@sentinel/trail-rung`.
+- Gated Edit 2 (c) is changed: `PROSE.timeRanOut` becomes "Time ran out. Steps with no pick stay open."
+- Gated Edit 5 gains (e): Requirement 19 criterion 16 of the `midnight-code-hunt` spec gains the sentence "A Position number on a rung Contact, shown with no total, is not a progress counter."
+- Gated Edit 7 is approved, adapted to answer 15: its new test checks the built output.
+- Gated Edit 11 is approved in principle, with its lines rewritten for answer 18.
+- Gated Edit 14 is restated: `primary` stays for the focus ring, links, and the one primary action button, with dark ink text on it; headings and the app title use `ink`; `danger` takes the fault value; the green `ok` token goes; `surface` is replaced by `panel` and `plate`.
+- Conflict 18 (the Sweep on the Guided end screen against Requirement 19 criterion 11) follows from answer 10. It is not yet decided.
+- The text says "page session", not "tab session".
+
 ## Requirements
 
 The requirements are numbered 1 to 12 and grouped by tier. A criterion in the Tests group names its tier in brackets.
@@ -112,7 +127,7 @@ The requirements are numbered 1 to 12 and grouped by tier. A criterion in the Te
 7. THE Rung_Model SHALL have the Light lit if and only if the `overall` of the Graded_Result is "correct" and the Rung_Model holds at least one Contact.
 8. WHEN the Light is lit, every Contact SHALL be Closed and the Rung_Model SHALL have no Fault_Contact.
 9. WHEN the `matchedMovedFrom` of the Graded_Result is true (the picks match the 2023 route of a moved drill), THE Rung_Model_Function SHALL leave the Light unlit, SHALL place the Fault_Contact at the first Graded_Row where the picked route leaves the 2026 route, SHALL set every earlier Contact to Closed, and SHALL set every later Contact to No_Power. The rows keep the verdicts that `gradeTrail` returned against the 2023 route; the Fault_Contact does not follow those verdicts.
-10. IF, for a Graded_Result with `matchedMovedFrom` true, no Graded_Row exists where the picked route leaves the 2026 route, THEN THE Rung_Model_Function SHALL place the Fault_Contact at the last Contact (provisional; see Open Question 4).
+10. IF, for a Graded_Result with `matchedMovedFrom` true, no Graded_Row exists where the picked route leaves the 2026 route, THEN THE Rung_Model_Function SHALL place the Fault_Contact at the last Contact (Open Question 4, answered: the last Contact).
 11. THE Rung_Model_Function SHALL find the 2026 route only from the drill data it is given (the Drill_Record, the selected Method, and the checked-names index the screen already holds). It SHALL read no other source.
 12. THE Rung_Model SHALL hold a Right_Pick for the Fault_Contact if and only if exactly one Option marked `correct` in the drill data is offered at that step, given the correct picks before it. The Right_Pick SHALL carry the text of that Option exactly as the app displays it under the printed-name rule of Requirement 3 of the `midnight-code-hunt` spec, and SHALL carry the Why_Sentence of that Option when the data has one.
 13. IF the single correct Option at the fault cannot be determined from the drill data, THEN THE Rung_Model SHALL hold no Right_Pick and SHALL invent no text. This covers a Fault_Contact with no matching Option (an extra pick past the end of the path, a synthetic Part row), a step where more than one Option is marked `correct` (two valid trails that differ there), and a call made without drill data.
@@ -146,22 +161,22 @@ The requirements are numbered 1 to 12 and grouped by tier. A criterion in the Te
 
 #### Acceptance Criteria
 
-1. THE Timed Result_Screen SHALL show, in this order: the banner, the rung, the Meter, the Fix_Line, then the existing answer, citation, and hint, then the existing link and action buttons in their existing order, then the footer.
+1. THE Timed Result_Screen SHALL show, in this order: the Spanish Book Terms indicator (while Feature_On); the banner; the elapsed-time line, the best-time and new-best lines, and the notes (the storage note and the time-ran-out message); the rung with the Meter; the Fix_Line; the three messages for a result that matches the 2023 route (when they apply); then the existing answer, citation, and hint; then the existing link and action buttons in their existing order; then the footer.
 2. WHEN the Rung_Model has its Light lit, THE banner SHALL show the title "Energized" and the sentence "Correct. Every step closed, so the answer lit."
 3. WHEN the Rung_Model has its Light unlit, THE banner SHALL show the title "Open circuit" and the sentence "Incorrect. The path broke at step {n}, the {step label}.", where `{n}` is the Position of the Fault_Contact and `{step label}` is the Step_Label of that Contact.
 4. THE rung SHALL show each Contact with its Position number `n`, its Step_Label, its pick, and its state word: "Closed" for Closed, "Open — fault" for Fault, and "No power" for No_Power. A Contact with no pick SHALL show the existing text `FIXED.noPickText`. The Position number shows no total (Open Question 9).
 5. THE rung SHALL show the Light with the label "Answer". WHEN the Light is unlit, THE words "Not reached" SHALL appear under it.
-6. THE Meter SHALL read "120 V" with the word "Energized" when the Light is lit, and SHALL read "0 V" with the words "Open at step {n}" when the Light is unlit, where `{n}` is the Position of the Fault_Contact.
+6. THE Meter SHALL read "120 V" with the word "Energized" when the Light is lit, and SHALL read "0 V" with the words "Open at step {n}" when the Light is unlit, where `{n}` is the Position of the Fault_Contact. Before the final tick of the Sweep the Meter SHALL read "0 V" with no state word. THE Meter reading and its state word SHALL sit in one element, so that the word "Energized" is the own text of the banner title only.
 7. WHEN the Rung_Model holds a Right_Pick, THE Fix_Line SHALL show the label "Fix step {n} · {step label}" for the Fault_Contact, then "Right pick: {text}." where `{text}` is the Right_Pick text, then the Why_Sentence of that Option when the data has one, and nothing else.
-8. WHEN the Light is lit, THE Result_Screen SHALL show no Fix_Line. WHEN the Light is unlit and the Rung_Model holds no Right_Pick, THE Result_Screen SHALL show no "Right pick" text and no Fix_Line (provisional; see Open Question 3).
+8. WHEN the Light is lit, THE Result_Screen SHALL show no Fix_Line. WHEN the Light is unlit and the Rung_Model holds no Right_Pick, THE Result_Screen SHALL show no "Right pick" text and no Fix_Line (Open Question 3, answered: the whole line is left out and nothing is invented).
 9. THE words "at step {n}" and "Fix step {n}" SHALL appear only on the Timed Result_Screen. THE Drill_Screen, the Guided_Screen, the Guided_End_Screen, and the Drill_Picker SHALL NOT show them.
 10. THE Result_Screen SHALL show the Fix_Line only after the answer is checked or time has run out, and SHALL NOT show a Right_Pick on any screen before that moment.
 11. WHEN the Result_Screen is rendered with the props it takes today (a Graded_Result and the two handlers, with no drill data), THE Result_Screen SHALL still render the banner, the rung, and the Meter, and SHALL show no Right_Pick (Requirement 1 criterion 13).
 12. THE live-region announcement on the Result_Screen SHALL keep its existing text (`ANNOUNCE.result`), SHALL be posted as it is today, and no other announcement SHALL be added. THE banner, the rung, the Light, the Meter, and the Fix_Line SHALL NOT be live regions.
-13. THE Result_Screen SHALL keep every existing element that this requirement does not replace, with its existing text: the elapsed time, the best time and the new-best message, the storage note, the time-ran-out message, the three messages for a result that matches the 2023 route (the moved-article message, the sentence that says the marks compare against the 2023 route, and the `editionNote` when the drill has one), the Spanish Book Terms indicator, the fork sentences, and the Row_Line with the Table_Walk. WHERE one of these texts conflicts with this spec, Conflicts 2 and 3 list it. WHERE the elements sit on the screen is Open Question 2.
-14. THE rung SHALL replace the per-step row list of the Result_Screen (Open Question 1). THE per-step verdict of each Contact SHALL be its state word, and the words "correct", "incorrect", and "not answered" SHALL NOT be shown as a step verdict on the Result_Screen.
+13. THE Result_Screen SHALL keep every existing element that this requirement does not replace, with its existing text, in the places that criterion 1 gives: the elapsed time, the best time and the new-best message, the storage note, the time-ran-out message, the three messages for a result that matches the 2023 route (the moved-article message, the sentence that says the marks compare against the 2026 route, and the `editionNote` when the drill has one), and the Spanish Book Terms indicator. EACH fork sentence SHALL sit inside the Contact of its step. THE Row_Line with the Table_Walk SHALL sit right after the last Contact, as a display-only item of the same list that is not a Contact. WHERE one of these texts conflicts with this spec, Conflicts 2 and 3 list it.
+14. THE rung SHALL replace the per-step row list of the Result_Screen (Open Question 1, answered: yes). THE per-step verdict of each Contact SHALL be its state word, and the words "correct", "incorrect", and "not answered" SHALL NOT be shown as a step verdict on the Result_Screen.
 15. THE Result_Screen SHALL keep these existing behaviors unchanged: focus moves to the `<h1>` on mount, the "Try again" and "Back to drills" actions, the best-time submit, and the grading of the Overall_Result.
-16. THE Result_Screen SHALL be complete with no motion and no sound: every word and every state in this requirement SHALL be present in the DOM from the first render (Requirement 4 criterion 6).
+16. THE Result_Screen SHALL be complete with no motion and no sound: the banner, every Contact word, and the Fix_Line SHALL be present in the DOM from the first render, and the Light and the Meter SHALL show their final text once the Sweep ends, or at once under Reduced_Motion (Requirement 4 criteria 6 and 7).
 
 ### Requirement 4: Motion and Sound (brief item D, decision D5)
 
@@ -169,26 +184,27 @@ The requirements are numbered 1 to 12 and grouped by tier. A criterion in the Te
 
 #### Acceptance Criteria
 
-1. WHEN a Timed Result_Screen appears, THE Sweep SHALL move power from L1 through the Contacts in order, one Contact at a time, and THE Sweep SHALL take between 120 and 180 milliseconds for each Contact. Each Contact SHALL take the same time.
-2. THE Sweep SHALL stop at the Fault_Contact when one exists, and SHALL continue to the last Contact when none exists.
-3. AFTER the Sweep reaches its last Contact, THE Light and the Meter SHALL change to their final appearance (lit and "120 V", or unlit and "0 V").
-4. THE Sweep SHALL be the only animation in Midnight_Code_Hunt. IT SHALL NOT loop. THE Light, the Meter, and the Contacts SHALL show no other animation, and the countdown Timer SHALL show none.
-5. WHERE Reduced_Motion is on, THE Result_Screen SHALL show the final state at once, with no Sweep and no intermediate state. THE existing rule in `src/styles/index.css` that sets `animation: none` and `transition: none` under Reduced_Motion SHALL stay.
-6. THE Sweep SHALL change only how the rung looks. EVERY word of the banner, the Contacts, the Light, the Meter, and the Fix_Line SHALL be in the DOM from the first render with its final text, so that assistive technology and tests read the final state without waiting for the Sweep.
-7. THE Sweep SHALL take its time source from the injected time source that the Timer uses (`ClockContext`), so that tests can advance it without waiting in real time. WHEN the user leaves the Result_Screen before the Sweep ends, THE Sweep SHALL stop and SHALL change no state after the screen is gone.
-8. THE Sweep SHALL NOT delay the move of focus to the `<h1>`, the live-region announcement, or the use of the "Try again" and "Back to drills" buttons.
-9. THE Shell SHALL show one Sound_Switch on every screen: the Drill_Picker, the Drill_Screen, the Guided_Screen, the Result_Screen, and the Guided_End_Screen. THE Sound_Switch SHALL sit in the Shell header, so that a user can turn Sound On before the answer is checked.
-10. THE Sound_Switch SHALL show the label "Sound" and the value "Off" or "On".
-11. THE Sound_State SHALL be Off on every fresh page load.
-12. THE Sound_State SHALL be kept in memory for the page session, so that turning Sound On persists across screens and drills until the page is reloaded. THE Midnight_Code_Hunt SHALL write nothing about Sound to `localStorage`, `sessionStorage`, cookies, or any other browser storage, and SHALL read nothing about it from there.
-13. WHERE no Sound state provider is mounted (as in a test that renders one screen alone), THE Sound_State SHALL be Off, and no screen SHALL throw.
-14. THE Midnight_Code_Hunt SHALL make every Sound_Cue with the Web Audio API only. IT SHALL load no audio file and SHALL make no network request for sound.
-15. WHILE the Sound_State is On, THE Midnight_Code_Hunt SHALL play one relay click as each Contact closes, one tone when the Light comes on, and one drop at a Fault. Each cue SHALL play at the moment its Contact or Light changes during the Sweep.
-16. WHILE the Sound_State is Off, THE Midnight_Code_Hunt SHALL play no Sound_Cue.
-17. THE Midnight_Code_Hunt SHALL play no Sound_Cue when a page loads, when a screen opens, or when a pick is made on the Timed Drill_Screen.
-18. IF the Web Audio API is missing, throws, or is blocked by the browser, THEN THE Midnight_Code_Hunt SHALL stay silent, SHALL throw nothing to the screen, and SHALL show every screen complete.
-19. WHERE Reduced_Motion is on and the Sound_State is On, THE Midnight_Code_Hunt SHALL play the cues as Open Question 11 states (provisional: no relay clicks, and the final tone or drop once).
-20. THE Sound_Switch SHALL meet Requirement 6 criterion 7.
+1. WHEN a Timed Result_Screen or the Guided_End_Screen appears, THE Sweep SHALL move power from L1 through the Contacts in order, one Contact at a time, and THE Sweep SHALL advance one Contact each tick. Each tick SHALL take between 120 and 180 milliseconds, and every tick SHALL take the same time.
+2. THE Sweep SHALL start unenergized at tick 0: the wire carries no power, every Contact shows no power, the Meter reads "0 V" with no state word, and the Light is unlit with "Not reached" under it.
+3. ON each tick after tick 0 and before the final tick, THE Sweep SHALL energize the wire up to the next Closed Contact and snap that Contact shut, with a relay click when the Sound_State is On.
+4. ON the final tick, THE Sweep SHALL do one of two things. WHEN the Light is lit, it SHALL light the Light, flip the Meter to "120 V" with "Energized", and play the tone when the Sound_State is On. WHEN a Fault_Contact exists, it SHALL halt at the Fault_Contact, show the Fault_Contact in its fault shape, flip the Meter to "0 V" with "Open at step {n}", and play the drop when the Sound_State is On, while every Contact after the Fault_Contact stays No_Power.
+5. THE Sweep SHALL be the only animation in Midnight_Code_Hunt. IT SHALL NOT loop. THE Light, the Meter, and the Contacts SHALL show no other animation, and the countdown Timer SHALL show none.
+6. WHERE Reduced_Motion is on, THE Result_Screen and the Guided_End_Screen SHALL show the final state at once, with no Sweep and no intermediate state. THE existing rule in `src/styles/index.css` that sets `animation: none` and `transition: none` under Reduced_Motion SHALL stay.
+7. THE banner, the Fix_Line, the Contact state words, the Contact picks, and the Contact labels SHALL be in the DOM from the first render with their final text, so that assistive technology and tests read them without waiting for the Sweep. The Sweep SHALL change how the Contacts and the wire look, and the text of the Light and the Meter only (criteria 2 and 4).
+8. THE Sweep_Driver SHALL take its time source from the injected time source that the Timer uses (`ClockContext`), so that tests can advance it without waiting in real time. WHEN the user leaves the screen before the Sweep ends, THE Sweep_Driver SHALL stop and SHALL change no state after the screen is gone.
+9. THE Sweep SHALL NOT delay the move of focus to the `<h1>`, the live-region announcement, or the use of the buttons on the screen.
+10. THE Shell SHALL show one Sound_Switch on every screen: the Drill_Picker, the Drill_Screen, the Guided_Screen, the Result_Screen, and the Guided_End_Screen. THE Sound_Switch SHALL be the last item of the Shell header, after the Switcher_Link, in the DOM and in the Tab order, so that a user can turn Sound On before the answer is checked.
+11. THE Sound_Switch SHALL show the label "Sound" and the value "Off" or "On".
+12. THE Sound_State SHALL be Off on every fresh page load.
+13. THE Sound_State SHALL be kept in memory for the page session, so that turning Sound On persists across screens and drills until the page is reloaded. THE Midnight_Code_Hunt SHALL write nothing about Sound to `localStorage`, `sessionStorage`, cookies, or any other browser storage, and SHALL read nothing about it from there.
+14. WHERE no Sound state provider is mounted (as in a test that renders one screen alone), THE Sound_State SHALL be Off, and no screen SHALL throw.
+15. THE Midnight_Code_Hunt SHALL make every Sound_Cue with the Web Audio API only. IT SHALL load no audio file and SHALL make no network request for sound.
+16. WHILE the Sound_State is On, THE Midnight_Code_Hunt SHALL play one relay click as each Contact closes, one tone when the Light comes on, and one drop at a Fault. Each cue SHALL play at the moment its Contact or Light changes.
+17. WHILE the Sound_State is Off, THE Midnight_Code_Hunt SHALL play no Sound_Cue.
+18. THE Midnight_Code_Hunt SHALL play no Sound_Cue when a page loads, when a screen opens, or when a pick is made on the Timed Drill_Screen. On the Guided_Screen only, a right pick plays the relay click and a wrong pick plays the drop (Requirement 10).
+19. IF the Web Audio API is missing, throws, or is blocked by the browser, THEN THE Midnight_Code_Hunt SHALL stay silent, SHALL throw nothing to the screen, and SHALL show every screen complete.
+20. WHERE Reduced_Motion is on and the Sound_State is On, THE Midnight_Code_Hunt SHALL play no relay clicks, and SHALL play the final tone or drop once (Open Question 11, answered).
+21. THE Sound_Switch SHALL meet Requirement 6 criterion 7.
 
 ### Requirement 5: Layout (brief item E)
 
@@ -214,12 +230,12 @@ The requirements are numbered 1 to 12 and grouped by tier. A criterion in the Te
 
 1. THE rung SHALL be an ordered list with one list item for each Contact, in the order of the Contacts.
 2. EACH list item SHALL give, in this order, its Step_Label, its pick, and its state in words.
-3. THE Light SHALL have text: its label "Answer" and its state word ("Energized" when lit; "Not reached" when unlit). THE Meter SHALL have text: its reading and its state word.
+3. THE Light SHALL have text: its label "Answer", and "Not reached" under it while it is unlit. WHEN the Light is lit, its state word is the Meter's "Energized", which sits beside it. THE Meter SHALL have text: its reading and its state word.
 4. NO state on the rung SHALL be shown by color alone (Requirement 7 criterion 2).
 5. THE rung, the Light, the Meter, and the Fix_Line SHALL NOT use `role="status"`, `role="alert"`, or `aria-live`. THEY SHALL add no heading element, no button, no link, and no other control, and THEY SHALL NOT take keyboard focus or change the existing focus rules of Requirements 14 and 19 of the `midnight-code-hunt` spec.
 6. THE screen SHALL keep exactly one `<h1>`, and the page language SHALL stay `en`.
-7. THE Sound_Switch SHALL be a native checkbox input exposed with the role `switch`. IT SHALL NOT be a `button`, and it SHALL NOT have the role `checkbox`, so that it adds no element with the role `button`, `checkbox`, `list`, `listitem`, or `heading` to any screen. It SHALL be reachable with Tab and Shift+Tab, SHALL toggle with the Space key, SHALL keep the existing visible focus indicator (at least 3:1 contrast and at least 2 CSS pixels thick), SHALL expose its on or off state through its checked state, and SHALL have an accessible name that starts with "Sound". Its target SHALL be at least 44 by 44 CSS pixels.
-8. THE tab order SHALL match the reading order on every screen, with the Sound_Switch in its place in the Shell header.
+7. THE Sound_Switch SHALL be a native checkbox input exposed with the role `switch`. IT SHALL NOT be a `button`, and it SHALL NOT have the role `checkbox`, so that it adds no element with the role `button`, `checkbox`, `list`, `listitem`, or `heading` to any screen. It SHALL be reachable with Tab and Shift+Tab, SHALL toggle with the Space key, SHALL keep the existing visible focus indicator (at least 3:1 contrast and at least 2 CSS pixels thick), SHALL expose its on or off state through its checked state, and SHALL have the accessible name "Sound" (its visible value "Off" or "On" is hidden from assistive technology, because the checked state says it). Its target SHALL be at least 44 by 44 CSS pixels.
+8. THE tab order SHALL match the reading order on every screen. THE Sound_Switch SHALL be the last item of the Shell header, after the Switcher_Link, in the DOM and in the Tab order.
 9. WHERE the rung shows Spanish Book Terms wording, THE accessible name of any control that holds it SHALL keep its complete visible text in the same order (Requirement 5 criterion 9 of the `spanish-book-terms` spec).
 
 ### Requirement 7: Look (brief item G, decisions D3, D4, D6, D8)
@@ -231,15 +247,21 @@ The requirements are numbered 1 to 12 and grouped by tier. A criterion in the Te
 1. THE Midnight_Code_Hunt SHALL use amber for a live state, crimson for the fault, and cold slate for anything without power, the same colors that Dead_Circuit_Check will use.
 2. THE Midnight_Code_Hunt SHALL use color for state only. A state SHALL NEVER be shown by color alone: every state (Closed, Open, Fault, No_Power, the Light lit, the Light unlit) SHALL also have its word and a shape of its own that differs from the shape of every other state of the same kind.
 3. THE countdown Timer SHALL NOT change color at any remaining time.
-4. THE Midnight_Code_Hunt SHALL set labels and headings in Barlow Condensed and numbers in IBM Plex Mono. "Numbers" means the countdown time, the Meter reading, the Position numbers, and the elapsed and best times.
-5. THE two fonts SHALL ship inside the app build. THE Midnight_Code_Hunt SHALL make no request to another host for a font, and the existing test `test/content/external.test.ts` SHALL keep passing without an exemption.
-6. THE Midnight_Code_Hunt SHALL draw no moon, bat, or cobweb art on any screen, and SHALL keep no component or import for that art. THE app name "Midnight Code Hunt" (`FIXED.appTitle` and the page title) and the midnight wording SHALL stay.
-7. THE State_Color_Tokens SHALL start from the values of D8: live `#f5c400`, fault `#ff4558`, dead metal `#434c5a`, dead text `#8d97a6`, panel `#11141a`, plate `#171b22`, hairline `#272d38`, ink `#eef0f2`, muted `#a6afbb`. THE page background SHALL stay the existing token.
-8. THE contrast test (`test/content/contrast.test.ts`, extended as Requirement 12 states) is the authority. A value SHALL change only if that test requires it, and the change SHALL be reported in this document's Open Questions or in the build report with the value, the pair, and the ratio.
-9. EVERY color value SHALL be defined once, in `src/styles/theme.css`, as a theme token, and referenced by token name everywhere else.
-10. THE D1 words SHALL be stored as written (mixed case, with the two characters U+2014 and U+00B7 where D1 has them) in the copy file, and SHALL be shown in capitals by styling only. THE stored text SHALL NOT be changed to capitals. Open Question 12 says which texts the capitals style covers.
-11. THE rules of this requirement SHALL hold on every Midnight_Code_Hunt screen: the Drill_Picker, the Drill_Screen, the Guided_Screen, the Result_Screen, the Guided_End_Screen, and the message for an unavailable drill.
-12. THE footer text and the Footer_Disclaimer SHALL NOT change. The footer SHALL meet the contrast ratios of Requirement 13 criterion 8 of the `midnight-code-hunt` spec on the new tokens.
+4. THE Midnight_Code_Hunt SHALL set labels and headings in Barlow Condensed and numbers in IBM Plex Mono. "Numbers" means the countdown time, the Meter reading, the Position numbers, and the elapsed-time and best-time lines (each line is one element, so its label takes the same font).
+5. THE two fonts SHALL come from two packages pinned to exact versions, `@fontsource/barlow-condensed` 5.3.0 and `@fontsource/ibm-plex-mono` 5.3.0 (both licensed OFL-1.1), imported from the app entry, so that the build bundles the font files. THE build SHALL import only the weights and the Latin subset that the screens use. The Latin subset SHALL cover the Spanish accented letters and the two characters U+2014 and U+00B7.
+6. THE Midnight_Code_Hunt SHALL make no request to another host for a font, and the existing test `test/content/external.test.ts` SHALL keep passing without an exemption. THE repository SHALL hold no font file and no font license text under any `src` folder.
+7. THE repository root SHALL hold one file named `THIRD_PARTY_LICENSES` that names both fonts, the version of each, and the license (OFL-1.1), with no external address inside it.
+8. THE two font packages SHALL be the only new dependencies of this spec, apart from the workspace package `@sentinel/trail-rung` (Gated Edit 8). IF either font package cannot be installed during the build, THEN the build SHALL stop and report, and SHALL NOT load fonts from another host.
+9. THE Midnight_Code_Hunt SHALL draw no moon, bat, or cobweb art on any screen, and SHALL keep no component or import for that art. THE app name "Midnight Code Hunt" (`FIXED.appTitle` and the page title) and the midnight wording SHALL stay.
+10. THE State_Color_Tokens SHALL start from the values of D8, with one change: live `#f5c400`, fault `#ff4558`, dead metal `#5f6a7b` (D8 gave `#434c5a`), dead text `#8d97a6`, panel `#11141a`, plate `#171b22`, hairline `#272d38`, ink `#eef0f2`, muted `#a6afbb`. THE page background SHALL stay the existing token.
+11. THE dead metal value changes because every shape that carries state must reach 3.0:1 against panel and against plate. By the formula in `test/support/contrast.ts`, `#434c5a` reaches 2.13 on panel and 1.99 on plate, and `#5f6a7b` reaches 3.37 on panel and 3.15 on plate. DEAD text SHALL sit only on panel or plate, never on dead metal. THE hairline is a decorative boundary that carries no information and is not held to 3.0:1. ANY boundary that carries state SHALL use a state color or dead metal.
+12. THE contrast test (`test/content/contrast.test.ts`, extended as Requirement 12 states) is the authority. A value SHALL change only if that test requires it, and the change SHALL be reported with the value, the pair, and the ratio.
+13. EVERY color value SHALL be defined once, in `src/styles/theme.css`, as a theme token, and referenced by token name everywhere else.
+14. THE color `primary` SHALL stay for the focus ring, links, and the one primary action button of a screen. THE text on the primary button SHALL be the dark page-background color, because the light `ink` text does not reach 4.5:1 on an amber `primary`. HEADINGS and the app title SHALL use `ink`.
+15. THE token `danger` SHALL take the fault value. THE green `ok` token SHALL be removed. THE Guided "correct" line SHALL use the live color together with its mark and its word. THE token `surface` SHALL be replaced by `panel` and `plate`.
+16. THE D1 words SHALL be stored as written (mixed case, with the two characters U+2014 and U+00B7 where D1 has them) in the copy file, and SHALL be shown in capitals by styling only. THE stored text SHALL NOT be changed to capitals. THE capitals style SHALL cover labels and badges only: the two banner titles, the Contact state words, each Contact's step label, the rail tags, the Meter reading and its state word, the Light's label, "Not reached", the Sound label and its values, the Fix_Line label "Fix step {n} · {step label}", and the Label_Element pill. THE two banner sentences, "Right pick: ...", the Why_Sentence, every pick, every option, and the Pack_Wording SHALL stay in normal case.
+17. THE rules of this requirement SHALL hold on every Midnight_Code_Hunt screen: the Drill_Picker, the Drill_Screen, the Guided_Screen, the Result_Screen, the Guided_End_Screen, and the message for an unavailable drill.
+18. THE footer text and the Footer_Disclaimer SHALL NOT change. The footer SHALL meet the contrast ratios of Requirement 13 criterion 8 of the `midnight-code-hunt` spec on the new tokens.
 
 ### Requirement 8: Spanish Book Terms Layout (brief item H, decision D7)
 
@@ -249,8 +271,8 @@ The requirements are numbered 1 to 12 and grouped by tier. A criterion in the Te
 
 1. WHILE Feature_On and a Wording_Result exists for a displayed term, THE Midnight_Code_Hunt SHALL show the Pack_Wording on its own line directly under the English term, and SHALL show the Edition_Label on its own line directly under the Pack_Wording.
 2. THE Label_Element SHALL be a pill. IT SHALL show the full Edition_Label as the pack gives it (today "2023 Spanish edition"), SHALL NOT abbreviate it, SHALL NOT truncate it, and SHALL NEVER wrap.
-3. THE Pack_Wording SHALL wrap inside its container. THE pill SHALL NOT wrap, and no screen SHALL scroll sideways at any width from 320 to 1920 CSS pixels (Open Question 16 covers a label longer than one line).
-4. THIS requirement SHALL apply wherever a term is shown with Spanish: the Timed options, the Guided open options and accepted picks, the Timed Result_Screen rung, the Guided_End_Screen rows and rung, the rung on the drill screens, and the Right_Pick of the Fix_Line (Open Question 17).
+3. THE Pack_Wording SHALL wrap inside its container. THE pill SHALL NOT wrap, and no screen SHALL scroll sideways at any width from 320 to 1920 CSS pixels (Open Question 16, answered: the label stays short).
+4. THIS requirement SHALL apply wherever a term is shown with Spanish: the Timed options, the Guided open options and accepted picks, the Timed Result_Screen rung, the Guided_End_Screen rows and rung, the rung on the drill screens, and the Right_Pick of the Fix_Line (Open Question 17, answered: yes).
 5. THE English text SHALL stay unchanged and SHALL come first in reading order, then the Pack_Wording, then the Edition_Label, as Requirement 5 criteria 1 and 3 of the `spanish-book-terms` spec say.
 6. THE `lang` attribute SHALL stay on the Wording_Element only. THE Pack_Wording and the Edition_Label SHALL come from the pack and the Wording_Result at run time, SHALL be plain text, and SHALL NOT be typed into any component, logic file, or copy file, as the `spanish-book-terms` spec says.
 7. WHEN no Wording_Result exists, THE English text SHALL show alone with no empty element and no placeholder, and its DOM SHALL equal its DOM with Feature_Off.
@@ -266,13 +288,15 @@ The requirements are numbered 1 to 12 and grouped by tier. A criterion in the Te
 #### Acceptance Criteria
 
 1. THE Guided_End_Screen SHALL show the rung built by the Shared_View with one Contact for each accepted pick, the Keyword pick included, in click order. The two clicks of the Index step are two Contacts.
-2. EVERY Contact on that rung SHALL be Closed, and the Light SHALL be lit.
-3. EACH Contact SHALL show the same Step_Label and the same pick text as the matching row of the existing path list.
-4. THE Guided_End_Screen SHALL keep its existing path list with the Why_Sentences, the answer, the citation, the hint, the link, the two buttons, and the Table_Walk Row line. THE Row_Line SHALL NOT be a Contact.
-5. THE Guided_End_Screen SHALL show no banner, no Fix_Line, and none of the words "at step {n}" or "Fix step {n}".
-6. THE Guided_End_Screen SHALL show the Light with its label "Answer" and, because a state is never shown by color alone, a state word with the Meter (Open Question 10 sets the Meter and the placement).
-7. THE Guided_End_Screen SHALL play no Sweep and no Sound_Cue, and SHALL start no timer or interval, write nothing to `localStorage`, and read no best time (provisional; see Open Question 10).
-8. THE rung on the Guided_End_Screen SHALL meet Requirements 2, 5, 6, 7, and 8.
+2. THE rung SHALL sit right under the screen's existing heading and intro line, above the path list.
+3. EVERY Contact on that rung SHALL be Closed, and the Light SHALL be lit.
+4. EACH Contact SHALL show the same Step_Label and the same pick text as the matching row of the existing path list.
+5. THE Guided_End_Screen SHALL keep its existing path list with the Why_Sentences, the answer, the citation, the hint, the link, the two buttons, and the Table_Walk Row line. THE Row_Line SHALL NOT be a Contact.
+6. THE Guided_End_Screen SHALL show no result banner (Requirement 21 criterion 7 as Gated Edit 16 words it), no Fix_Line, and none of the words "at step {n}" or "Fix step {n}".
+7. THE Guided_End_Screen SHALL show the Light with its label "Answer" and the Meter ("120 V" with "Energized").
+8. THE Guided_End_Screen SHALL play the same Sweep, and with the Sound_State On the same cues, as a correct Timed result, under the same Reduced_Motion rule (Requirement 4). THE Sweep on that screen SHALL start an interval from the injected time source, which Requirement 19 criterion 11 of the `midnight-code-hunt` spec does not allow today (see Conflict 18).
+9. THE Guided_End_Screen SHALL write nothing to `localStorage` and SHALL read no best time.
+10. THE rung on the Guided_End_Screen SHALL meet Requirements 2, 5, 6, 7, and 8.
 
 ## Tier 3
 
@@ -288,11 +312,11 @@ The requirements are numbered 1 to 12 and grouped by tier. A criterion in the Te
 4. BEFORE the user activates "Check my answer", NO hint of right or wrong SHALL appear on the Timed Drill_Screen through the rung: the Contacts SHALL use the "Open" state only (never amber for live, never crimson), the Light SHALL be unlit with "Not reached" under it, the Meter SHALL read "0 V" with no state word, and no Sound_Cue SHALL play.
 5. THE rung on the Timed Drill_Screen SHALL show no text of an option the user has not picked.
 6. THE Guided_Screen SHALL show the rung. WHEN a pick is correct, THE Contact for that click SHALL close ("Closed") at the moment the pick is made, and a relay click SHALL play when the Sound_State is On.
-7. WHEN a pick is wrong, THE Contact for that click SHALL stay unclosed ("Open") until a correct pick is made. THE rung SHALL NOT show which Option is correct, SHALL show no Right_Pick, and SHALL show no word of the Fix_Line (Requirement 19 criterion 7 of the `midnight-code-hunt` spec still holds).
+7. WHEN a pick is wrong, THE Contact for that click SHALL stay unclosed ("Open") until a correct pick is made, and the drop SHALL play when the Sound_State is On. THE rung SHALL NOT show which Option is correct, SHALL show no Right_Pick, and SHALL show no word of the Fix_Line (Requirement 19 criterion 7 of the `midnight-code-hunt` spec still holds).
 8. WHILE the Guided path has not ended, THE Guided rung SHALL show one Closed Contact for each accepted pick and one Open Contact, with no pick text, for the click that awaits a pick.
-9. WHILE a Guided run has not reached its end screen, THE Light SHALL stay unlit with "Not reached" under it and the Meter SHALL read "0 V" with no state word (provisional; see Open Question 9).
-10. THE rungs on the drill screens SHALL show no total, no "n of m" counter, and no progress count of any kind (Requirement 19 criterion 16 of the `midnight-code-hunt` spec). THE words "at step {n}" and "Fix step {n}" SHALL NOT appear on them (Requirement 3 criterion 9).
-11. THE Guided rung SHALL start no timer or interval and SHALL write nothing to `localStorage`. THE rung SHALL NOT change the keyboard focus rules: focus SHALL still move to the next step heading after a correct pick and SHALL stay on the Option after a wrong pick.
+9. WHILE a Guided run has not reached its end screen, THE Light SHALL stay unlit with "Not reached" under it and the Meter SHALL read "0 V" with no state word (Open Question 9, answered).
+10. THE rungs on the drill screens SHALL show no total, no "n of m" counter, and no progress count of any kind (Requirement 19 criterion 16 of the `midnight-code-hunt` spec, as Gated Edit 5 (e) words it: a Position number shown with no total is not a progress counter). THE words "at step {n}" and "Fix step {n}" SHALL NOT appear on them (Requirement 3 criterion 9).
+11. THE rung on the Guided_Screen (not the Guided_End_Screen, see Requirement 9 criterion 8) SHALL start no timer or interval and SHALL write nothing to `localStorage`. THE rung SHALL NOT change the keyboard focus rules: focus SHALL still move to the next step heading after a correct pick and SHALL stay on the Option after a wrong pick.
 12. THE rungs on the drill screens SHALL add no heading, no live region, and no control, and SHALL meet Requirements 2, 5, 6, 7, and 8.
 13. THE rungs on the drill screens SHALL change no Timed behavior: the Timer, the step flow, the change rule, the "Check my answer" rule, grading, and best times SHALL work as before.
 
@@ -322,22 +346,22 @@ The requirements are numbered 1 to 12 and grouped by tier. A criterion in the Te
 #### Acceptance Criteria
 
 1. THE tests SHALL use fixture drills in the test-only folder that no production file imports, and SHALL assume no drill count and no data state. (Tier 1)
-2. THE tests SHALL render each state: a Closed Contact, an Open Contact (before grading), a Fault Contact, a No_Power Contact, a lit Light with "120 V" and "Energized", and an unlit Light with "Not reached", "0 V", and "Open at step {n}". Each state SHALL be checked for its word and for a shape marker that differs from every other state. (Tier 1)
+2. THE tests SHALL render each state: a Closed Contact, an Open Contact (before grading), a Fault Contact, a No_Power Contact, a lit Light with "120 V" and "Energized", and an unlit Light with "Not reached", and a Meter with "0 V" and "Open at step {n}". Each state SHALL be checked for its word and for a shape marker that differs from every other state. (Tier 1)
 3. THE tests SHALL render both banners with the exact D1 title and sentence, the Fix_Line with the exact D1 label, "Right pick:" text, and Why_Sentence, the Fix_Line absent when the Light is lit, and the Fix_Line's right pick absent when the correct Option cannot be determined. THEY SHALL check that "at step" and "Fix step" appear only on the Timed Result_Screen. (Tier 1)
-4. THE tests SHALL render both layouts and check the contract the design applies: in the Narrow_Layout the DOM and visual order is L1, the Contacts, the Light, L2, running top to bottom; in the Wide_Layout it runs left to right; no horizontal overflow rule is broken; pick text uses a size no smaller than the Body_Text_Size; each control keeps its 44 pixel target classes. jsdom has no layout engine, so a check of real widths needs a real browser (Open Question 8). (Tier 1)
-5. THE tests SHALL render the Sweep with the injected fake clock: the Contacts change one at a time, each after a delay from 120 to 180 milliseconds, the Light and the Meter change after the last Contact, no timer runs after unmount, and all words are present from the first render. (Tier 1)
-6. THE tests SHALL render Reduced_Motion on: the final state shows at once with no Sweep. (Tier 1)
-7. THE tests SHALL check Sound: it is Off by default on a fresh mount; a counting storage and a spy on `sessionStorage` show no write and no read about Sound; after the switch is turned On it stays On across the picker, a drill, a result, a second drill, and Guided in the same mounted session; a fresh mount is Off again; with a fake Web Audio object, no call is made while Off, and while On one relay click is made for each Contact that closes, one tone when the Light comes on, and one drop at a Fault; a missing or throwing Web Audio object leaves every screen complete and throws nothing; no Sound_Cue plays on a Timed pick. (Tier 1)
-8. THE tests SHALL check the Sound_Switch: it is reachable by Tab, it toggles with Space, it has the role `switch` and an accessible name that starts with "Sound", it exposes its checked state, its visible values are "Off" and "On", and it adds no `button`, `checkbox`, `list`, `listitem`, or `heading` to any screen. (Tier 1)
+4. THE tests SHALL render both layouts and check the contract the design applies: in the Narrow_Layout the DOM and visual order is L1, the Contacts, the Light, L2, running top to bottom; in the Wide_Layout it runs left to right; no horizontal overflow rule is broken; pick text uses a size no smaller than the Body_Text_Size; each control keeps its 44 pixel target classes. This spec adds no browser test tool (Open Question 8, answered): the founder checks real widths on a phone and on a desktop. (Tier 1)
+5. THE tests SHALL render the Sweep with the injected fake clock, tick by tick: tick 0 is unenergized (Meter "0 V" with no state word, Light unlit with "Not reached"); each later tick closes one more Closed Contact after a delay from 120 to 180 milliseconds; the final tick lights the Light and flips the Meter to "120 V" with "Energized", or halts at the Fault_Contact and flips the Meter to "0 V" with "Open at step {n}", with every Contact after the Fault_Contact still No_Power; no interval runs after the final tick or after unmount; and the banner, the Contact words, and the Fix_Line are in the DOM from the first render. THE same check SHALL run on the Guided_End_Screen. (Tier 1 for the Timed result, Tier 2 for the Guided_End_Screen)
+6. THE tests SHALL render Reduced_Motion on: the final state shows at once, no interval starts, and with Sound On only the final tone or drop plays, once. (Tier 1)
+7. THE tests SHALL check Sound: it is Off by default on a fresh mount; a counting storage and a spy on `sessionStorage` show no write and no read about Sound; after the switch is turned On it stays On across the picker, a drill, a result, a second drill, and Guided in the same mounted session; a fresh mount is Off again; with a fake Web Audio object, no call is made while Off, and while On one relay click is made for each Contact that closes, one tone when the Light comes on, and one drop at a Fault; on the Guided_Screen a right pick plays one relay click and a wrong pick plays one drop; a missing or throwing Web Audio object leaves every screen complete and throws nothing; no Sound_Cue plays on a Timed pick. (Tier 1, and Tier 3 for the Guided_Screen cues)
+8. THE tests SHALL check the Sound_Switch: it is reachable by Tab, it toggles with Space, it has the role `switch` and the accessible name "Sound", it exposes its checked state, its visible values are "Off" and "On", it is the last item of the Shell header in the DOM and in the Tab order, and it adds no `button`, `checkbox`, `list`, `listitem`, or `heading` to any screen. (Tier 1)
 9. THE tests SHALL check access: the rung is an ordered list; each item holds its Step_Label, its pick, and its state word in that order; the Light and the Meter have text; the rung adds no `status`, `alert`, `aria-live`, heading, or control; one `<h1>` per screen; the live-region text of every screen equals the existing `ANNOUNCE` text. (Tier 1)
 10. THE tests SHALL check D7: with Feature_On and a fixture pack, the Wording_Element and the Label_Element each sit on their own line under the English term (checked through the design's class contract and the DOM order), the pill holds the full Edition_Label of the pack and never wraps, and the English text, the Pack_Wording, and the Edition_Label keep their order; with no Wording_Result, the DOM equals the Feature_Off DOM. THEY SHALL check this on an option button, a Timed result Contact, a Guided accepted pick, a Guided end row, a drill-screen Contact, and the Fix_Line. (Tier 1)
 11. THE tests SHALL check the copy: every D1 string equals its stored value character for character (including U+2014 and U+00B7), is stored in mixed case as written, and is shown in capitals by a style only. THE content scan, the copy rules, and the reading-level tests SHALL run on the new strings and pass. (Tier 1)
 12. THE tests SHALL extend `test/content/contrast.test.ts` with every text and boundary pair of the State_Color_Tokens that a screen uses, at 4.5:1 for text and 3:1 for interface boundaries and shapes that carry state, on the page background and on panel and plate. (Tier 1)
-13. THE tests SHALL check D4 and D6: both fonts ship inside the build and no font is requested from another host (`test/content/external.test.ts` unchanged); no moon, bat, or cobweb component or import remains; the app name and the page title stay; the Timer text keeps one color. (Tier 1)
+13. THE tests SHALL check D4 and D6: after the build, no file under `dist` holds a font address that starts with `http`, and the font files are present under `dist` (a check of the built output, Gated Edit 7; `test/content/external.test.ts` unchanged); no font file or license text sits under any `src` folder; the file `THIRD_PARTY_LICENSES` exists at the repository root and holds no external address; no moon, bat, or cobweb component or import remains; the app name and the page title stay; the Timer text keeps one color. (Tier 1)
 14. THE tests SHALL include the scan of the Shared_Package of Requirement 2 criterion 12, and THE build report SHALL show that no file under `dead-circuit-check/` or `packages/skeleton-core` changed. (Tier 1)
 15. THE tests SHALL check that the Result_Screen still renders with its props of today (a Graded_Result and two handlers) and with no provider. (Tier 1)
-16. THE tests SHALL check the Guided_End_Screen: one Contact for each accepted pick in click order, every Contact Closed, the Light lit, the existing path list and Why_Sentences unchanged, no banner, no Fix_Line, no "at step", and no write to storage. (Tier 2)
-17. THE tests SHALL check the drill screens: on the Timed Drill_Screen each pick adds one Contact reading "Open"; changing or clearing a pick (and changing the Method) updates the rung to the current picks; before "Check my answer" the DOM holds no state word other than "Open", the Light is unlit, the Meter reads "0 V" with no state word, and no Sound_Cue plays; on the Guided_Screen a correct pick closes its Contact and plays a relay click when Sound is On, a wrong pick leaves it Open and shows no correct option, the focus rules of Requirement 14 criterion 5 and Requirement 19 criterion 7 of the `midnight-code-hunt` spec still hold, and no timer or interval starts. (Tier 3)
+16. THE tests SHALL check the Guided_End_Screen: one Contact for each accepted pick in click order, every Contact Closed, the Light lit, the Meter "120 V" with "Energized", the rung right under the heading and intro line and above the path list, the existing path list and Why_Sentences unchanged, no banner, no Fix_Line, no "at step", and no write to storage. (Tier 2)
+17. THE tests SHALL check the drill screens: on the Timed Drill_Screen each pick adds one Contact reading "Open"; changing or clearing a pick (and changing the Method) updates the rung to the current picks; before "Check my answer" the DOM holds no state word other than "Open", the Light is unlit, the Meter reads "0 V" with no state word, and no Sound_Cue plays; on the Guided_Screen a correct pick closes its Contact and plays a relay click when Sound is On, a wrong pick leaves it Open, plays the drop when Sound is On, and shows no correct option, the focus rules of Requirement 14 criterion 5 and Requirement 19 criterion 7 of the `midnight-code-hunt` spec still hold, and no timer or interval starts on the Guided_Screen. (Tier 3)
 18. THE new test files SHALL live next to the files they test and in the test-only folders, as the existing tests do. NO existing test assertion SHALL change except the assertions listed under Conflicts, and only after the founder approves the Gated Edit that lists it.
 
 ## Out of Scope
@@ -350,12 +374,13 @@ The requirements are numbered 1 to 12 and grouped by tier. A criterion in the Te
 - Method names, labels, and order.
 - The footer text and markup.
 - Any Spanish wording and any code-book text.
+- A browser test tool. This spec adds none.
 
 ## Conflicts
 
-Nothing below is decided here and nothing below is made by this spec. Each item gives the existing text, the file and number, why it conflicts, and the exact replacement text proposed as a numbered Gated Edit. Every Gated Edit needs the founder's written approval and is a separate build task that changes only what it names. Founder status for every item: **not yet decided**.
+No Gated Edit below is made by this spec. Each item gives the existing text, the file and number, why it conflicts, the exact replacement text of its numbered Gated Edit, and its founder status. Every Gated Edit is a separate build task that changes only what it names. The founder (Edward Baxter) decided on November 21, 2026; each item records that decision. Item 18 was added after those decisions and is not yet decided.
 
-Items 1 to 9 are the nine known conflicts. Items 10 to 17 were found while reading the code and tests. A test edit named below changes only the assertion named and adds or removes nothing else.
+Items 1 to 9 are the nine known conflicts. Items 10 to 17 were found while reading the code and tests. Item 18 follows from the founder's answer 10. A test edit named below changes only the assertion named and adds or removes nothing else.
 
 ### Conflict 1: Halloween art against D6 (known item 1)
 
@@ -370,7 +395,7 @@ Items 1 to 9 are the nine known conflicts. Items 10 to 17 were found while readi
 
 **Why.** D6 removes the moon, bat, and cobweb art from every screen of Midnight Code Hunt (`Shell.tsx` renders `Cobweb`, `Moon`, and `Bat` from `src/ui/motifs/`). Criterion 13.5 and the two Guided criteria require the art. The product.md line also covers Dead Circuit Check, which keeps its art. I found no existing test that asserts the art in `midnight-code-hunt`, so no test assertion changes. The `midnight-code-hunt` `design.md` and `tasks.md` also describe the art (design lines 70, 82, 716, 724, and 765; tasks 9 and 9.3); the founder decides whether those follow.
 
-**Gated Edit 1 (proposed).**
+**Gated Edit 1 (approved).**
 
 - (a) Requirement 13 title becomes: "Requirement 13: Phone-First Layout and Theme".
 - (b) Criterion 13.5 becomes: "THE Midnight_Code_Hunt SHALL draw no moon, bat, or cobweb art on any screen. The app name and the midnight-themed wording SHALL stay."
@@ -378,6 +403,8 @@ Items 1 to 9 are the nine known conflicts. Items 10 to 17 were found while readi
 - (d) Criterion 19.14 becomes: "THE Guided_Screen SHALL show the Draft_Badge under the same rule as the Drill_Screen, and SHALL be wrapped by the same Shell: one `<h1>`, the Switcher_Link rule of Requirement 15, and the Footer_Disclaimer word for word."
 - (e) Criterion 21.9 becomes: "THE Guided_End_Screen SHALL show the Footer_Disclaimer word for word and the Switcher_Link under the rule of Requirement 15, and SHALL meet Requirements 13 and 14."
 - (f) The product.md line becomes: "- Halloween styling in Dead Circuit Check. Midnight Code Hunt keeps its app name and midnight wording and draws no moon, bat, or cobweb art."
+
+**Founder status.** Gated Edit 1 (a to f) approved by Edward Baxter on November 21, 2026, as written. The older midnight-code-hunt design.md and tasks.md stay as they are; they are history.
 
 ### Conflict 2: The three verdict words against D1 (known item 2)
 
@@ -393,11 +420,11 @@ Items 1 to 9 are the nine known conflicts. Items 10 to 17 were found while readi
 
 **Why.** D1 replaces the verdict words on the Result_Screen with "Closed", "Open — fault", and "No power", replaces the overall words with the banner titles "Energized" and "Open circuit", and the rung replaces the row list (Open Question 1). The sentence `PROSE.timeRanOut` would then say "marked not answered" while no such mark exists. The Guided_Screen keeps "correct" and "incorrect" (`FIXED.verdictCorrect`, `FIXED.verdictIncorrect`).
 
-**Gated Edit 2 (proposed).**
+**Gated Edit 2 (approved).**
 
 - (a) Criterion 10.8 becomes: "THE Midnight_Code_Hunt SHALL show each Contact of the Result_Screen as exactly one of "Closed", "Open — fault", or "No power", in words and with a shape of its own in addition to color, and SHALL show a step with no pick as "Open — fault" when it is the first step that is not correct and as "No power" when it follows the fault, while the Overall_Result still follows criterion 11. The Guided_Screen keeps the verdict words "correct" and "incorrect" of Requirement 19 criterion 4."
 - (b) In criteria 7.5, 10.5, and 11.9, each phrase `"not answered"` becomes `"Open — fault" for the first step that is not correct and "No power" after it`. Criterion 11.2 becomes: "WHEN the Result_Screen is shown, THE Result_Screen SHALL show the rung of the trail-rung spec: one Contact for the Keyword and one Contact for each step in the order the Core returned them, each holding its Position, the step's level, the pick the user made (or an indication that no pick was made), and its state as defined in Requirement 10." Criterion 11.6 becomes: "... THE Result_Screen SHALL show it with the Chapter Contact ... THE Result_Screen SHALL show it with the Article Contact ...".
-- (c) `PROSE.timeRanOut` becomes: "Time ran out." (a deletion of wording, for the founder to approve).
+- (c) `PROSE.timeRanOut` becomes: "Time ran out. Steps with no pick stay open." (changed by the founder on November 21, 2026).
 - (d) `FIXED.overallCorrect` becomes "Energized" and `FIXED.overallIncorrect` becomes "Open circuit". Every test that reads these constants then passes unchanged: `App.guided.test.tsx` lines 125 and 141; `DrillScreen.test.tsx` lines 93, 104, and 118; `DrillScreen.grading.test.tsx` lines 155, 169, 170, 185, 200, 215, 227, 245, 265, 296, and 308; `DrillScreen.twoTrails.test.tsx` lines 94, 106, and 121; `ResultScreen.test.tsx` lines 84, 101, 192, 199, and 220. The one exception is `GuidedEndScreen.test.tsx` lines 247 and 248 (see Conflict 16).
 - (e) Test assertions that read the verdict words on result rows, with the replacement for each. The expected word follows Requirement 1: Closed before the first wrong row, "Open — fault" at it, "No power" after it, whatever a later row's own verdict. The constants named here are the stored D1 strings; their names are the design's choice.
   - `ResultScreen.test.tsx` line 82: `expect(within(li).getByText(FIXED.verdictCorrect, { exact: false })).toBeInTheDocument();` becomes the same line with the stored "Closed" word.
@@ -409,6 +436,8 @@ Items 1 to 9 are the nine known conflicts. Items 10 to 17 were found while readi
   - `DrillScreen.twoTrails.test.tsx` lines 96, 108, and 123: `FIXED.verdictCorrect` becomes "Closed".
   - `accessibility.test.tsx` line 282: `expect(li).toHaveTextContent(FIXED.verdictCorrect)` becomes "Closed". Line 290: `FIXED.verdictNotAnswered` becomes "Open — fault" for the first item and "No power" for the others.
 
+**Founder status.** Gated Edit 2 (a, b, d, e) approved on November 21, 2026, as written. Part (c) was changed by the founder (text above).
+
 ### Conflict 3: Marks against the 2023 route (known item 3)
 
 **Existing text.**
@@ -419,11 +448,13 @@ Items 1 to 9 are the nine known conflicts. Items 10 to 17 were found while readi
 
 **Why.** Requirement 1 criterion 9 of this spec marks the fault where the picked route leaves the 2026 route, and keeps the light off. The marks on the rung compare against the 2026 route, so the sentence "These marks compare your picks to the 2023 route." would be false. The founder said the three existing 2023 messages stay, so the text is left as it is until the founder decides.
 
-**Gated Edit 3 (proposed).**
+**Gated Edit 3 (approved).**
 
 - (a) Criterion 10.10, first sentence, becomes: "WHEN `gradeTrail` returns `matched` false and `matchedMovedFrom` true, THE Result_Screen SHALL NOT show the correct-answer state, SHALL show the movedFrom message of Requirement 11 criterion 7, SHALL keep the Light unlit, and SHALL mark the fault at the first step where the picked route leaves the 2026 route (trail-rung Requirement 1 criterion 9)."
-- (b) `PROSE.verdictsAgainst2023` becomes: "These marks compare your picks to the 2026 route." (one word changed; if the founder keeps the sentence as it is, the founder declines this part and Open Question 5 stays open).
+- (b) `PROSE.verdictsAgainst2023` becomes: "These marks compare your picks to the 2026 route." (one word changed). The other two 2023 messages keep their text.
 - (c) `ResultModel.verdictsAgainst` and the grading output do not change. The tests that read `PROSE.verdictsAgainst2023` by constant pass unchanged (`ResultScreen.test.tsx` line 190; `DrillScreen.grading.test.tsx` lines 202 and 230).
+
+**Founder status.** Gated Edit 3 (a, b, c) approved on November 21, 2026, as written.
 
 ### Conflict 4: Timed frozen, existing Timed tests unchanged (known item 4)
 
@@ -434,10 +465,12 @@ Items 1 to 9 are the nine known conflicts. Items 10 to 17 were found while readi
 
 **Why.** Requirements 3 and 10 of this spec change the Timed Result_Screen and add a rung to the Timed Drill_Screen. Conflicts 2, 3, 11, 12, 13, and 16 need edits to existing Timed test assertions.
 
-**Gated Edit 4 (proposed).**
+**Gated Edit 4 (approved).**
 
 - (a) Criterion 22.11 becomes: "THE existing Timed tests SHALL pass without any change to what they assert about Timed grading, the Timer, the change rule, the "Check my answer" rule, and best times. The only edits allowed to existing tests are the queries that open a drill from the picker, the single Tab step that Gated Edit 3 of the spanish-book-terms spec adds to the picker keyboard test in src/ui/accessibility.test.tsx, and the edits listed in Gated Edits 2, 6, 9, 11, 12, 13, 14, 16, and 17 of the trail-rung spec."
 - (b) Criterion 18.5, from "The only code the Timed path may gain", becomes: "The only code the Timed path may gain is the picker entry (criterion 1), an optional starting Method passed to the Drill_Screen (Requirement 21 criterion 6), the Spanish Book Terms display path (spanish-book-terms spec), and the display path of the trail-rung spec (the rung, the banner, the Meter, the Fix_Line, the Sound_Switch, and the look). Those display paths change no Timer, grading, change rule, "Check my answer" rule, or best time."
+
+**Founder status.** Gated Edit 4 approved on November 21, 2026, as written.
 
 ### Conflict 5: Step numbers against the no-step-count rules (known item 5)
 
@@ -452,12 +485,15 @@ Items 1 to 9 are the nine known conflicts. Items 10 to 17 were found while readi
 
 **Why.** "at step {n}" and "Fix step {n}" put a step position in screen text. A position names one place on the rung and is not a count, but criterion 16.12 and rule 9 are written broadly. I read the patterns above against the stored templates. Templates that keep `{n}` as a placeholder match none of them, and the Guided strings do not use the words (Requirement 3 criterion 9). So no existing assertion needs to change. The risk is a literal count phrase like the examples in rule 9, written in source, in a comment, or in a test of rendered text, which the content scan bans.
 
-**Gated Edit 5 (proposed).**
+**Gated Edit 5 (approved).**
 
 - (a) Criterion 16.12 becomes: "THE Midnight_Code_Hunt SHALL put no step count in a method name or in any UI copy, drill data, or doc. The words "at step {n}" and "Fix step {n}" on the Timed Result_Screen name one place on the rung and state no count."
 - (b) Criterion 22.10 gains at its end: "The position words of the trail-rung spec are not Guided strings and appear only on the Timed Result_Screen."
 - (c) Rule 9 of nec-rules.md gains this sentence: "A position word that names one place on a rung, such as "at step 3", is not a step count."
 - (d) A new test case, added to `copy-rules.test.ts` without changing any existing assertion: `for (const s of guidedStrings()) expect(s).not.toMatch(/\bat step\b|\bFix step\b/i);`.
+- (e) Requirement 19 criterion 16 of `.kiro/specs/midnight-code-hunt/requirements.md` gains the sentence: "A Position number on a rung Contact, shown with no total, is not a progress counter."
+
+**Founder status.** Gated Edit 5 (a to d) approved on November 21, 2026, as written. Part (e) was added by the founder.
 
 ### Conflict 6: The one-file color rule against a shared view and new tokens (known item 6)
 
@@ -470,11 +506,13 @@ Items 1 to 9 are the nine known conflicts. Items 10 to 17 were found while readi
 
 **Why.** The Shared_View lives outside `src/` (Requirement 2). `sourceFiles()` in `test/support/files.ts` and the scan in `tokens.test.ts` read only `midnight-code-hunt/src`, so the one-file rule cannot see the Shared_Package. The Shared_View holds no color value (Requirement 2 criterion 6), so no sentence is false today, but the comment overstates the rule and nothing enforces it across the boundary. The D8 tokens are not in the contrast test's lists.
 
-**Gated Edit 6 (proposed).**
+**Gated Edit 6 (approved).**
 
 - (a) `theme.css` line 1 becomes: "/* Sentinel dark theme tokens. This is the only file in this app that defines color values. The shared trail rung package defines none and reads these tokens. */"
 - (b) `tokens.test.ts` gains one test and changes no existing assertion: the Shared_Package holds no hex, `rgb`, `hsl`, or `oklch` literal (the scan of Requirement 2 criterion 12).
 - (c) `contrast.test.ts` gains the D8 tokens in its lists and pairs (Requirement 12 criterion 12). The line that starts `const textTokens = [` keeps that shape, so the regex at `SpanishTerms.test.tsx` line 701 keeps matching.
+
+**Founder status.** Gated Edit 6 approved on November 21, 2026, as written.
 
 ### Conflict 7: Fonts against the external-requests test (known item 7)
 
@@ -485,7 +523,9 @@ Items 1 to 9 are the nine known conflicts. Items 10 to 17 were found while readi
 
 **Why.** D4 ships both fonts inside the build, which agrees with the test. The test fails, as it should, for a remote font, a `@import` of a remote stylesheet, or any `url(//...)`. It also fails if a font stylesheet or license text kept under `src/` holds an absolute address (the test at line 19 reads `.ts`, `.tsx`, `.html`, and `.css` files), and `content-scan.test.ts` reads any `.txt` or `.md` file under `src/` for banned words. No existing assertion needs to change if the fonts and their license files sit as Open Question 15 describes.
 
-**Gated Edit 7 (proposed).** No existing assertion changes. `external.test.ts` gains one test: every `@font-face` rule in a css file under `src/` has only relative `url(...)` sources, and each one resolves to a file inside `midnight-code-hunt/`.
+**Gated Edit 7 (approved, adapted to answer 15).** No existing assertion changes. A new check of the built output is added: after the build, no file under `dist` holds a font address that starts with `http`, and the font files are present under `dist`. The check does not read `src`.
+
+**Founder status.** Gated Edit 7 approved on November 21, 2026, adapted to answer 15.
 
 ### Conflict 8: The shared-core rule against a shared view (known item 8)
 
@@ -499,12 +539,14 @@ Items 1 to 9 are the nine known conflicts. Items 10 to 17 were found while readi
 
 **Why.** The Shared_View is a React component that two apps share. It cannot live in the Core (criterion 8.2 and the structure rule), and it cannot live in either app. It needs a third workspace package, which the structure and tech files do not list. The `packages/*` workspace glob (root `package.json`) already covers a new folder under `packages/`. The build will also need the same alias and path entries that `midnight-code-hunt/vite.config.ts` and `tsconfig.json` hold for `@sentinel/skeleton-core`, and a dependency line in the app's `package.json`. The static check (`scripts/check-static.mjs`) and the content scan read only the app's `src`, so Requirement 2 criterion 12 adds a scan for the new package.
 
-**Gated Edit 8 (proposed).** The package name `packages/trail-rung` is a proposal; the founder may choose another.
+**Gated Edit 8 (approved).** The package is `packages/trail-rung`, and its workspace name is `@sentinel/trail-rung`.
 
 - (a) structure.md gains a tree line for it, with the comment "# Shared rung view (React), used by both apps".
 - (b) The structure.md sentence becomes: "The repository is still **one shared core** (`packages/skeleton-core`), **one shared rung view** (`packages/trail-rung`), **two separate apps in two separate folders** (`midnight-code-hunt` and `dead-circuit-check`), and **one local developer tool that is not an app** (`packages/checked-facts-mcp`)."
 - (c) structure.md Rules gain: "- `packages/trail-rung` holds the shared rung view only. It contains no electrical-code name, no app-specific name, and no color or font value. Each app sets the tokens it reads."
 - (d) tech.md becomes: "npm workspaces monorepo. Workspace packages: `packages/skeleton-core`, `packages/trail-rung`, `packages/checked-facts-mcp`, `midnight-code-hunt/`, `dead-circuit-check/`."
+
+**Founder status.** Gated Edit 8 approved on November 21, 2026. The package is `packages/trail-rung`, workspace name `@sentinel/trail-rung`.
 
 ### Conflict 9: Spanish wording layout against D7 (known item 9)
 
@@ -519,13 +561,15 @@ Items 1 to 9 are the nine known conflicts. Items 10 to 17 were found while readi
 
 **Why.** D7 puts the wording on its own line and the label, as a pill that never wraps, on its own line. Criterion 5.10 says the label wraps. Criterion 5.2 allows no new color token, and a pill needs a border and a fill from the D8 tokens (hairline and plate). Judgment Call 11 says the opposite of D7. These existing assertions in `src/ui/SpanishTerms.test.tsx` would fail: line 683 (`expect(el.tagName).toBe("SPAN")`), line 684 (`expect(el.className.split(/\s+/).sort()).toEqual(["text-muted", "text-sm"])`), and, if the design wraps or moves the elements, line 687 (`expect(wording.parentElement!.parentElement!.tagName).toBe("BUTTON")`) and lines 741 to 753 (`expectStructure`: five child nodes, a single space between the parts). The test title at line 674 ("adds no wide or block element and no new color class") describes the opposite of D7.
 
-**Gated Edit 9 (proposed).**
+**Gated Edit 9 (approved).**
 
 - (a) Criterion 5.2 becomes: "THE Wording_Element SHALL be clearly secondary: it SHALL use an existing muted theme token and SHALL use a font size no larger than the English text, and it SHALL sit on its own line directly under the English text. THE Label_Element SHALL be a pill on its own line directly under the Wording_Element, SHALL hold the full Edition_Label, and SHALL NOT wrap."
 - (b) Criterion 5.10 becomes: "THE Pack_Wording SHALL wrap inside its container. THE Label_Element SHALL NOT wrap. Every screen SHALL still render without horizontal scrolling from 320 to 1920 CSS pixels and keep every tappable control at least 44 by 44 CSS pixels."
 - (c) Criterion 11.5 stays; the extended contrast test (Gated Edit 6c) covers the pill tokens.
 - (d) Design Judgment Call 11 becomes: "Wording and label each sit on their own line. The English text, the wording, and the label keep a space character between them in the DOM, and the lines come from styles."
 - (e) `SpanishTerms.test.tsx` line 684 becomes `expect(el.className.split(/\s+/)).toEqual(expect.arrayContaining(["text-muted"]))`; line 687 and lines 741 to 753 change only if the design moves the elements; the title at line 674 becomes "puts the wording and the label on their own lines and uses only theme tokens".
+
+**Founder status.** Gated Edit 9 approved on November 21, 2026, as written.
 
 The items from here on were found while reading the code and tests.
 
@@ -541,13 +585,15 @@ The items from here on were found while reading the code and tests.
 
 **Why.** D2 shows the right pick, and that option's Why_Sentence, on the Timed Result_Screen. That contradicts 20.8, 20.11, and the Timed description. The property test reads grading, step-flow, and attempt outputs only. Those outputs do not change, so no assertion in it changes, but its title no longer describes the whole screen.
 
-**Gated Edit 10 (proposed).**
+**Gated Edit 10 (approved).**
 
 - (a) Criterion 20.8, last sentence, becomes: "The Result_Screen keeps showing fork sentences exactly as Requirement 11 criterion 6 says and SHALL show a Why_Sentence only in the Fix_Line of the trail-rung spec."
 - (b) Criterion 20.11, last sentence, becomes: "The Timed Result_Screen shows a Why_Sentence only in its Fix_Line (trail-rung spec, Requirement 3). The Drill_Picker and every other Timed screen show none."
 - (c) The Introduction sentence becomes: "Timed is the original drill: the app gives no beginner hand-holding while the user works, and the user works against a 2-minute countdown. After the answer is checked, the Result_Screen shows the right pick at the first wrong step."
 - (d) The product.md Timed sentence becomes: "The audience is exam takers who already know electrical terms, so Timed gives no beginner hand-holding while the user works. After the answer is checked, the result shows the right pick at the first wrong step."
 - (e) The header comment of `guided.timedUnchanged.property.test.ts` becomes "Property 38: Why sentences never change Timed grading or step-flow output". No assertion changes.
+
+**Founder status.** Gated Edit 10 approved on November 21, 2026, as written.
 
 ### Conflict 11: The Sound switch in the header against tab-order tests
 
@@ -560,13 +606,15 @@ The items from here on were found while reading the code and tests.
 
 **Why.** D5 puts the Sound_Switch in the Shell header, which comes before `<main>`. The first Tab from the top of any screen then lands on the switch. The Result_Screen and the Guided_End_Screen tests start with focus on the `<h1>`, so they are affected only if the switch follows the `<h1>` in the DOM (Open Question 18). The switch is a native checkbox with the role `switch` (Requirement 6 criterion 7), so the role counts that the picker tests read (`button`, `checkbox`, `list`, `listitem`, `heading` at `SpanishTerms.test.tsx` lines 604 to 618 and `DrillPicker.test.tsx`) do not change.
 
-**Gated Edit 11 (proposed).**
+**Gated Edit 11 (approved in principle; lines rewritten for answer 18).** The Sound switch is the last item of the Shell header, after the Switcher_Link, in the DOM and in the Tab order. The only change to these tests is the added Tab step or stop for the switch.
 
 - (a) Spanish Gated Edit 3 becomes: "... so the four Tab presses land on the Sound switch, then the checkbox, then the first drill's Guided button, then the first drill's Timed button."
 - (b) `accessibility.test.tsx`: add `await user.tab(); // the Sound switch` before line 196.
-- (c) `accessibility.test.tsx` line 234: add one `await user.tab(); // the Sound switch` before the first `user.tab()` of that test (only if the switch follows the `<h1>`).
-- (d) `accessibility.test.tsx` lines 487 to 490 become: `expect(stops).toHaveLength(4); expect(stops[0]).toBe(screen.getByRole("switch", { name: /^Sound/ })); expect(stops[1]!.tagName).toBe("A"); expect(stops[2]).toBe(screen.getByRole("button", { name: FIXED.runTimedButton })); expect(stops[3]).toBe(screen.getByRole("button", { name: FIXED.backButton }));` (only if the switch is a stop on that screen).
-- (e) `SpanishTerms.test.tsx`: add one `await user.tab();` for the switch before lines 439, 448, and 724. Line 452 (`user.tab({ shift: true })`) stays.
+- (c) `accessibility.test.tsx` line 234: add `await user.tab(); // the Sound switch` before the first `await user.tab();` of the test "tabs through result controls in reading order". The switch follows the `<h1>` in the DOM, and the Switcher_Link is absent in that test, so the first Tab from the focused `<h1>` lands on the switch.
+- (d) `accessibility.test.tsx` lines 487 to 490 become: `expect(stops).toHaveLength(4); expect(stops[0]).toBe(screen.getByRole("switch", { name: "Sound" })); expect(stops[1]!.tagName).toBe("A"); expect(stops[2]).toBe(screen.getByRole("button", { name: FIXED.runTimedButton })); expect(stops[3]).toBe(screen.getByRole("button", { name: FIXED.backButton }));`
+- (e) `SpanishTerms.test.tsx`: add one `await user.tab();` for the switch before line 439 and before line 724. Lines 448 and 452 stay: once the checkbox has focus, the next Tab still lands on the first drill's Guided button and Shift+Tab returns to the checkbox.
+
+**Founder status.** Gated Edit 11 approved in principle on November 21, 2026. The lines are rewritten above for answer 18.
 
 ### Conflict 12: The rung's ordered list against list queries
 
@@ -579,11 +627,13 @@ The items from here on were found while reading the code and tests.
 
 **Why.** Requirement 6 criterion 1 makes the rung an ordered list. On the Guided_End_Screen the existing path list stays (it holds the Why_Sentences), so the screen has two lists and `getByRole("list")` throws. On the Result_Screen the rung replaces the row list (Open Question 1), so there is one list, but the queries then read rung items, whose first child must be the step label for `li.firstElementChild?.textContent` to keep working (`ResultScreen.test.tsx` lines 50 and 74). The `ol > li` selectors would also match rung items wherever the markup has that shape.
 
-**Gated Edit 12 (proposed).**
+**Gated Edit 12 (approved).**
 
 - (a) On the Guided_End_Screen, the helper at `GuidedEndScreen.test.tsx` line 51 becomes: `const rows = () => within(screen.getAllByRole("list").find((l) => !l.hasAttribute("data-rung"))!).getAllByRole("listitem");` (the marker attribute name is the design's choice; the Shared_View sets it on its list).
 - (b) On the Result_Screen, the helpers at `ResultScreen.test.tsx` line 48, `DrillScreen.twoTrails.test.tsx` line 81, and `accessibility.test.tsx` lines 280 and 289 stay as they are, because the rung is then the only list. If the design adds a second list to the Result_Screen, they use the helper in (a).
 - (c) The selectors at `SpanishTerms.test.tsx` line 166 and `SpanishTerms.property.test.tsx` lines 131 and 486 become `ol:not([data-rung]) > li > span:nth-child(2)` and `ol:not([data-rung]) > li`, where those selectors mean the existing path list.
+
+**Founder status.** Gated Edit 12 approved on November 21, 2026, as written.
 
 ### Conflict 13: The light's label "Answer" against the answer label
 
@@ -595,10 +645,12 @@ The items from here on were found while reading the code and tests.
 
 **Why.** D1 names the light's label "Answer". A screen with the Light and the answer holds two elements with that text, and `getByText` throws when it finds two.
 
-**Gated Edit 13 (proposed).**
+**Gated Edit 13 (approved).**
 
 - (a) `ResultScreen.test.tsx` line 120 becomes: `expect(screen.getAllByText(FIXED.answerLabel).find((el) => el.tagName === "DT")!.nextElementSibling).toHaveTextContent(m.answer);`
 - (b) `GuidedEndScreen.test.tsx` line 197 becomes: `expect(screen.getAllByText(FIXED.answerLabel).find((el) => el.tagName === "DT")).toBeInTheDocument();`
+
+**Founder status.** Gated Edit 13 approved on November 21, 2026, as written.
 
 ### Conflict 14: "Color for state only" against the existing accent and verdict colors (D3, D8)
 
@@ -610,13 +662,18 @@ The items from here on were found while reading the code and tests.
 - `midnight-code-hunt/src/styles/index.css`: `:focus-visible { outline: 3px solid var(--color-primary); ... }`, asserted by `src/ui/SpanishTerms.test.tsx` line 459 (`/:focus-visible\s*\{[^}]*outline:\s*3px solid var\(--color-primary\)/`).
 - `midnight-code-hunt/src/styles/theme.css`: tokens `night`, `primary`, `surface`, `ink`, `muted`, `danger`, `ok`.
 
-**Why.** D3 allows amber, crimson, and slate, and says color is used for state only. Today `primary` (an amber-yellow) colors the `<h1>`, the step headings, links, and button borders. `ok` (green) and `danger` color the verdict words. D8 gives new values for `ink` and `muted` and names `panel` and `plate`, but not `surface`, `primary`, `ok`, or `danger`. Which existing uses count as state is Open Question 14.
+**Why.** D3 allows amber, crimson, and slate, and says color is used for state only. Today `primary` (an amber-yellow) colors the `<h1>`, the step headings, links, and button borders. `ok` (green) and `danger` color the verdict words. D8 gives new values for `ink` and `muted` and names `panel` and `plate`, but not `surface`, `primary`, `ok`, or `danger`. The founder decided which uses stay (Gated Edit 14 below, Open Question 14).
 
-**Gated Edit 14 (proposed, keeps `primary` for the focus ring, links, and headings).**
+**Gated Edit 14 (restated by the founder on November 21, 2026).** `primary` stays for the focus ring, links, and the one primary action button of a screen, with dark ink text on the primary button (checked against `test/support/contrast.ts`). Headings and the app title use `ink`. `danger` takes the fault value. The green `ok` token goes: the Guided "correct" line uses the live color with its mark and word. `surface` is replaced by `panel` and `plate`.
 
-- (a) Criterion 13.4 becomes: "THE Midnight_Code_Hunt SHALL use the Sentinel_Dark_Theme page background `#050607` and the State_Color_Tokens of the trail-rung spec, and SHALL keep primary `oklch(0.83 0.185 88)` for the focus ring, links, and headings, each defined in exactly one place as a Tailwind theme token and referenced by token name everywhere else."
-- (b) The product.md line becomes: "Theme: Sentinel dark — background `#050607`, primary `oklch(0.83 0.185 88)` for focus, links, and headings, and state colors live `#f5c400`, fault `#ff4558`, and dead metal `#434c5a`."
-- (c) If the founder decides `primary` goes, the founder names its replacement for the focus ring, and `SpanishTerms.test.tsx` line 459 changes to that token.
+- (a) Criterion 13.4 becomes: "THE Midnight_Code_Hunt SHALL use the Sentinel_Dark_Theme page background `#050607` and the State_Color_Tokens of the trail-rung spec (live, fault, dead metal, dead text, panel, plate, hairline, ink, muted), and SHALL keep primary `oklch(0.83 0.185 88)` for the focus ring, links, and the one primary action button of a screen, each defined in exactly one place as a Tailwind theme token and referenced by token name everywhere else."
+- (b) The product.md line becomes: "Theme: Sentinel dark — background `#050607`, primary `oklch(0.83 0.185 88)` for focus, links, and the one primary action button, and state colors live `#f5c400`, fault `#ff4558`, and dead metal `#5f6a7b`."
+- (c) `theme.css`: remove `--color-ok` and `--color-surface`; set `--color-ink` to `#eef0f2` and `--color-muted` to `#a6afbb`; set `--color-danger` to the fault value (the same token value, not a second literal); add `--color-live`, `--color-fault`, `--color-dead`, `--color-dead-text`, `--color-panel`, `--color-plate`, and `--color-hairline`.
+- (d) Source uses (no test line): every `bg-surface` becomes `bg-panel` or `bg-plate`; every heading and the app title `text-primary` becomes `text-ink`; the primary action button uses `bg-primary` with `text-night`; the Guided "correct" mark and word use `text-live`; the verdict colors `text-ok` and `text-danger` leave with the per-step row list.
+- (e) Every test line it touches: `test/content/contrast.test.ts` lines 8 to 12 (the `token` helper follows a `var(--color-x)` value once, because `danger` is the fault value), line 14 (`const backgrounds = ["night", "surface"];` becomes `const backgrounds = ["night", "panel", "plate"];`), and line 15 (`const textTokens = ["ink", "muted", "danger", "ok", "primary"];` becomes `const textTokens = ["ink", "muted", "danger", "primary", "live", "fault", "dead-text"];`); `src/ui/SpanishTerms.test.tsx` line 693 (the title ends "on night and surface"; it becomes "on night, panel, and plate") and line 696 (`for (const bg of ["night", "surface"])` becomes `for (const bg of ["night", "panel", "plate"])`). Line 459 of `SpanishTerms.test.tsx` and line 701 stay as they are: `primary` stays for the focus ring, and the `textTokens = [` line keeps its shape and still holds `"muted"`.
+- (f) Contrast, computed with `test/support/contrast.ts`: dark text `night` (`#050607`) on `primary` is 11.95:1; `panel` on `primary` is 10.86:1; the light `ink` on `primary` is 1.49:1, so `ink` is not used on the primary button. `primary` on `live` is 1.03:1, so the two colors look the same.
+
+**Founder status.** Gated Edit 14 restated and approved on November 21, 2026 (text above).
 
 ### Conflict 15: The Guided rung against the Guided screen sentences (brief item J)
 
@@ -627,10 +684,12 @@ The items from here on were found while reading the code and tests.
 
 **Why.** Requirement 10 puts a rung on the Guided_Screen. Each accepted pick shows its Contact as "Closed", which is a state word for a pick that is not the newest. `GuidedScreen.test.tsx` lines 153 and 207 read `within(main).queryByRole("status")` and `getByRole("status")`; they pass unchanged because the rung is not a status region (Requirement 6 criterion 5). `guided.isolation.test.ts` passes unchanged because the rung code is not in `guided.ts` (Requirement 1 criterion 17).
 
-**Gated Edit 15 (proposed).**
+**Gated Edit 15 (approved).**
 
 - (a) Criterion 19.1, first sentence, becomes: "THE Guided_Screen SHALL show the drill `question`, the Method_Selector, the Guided step flow, and the rung of the trail-rung spec."
 - (b) Criterion 19.4, last sentence, becomes: "Only the newest pick has a Guided_Verdict line on screen. Every accepted pick also shows its Contact as "Closed" on the rung."
+
+**Founder status.** Gated Edit 15 approved on November 21, 2026, as written.
 
 ### Conflict 16: The Guided end rung against "no overall result"
 
@@ -641,10 +700,12 @@ The items from here on were found while reading the code and tests.
 
 **Why.** The Guided end rung shows the Light lit and the Meter "120 V" with "Energized" (a state is never shown by color alone). If Gated Edit 2 changes `FIXED.overallCorrect` to "Energized", line 247 finds the Meter word and fails. The Meter is not the banner and is not "Correct", but the founder should confirm the screen may show it.
 
-**Gated Edit 16 (proposed).**
+**Gated Edit 16 (approved).**
 
 - (a) Criterion 21.7 becomes: "THE Guided_End_Screen SHALL show no elapsed time, no overall "Correct" or "Incorrect" result, no banner, no score, no new-best message, no fork sentence, and no moved-article message (the only reasons shown are the Why_Sentences of criterion 3), and SHALL NOT state or imply that the user will pass any exam or reach any outcome. The rung shows the finished path as Closed with the Light lit and the Meter reading "120 V" with "Energized"."
 - (b) `GuidedEndScreen.test.tsx` lines 247 and 248 become: `expect(screen.queryByText(/^Correct\./)).toBeNull(); expect(screen.queryByText(/^Incorrect\./)).toBeNull();`
+
+**Founder status.** Gated Edit 16 approved on November 21, 2026, as written.
 
 ### Conflict 17: Spanish wording on the rung against "once for each place"
 
@@ -657,31 +718,46 @@ The items from here on were found while reading the code and tests.
 
 **Why.** Each rung Contact shows a pick, so each is a new place for the English text (a trail step). Requirement 8 criterion 4 treats it that way (Open Question 17). A screen that shows an option and a Contact for the same pick then holds two wording elements for that pick, and a screen that shows the path list and the rung (the Guided_End_Screen) holds two.
 
-**Gated Edit 17 (proposed).**
+**Gated Edit 17 (approved).**
 
 - (a) Criterion 4.2, last sentence, becomes: "A trail step is a pick shown in a path, in a result row, or on a rung Contact, including the Keyword row and each Index click."
 - (b) The counts at `SpanishTerms.test.tsx` lines 253, 258, 274, 279, and 679 are computed from the number of places each stage shows. For a Timed drill screen, which shows each picked option and its Contact, the expected count becomes `TERMS.length * 2`; for the Guided_End_Screen, `TERMS.length * 2`; for the Timed Result_Screen, where the rung replaces the row list, `TERMS.length`.
 - (c) `SpanishTerms.shipped.test.tsx` `HOSTS` gains the selector for the rung's pick host, so that lines 78 and 82 keep counting every host.
 
+**Founder status.** Gated Edit 17 approved on November 21, 2026, as written.
+
+### Conflict 18: The Sweep on the Guided end screen against "no timer or interval" (answer 10)
+
+**Existing text.**
+
+- `.kiro/specs/midnight-code-hunt/requirements.md`, Requirement 19 criterion 11: "THE Guided mode SHALL save no best time, SHALL read and write no Best_Times_Store value, SHALL write no other `localStorage` item, and SHALL start no timer or interval."
+- Same file, Requirement 21 criterion 8: "THE Guided_End_Screen SHALL save no best time and SHALL write nothing to `localStorage`." (kept as it is)
+
+**Why.** The founder's answer 10 has the Guided_End_Screen play the same Sweep, and with Sound On the same cues, as a correct Timed result. The Sweep_Driver advances by an interval from the injected time source, so the Guided_End_Screen starts an interval. The test `src/logic/guided.isolation.test.ts` reads only `guided.ts`, so it keeps passing when the Sweep_Driver sits outside that file.
+
+**Gated Edit 18 (proposed).** Criterion 19.11 becomes: "THE Guided mode SHALL save no best time, SHALL read and write no Best_Times_Store value, SHALL write no other `localStorage` item, and SHALL start no timer or interval, except the Sweep_Driver of the trail-rung spec on the Guided_End_Screen."
+
+**Founder status.** Not yet decided. The Tier 2 build waits for this approval.
+
 ## Open Questions
 
-Each question says what this document assumes until the founder answers. None blocks the requirements; each changes a criterion if the answer differs.
+Each question below is answered by Edward Baxter, November 21, 2026. The criteria they change are updated above.
 
-1. **Does the rung replace the per-step row list on the Timed Result_Screen?** The brief's order for the result (banner, rung, meter, fix line, then answer, citation, and hint) names no row list, and the rung items hold the label, the pick, and the state, which is what a row holds. This document assumes the rung replaces the list (Requirement 3 criterion 14). The Guided_End_Screen keeps its path list, because it carries the Why_Sentences.
-2. **Where do the other result elements sit?** The elapsed time, best time, new-best message, storage note, time-ran-out message, the three 2023 messages, the Spanish Book Terms indicator, the fork sentences, and the Row_Line keep their text (Requirement 3 criterion 13), but the brief does not place them. Assumed: the indicator first, then the banner; the elapsed and best-time lines and the notes and the three 2023 messages right under the banner; each fork sentence inside its Contact; the Row_Line right after the last Contact.
-3. **What does the Fix_Line show when no right pick can be determined?** The brief says no right pick is shown. Assumed: the whole Fix_Line is left out, not just the "Right pick" text (Requirement 3 criterion 8).
-4. **For a 2023-route result where the picked route never leaves the 2026 route in the rows shown, where is the fault?** Assumed: the last Contact (Requirement 1 criterion 10). Real data should not reach this case.
-5. **Does the sentence "These marks compare your picks to the 2023 route." stay as it is?** The founder said the three 2023 messages stay. The marks now compare against the 2026 route. Gated Edit 3(b) proposes "2026".
-6. **Does `PROSE.timeRanOut` ("Time ran out. Steps with no pick are marked not answered.") change?** "Not answered" no longer appears. Gated Edit 2(c) proposes "Time ran out."
-7. **Is 768 CSS pixels the "desktop width" where the rung turns to run left to right?** Assumed: yes, the existing `md` step of `src/ui/layout.ts`.
-8. **Is a real-browser check of layout wanted?** jsdom has no layout engine, so the tests check the DOM order and the class contract, not real widths. A check at 390 and 1280 pixels needs a browser test tool, which `midnight-code-hunt/package.json` does not have today.
-9. **Guided drill screen.** Assumed: (a) the Light stays unlit with "Not reached" and the Meter reads "0 V" with no state word until the Guided_End_Screen; (b) a wrong pick plays no sound; (c) each Contact shows its Position number with no total, on every rung (Requirement 3 criterion 4, Requirement 10 criterion 10).
-10. **Guided_End_Screen.** Assumed: the rung shows the Light and the Meter ("120 V", "Energized", needed so the lit Light has a word), sits above the path list, plays no Sweep and no sound, and starts no timer (Requirement 9). Conflict 16 lists the sentence this touches.
-11. **Reduced_Motion with Sound On.** Assumed: no relay clicks, and the final tone or drop plays once.
-12. **Which texts does "shown in capitals by styling" cover?** Assumed: the D1 words and sentences, with the substituted step label inside them, and not the option text, the pick text, the Why_Sentence, or the Pack_Wording, because capitals would change printed code-book names.
-13. **Contrast.** I computed these ratios with the formula in `test/support/contrast.ts` for the D8 starting values: live on panel 11.22, fault on panel 5.48, dead text on panel 6.24, ink on panel 16.14, muted on panel 8.32. Three pairs fall short if a screen uses them: dead text `#8d97a6` on dead metal `#434c5a` is 2.94 (text needs 4.5); dead metal `#434c5a` on panel `#11141a` is 2.13 and on plate `#171b22` is 1.99 (a shape that carries state needs 3.0); hairline `#272d38` on panel is 1.33 (a boundary needs 3.0). Per D8, the extended contrast test decides, and the build changes a value only if it requires it and reports the new value.
-14. **D3 against the accent color.** Does "color is used for state only" cover the existing `primary` accent on headings, links, selected borders, and the focus ring, and the green `ok` and `danger` verdict colors? Assumed: `primary` stays for the focus ring, links, and headings (Gated Edit 14), and the D8 values replace `ink` and `muted`. The fate of `ok`, `danger`, and `surface` is open.
-15. **How do the fonts and the shared package reach the build?** Vendored font files in the app, or a font package (a new dependency)? Where does each font's license text sit, given that `content-scan.test.ts` reads text files under `src/`? What are the shared package's name and folder (proposed `packages/trail-rung`)? Gated Edit 8 needs approval first.
-16. **A pill longer than one line.** D7 says the pill never wraps. For the shipped label "2023 Spanish edition" this fits at 320 pixels. For a longer label the choices are to let the pill run past the edge, to cut it, or to wrap it. Assumed: the founder's rule holds (no wrap, no cut) and the label stays short.
-17. **Does Spanish Book Terms apply to the rung picks and to the Right_Pick?** Assumed: yes, both are trail-step text (Requirement 8 criterion 4; Gated Edit 17).
-18. **Where does the Sound_Switch sit in the header?** Before the `<h1>`, after it, or after the Switcher_Link? The position decides which tab-order edits in Gated Edit 11 apply.
+1. **Does the rung replace the per-step row list on the Timed Result_Screen?** Answer: yes (Requirement 3 criterion 14).
+2. **Where do the other result elements sit?** Answer: the order on the Timed result is the Spanish Book Terms indicator; the banner; the time, best-time, and note lines; the rung with the Meter; the Fix_Line; then the three 2023 messages; then the answer, the citation, and the hint. Each fork sentence sits inside its Contact. The Row_Line sits right after the last Contact (Requirement 3 criteria 1 and 13).
+3. **What does the Fix_Line show when no right pick can be determined?** Answer: the whole Fix_Line is left out, and nothing is invented (Requirement 3 criterion 8).
+4. **Where is the fault for a 2023-route result whose picked route never leaves the 2026 route in the rows shown?** Answer: the last Contact. Requirement 1 criterion 10 stands and is no longer provisional.
+5. **Does "These marks compare your picks to the 2023 route." stay?** Answer: Gated Edit 3 (b) is approved: "These marks compare your picks to the 2026 route." The other two 2023 messages keep their text.
+6. **Does `PROSE.timeRanOut` change?** Answer: yes, to "Time ran out. Steps with no pick stay open." (Gated Edit 2 (c)).
+7. **Is 768 CSS pixels the desktop breakpoint?** Answer: yes (Requirement 5).
+8. **Is a real-browser check of layout wanted?** Answer: no browser test tool in this spec. The tests check the DOM order and the class contract. The founder checks real widths on a phone and on a desktop (Requirement 12 criterion 4).
+9. **Guided drill screen.** Answer: (a) the Light stays unlit until the Guided end screen; (b) with Sound On, a right pick plays the relay click and a wrong pick plays the fault drop, on the Guided drill screen only, and a Timed pick still plays nothing; (c) a Position number with no total shows on every rung (Requirement 10 criteria 6, 7, 9, and 10; Requirement 4 criterion 18).
+10. **Guided_End_Screen.** Answer: it shows the Light and the Meter ("120 V", "Energized"). The rung sits right under that screen's existing heading and intro line, above the path list. There is no result banner (Requirement 21 criterion 7 as Gated Edit 16 words it). It plays the same Sweep and, with Sound On, the same cues as a correct Timed result, under the same Reduced_Motion rule (Requirement 9). This needs Gated Edit 18 (Conflict 18).
+11. **Reduced_Motion with Sound On.** Answer: no relay clicks, and the one final tone or drop (Requirement 4 criterion 20).
+12. **Which texts does "shown in capitals by styling" cover?** Answer: labels and badges only, as Requirement 7 criterion 16 lists them. The two banner sentences, "Right pick: ...", the Why_Sentence, every pick, every option, and the Pack_Wording stay in normal case.
+13. **Contrast.** Answer: dead text sits only on panel or plate, never on dead metal. Contact shapes carry state, so dead metal must reach 3.0 on panel and on plate: its starting value changes from `#434c5a` to `#5f6a7b` (3.37 on panel and 3.15 on plate by the formula in `test/support/contrast.ts`; computed again for this record, and the same). The hairline is a decorative boundary that carries no information and is not held to 3.0. Any boundary that carries state uses a state color or dead metal (Requirement 7 criteria 10 and 11).
+14. **"Color for state only" against the accent.** Answer: Gated Edit 14 as restated. The design says whether `live` and `primary` can be one token; if they stay two, they look the same, and the foreground on the primary button is confirmed with `test/support/contrast.ts`.
+15. **Packaging of fonts and the shared package.** Answer: fonts come from two packages pinned exactly, `@fontsource/barlow-condensed` 5.3.0 and `@fontsource/ibm-plex-mono` 5.3.0 (both OFL-1.1). The build imports only the weights and the Latin subset the screens use, from the app entry. One file `THIRD_PARTY_LICENSES` at the repository root names both fonts, the version, and the license, with no external address in it. No font file and no license text sits under any `src` folder. These two are the only new dependencies. The design phase installs nothing and edits no `package.json`. If either package cannot be installed during the build, the build stops and reports, and does not load fonts from another host. The shared package is `packages/trail-rung`, workspace name `@sentinel/trail-rung` (Requirement 7 criteria 5 to 8; Gated Edit 8).
+16. **A pill longer than one line.** Answer: the pill never wraps and is never cut, and the label stays short (Requirement 8 criterion 3).
+17. **Does Spanish Book Terms apply to the rung picks and to the Right_Pick?** Answer: yes (Requirement 8 criterion 4).
+18. **Where does the Sound_Switch sit in the header?** Answer: it is the last item in the Shell header, after the Switcher_Link, in the DOM and in the Tab order. There is one switch. Its target is at least 44 by 44 CSS pixels (Requirement 4 criterion 10; Gated Edit 11).
