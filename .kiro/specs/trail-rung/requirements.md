@@ -103,8 +103,23 @@ Edward Baxter, November 21, 2026. Each Gated Edit keeps its text in the Conflict
 - Gated Edit 7 is approved, adapted to answer 15: its new test checks the built output.
 - Gated Edit 11 is approved in principle, with its lines rewritten for answer 18.
 - Gated Edit 14 is restated: `primary` stays for the focus ring, links, and the one primary action button, with dark ink text on it; headings and the app title use `ink`; `danger` takes the fault value; the green `ok` token goes; `surface` is replaced by `panel` and `plate`.
-- Conflict 18 (the Sweep on the Guided end screen against Requirement 19 criterion 11) follows from answer 10. It is not yet decided.
+- Conflict 18 (the Sweep on the Guided end screen against Requirement 19 criterion 11) follows from answer 10. Gated Edit 18 is approved as worded (see "Founder Answers to the Design").
 - The text says "page session", not "tab session".
+
+## Founder Answers to the Design
+
+Edward Baxter, November 21, 2026, on the design (commit 47694b1). These answers change the criteria named here, and they win over any earlier line of this document that disagrees.
+
+- **Gated Edit 18** is approved as worded. Tier 2 is no longer blocked.
+- **Reconciliation 1.** Gated Edit 12 (c) applies to the Guided end screen. The Guided end screen count of Gated Edit 17 (b) is dropped. Reconciliations 2, 3, and 4 are accepted. On Reconciliation 3: on a correct result the Meter reads "120 V" with "Energized" once the Sweep ends; before the last tick it reads "0 V" with no state word. A Meter that reads "0 V Energized" is not a state of this feature.
+- **`THIRD_PARTY_LICENSES`** holds each font's copyright notice and its full license text, copied word for word from the `LICENSE` file inside each installed font package. Neither is written from memory. Addresses that are part of a notice or of the license text stay. Requirement 7 criterion 7 is changed to match, and the "no external address" check on this one file is removed. Every font check on `dist` stays. Nothing in `src` or `dist` may load from another host.
+- **`danger`** stays as an alias of the fault value.
+- **Elapsed and best-time lines** may take the number font as whole lines.
+- **Selection is not a circuit state.** Selected options and the selected Method use `ink` (border and check mark).
+- **The Light and Meter text** may wait for the last tick. Under Reduced_Motion the final Light and Meter text show at once, with no wait (Requirement 4 criterion 6).
+- **The period of "Right pick: {text}."** sits inside the English line, before the Wording_Element and the pill (Requirement 8 criterion 10).
+- **Weights and the `.woff` copies** are accepted. The build report states the added size of `dist`.
+- **Vercel build root** is not a blocker: the live apps already build while importing `../packages/skeleton-core/src`. The founder checks the deployed preview after the build.
 
 ## Requirements
 
@@ -189,7 +204,7 @@ The requirements are numbered 1 to 12 and grouped by tier. A criterion in the Te
 3. ON each tick after tick 0 and before the final tick, THE Sweep SHALL energize the wire up to the next Closed Contact and snap that Contact shut, with a relay click when the Sound_State is On.
 4. ON the final tick, THE Sweep SHALL do one of two things. WHEN the Light is lit, it SHALL light the Light, flip the Meter to "120 V" with "Energized", and play the tone when the Sound_State is On. WHEN a Fault_Contact exists, it SHALL halt at the Fault_Contact, show the Fault_Contact in its fault shape, flip the Meter to "0 V" with "Open at step {n}", and play the drop when the Sound_State is On, while every Contact after the Fault_Contact stays No_Power.
 5. THE Sweep SHALL be the only animation in Midnight_Code_Hunt. IT SHALL NOT loop. THE Light, the Meter, and the Contacts SHALL show no other animation, and the countdown Timer SHALL show none.
-6. WHERE Reduced_Motion is on, THE Result_Screen and the Guided_End_Screen SHALL show the final state at once, with no Sweep and no intermediate state. THE existing rule in `src/styles/index.css` that sets `animation: none` and `transition: none` under Reduced_Motion SHALL stay.
+6. WHERE Reduced_Motion is on, THE Result_Screen and the Guided_End_Screen SHALL show the final state at once, with no Sweep and no intermediate state. The final Light text and the final Meter text SHALL show at once, with no wait. THE existing rule in `src/styles/index.css` that sets `animation: none` and `transition: none` under Reduced_Motion SHALL stay.
 7. THE banner, the Fix_Line, the Contact state words, the Contact picks, and the Contact labels SHALL be in the DOM from the first render with their final text, so that assistive technology and tests read them without waiting for the Sweep. The Sweep SHALL change how the Contacts and the wire look, and the text of the Light and the Meter only (criteria 2 and 4).
 8. THE Sweep_Driver SHALL take its time source from the injected time source that the Timer uses (`ClockContext`), so that tests can advance it without waiting in real time. WHEN the user leaves the screen before the Sweep ends, THE Sweep_Driver SHALL stop and SHALL change no state after the screen is gone.
 9. THE Sweep SHALL NOT delay the move of focus to the `<h1>`, the live-region announcement, or the use of the buttons on the screen.
@@ -249,8 +264,8 @@ The requirements are numbered 1 to 12 and grouped by tier. A criterion in the Te
 3. THE countdown Timer SHALL NOT change color at any remaining time.
 4. THE Midnight_Code_Hunt SHALL set labels and headings in Barlow Condensed and numbers in IBM Plex Mono. "Numbers" means the countdown time, the Meter reading, the Position numbers, and the elapsed-time and best-time lines (each line is one element, so its label takes the same font).
 5. THE two fonts SHALL come from two packages pinned to exact versions, `@fontsource/barlow-condensed` 5.3.0 and `@fontsource/ibm-plex-mono` 5.3.0 (both licensed OFL-1.1), imported from the app entry, so that the build bundles the font files. THE build SHALL import only the weights and the Latin subset that the screens use. The Latin subset SHALL cover the Spanish accented letters and the two characters U+2014 and U+00B7.
-6. THE Midnight_Code_Hunt SHALL make no request to another host for a font, and the existing test `test/content/external.test.ts` SHALL keep passing without an exemption. THE repository SHALL hold no font file and no font license text under any `src` folder.
-7. THE repository root SHALL hold one file named `THIRD_PARTY_LICENSES` that names both fonts, the version of each, and the license (OFL-1.1), with no external address inside it.
+6. THE Midnight_Code_Hunt SHALL make no request to another host for a font, and nothing in `src` or `dist` SHALL load from another host. The existing test `test/content/external.test.ts` SHALL keep passing without an exemption. THE repository SHALL hold no font file and no font license text under any `src` folder.
+7. THE repository root SHALL hold one file named `THIRD_PARTY_LICENSES` that names both fonts and the version of each, and that holds, for each font, its copyright notice and the full license text (OFL-1.1), copied word for word from the `LICENSE` file inside the installed font package. NEITHER the notice nor the license text SHALL be written from memory. Addresses that are part of a notice or of the license text stay.
 8. THE two font packages SHALL be the only new dependencies of this spec, apart from the workspace package `@sentinel/trail-rung` (Gated Edit 8). IF either font package cannot be installed during the build, THEN the build SHALL stop and report, and SHALL NOT load fonts from another host.
 9. THE Midnight_Code_Hunt SHALL draw no moon, bat, or cobweb art on any screen, and SHALL keep no component or import for that art. THE app name "Midnight Code Hunt" (`FIXED.appTitle` and the page title) and the midnight wording SHALL stay.
 10. THE State_Color_Tokens SHALL start from the values of D8, with one change: live `#f5c400`, fault `#ff4558`, dead metal `#5f6a7b` (D8 gave `#434c5a`), dead text `#8d97a6`, panel `#11141a`, plate `#171b22`, hairline `#272d38`, ink `#eef0f2`, muted `#a6afbb`. THE page background SHALL stay the existing token.
@@ -278,6 +293,7 @@ The requirements are numbered 1 to 12 and grouped by tier. A criterion in the Te
 7. WHEN no Wording_Result exists, THE English text SHALL show alone with no empty element and no placeholder, and its DOM SHALL equal its DOM with Feature_Off.
 8. THE pill SHALL NOT be a control: it SHALL NOT take focus. THE pill and the Pack_Wording SHALL meet the contrast ratios of Requirement 7 criterion 8 on the tokens they use.
 9. WHILE Feature_Off, THE Midnight_Code_Hunt SHALL show none of this.
+10. WHEN the Right_Pick of the Fix_Line is shown with a Wording_Result, THE period that closes "Right pick: {text}." SHALL sit in the English line, directly after the English text and before the Wording_Element and the Label_Element.
 
 ## Tier 2
 
@@ -294,7 +310,7 @@ The requirements are numbered 1 to 12 and grouped by tier. A criterion in the Te
 5. THE Guided_End_Screen SHALL keep its existing path list with the Why_Sentences, the answer, the citation, the hint, the link, the two buttons, and the Table_Walk Row line. THE Row_Line SHALL NOT be a Contact.
 6. THE Guided_End_Screen SHALL show no result banner (Requirement 21 criterion 7 as Gated Edit 16 words it), no Fix_Line, and none of the words "at step {n}" or "Fix step {n}".
 7. THE Guided_End_Screen SHALL show the Light with its label "Answer" and the Meter ("120 V" with "Energized").
-8. THE Guided_End_Screen SHALL play the same Sweep, and with the Sound_State On the same cues, as a correct Timed result, under the same Reduced_Motion rule (Requirement 4). THE Sweep on that screen SHALL start an interval from the injected time source, which Requirement 19 criterion 11 of the `midnight-code-hunt` spec does not allow today (see Conflict 18).
+8. THE Guided_End_Screen SHALL play the same Sweep, and with the Sound_State On the same cues, as a correct Timed result, under the same Reduced_Motion rule (Requirement 4). THE Sweep on that screen SHALL start an interval from the injected time source, which Requirement 19 criterion 11 of the `midnight-code-hunt` spec does not allow today; Gated Edit 18 (Conflict 18, approved) makes this one exception.
 9. THE Guided_End_Screen SHALL write nothing to `localStorage` and SHALL read no best time.
 10. THE rung on the Guided_End_Screen SHALL meet Requirements 2, 5, 6, 7, and 8.
 
@@ -357,7 +373,7 @@ The requirements are numbered 1 to 12 and grouped by tier. A criterion in the Te
 10. THE tests SHALL check D7: with Feature_On and a fixture pack, the Wording_Element and the Label_Element each sit on their own line under the English term (checked through the design's class contract and the DOM order), the pill holds the full Edition_Label of the pack and never wraps, and the English text, the Pack_Wording, and the Edition_Label keep their order; with no Wording_Result, the DOM equals the Feature_Off DOM. THEY SHALL check this on an option button, a Timed result Contact, a Guided accepted pick, a Guided end row, a drill-screen Contact, and the Fix_Line. (Tier 1)
 11. THE tests SHALL check the copy: every D1 string equals its stored value character for character (including U+2014 and U+00B7), is stored in mixed case as written, and is shown in capitals by a style only. THE content scan, the copy rules, and the reading-level tests SHALL run on the new strings and pass. (Tier 1)
 12. THE tests SHALL extend `test/content/contrast.test.ts` with every text and boundary pair of the State_Color_Tokens that a screen uses, at 4.5:1 for text and 3:1 for interface boundaries and shapes that carry state, on the page background and on panel and plate. (Tier 1)
-13. THE tests SHALL check D4 and D6: after the build, no file under `dist` holds a font address that starts with `http`, and the font files are present under `dist` (a check of the built output, Gated Edit 7; `test/content/external.test.ts` unchanged); no font file or license text sits under any `src` folder; the file `THIRD_PARTY_LICENSES` exists at the repository root and holds no external address; no moon, bat, or cobweb component or import remains; the app name and the page title stay; the Timer text keeps one color. (Tier 1)
+13. THE tests SHALL check D4 and D6: after the build, no file under `dist` holds a font address that starts with `http`, and the font files are present under `dist` (a check of the built output, Gated Edit 7; `test/content/external.test.ts` unchanged); no font file or license text sits under any `src` folder; the file `THIRD_PARTY_LICENSES` exists at the repository root and holds, for each font, the text of the `LICENSE` file of its installed package word for word; no moon, bat, or cobweb component or import remains; the app name and the page title stay; the Timer text keeps one color. (Tier 1)
 14. THE tests SHALL include the scan of the Shared_Package of Requirement 2 criterion 12, and THE build report SHALL show that no file under `dead-circuit-check/` or `packages/skeleton-core` changed. (Tier 1)
 15. THE tests SHALL check that the Result_Screen still renders with its props of today (a Graded_Result and two handlers) and with no provider. (Tier 1)
 16. THE tests SHALL check the Guided_End_Screen: one Contact for each accepted pick in click order, every Contact Closed, the Light lit, the Meter "120 V" with "Energized", the rung right under the heading and intro line and above the path list, the existing path list and Why_Sentences unchanged, no banner, no Fix_Line, no "at step", and no write to storage. (Tier 2)
@@ -378,7 +394,7 @@ The requirements are numbered 1 to 12 and grouped by tier. A criterion in the Te
 
 ## Conflicts
 
-No Gated Edit below is made by this spec. Each item gives the existing text, the file and number, why it conflicts, the exact replacement text of its numbered Gated Edit, and its founder status. Every Gated Edit is a separate build task that changes only what it names. The founder (Edward Baxter) decided on November 21, 2026; each item records that decision. Item 18 was added after those decisions and is not yet decided.
+No Gated Edit below is made by this spec. Each item gives the existing text, the file and number, why it conflicts, the exact replacement text of its numbered Gated Edit, and its founder status. Every Gated Edit is a separate build task that changes only what it names. The founder (Edward Baxter) decided on November 21, 2026; each item records that decision. Item 18 was added after those decisions and was approved as worded on November 21, 2026, after the design.
 
 Items 1 to 9 are the nine known conflicts. Items 10 to 17 were found while reading the code and tests. Item 18 follows from the founder's answer 10. A test edit named below changes only the assertion named and adds or removes nothing else.
 
@@ -721,10 +737,10 @@ The items from here on were found while reading the code and tests.
 **Gated Edit 17 (approved).**
 
 - (a) Criterion 4.2, last sentence, becomes: "A trail step is a pick shown in a path, in a result row, or on a rung Contact, including the Keyword row and each Index click."
-- (b) The counts at `SpanishTerms.test.tsx` lines 253, 258, 274, 279, and 679 are computed from the number of places each stage shows. For a Timed drill screen, which shows each picked option and its Contact, the expected count becomes `TERMS.length * 2`; for the Guided_End_Screen, `TERMS.length * 2`; for the Timed Result_Screen, where the rung replaces the row list, `TERMS.length`.
+- (b) The counts at `SpanishTerms.test.tsx` lines 253, 258, 274, 279, and 679 are computed from the number of places each stage shows. For a Timed drill screen, which shows each picked option and its Contact, the expected count becomes `TERMS.length * 2`; for the Timed Result_Screen, where the rung replaces the row list, `TERMS.length`. The Guided_End_Screen count is dropped from this edit (founder answer of November 21, 2026): Gated Edit 12 (c) keeps the Guided end hosts to the path list, so line 279 stays as it is.
 - (c) `SpanishTerms.shipped.test.tsx` `HOSTS` gains the selector for the rung's pick host, so that lines 78 and 82 keep counting every host.
 
-**Founder status.** Gated Edit 17 approved on November 21, 2026, as written.
+**Founder status.** Gated Edit 17 approved on November 21, 2026, as written, except that the Guided_End_Screen count of part (b) is dropped (founder answer, Reconciliation 1).
 
 ### Conflict 18: The Sweep on the Guided end screen against "no timer or interval" (answer 10)
 
@@ -735,9 +751,9 @@ The items from here on were found while reading the code and tests.
 
 **Why.** The founder's answer 10 has the Guided_End_Screen play the same Sweep, and with Sound On the same cues, as a correct Timed result. The Sweep_Driver advances by an interval from the injected time source, so the Guided_End_Screen starts an interval. The test `src/logic/guided.isolation.test.ts` reads only `guided.ts`, so it keeps passing when the Sweep_Driver sits outside that file.
 
-**Gated Edit 18 (proposed).** Criterion 19.11 becomes: "THE Guided mode SHALL save no best time, SHALL read and write no Best_Times_Store value, SHALL write no other `localStorage` item, and SHALL start no timer or interval, except the Sweep_Driver of the trail-rung spec on the Guided_End_Screen."
+**Gated Edit 18 (approved as worded).** Criterion 19.11 becomes: "THE Guided mode SHALL save no best time, SHALL read and write no Best_Times_Store value, SHALL write no other `localStorage` item, and SHALL start no timer or interval, except the Sweep_Driver of the trail-rung spec on the Guided_End_Screen."
 
-**Founder status.** Not yet decided. The Tier 2 build waits for this approval.
+**Founder status.** Gated Edit 18 approved by Edward Baxter on November 21, 2026, as worded. The Tier 2 build is not blocked.
 
 ## Open Questions
 
@@ -757,7 +773,7 @@ Each question below is answered by Edward Baxter, November 21, 2026. The criteri
 12. **Which texts does "shown in capitals by styling" cover?** Answer: labels and badges only, as Requirement 7 criterion 16 lists them. The two banner sentences, "Right pick: ...", the Why_Sentence, every pick, every option, and the Pack_Wording stay in normal case.
 13. **Contrast.** Answer: dead text sits only on panel or plate, never on dead metal. Contact shapes carry state, so dead metal must reach 3.0 on panel and on plate: its starting value changes from `#434c5a` to `#5f6a7b` (3.37 on panel and 3.15 on plate by the formula in `test/support/contrast.ts`; computed again for this record, and the same). The hairline is a decorative boundary that carries no information and is not held to 3.0. Any boundary that carries state uses a state color or dead metal (Requirement 7 criteria 10 and 11).
 14. **"Color for state only" against the accent.** Answer: Gated Edit 14 as restated. The design says whether `live` and `primary` can be one token; if they stay two, they look the same, and the foreground on the primary button is confirmed with `test/support/contrast.ts`.
-15. **Packaging of fonts and the shared package.** Answer: fonts come from two packages pinned exactly, `@fontsource/barlow-condensed` 5.3.0 and `@fontsource/ibm-plex-mono` 5.3.0 (both OFL-1.1). The build imports only the weights and the Latin subset the screens use, from the app entry. One file `THIRD_PARTY_LICENSES` at the repository root names both fonts, the version, and the license, with no external address in it. No font file and no license text sits under any `src` folder. These two are the only new dependencies. The design phase installs nothing and edits no `package.json`. If either package cannot be installed during the build, the build stops and reports, and does not load fonts from another host. The shared package is `packages/trail-rung`, workspace name `@sentinel/trail-rung` (Requirement 7 criteria 5 to 8; Gated Edit 8).
+15. **Packaging of fonts and the shared package.** Answer: fonts come from two packages pinned exactly, `@fontsource/barlow-condensed` 5.3.0 and `@fontsource/ibm-plex-mono` 5.3.0 (both OFL-1.1). The build imports only the weights and the Latin subset the screens use, from the app entry. One file `THIRD_PARTY_LICENSES` at the repository root names both fonts and the version, and holds each font's copyright notice and full license text copied from its installed package (changed on November 21 by the answers to the design; see Requirement 7 criterion 7). No font file and no license text sits under any `src` folder. These two are the only new dependencies. The design phase installs nothing and edits no `package.json`. If either package cannot be installed during the build, the build stops and reports, and does not load fonts from another host. The shared package is `packages/trail-rung`, workspace name `@sentinel/trail-rung` (Requirement 7 criteria 5 to 8; Gated Edit 8).
 16. **A pill longer than one line.** Answer: the pill never wraps and is never cut, and the label stays short (Requirement 8 criterion 3).
 17. **Does Spanish Book Terms apply to the rung picks and to the Right_Pick?** Answer: yes (Requirement 8 criterion 4).
 18. **Where does the Sound_Switch sit in the header?** Answer: it is the last item in the Shell header, after the Switcher_Link, in the DOM and in the Tab order. There is one switch. Its target is at least 44 by 44 CSS pixels (Requirement 4 criterion 10; Gated Edit 11).

@@ -26,7 +26,8 @@ The decisions of November 19 and 21, 2026 are in `requirements.md` ("Founder Dec
 - The shared package is `packages/trail-rung`, workspace name `@sentinel/trail-rung` (Gated Edit 8).
 - The Sound switch is the last item of the Shell header, after the Switcher link, in the DOM and in the Tab order (answer 18).
 - Fonts are `@fontsource/barlow-condensed` 5.3.0 and `@fontsource/ibm-plex-mono` 5.3.0, imported from the app entry. These are the only new dependencies besides the workspace package (answer 15).
-- The Guided end screen plays the same sweep as a correct Timed result. That needs Gated Edit 18, which is not yet approved (see Blocked).
+- The Guided end screen plays the same sweep as a correct Timed result. That needs Gated Edit 18, which the founder approved as worded on November 21, 2026, after this design was first written. Tier 2 is not blocked.
+- The founder's answers to the first version of this design are recorded in `requirements.md` ("Founder Answers to the Design") and applied in this file: Gated Edit 12 (c) wins over 17 (b) for the Guided end screen; the Meter text of a lit result is "120 V" with "Energized"; `THIRD_PARTY_LICENSES` holds each font's notice and license text copied word for word from its installed package; `danger` stays as an alias of the fault value; the elapsed and best-time lines take the number font as whole lines; selection uses `ink`; the Light and Meter text may wait for the last tick but show at once under Reduced_Motion; the period of the right pick sits in the English line before the pill; the weights and the `woff` copies are accepted and the build report states the added size of `dist`; the Vercel build root is not a blocker.
 
 ## 1. Where each piece lives, and which piece owns which state
 
@@ -90,7 +91,7 @@ Rules that follow from the table:
 - Total time is `T * 150 ms` (for example five closed contacts and a lit light take six ticks, 900 ms).
 - After tick `T` the interval is cancelled and the frame never changes again, so nothing loops.
 - The state words of the contacts, the banner, and the fix line are in the DOM from the first render with their final text (Requirement 4 criterion 7). Only the drawing, the Light text, and the Meter text follow the ticks.
-- With Reduced_Motion on, the hook starts at tick `T`: no interval is started, and the only cue is the final one (tone or drop), played once from an effect on mount when Sound is On.
+- With Reduced_Motion on, the hook starts at tick `T`: no interval is started, and the only cue is the final one (tone or drop), played once from an effect on mount when Sound is On. The final Light text and the final Meter text show at once, at first render, with no wait (Requirement 4 criterion 6).
 - The driver reads time only from the injected `TickSource` (the app's `Clock`), so a fake clock advances it. The existing `createFakeClock` fires the interval once for each 150 ms.
 
 `useRungSweep` plays no sound itself. It calls `onCue(cue)` with `"close"`, `"energize"`, or `"halt"` exactly once for each tick that has a cue, guarded by a ref so a second effect run (React Strict Mode in development) does not repeat a cue. `RungPanel` maps the cues to `play("relay")`, `play("tone")`, and `play("drop")`.
@@ -170,14 +171,21 @@ I downloaded both pinned tarballs (their SHA-1 sums match the registry: Barlow 5
 - **Budget:** `scripts/check-bundle.mjs` has no size budget. It reads each file under `dist` as text and fails only on the string `fast-check`. No other file in the repository sets a size limit (I searched the scripts, configs, and package files). So the fonts cannot fail a budget. I could not build the app in this session, so I cannot give the size of the current bundle or the new total.
 - **Weights:** Barlow Condensed 600 for labels, badges, and step headings; 700 for the page title and the banner title; Plex Mono 500 for every number (`font-medium` on the timer, the elapsed and best lines, and the Meter).
 
-`THIRD_PARTY_LICENSES` at the repository root (no address inside):
+`THIRD_PARTY_LICENSES` at the repository root holds, for each of the two fonts, the font's copyright notice and the full license text. Neither is typed. The build copies each one word for word from the `LICENSE` file at the root of the installed package (`node_modules/@fontsource/barlow-condensed/LICENSE` and `node_modules/@fontsource/ibm-plex-mono/LICENSE`, both present in the 5.3.0 packages), after the one `npm install` of Tier 1. The file is laid out like this, and only the lines in angle brackets are copied:
 
 ```
 Third-party fonts
 
-Barlow Condensed, version 5.3.0 (@fontsource/barlow-condensed). Copyright 2017 The Barlow Project Authors. License: SIL Open Font License 1.1 (OFL-1.1).
-IBM Plex Mono, version 5.3.0 (@fontsource/ibm-plex-mono). Copyright 2017 IBM Corp. License: SIL Open Font License 1.1 (OFL-1.1).
+Barlow Condensed, version 5.3.0 (@fontsource/barlow-condensed)
+
+<the whole text of the LICENSE file of @fontsource/barlow-condensed, notice first>
+
+IBM Plex Mono, version 5.3.0 (@fontsource/ibm-plex-mono)
+
+<the whole text of the LICENSE file of @fontsource/ibm-plex-mono, notice first>
 ```
+
+The headings and the blank lines are the only words the build writes. Any web address inside a notice or a license text stays, because it is part of that text. The founder removed the "no external address" check on this one file. The checks on `dist` stay, and nothing in `src` or `dist` loads from another host. If a `LICENSE` file is missing from an installed package, the build stops and reports.
 
 No font file and no license text goes under any `src` folder. The build checks this (Requirement 7 criterion 6).
 
@@ -357,6 +365,7 @@ Builders for the drill screens and the Guided end screen use the same file: `pen
 | `SoundProvider` (new) | `children`, `engine?: SoundEngine` |
 | `useSound()` (new) | `{ on: boolean; setOn(next: boolean): void; play(cue: "relay" \| "tone" \| "drop"): void }` |
 | `SoundSwitch` (new) | none |
+| `TermText` (changed, in `SpanishTerms.tsx`) | existing `text: string`, plus new optional `suffix?: string`. See section 7. |
 | `ResultScreen` | existing `model`, `outcome?`, `storageUnavailable?`, `onTryAgain`, `onBack`, plus new optional `context?: RungContext`. With no `context` it renders banner, rung, and meter and no fix line. |
 | `GuidedEndScreen` | unchanged props |
 | `Shell` | unchanged props; renders `SoundSwitch` as the last child of the header |
@@ -380,7 +389,7 @@ How each place resolves it:
 - **typecheck** (`tsc -p tsconfig.json --noEmit`): `paths` resolves the import to the same source file. The app compiles the package source with the app's own compiler options (strict, `jsx: react-jsx`).
 - **test** (`vitest --run`): `vitest` reads the same `vite.config.ts`, so the alias applies. The package's own tests run through the package's own `vitest.config.ts`.
 - **build** (`vite build`): Rollup follows the alias and bundles the package source and its `rung.css`. The import `import "./rung.css"` inside `src/index.ts` carries the styles with the code.
-- **Vercel**: there is no `vercel.json` in the repository, so the project settings are outside it and I could not read them. Both apps already reach `../packages/skeleton-core/src` by relative path, so the same must hold for `../packages/trail-rung/src`: the build needs the repository root, not only the app folder. The two font packages resolve from the root `node_modules` by the workspace install. The founder should confirm that the Vercel project still builds from the repository root with "include source files outside the root directory" on (it must already, for the Core).
+- **Vercel**: there is no `vercel.json` in the repository, so the project settings are outside it and I could not read them. Both apps already reach `../packages/skeleton-core/src` by relative path, so the same must hold for `../packages/trail-rung/src`: the build needs the repository root, not only the app folder. The two font packages resolve from the root `node_modules` by the workspace install. The founder said this is not a blocker (the live apps already build while importing the Core this way) and checks the deployed preview after the build.
 
 The shared stylesheet is plain CSS, not Tailwind. Tailwind 4 scans only the files under the app's own folder, so utility classes written inside `packages/trail-rung` would not be generated. The package therefore ships `rung.css` with its own class names (prefix `tr-`) and no `@apply`.
 
@@ -469,7 +478,7 @@ Order inside the existing `<section aria-label="Result">` (the heading `Result` 
   </div>
   <span class="tr-rail tr-rail-two" aria-hidden="true">L2</span>
 </div>
-<div class="fix"><p class="fix-label">Fix step 3 · Article</p><p>Right pick: <span>{TermText}</span>. {why}</p></div>   only with a right pick
+<div class="fix"><p class="fix-label">Fix step 3 · Article</p><p>Right pick: <span>{TermText text=… suffix="."}</span> {why}</p></div>   only with a right pick
 [<div> the three 2023 messages </div>]
 <dl> Answer / Citation / Hint </dl>   <a>Learn more at Sentinel Learning</a>   <div> Try again / Back to drills </div>
 ```
@@ -478,7 +487,7 @@ Why each choice:
 
 - The first element child of every contact `<li>` is the label `<span>`. The existing tests read `li.firstElementChild.textContent` as the step label (`ResultScreen.test.tsx` lines 50 and 74, `DrillScreen.twoTrails.test.tsx` line 83), and `verdictOf` in `DrillScreen.grading.test.tsx` reads `el.querySelector("span")`. The second element child is the pick: a bare `<span>` with no attribute, because `SpanishTerms.test.tsx` line 313 compares `host.outerHTML` with `<span>term</span>`, and its `ol > li > span:nth-child(2)` selector finds the pick. The drawing `<svg>` is the last child, so it comes after the text in the DOM and is placed beside or above it by the stylesheet.
 - The Position number is not DOM text. The list item carries `data-n`, and the stylesheet prints it with `li::before { content: attr(data-n) }`. Browsers expose generated content to assistive technology, so it is read; it never becomes the first element child; and it shows no total. The `<ol>` carries `role="list"` because `list-style: none` removes list semantics in Safari otherwise.
-- The Meter text is one element holding the reading, a `<br>`, and the state word. Its own text is "0 V" plus "Energized" (or "Open at step 3"), joined by a space text node. `getByText("Energized")` matches only elements whose own text is exactly that, so the banner title is the one match, and `getByText(FIXED.overallCorrect)` in the existing tests keeps finding exactly one element. The stylesheet sets the first line in the number font with `::first-line`.
+- The Meter text is one element holding the reading, a `<br>`, and the state word. Its own text is "120 V" plus "Energized" when the result is lit, or "0 V" plus "Open at step 3" on a fault, joined by a space text node. Before the last tick it is "0 V" alone. A Meter that reads "0 V Energized" is not a state. `getByText("Energized")` matches only elements whose own text is exactly that, so the banner title is the one match, and `getByText(FIXED.overallCorrect)` in the existing tests keeps finding exactly one element. The stylesheet sets the first line in the number font with `::first-line`.
 - The light and the meter are not list items and not in the `<ol>`. The Light has no state word of its own when lit; its word is the Meter's "Energized".
 - Nothing in the rung uses `role="status"`, `role="alert"`, `aria-live`, `role="group"`, a heading, a button, a link, an input, or `tabindex`. The shipped-state Spanish test walks the screen with `screen.getAllByRole("group").at(-1)`, and `GuidedScreen.test.tsx` reads `within(main).queryByRole("status")`; the rung leaves both alone.
 
@@ -504,7 +513,7 @@ Meter, pending:<p class="tr-meter" data-pending="true">0 V</p>
 Meter, lit:    <p class="tr-meter">120 V<br>Energized</p>            (text nodes: "120 V", " ", then "Energized")
 Meter, fault:  <p class="tr-meter">0 V<br>Open at step 3</p>
 Fix line:      <p class="fix-label">Fix step 3 · Article</p>
-               <p>Right pick: <span>{text}</span>. {why}</p>
+               <p>Right pick: <span>{TermText text=… suffix="."}</span> {why}</p>
 ```
 
 `{step label}` in the fix label and the banner sentence is the Contact's label text; the stylesheet capitalizes only the label paragraph.
@@ -538,6 +547,8 @@ The accessible name is "Sound" (the value word is hidden from assistive technolo
 ```
 
 The DOM keeps its five child nodes and the two space text nodes (`SpanishTerms.test.tsx` lines 741 to 753 stay true). The new lines come from `block` on the wording and the label, and `whitespace-nowrap` with `w-fit` keeps the pill whole. The `lang` attribute stays on the wording only. The label text is whatever the pack returns (today "2023 Spanish edition"); the capitals are a style. With no wording the host span holds the bare text node, as today.
+
+On the fix line the closing period belongs to the English line (Requirement 8 criterion 10). The call is `<TermText text={pick} suffix="." />` inside the host span. With a wording the host span is `Placeholder term.`, a space text node, the wording block, a space text node, and the pill: still five child nodes, and the first is the single text node `Placeholder term.` (the component joins the text and the suffix into one string before it renders). With no wording, or with the feature off, the host span holds the one text node `Placeholder term.` The paragraph still reads "Right pick: Placeholder term. {why}" to a screen reader.
 
 ### What a screen reader reads, top to bottom
 
@@ -599,7 +610,7 @@ footer text
 live region (polite, at mount): Incorrect. 1:05 elapsed.
 ```
 
-During the first second the Light text reads "Answer~Not reached" and the Meter reads "0 V" on a correct result too; the final texts above appear once the last tick has run. The numbers `1` to `5` come from the generated content of the list items.
+During the first second the Light text reads "Answer~Not reached" and the Meter reads "0 V" on a correct result too; the final texts above appear once the last tick has run. With Reduced_Motion on, the final texts show at once, at first render, with no wait. The numbers `1` to `5` come from the generated content of the list items.
 
 ## 6. The drawing (inline SVG, no image file)
 
@@ -638,6 +649,7 @@ The rails: L1 is drawn live when the sweep has left tick 0 (and in a static fini
 ## 7. Spanish stacked form, copy, and look changes in Midnight
 
 - `copy/strings.ts` gains these `FIXED` entries (all founder text, stored in mixed case, with the two characters written as `\u2014` and `\u00B7` escapes in source): `overallCorrect` becomes "Energized" and `overallIncorrect` becomes "Open circuit" (Gated Edit 2 (d)); `bannerCorrectLine`, `bannerIncorrectLine` ("Incorrect. The path broke at step {n}, the {step label}."); `contactClosed`, `contactOpen`, `contactFault` ("Open — fault"), `contactNoPower`; `meterLitReading` ("120 V"), `meterOpenReading` ("0 V"), `meterOpenWord` ("Open at step {n}"); `lightLabel` ("Answer"), `lightUnlitWord` ("Not reached"); `fixLabel` ("Fix step {n} · {step label}"), `rightPickLine` ("Right pick: {pick}."); `soundLabel`, `soundOff`, `soundOn`; `railOneTag` ("L1"), `railTwoTag` ("L2"). `PROSE.timeRanOut` becomes "Time ran out. Steps with no pick stay open." The Meter's lit word is `FIXED.overallCorrect`.
+- `TermText` gains one optional prop, `suffix`. With a wording it renders the text joined to the suffix as one string, a space, the wording, a space, and the pill. Without a wording, or with the feature off, it renders the text joined to the suffix. With no `suffix` the output is exactly today's. Only the fix line passes one (`"."`), so the period sits in the English line, before the wording and the pill (Requirement 8 criterion 10, founder answer 7).
 - Capitals come from the stylesheet only: `uppercase` on the banner titles, the contact label and badge, the rail tags, the Meter, the Light label and its unlit word, the Sound label and value, the fix label, and the Spanish pill. Nothing in `src` calls `toUpperCase` (a scan test checks this).
 - Look: headings and the page title use `text-ink`; the four primary action buttons use `bg-primary text-night`; links keep `text-primary`; every `bg-surface` becomes `bg-panel` or `bg-plate`; the footer border becomes `border-plate`; selected options and the selected Method use `border-ink` with their check mark; the Guided "correct" mark and line use `text-live`; the timer and elapsed lines use `font-mono font-medium` with no color class. The moon, bat, and cobweb files and the `motifs` folder are deleted, and `Shell.tsx` loses their imports.
 
@@ -660,7 +672,7 @@ Every test has an id, a file, and the requirement criteria it covers (`R<require
 | TR-D3 | `packages/trail-rung/src/rung.layout.test.ts` | deterministic | DOM order is rail one, list, light block, rail two; rung.css has the default column rules and one min-width 768px block with the row rules; the pick font-size is 1rem; the overflow-wrap rule is present; the rail tags are in the DOM; no fixed width wider than the viewport | R5.1, R5.2, R5.4, R5.5, R5.7, R5.8, R2.10, R12.4 |
 | TR-D4 | `packages/trail-rung/scripts/check-boundary.test.ts` | deterministic | rung.css and every source file read colors and fonts only through var(--rung-*) with no fallback; no hex, rgb, hsl, or oklch literal; no font name literal; swapping the token values on the root changes no markup | R2.6, R2.7 |
 | TR-D5 | `packages/trail-rung/scripts/check-boundary.test.ts` | deterministic | Package folder, name @sentinel/trail-rung, exports ./src/index.ts; no import from either app folder or the Core; no network word; no localStorage or sessionStorage; no exported name holds an electrical-code or app-specific term; temp-folder fixtures show each rule failing and naming the file | R2.1, R2.2, R2.8, R2.12, R12.14 |
-| TR-D6 | `packages/trail-rung/src/useRungSweep.test.tsx` | deterministic | With a fake TickSource: the interval period is 150 ms and inside 120 to 180; tick-by-tick output for a lit rung, a fault at 3, a fault at 1, and an empty rung; the interval is cancelled at the last tick and on unmount; no state change after unmount; reduced motion starts on the last tick with no interval and raises only the final cue; each cue is raised once even if the effect runs twice | R4.1, R4.2, R4.3, R4.4, R4.6, R4.8, R12.5, R12.6 |
+| TR-D6 | `packages/trail-rung/src/useRungSweep.test.tsx` | deterministic | With a fake TickSource: the interval period is 150 ms and inside 120 to 180; tick-by-tick output for a lit rung, a fault at 3, a fault at 1, and an empty rung; the interval is cancelled at the last tick and on unmount; no state change after unmount; reduced motion starts on the last tick with no interval, shows the final Light and Meter text at first render, and raises only the final cue; each cue is raised once even if the effect runs twice | R4.1, R4.2, R4.3, R4.4, R4.6, R4.8, R12.5, R12.6 |
 | TR-D7 | `packages/trail-rung/src/RungView.test.tsx` | deterministic | Pick and detail accept any React node and render it inside the pick span unchanged (a stand-in for the host Spanish rendering); the trailing node renders as one extra list item that is not a step | R2.4, R2.5 |
 | ML-P1 | `midnight-code-hunt/src/logic/rung.property.test.ts` | property | The light is lit if and only if every contact is closed, for any non-empty graded trail; an empty trail never lights the light | R1.7, R1.8, R1.15, R11.2 |
 | ML-P2 | `midnight-code-hunt/src/logic/rung.property.test.ts` | property | At most one fault; for a non-empty graded trail there is a fault if and only if the light is unlit | R1.5, R11.3 |
@@ -675,16 +687,16 @@ Every test has an id, a file, and the requirement criteria it covers (`R<require
 | ML-D2 | `midnight-code-hunt/src/logic/rung.test.ts` | deterministic | Source scan: rung.ts imports no clock, store, or timer module and names none of setTimeout, setInterval, Date.now, performance.now, localStorage, or sessionStorage; guided.ts holds no rung code | R1.17 |
 | ML-D3 | `midnight-code-hunt/test/content/trailRung.gates.test.ts` | deterministic | Scan of the new test files: every fc.assert declares numRuns of at least 100; no new test imports DRILL_LIBRARY or holds a drill count as a literal; every new test sits next to its file or in a test folder | R11.1, R12.1 |
 | MU-D1 | `midnight-code-hunt/src/ui/ResultScreen.rung.test.tsx` | deterministic | Timed result for a lit and a broken fixture drill: both banners exact; the parts in the founder order; contact words and shapes; meter and light after the last tick; the fix line label, right pick, and why; no fix line when lit or when no right pick; fork sentences inside their contact; the row line last in the list; the three 2023 messages after the fix line; no per-step verdict words; the elapsed, best, new-best, storage, and time-ran-out lines in place | R3.1, R3.2, R3.3, R3.4, R3.5, R3.6, R3.7, R3.8, R3.10, R3.13, R3.14, R12.3 |
-| MU-D2 | `midnight-code-hunt/src/ui/ResultScreen.sweep.test.tsx` | deterministic | Timed result with a fake clock and a fake audio engine: banner, contact words, and fix line present at first render; focus on the h1 and the announcement at mount before any tick; tick-by-tick meter and light; a relay click for each closed contact and a tone or drop on the last tick; no cue with Sound Off; reduced motion shows the final state and plays only the final cue; unmount stops the interval | R3.16, R4.7, R4.9, R4.16, R4.17, R4.20, R12.5, R12.6, R12.7 |
+| MU-D2 | `midnight-code-hunt/src/ui/ResultScreen.sweep.test.tsx` | deterministic | Timed result with a fake clock and a fake audio engine: banner, contact words, and fix line present at first render; focus on the h1 and the announcement at mount before any tick; tick-by-tick meter and light; a relay click for each closed contact and a tone or drop on the last tick; no cue with Sound Off; reduced motion shows the final state, with the final Light and Meter text at first render and no wait, and plays only the final cue; unmount stops the interval | R3.16, R4.7, R4.9, R4.16, R4.17, R4.20, R12.5, R12.6, R12.7 |
 | MU-D3 | `midnight-code-hunt/src/ui/SoundSwitch.test.tsx` | deterministic | Off on a fresh mount; no write or read of localStorage, sessionStorage, or cookies; stays On across the picker, a drill, a result, a second drill, and Guided in one session, and Off on a fresh mount; role switch, name "Sound", checked state, visible Off and On with the value hidden from assistive technology; last item of the header after the Switcher link; Tab reaches it and Space toggles; 44 by 44 target classes; adds no button, checkbox, list, listitem, or heading; no provider means Off and no throw; a missing or throwing audio object stays silent and throws nothing; no cue at load or on a Timed pick | R4.10, R4.11, R4.12, R4.13, R4.14, R4.18, R4.19, R4.21, R5.6, R6.7, R6.8, R12.7, R12.8 |
 | MU-D4 | `midnight-code-hunt/src/ui/GuidedEndScreen.rung.test.tsx` | deterministic | Guided end: one contact per accepted pick in click order, the Index step as two contacts, all closed; the light lit; the meter 120 V with Energized; the rung right under the heading and intro line and above the path list; path list, why sentences, answer, citation, hint, link, and buttons unchanged; the row line is not a contact; no banner, no fix line, no "at step"; writes nothing to storage and reads no best time | R9.1, R9.2, R9.3, R9.4, R9.5, R9.6, R9.7, R9.9, R9.10, R12.16 |
 | MU-D5 | `midnight-code-hunt/src/ui/DrillScreen.rung.test.tsx` | deterministic | Timed drill: each pick adds one contact reading Open; a changed or cleared pick (and a Method change) updates the rung to the current picks; before Check there is no state word other than Open, the light is unlit with Not reached, the meter reads 0 V with no word, no cue plays, and no unpicked option text appears; the Timer, change rule, Check rule, grading, and best times behave as before | R10.1, R10.2, R10.3, R10.4, R10.5, R10.12, R10.13, R12.17 |
 | MU-D5b | `midnight-code-hunt/src/ui/GuidedScreen.rung.test.tsx` | deterministic | Guided drill: a right pick closes its contact and plays a relay click when Sound is On; a wrong pick leaves it Open, plays the drop, and shows no correct option and no fix word; one closed contact for each accepted pick and one open contact for the click awaiting a pick; the light unlit and the meter 0 V with no word until the end screen; no total and no "n of m"; no heading, live region, or control added; focus rules unchanged | R10.6, R10.7, R10.8, R10.9, R10.10, R10.12, R12.17 |
-| MU-D6 | `midnight-code-hunt/src/ui/SpanishTerms.test.tsx` | deterministic | The existing D14 and D18 tests as edited, plus new cases: with Feature On the wording and the pill each have a block class, the pill holds the full pack label, never wraps (whitespace-nowrap, w-fit), is not focusable, and follows the wording; the same on a rung contact and on the fix line right pick; with no Wording_Result the DOM equals the Feature Off DOM; names of controls keep their visible text in order; capitals are a style only | R6.9, R8.1, R8.2, R8.3, R8.4, R8.5, R8.6, R8.7, R8.8, R8.9, R12.10 |
+| MU-D6 | `midnight-code-hunt/src/ui/SpanishTerms.test.tsx` | deterministic | The existing D14 and D18 tests as edited, plus new cases: with Feature On the wording and the pill each have a block class, the pill holds the full pack label, never wraps (whitespace-nowrap, w-fit), is not focusable, and follows the wording; the same on a rung contact and on the fix line right pick; on the fix line the period sits in the English text node, before the wording and the pill, and the host span keeps five child nodes; with no Wording_Result the DOM equals the Feature Off DOM; names of controls keep their visible text in order; capitals are a style only | R6.9, R8.1, R8.2, R8.3, R8.4, R8.5, R8.6, R8.7, R8.8, R8.9, R8.10, R12.10 |
 | MU-D7 | `midnight-code-hunt/test/content/trailRung.copy.test.ts` | deterministic | Every D1 string equals its stored value code point for code point (U+2014 and U+00B7 included), is stored in mixed case, and src holds no toUpperCase; the stylesheet rules that capitalize cover exactly the listed labels and badges and none of the picks, sentences, why text, or wording; the copy rules, content scan, and reading level pass on the new strings | R7.16, R12.11 |
 | MU-D8 | `midnight-code-hunt/test/content/trailRung.look.test.ts` | deterministic | theme.css defines each D8 token once with the founder values (dead metal #5f6a7b); ok and surface are gone; danger is the fault value by reference; primary stays; headings and the page title use text-ink; each screen has at most one bg-primary button with text-night; links and the focus ring keep primary; the Guided correct line uses text-live; no text-ok or text-danger remains; index.css maps the --rung-* names with no color literal; the checks run over every screen the requirement lists | R7.1, R7.4, R7.13, R7.14, R7.15, R7.17 |
 | MU-D9 | `midnight-code-hunt/test/content/contrast.test.ts` | deterministic | The extended contrast test: all text tokens on night, panel, and plate at 4.5; dead on panel and plate, and live and fault on plate, at 3.0; night on primary at 4.5; ink on primary below 4.5; primary against live under 1.1; the footer text and the pill text on their tokens at 4.5 | R7.10, R7.11, R7.12, R7.14, R7.18, R12.12 |
-| MU-D10 | `midnight-code-hunt/scripts/check-fonts.test.ts` | deterministic | check-fonts on temp folders: a dist with a font address starting with http fails and names the file; a dist with no .woff2 file fails; a clean dist passes. Repository checks: THIRD_PARTY_LICENSES exists at the root, names both fonts, the versions, and OFL-1.1, and holds no http address; no font or license file sits under any src folder; package.json pins the two font packages to exact versions; the dependency list gains only the two font packages and @sentinel/trail-rung | R7.5, R7.6, R7.7, R7.8, R12.13 |
+| MU-D10 | `midnight-code-hunt/scripts/check-fonts.test.ts` | deterministic | check-fonts on temp folders: a dist with a font address starting with http fails and names the file; a dist with no .woff2 file fails; a clean dist passes. Repository checks: THIRD_PARTY_LICENSES exists at the root, names both fonts and the versions, and holds the whole text of the LICENSE file of each installed font package, word for word (compared after line endings are made equal and nothing else), which includes each copyright notice; it may hold addresses that belong to those texts, and no check looks for an address in it; no font or license file sits under any src folder; the checks on dist and the scan of src for font addresses stay; package.json pins the two font packages to exact versions; the dependency list gains only the two font packages and @sentinel/trail-rung | R7.5, R7.6, R7.7, R7.8, R12.13 |
 | MU-D11 | `midnight-code-hunt/test/content/trailRung.look.test.ts` | deterministic | No motifs folder and no Moon, Bat, or Cobweb import; Shell renders no svg motif; FIXED.appTitle and the page title still read Midnight Code Hunt | R7.9, R12.13 |
 | MU-D12 | `midnight-code-hunt/src/ui/accessibility.test.tsx` | deterministic | Added cases: on every screen one h1 and lang en; the rung adds no status, alert, aria-live, heading, group, or control; the tab order matches the reading order with the switch last in the header; the rung is an ordered list whose items hold label, pick, and state word, and the light and the meter have text; the polite region text equals the existing ANNOUNCE text on the result screen | R6.5, R6.6, R6.8, R3.12, R12.9 |
 | MU-D13 | `midnight-code-hunt/src/ui/ResultScreen.test.tsx` | deterministic | The existing result tests as edited still pass; a result rendered with only a model and two handlers (no provider, no context) shows banner, rung, and meter and no right pick; focus on the h1, Try again, Back to drills, and the best-time submit still work | R3.11, R3.15, R12.15 |
@@ -704,7 +716,7 @@ Every test has an id, a file, and the requirement criteria it covers (`R<require
 The script in Appendix A reads the table above and the criteria in `requirements.md`. It fails if a criterion has no test, a test covers no criterion, or a test names a criterion that does not exist. Its output, run against this file:
 
 ```
-criteria in requirements.md: 162
+criteria in requirements.md: 163
 tests in the design table:   45
 criteria with no test:       0 []
 tests with no criterion:     0 []
@@ -716,7 +728,7 @@ RESULT: OK both ways
 
 ## 9. The final list of edits to existing tests and older documents
 
-Every edit below is a build task under a Gated Edit that the founder approved on November 21, 2026, except Gated Edit 18, which is not yet approved and is not applied until it is. No edit is made by this design. "Old" is the exact text now on this branch. "New" is the exact text after the edit. An edit to a test changes only the line named, as the Gated Edit says.
+Every edit below is a build task under a Gated Edit that the founder approved on November 21, 2026, including Gated Edit 18, approved as worded after the design. No edit is made by this design. "Old" is the exact text now on this branch. "New" is the exact text after the edit. An edit to a test changes only the line named, as the Gated Edit says.
 
 ### 9.1 Count of edits to existing test lines, by Gated Edit
 
@@ -739,7 +751,7 @@ Gated Edit 11 counts one line for each inserted Tab step and each rewritten stop
 
 ### 9.2 The edits
 
-The list below was built by a script that reads this branch at commit `159c46f812c21686711f4d53c238420055cbd21a` (the commit that holds the founder decisions). For every edit the script checked that the old text sits at the stated line (or occurs exactly once in the file), and it stopped on any mismatch. It found 92 edits and 0 mismatches.
+The list below was built by a script that reads this branch at commit `159c46f812c21686711f4d53c238420055cbd21a` (the commit that holds the founder decisions). For every edit the script checked that the old text sits at the stated line (or occurs exactly once in the file), and it stopped on any mismatch. It found 92 edits and 0 mismatches. After the founder's answers, the old text of all 92 edits was checked again against this branch at `47694b1` (the design commit) and found unchanged, because the answers changed no file outside `.kiro/specs/trail-rung/`. The stamp stays `159c46f`.
 
 **E01. Gated Edit 1a. older document. `.kiro/specs/midnight-code-hunt/requirements.md`, line 315.**
 
@@ -2046,6 +2058,7 @@ Each difference is a refinement, and each is listed again under Reconciliations.
 - Gated Edit 11 (e) names lines 439, 448, and 724 of `SpanishTerms.test.tsx`. Line 448 needs no change: at that line the checkbox already has focus, so the next Tab still lands on the first drill's Guided button. Only 439 and 724 get the extra Tab.
 - Gated Edit 12 (c) is applied to the Guided end screen only. On the Timed result screen the rung is the only list, so its rows are found by the existing selector `ol > li > span:nth-child(2)`.
 - Gated Edit 17 (b) lists the Guided end count. Because Gated Edit 12 (c) keeps the Guided end hosts to the path list, the count at line 279 stays `TERMS.length`, and no edit is made there. Gated Edit 17 (c) needs no edit, because the existing `HOSTS` selector in `SpanishTerms.shipped.test.tsx` already contains `ol > li > span:nth-child(2)`, which matches the rung's pick spans.
+- The founder confirmed on November 21, 2026 that Gated Edit 12 (c) wins over Gated Edit 17 (b) for the Guided end screen. The count of 17 (b) for that screen is dropped from the edit list, and `requirements.md` says so in Conflict 17.
 - Gated Edit 12 (b): the helpers of `ResultScreen.test.tsx` line 48, `DrillScreen.twoTrails.test.tsx` line 81, and `accessibility.test.tsx` lines 280 and 289 stay, because the rung is then the only list and the row line is its last list item. This depends on the design placing the row line in the rung's list as the `trailing` item (section 2).
 - The Spanish property test `SpanishTerms.property.test.tsx` lines 131 and 486 need no edit: its harness renders the result screen alone, so the rung is the only list.
 
@@ -2057,18 +2070,18 @@ Each difference is a refinement, and each is listed again under Reconciliations.
 
 1. **Install, once.** After the founder's Gated Edit 8 approval is on record, run one `npm install` that adds `@sentinel/trail-rung`, `@fontsource/barlow-condensed` 5.3.0, and `@fontsource/ibm-plex-mono` 5.3.0, and updates `package-lock.json`. IF either font package cannot be installed, stop and report; do not load fonts from another host.
 2. **The package.** Create `packages/trail-rung` (types, `sweep.ts`, `useRungSweep.ts`, `RungView.tsx`, `rung.css`, `check-boundary.mjs`) and its tests TR-P1, TR-P2, TR-D1 to TR-D7. The package's own `verify` passes.
-3. **Wiring and tokens.** Add the alias, `paths`, and dependency entries to `midnight-code-hunt`. Change `theme.css` and `index.css`, import the fonts in `main.tsx`, add `THIRD_PARTY_LICENSES`, add `scripts/check-fonts.mjs`, its test, and the `check:fonts` step of `verify`. Replace the removed tokens in the components (`bg-surface`, `text-ok`, `text-danger`, heading and title colors, the primary buttons, the footer border, the selected borders). Delete the moon, bat, and cobweb files and their imports. Land the contrast edits of Gated Edit 14 with MU-D8, MU-D9, MU-D11, and MU-D16.
+3. **Wiring and tokens.** Add the alias, `paths`, and dependency entries to `midnight-code-hunt`. Change `theme.css` and `index.css`, import the fonts in `main.tsx`, add `THIRD_PARTY_LICENSES` (copied word for word from the `LICENSE` file of each installed font package, section 1), add `scripts/check-fonts.mjs`, its test, and the `check:fonts` step of `verify`. Replace the removed tokens in the components (`bg-surface`, `text-ok`, `text-danger`, heading and title colors, the primary buttons, the footer border, the selected borders). Delete the moon, bat, and cobweb files and their imports. Land the contrast edits of Gated Edit 14 with MU-D8, MU-D9, MU-D11, and MU-D16.
 4. **Copy.** Change `strings.ts` (Gated Edits 2 (c), 2 (d), 3 (b), and the new `FIXED` entries). Add MU-D7.
 5. **The model.** Add `src/logic/rung.ts` with ML-P1 to ML-P9, ML-D1 to ML-D3.
 6. **Sound.** Add `soundCues.ts`, `SoundProvider`, `SoundSwitch`, and the header change in `Shell.tsx`; mount `SoundProvider` in `App.tsx`. Land the Tab edits of Gated Edit 11 with MU-D3 and MU-D20.
 7. **The Timed result.** Add `RungPanel`, `useReducedMotion`, `stepLabels.ts`; rewrite the result screen; pass `context` from `DrillScreen`. Land the verdict-word edits of Gated Edit 2 (e) and Gated Edit 13 (a) with MU-D1, MU-D2, MU-D12, MU-D13, MU-D17, MU-D19.
 8. **The Spanish layout.** Change `TermText` classes. Land Gated Edit 9 (e) with MU-D6.
 9. **The documents.** Make the approved document edits that describe Tier 1 behavior: Gated Edits 1, 2 (a, b), 3 (a), 4, 5, 6 (a), 8, 9 (a, b, d), 10, 11 (a), and 14 (a, b).
-10. **Check.** `npm run verify` at the root passes. BP-1 and BP-2 are recorded in the build report. The Guided drill screen and the Guided end screen still show no rung.
+10. **Check.** `npm run verify` at the root passes. BP-1 and BP-2 are recorded in the build report, with the size that the six font files add to `dist`. The Guided drill screen and the Guided end screen still show no rung.
 
 ### Tier 2: the rung on the Guided end screen
 
-Needs Gated Edit 18 approved first (Blocked).
+Gated Edit 18 is approved as worded (November 21, 2026), so this tier is not blocked. Its edit (E92) is a document edit made in this tier.
 
 1. Add `pathContacts` to `rung.ts`, and render `RungPanel` in `GuidedEndScreen.tsx` right under the heading and intro line, above the path list, in mode `"end"`.
 2. Add MU-D4 and MU-D21, and the end-screen half of MU-D14.
@@ -2086,30 +2099,36 @@ Needs Gated Edit 18 approved first (Blocked).
 
 ## Reconciliations
 
-1. **Gated Edit 12 (c) and Gated Edit 17 (b) disagree about the Guided end screen.** 12 (c) excludes the rung from the Guided end hosts (so the count stays five), and 17 (b) says the count there becomes `TERMS.length * 2`. Both cannot hold. I applied 12 (c) and left line 279 and line 223 alone. If the founder prefers 17 (b), the selector edit at line 166 is dropped and lines 223 and 279 are edited instead.
-2. **Gated Edit 11 (e) line 448** is not edited (section 9.3).
-3. **Gated Edit 2 (d) and the Meter.** Changing `FIXED.overallCorrect` to "Energized" leaves the existing `getByText(FIXED.overallCorrect)` assertions unchanged only if one element has exactly that text. The Meter's state word sits in the same element as its reading, so its own text is "0 V Energized", not "Energized" (section 5).
-4. **Gated Edit 14 and `danger`.** `danger` is written as `var(--color-fault)`, so the value is defined once. The `token` helper in `contrast.test.ts` follows one `var(...)`, which is an added line in Gated Edit 14 (e).
+The founder answered all four on November 21, 2026.
+
+1. **Gated Edit 12 (c) and Gated Edit 17 (b) disagree about the Guided end screen.** 12 (c) excludes the rung from the Guided end hosts (so the count stays five), and 17 (b) says the count there becomes `TERMS.length * 2`. Both cannot hold. I applied 12 (c) and left line 279 and line 223 alone. **Founder answer: accepted.** Gated Edit 12 (c) applies, and the Guided end count of 17 (b) is dropped.
+2. **Gated Edit 11 (e) line 448** is not edited (section 9.3). **Founder answer: accepted.**
+3. **Gated Edit 2 (d) and the Meter.** Changing `FIXED.overallCorrect` to "Energized" leaves the existing `getByText(FIXED.overallCorrect)` assertions unchanged only if one element has exactly that text. The Meter's state word sits in the same element as its reading. The first version of this note said the own text of a lit Meter was "0 V Energized". That was a typo. **Founder answer: accepted, with the typo fixed.** The own text is "120 V Energized" (the reading, a `<br>`, and the word, joined by a space text node) once the Sweep ends, and "0 V" alone before the last tick. "0 V Energized" is not a state (section 5).
+4. **Gated Edit 14 and `danger`.** `danger` is written as `var(--color-fault)`, so the value is defined once. The `token` helper in `contrast.test.ts` follows one `var(...)`, which is an added line in Gated Edit 14 (e). **Founder answer: accepted.**
 
 ## Blocked
 
-Nothing in this design was blocked by a rule, and nothing was worked around. These are limits and waits:
+Nothing in this design was blocked by a rule, and nothing was worked around. One limit remains:
 
-1. **Gated Edit 18 is not approved.** The Guided end screen sweep starts an interval, and Requirement 19 criterion 11 of the `midnight-code-hunt` spec says Guided starts none. The Tier 2 build waits for the founder.
-2. **Nothing could be run.** The repository has no `node_modules`, and this design may not install packages. So I could not run `tsc`, `vitest`, `vite build`, or `npm run verify`, and I could not measure the size of the current bundle or the new total. The numbers in this document come from the contrast helper run directly, from the registry tarballs, and from reading the code. The tests in section 8 are planned, not run.
-3. **Vercel settings are outside the repository.** I could not confirm the project's root directory setting.
+1. **Nothing could be run.** The repository has no `node_modules`, and this design may not install packages. So I could not run `tsc`, `vitest`, `vite build`, or `npm run verify`, and I could not measure the size of the current bundle or the new total. The numbers in this document come from the contrast helper run directly, from the registry tarballs, and from reading the code. The tests in section 8 are planned, not run.
 
-## New questions for the founder
+The two earlier items are closed. Gated Edit 18 is approved as worded, so Tier 2 is not blocked. The Vercel build root is not a blocker: the live apps already build while importing `../packages/skeleton-core/src`, and the founder checks the deployed preview after the build.
 
-1. **Gated Edit 12 (c) against 17 (b).** The two disagree for the Guided end screen (Reconciliation 1). Is applying 12 (c) and dropping the 17 (b) count for that screen right?
-2. **`THIRD_PARTY_LICENSES` and the OFL.** The SIL Open Font License asks that the copyright notice and the license text travel with the font files. The file as you described it names the fonts, the versions, and the license, and has no external address. Do you want the license text itself inside it too? (The Barlow copyright line in its own package has a web address, which I left out.)
-3. **`danger` has no user left.** After the per-step row list goes, nothing uses `text-danger`. Keep the token as an alias of the fault value, or delete it? (It stays in the contrast test either way.)
-4. **Numbers in lines that also hold a label.** The elapsed and best-time lines are one element each (existing tests read them whole), so the label "Time:" takes the number font too. Is that acceptable?
-5. **Selected options and the selected Method** use an `ink` border and `ink` check mark, because `primary` is now reserved for the focus ring, links, and the one primary button. Is that right?
-6. **The Light and Meter text wait for the last tick.** For about one second the Meter reads "0 V" with no word, and an unlit Light shows "Not reached", even on a correct result. Screen reader users get the banner and the announcement first. Is that acceptable?
-7. **"Right pick: {text}." with Spanish on.** The wording and the pill each sit on their own line, so the closing period lands on a line after the pill. Is that acceptable, or should the period go inside the English text line only?
-8. **Weights and the `.woff` copies.** I chose Barlow Condensed 600 and 700 and Plex Mono 500. The font packages' CSS lists a `woff` fallback after each `woff2`, so about 50 KiB of `woff` files land in `dist` and are never downloaded by current browsers. Accept, or write own `@font-face` rules for `woff2` only?
-9. **Vercel build root.** Please confirm the Vercel projects build from the repository root (they must already, for the Core).
+## Founder answers to the new questions
+
+Edward Baxter, November 21, 2026. Each answer is applied in this file and recorded in `requirements.md`.
+
+1. **Gated Edit 12 (c) against 17 (b).** Same as Reconciliation 1: 12 (c) applies and the 17 (b) count for the Guided end screen is dropped.
+2. **`THIRD_PARTY_LICENSES` and the OFL.** The file holds each font's copyright notice and the full license text, copied word for word from the `LICENSE` file inside each installed font package. Nothing is written from memory. Addresses inside the notice or the license stay. The "no address" check on this one file is removed. Every font check on `dist` stays, and nothing in `src` or `dist` loads from another host.
+3. **`danger`.** Keep it as an alias of the fault value.
+4. **Numbers in lines that also hold a label.** Acceptable.
+5. **Selected options and the selected Method** use `ink`.
+6. **The Light and Meter text wait for the last tick.** Acceptable. With Reduced_Motion on, the final Light and Meter text show at once with no wait.
+7. **"Right pick: {text}." with Spanish on.** The period goes inside the English line, before the pill (Requirement 8 criterion 10).
+8. **Weights and the `.woff` copies.** Accepted. The build report states the added size of `dist`.
+9. **Vercel build root.** Not a blocker. The founder checks the deployed preview after the build.
+
+No new question comes out of these answers.
 
 ## Appendix A: the check script
 
