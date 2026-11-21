@@ -252,7 +252,7 @@ K6. **Commit hygiene of a "wip:" commit.** The note asks for a "wip:" commit and
 
 K7. **Checkboxes of tasks 7.2 to 7.4.** The note says to check off every task, this one included, in Stage 7, and the commit holds `tasks.md`. So tasks 7.2 (commit and push), 7.3 (pull request), and 7.4 (report) are checked before they have run. If one of them then fails, the file in the branch is already checked. This plan follows the note. A later correction of the boxes would need a second commit, which the plan does not make. Founder status (November 20, 2026): accepted.
 
-K8. **Two corrections let a check fail without stopping the build.** The rules at the top say that when a test or a check rejects something, the build stops. Task 1.10 now expects `npx tsc -p tsconfig.json --noEmit` to fail, only with errors in `test/keyGuards.test.ts`, and task 3.3 lets the build fix the types of that one file and go on. Both are written as exact exceptions inside their tasks, and every other type error stops the build. This plan follows the founder's note. Founder status (November 20, 2026): open.
+K8. **Two corrections let a check fail without stopping the build.** The rules at the top say that when a test or a check rejects something, the build stops. Task 1.10 now expects `npx tsc -p tsconfig.json --noEmit` to fail, only with errors in `test/keyGuards.test.ts`, and task 3.3 lets the build fix the types of that one file and go on. Both are written as exact exceptions inside their tasks, and every other type error stops the build. This plan follows the founder's note. Founder status (November 20, 2026): accepted. The two exceptions stand as written in tasks 1.10 and 3.3.
 
 ## Appendix A. `S/dik.py`
 
