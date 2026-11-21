@@ -43,10 +43,10 @@ Rules of the build that follow from the rules above:
 
 ## Tasks
 
-- [ ] 1. Stage 1. Tests first (`src/` and `test/support/arbitraries.ts` stay untouched)
+- [x] 1. Stage 1. Tests first (`src/` and `test/support/arbitraries.ts` stay untouched)
   - Serves: every item of `bugfix.md` 2.1 to 2.12 and 3.1 to 3.16 except 3.8, through tests T01 to T30 (design section 6.8).
 
-  - [ ] 1.1 Prepare the scratch folder and the helper scripts
+  - [x] 1.1 Prepare the scratch folder and the helper scripts
     - Files: none in the repository. Creates `S` and writes `S/dik.py`, `S/apply.py`, and `S/recorder.mjs`.
     - Tests: none.
     - Steps:
@@ -55,7 +55,7 @@ Rules of the build that follow from the rules above:
       - Create `S`. Write Appendix A to `S/dik.py`, Appendix B to `S/apply.py`, and Appendix C to `S/recorder.mjs`, each exactly as shown, with no change.
       - Run `python3 -m py_compile "$S/dik.py" "$S/apply.py"` and `node --check "$S/recorder.mjs"`. All must pass.
 
-  - [ ] 1.2 Add the three test helpers
+  - [x] 1.2 Add the three test helpers
     - Files: `P/test/support/rawSession.ts`, `P/test/support/inputErrors.ts`, `P/test/support/validArgs.ts` (new).
     - Tests: none (helpers).
     - Implement design section 6.1 with exactly the exported names and signatures given there. Notes:
@@ -64,153 +64,153 @@ Rules of the build that follow from the rules above:
       - `validArgs.ts` builds the valid arguments of all eight tools from the data at run time (design section 6.1). It holds no data string as a literal.
     - Serves: items 2.1 to 2.12, 3.6, 3.9, 3.10 (through the tests that use it).
 
-  - [ ] 1.3 Write `protoKeyFields.property.test.ts` (T01 to T03)
+  - [x] 1.3 Write `protoKeyFields.property.test.ts` (T01 to T03)
     - Files: `P/test/properties/protoKeyFields.property.test.ts` (new).
     - Tests: T01, T02, T03.
     - Implement design sections 6.2 (titles), 6.3 (generators and assertions for T01, T02, T03), and the common rules of 6.2. Use `useSessionCleanup()`, a server started once in `beforeAll` with `startServer({ reportTiming: false })`, and `assertProperty` from `../support/settings` for the property (T01: 150 runs).
     - Serves: `bugfix.md` items 2.1, 2.2, 2.7, 2.8, 3.1, 3.2.
 
-  - [ ] 1.4 Write `protoKeyDepth.property.test.ts` (T04 to T10)
+  - [x] 1.4 Write `protoKeyDepth.property.test.ts` (T04 to T10)
     - Files: `P/test/properties/protoKeyDepth.property.test.ts` (new).
     - Tests: T04, T05, T06, T07, T08, T09, T10.
     - Implement design sections 6.3 and 6.5. Properties: T04 (150 runs), T05, T06, T08, T09 (100 runs each). T07 uses `rawSession.ts` and writes the escaped spelling as the JSON text `\u005f\u005fproto\u005f\u005f` (in a TypeScript string, `"\\u005f\\u005fproto\\u005f\\u005f"`). T05 first asserts that the parameters of its table equal the properties of each tool's `inputSchema` from `listTools()`.
     - Serves: items 2.1, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 3.6, 3.10.
 
-  - [ ] 1.5 Write `keyNameErrors.property.test.ts` (T11 to T15)
+  - [x] 1.5 Write `keyNameErrors.property.test.ts` (T11 to T15)
     - Files: `P/test/properties/keyNameErrors.property.test.ts` (new).
     - Tests: T11, T12, T13, T14, T15.
     - Implement design section 6.3. Properties: T11 (150), T12 (100), T14 (150), T15 (100). Expected texts are built with `expectedSdkText`, never typed. The key generator for T11 uses `fc.string` with a `unit` of `fc.constantFrom(...)` and a length of 65 to 3000, as design section 6.3 says.
     - Serves: items 2.9, 2.10, 2.11, 2.12, 3.2, 3.3, 3.16.
 
-  - [ ] 1.6 Write `knownSeeds.test.ts` (T16 to T20)
+  - [x] 1.6 Write `knownSeeds.test.ts` (T16 to T20)
     - Files: `P/test/regression/knownSeeds.test.ts` (new; the folder `test/regression` is new and matches the include glob `test/**/*.test.ts` of `vitest.config.ts`).
     - Tests: T16, T17, T18, T19, T20.
     - Implement design sections 6.4 and amendment 7: T16, T17, and T18 each start a child `vitest --run` on the existing file named in 6.4, with the seed named there, and `CHECKED_FACTS_SEED` set to it. The child environment is a copy of `process.env` without any variable that starts with `VITEST`. The child's working folder is `P`. Each of the three tests sets its own test timeout of 120000 ms (the third argument of `it`). Each child run has a hard limit of 90000 ms: use `spawn` from `node:child_process` (never `spawnSync`), collect stdout and stderr, start a timer of 90000 ms that kills the child with `SIGKILL` and makes the test fail, and clear the timer when the child exits. Reason: a blocking child run of 70 seconds was measured on the founder side on November 20, 2026 in a vitest test of this package. Both tests passed, but vitest ended with exit code 1 and the unhandled error `[vitest-worker]: Timeout calling "onTaskUpdate"`, because a blocked worker cannot answer the runner. Print the captured output with `console.error` when the exit code is not 0 or the child was killed. Each asserts exit code 0. The existing test files are used as they are. T19 and T20 use `fc.asyncProperty` and `await fc.check`, as `calculatorPassThrough.property.test.ts` does, with the same composition of `arbCalcId` chained to `arbInvalidFields` over `realData()`. T19 uses the two seeds with 100 runs each, T20 uses random seeds with 200 runs.
     - Serves: items 2.1, 2.2, 2.9, 2.10, 3.2.
 
-  - [ ] 1.7 Record the expected texts of T21 and T25 from the unfixed code
+  - [x] 1.7 Record the expected texts of T21 and T25 from the unfixed code
     - Files: none in the repository. Uses `S/recorder.mjs`, and writes `S/table.txt`.
     - Tests: none (it prepares the tables of T21 and T25).
     - Steps: from `P`, with `src/` untouched, run `node "$S/recorder.mjs" "$S/table.txt"`. It must print `recorded 69 + 6 cases`. Keep `S/table.txt` for task 1.8. After task 1.8 has pasted the tables, delete `S/recorder.mjs` and `S/table.txt` (task 1.8 does this as its last step). Never run the recorder after any change under `src/`.
     - Serves: items 3.4, 3.6, 3.9, 3.13, 3.14, 3.15.
 
-  - [ ] 1.8 Write `preservation.test.ts` (T21 to T27)
+  - [x] 1.8 Write `preservation.test.ts` (T21 to T27)
     - Files: `P/test/preservation.test.ts` (new).
     - Tests: T21, T22, T23, T24, T25, T26, T27.
     - Implement design sections 6.2 and 6.7. Paste the two tables of `S/table.txt` into the file as typed arrays of objects. T21 expands the tokens `$CALC` (a calculator id taken from the data at run time, by position) and `$REP:<char>:<n>$` (that character repeated n times) in each `args` text, parses it with `JSON.parse`, calls the tool through the real client, and asserts that the text equals `expected`. T25 uses `rawSession.ts` and `callParams`, and asserts `kind`, `isError`, and `expected`. T22 uses the raw tool list text and asserts SHA-256 `947a0f804f834bf7dd1a6a0d92a899c2835f0060389ca4232e2a44836cca9b07` (node `crypto`). T23 reads `../package.json` and asserts the pinned maps of design section 6.7 (dependencies `@modelcontextprotocol/sdk` 1.32.2, `tsx` 4.23.15, `zod` 4.6.7; dev dependencies `@types/node` 20.19.43, `fast-check` 4.10.2, `typescript` 5.9.3, `vitest` 3.2.7). T26 and T27 follow design section 6.7. When it is finished, delete `S/recorder.mjs` and `S/table.txt`.
     - Serves: items 3.3, 3.4, 3.5, 3.6, 3.7, 3.9, 3.11, 3.12, 3.13, 3.14, 3.15.
 
-  - [ ] 1.9 Write `keyGuards.test.ts` (T28 to T30)
+  - [x] 1.9 Write `keyGuards.test.ts` (T28 to T30)
     - Files: `P/test/keyGuards.test.ts` (new).
     - Tests: T28, T29, T30.
     - Implement design section 6.2 (titles) and design section 2.2 (the three functions). T28 builds the 200000-level value iteratively (a loop, not recursion) and a cycle. The file imports `../src/contracts/keyGuards`, which does not exist yet, so on the unfixed code it fails to load. That is expected.
     - Serves: items 2.1, 2.9, 2.10, 2.11.
 
-  - [ ] 1.10 Stage 1 check
+  - [x] 1.10 Stage 1 check
     - Files: none.
     - Steps: in `P`, run `npm run check:source`. It must pass; if it flags one of the new test files, fix that new file (never an existing one) and run it again. Then run `npx tsc -p tsconfig.json --noEmit` in `P`. It is expected to fail, only because `test/keyGuards.test.ts` imports a module that Stage 3 adds. Every output line that holds `error TS` must start with `test/keyGuards.test.ts`. If another new file has a type error, fix that new file (never an existing one) and run this step again. Reason: `tsconfig.json` includes the test folder, so a type error in a new test would otherwise first show in task 3.3, after the gate. Run `python3 "$S/dik.py" ascii` on the nine new files. Confirm with `git status --short --untracked-files=all` that the only changes are the nine new files of tasks 1.2 to 1.6, 1.8, and 1.9 (three helpers and six test files) and `tasks.md`, and that `P/src/` and `P/test/support/arbitraries.ts` are untouched.
     - Serves: the rules of this plan.
 
-- [ ] 2. Stage 2. Gate: the new tests fail on the unfixed code
+- [x] 2. Stage 2. Gate: the new tests fail on the unfixed code
   - Serves: the proof that T01 to T30 test the defects (design section 6.6).
 
-  - [ ] 2.1 Run each new test file alone on the unfixed code
+  - [x] 2.1 Run each new test file alone on the unfixed code
     - Files: none in the repository. Writes JSON results into `S`.
     - Steps: in `P`, for each of the six new test files, run `env -u CHECKED_FACTS_SEED npx vitest --run <file> --reporter=json --outputFile="$S/unfixed-<name>.json" > "$S/unfixed-<name>.out" 2>&1`, where `<name>` is the file name without its folder or its `.ts` ending, and note each exit code. A non-zero exit code is expected for most of them. `src/` and `test/support/arbitraries.ts` must still be untouched (`git status --short`).
     - Serves: design section 6.6.
 
-  - [ ] 2.2 Write the fail-before-fix record into `verification.md`
+  - [x] 2.2 Write the fail-before-fix record into `verification.md`
     - Files: `R/.kiro/specs/dropped-input-key/verification.md` (new).
     - Steps: create the file with the first heading `# Verification record: dropped-input-key` and a section `## A. Fail-before-fix record (design section 6.6)`. Under it write the output of `python3 "$S/dik.py" summary unfixed "$S"/unfixed-*.json`. Keep to plain ASCII. The sections of the file are appended in the order the work happens, and the letters A to E only name them. For a failing test the record holds only the test ID, the test title, the first line of the failure message, and the seed if the message prints one (the helper prints exactly that).
     - Serves: design section 6.6.
 
-  - [ ] 2.3 Compare the record with the table of design section 6.6
+  - [x] 2.3 Compare the record with the table of design section 6.6
     - Files: none (the result goes into `verification.md`).
     - Steps: run `python3 "$S/dik.py" gate unfixed "$S"/unfixed-*.json`. Append its output under the section of task 2.2. Its exit code must be 0. When it is 1 (a test of the "Fail" rows passed, a test of the "Pass" row failed, a test has no ID at the start of its title, or a file failed to load that should have loaded), stop the build there and report. Changing a new test so that the gate passes is allowed only when the gate shows the test itself is wrong (for example a missing ID in a title). After such a fix, run tasks 2.1 to 2.3 again, and say so in `verification.md`.
     - Serves: design section 6.6.
 
-  - [ ] 2.4 Run the unfixed-code half of check V4
+  - [x] 2.4 Run the unfixed-code half of check V4
     - Files: none (the result goes into `verification.md`).
     - Steps: run `python3 "$S/dik.py" v4 unfixed "$P" "$R/.kiro/specs/dropped-input-key/bugfix.md"` (with the real paths). Append its output to `verification.md` under `## D. V3 and V4 (design section 7 items 3 and 4)`, in a subsection `### V4, unfixed code`. Its exit code must be 0. No file has to be reverted later, because nothing under `src/` has changed. No change under `src/` and no gated edit may start before the records of tasks 2.2 to 2.4 are written.
     - Serves: items 1.1, 1.7 to 1.10 (the defects are shown), and the reproduction of `bugfix.md`.
 
-- [ ] 3. Stage 3. The fix
+- [x] 3. Stage 3. The fix
   - Serves: items 2.1 to 2.12, 3.5, 3.6, 3.11, 3.12 (design sections 2.2 to 2.6).
 
-  - [ ] 3.1 Add `src/contracts/keyGuards.ts`
+  - [x] 3.1 Add `src/contracts/keyGuards.ts`
     - Files: `P/src/contracts/keyGuards.ts` (new).
     - Steps: run `python3 "$S/apply.py" keyguards "$R"`. It takes the code from design section 2.2 and refuses to run if the file exists.
     - Serves: items 2.1 to 2.3, 2.9 to 2.11.
 
-  - [ ] 3.2 Change `src/contracts/inputs.ts`
+  - [x] 3.2 Change `src/contracts/inputs.ts`
     - Files: `P/src/contracts/inputs.ts`.
     - Steps: run `python3 "$S/apply.py" inputs "$R"`. It changes the import line, adds `refuseKeys`, and wraps the `fields` schema and the `trail` schema, exactly as design section 2.2 says. Then run `git diff --stat -- packages/checked-facts-mcp/src` and check that only `inputs.ts` (changed) and `keyGuards.ts` (new) appear.
     - Serves: items 2.1 to 2.3, 2.9 to 2.11, 3.5.
 
-  - [ ] 3.3 Check the fix alone
+  - [x] 3.3 Check the fix alone
     - Files: none (the result goes into `verification.md`).
     - Steps: in `P`, run `npm run typecheck` and `npm run check:source`, and note both exit codes (both must be 0, with the one exception in the next sentence). If `npm run typecheck` fails and every error is in `test/keyGuards.test.ts`, fix the types in that one file without changing what any test asserts, run the type check and that test file again, and say so in `verification.md`. Any other type error: stop and report. Run each of the six new test files alone with `--reporter=json --outputFile="$S/fix-<name>.json"`. Do not run the full suite at this stage. Run `python3 "$S/dik.py" gate fix "$S"/fix-*.json`. Expected: T16, T17, and T19 still fail, because the generator still sends the key; T20 can fail for the same reason; every other new test passes. Write the section `## A2. Results after the fix alone (Stage 3)` in `verification.md`: the two exit codes, the output of `summary`, and the output of `gate`. When the gate exit code is 1, stop the build and report.
     - Serves: design section 6.6.
 
-- [ ] 4. Stage 4. Gated Edit B
+- [x] 4. Stage 4. Gated Edit B
   - Serves: items 3.2 (the generator no longer masks the key) and the founder approval of Edit B.
 
-  - [ ] 4.1 Task G-B: the one line in `test/support/arbitraries.ts`
+  - [x] 4.1 Task G-B: the one line in `test/support/arbitraries.ts`
     - Files: `P/test/support/arbitraries.ts` (line 171 only).
     - Steps: run `python3 "$S/apply.py" gb "$R"`. It replaces the current text of design section 8, Task G-B, with the new text of that section, exactly. Check with `git diff --numstat -- packages/checked-facts-mcp/test/support/arbitraries.ts` that it prints `1 1`. No assertion in an existing test changes.
     - Serves: items 3.2.
 
-  - [ ] 4.2 Run the six new test files again
+  - [x] 4.2 Run the six new test files again
     - Files: none (the result goes into `verification.md`).
     - Steps: run each of the six new test files alone with `--reporter=json --outputFile="$S/edit-b-<name>.json"`, then `python3 "$S/dik.py" gate final "$S"/edit-b-*.json`. Expected: all pass. Write the section `## A3. Results after Edit B (Stage 4)` in `verification.md` with the output of `summary` and of `gate`. When the gate exit code is 1, stop the build and report.
     - Serves: design section 6.6.
 
-- [ ] 5. Stage 5. Gated Edits A1 and A2
+- [x] 5. Stage 5. Gated Edits A1 and A2
   - Serves: the requirement text of `bugfix.md` (Gated Edits A1 and A2).
 
-  - [ ] 5.1 Task G-A1: Requirement 9 criterion 7
+  - [x] 5.1 Task G-A1: Requirement 9 criterion 7
     - Files: `R/.kiro/specs/checked-facts-mcp/requirements.md` (line 211 only).
     - Steps: run `python3 "$S/apply.py" ga1 "$R"`. It adds the sentence of design section 8, Task G-A1, at the end of that criterion, exactly. Check with `git diff --numstat -- .kiro/specs/checked-facts-mcp/requirements.md` that it prints `1 1`. Nothing else in the file and no other file changes.
     - Serves: items 2.2, 3.4.
 
-  - [ ] 5.2 Task G-A2: Requirement 5 criterion 6
+  - [x] 5.2 Task G-A2: Requirement 5 criterion 6
     - Files: `R/.kiro/specs/checked-facts-mcp/requirements.md` (line 144 only).
     - Steps: run `python3 "$S/apply.py" ga2 "$R"`. It adds the text of design section 8, Task G-A2, at the end of that criterion, exactly. Check with `git diff --numstat -- .kiro/specs/checked-facts-mcp/requirements.md` that it prints `2 2` (both criteria are now changed, one line each). Nothing else in the file and no other file changes.
     - Serves: items 2.1, 2.6, 3.10, 3.12.
 
-- [ ] 6. Stage 6. Final verification (design section 7, items 1 to 5, in this order)
+- [x] 6. Stage 6. Final verification (design section 7, items 1 to 5, in this order)
   - Serves: items 3.1 to 3.16 (the whole suite, the repository checks, and the scope).
   - Every result is written into `verification.md`. If a full run fails, write the failing test and its seed into `verification.md`, replay that seed once and write that result too, then stop the build and report. Do not repeat a run until it passes, and do not change a test or the fix to make it pass. The log file of the root `npm run verify` is not left in the repository.
 
-  - [ ] 6.1 Design section 7 item 1: the full suite, five runs in a row
+  - [x] 6.1 Design section 7 item 1: the full suite, five runs in a row
     - Files: none (the results go into `verification.md`).
     - Steps: in `P`, five times, one command each: `env -u CHECKED_FACTS_SEED npx vitest --run --reporter=json --outputFile="$S/full-<n>.json" > "$S/full-<n>.out" 2>&1; echo "exit code: $?"`. After each run, append to `verification.md` (section `## B. Full runs of the package suite (design section 7 item 1)`) a heading `### Run <n>`, the exit code, and the output of `python3 "$S/dik.py" summary "run <n>" "$S/full-<n>.json"` (it prints the file, test, and pass counts and every failing test with its seed). Expected: each run has no failing test and no failing file. The counts are recorded, not predicted (the 214 tests of the existing suite plus the new tests). When a run fails: append `python3 "$S/dik.py" failures "$S/full-<n>.json"` to the console only, replay the seed once with `CHECKED_FACTS_SEED=<seed> npx vitest --run <the failing file>`, write the replay result into `verification.md`, then stop and report.
     - Serves: items 3.1 to 3.16 (all existing tests keep passing).
 
-  - [ ] 6.2 Design section 7 item 2: the root `npm run verify`
+  - [x] 6.2 Design section 7 item 2: the root `npm run verify`
     - Files: none (the result goes into `verification.md`).
     - Steps: in `R`, run `npm run verify > "$S/verify.log" 2>&1; code=$?; echo "exit code: $code"` (timeout 1800000 ms). Read the exit code, not the tail of the output. Write into `verification.md` (section `## C. Root npm run verify (design section 7 item 2)`) the exit code and the output of `python3 "$S/dik.py" verify-log "$S/verify.log"` (the verify line of each package and its test counts). Expected exit code: 0. When it is not 0, write which package and which check failed (and the seed if one is printed), then stop and report. Afterwards confirm with `git status --short` that the run created no tracked change and no untracked file in the repository.
     - Serves: items 3.1 to 3.16.
 
-  - [ ] 6.3 Design section 7 item 3: check V3, the scope check
+  - [x] 6.3 Design section 7 item 3: check V3, the scope check
     - Files: none (the result goes into `verification.md`).
     - Steps: in `R`, run `python3 "$S/dik.py" v3 53ccc98 "$R"`. It runs `git diff --name-only 53ccc98` and `git diff --numstat 53ccc98 -- dead-circuit-check midnight-code-hunt packages/skeleton-core package.json package-lock.json packages/checked-facts-mcp/package.json`, and its exit code must be 0 (only the files of design section 2.1 and this spec's folder are listed, and the second command prints nothing). Append its output to `verification.md` under `## D. V3 and V4 (design section 7 items 3 and 4)`, in a subsection `### V3`. When the exit code is 1, stop and report.
     - Serves: items 3.7, 3.8.
 
-  - [ ] 6.4 Design section 7 item 4: the fixed-code half of check V4
+  - [x] 6.4 Design section 7 item 4: the fixed-code half of check V4
     - Files: none (the result goes into `verification.md`).
     - Steps: run `python3 "$S/dik.py" v4 fixed "$P" "$R/.kiro/specs/dropped-input-key/bugfix.md"`. Its exit code must be 0: the seed commands pass, the first snippet gives an input error and no calculated result, the app-direct snippet still gives its own answer, and the Defect 2 snippet gives `too long at fields` and `empty at fields` with no key text. Append its output under `### V4, fixed code` in section D. When the exit code is 1, stop and report.
     - Serves: items 2.1, 2.2, 2.9, 2.10.
 
-  - [ ] 6.5 Design section 7 item 5: type check, source scan, and bundle check
+  - [x] 6.5 Design section 7 item 5: type check, source scan, and bundle check
     - Files: none (the result goes into `verification.md`).
     - Steps: in `P`, run `npm run typecheck`, `npm run check:source`, and `npm run check:bundle` (timeout 1800000 ms), each on its own, and note each exit code. Write them into `verification.md` under `## E. Type check, source scan, and bundle check (design section 7 item 5)`. All three must be 0. When one is not, write its output (first 20 lines) and stop and report. Afterwards run `python3 "$S/dik.py" ascii "$R/.kiro/specs/dropped-input-key/verification.md"`. It must report 0 non-ASCII bytes.
     - Serves: items 3.5, 3.7.
 
-- [ ] 7. Stage 7. Delivery
+- [x] 7. Stage 7. Delivery
   - A stop in Stage 7 means: commit nothing, push nothing, and report which check failed and its output.
 
-  - [ ] 7.1 Check off the tasks and confirm the tree
+  - [x] 7.1 Check off the tasks and confirm the tree
     - Files: `R/.kiro/specs/dropped-input-key/tasks.md` (checkboxes only).
     - Steps: check off every task and every sub-task in `tasks.md`, this one included, as the last edit before the commit (see Conflict K7). Change `[ ]` to `[x]` on each task line, and change nothing else in the file. Then confirm all of these, in this order. If one does not hold, do not force it: stop as the Stage 7 rule says.
       - `grep -cE "^ *- \[ \]" tasks.md` prints 0. (The older command `grep -c "\[ \]"` can never print 0, because two prose lines of this file hold the box as text.)
@@ -219,17 +219,17 @@ Rules of the build that follow from the rules above:
       - Delete the scratch folder: `rm -rf "$S"` (after this task's last use of it), then confirm that `S` no longer exists and that `git status --short` is unchanged.
     - Serves: the rules of this plan.
 
-  - [ ] 7.2 Commit and push
+  - [x] 7.2 Commit and push
     - Files: the files listed by `git status --short`.
     - Steps: stage each file by name with `git add -- <path> ...`. Commit with exactly this message: `fix(checked-facts-mcp): refuse a dropped input key and keep key names out of input errors`. Push to the branch `fix-dropped-input-key` with `git push origin fix-dropped-input-key`. Never commit to `main` and never merge. When the push fails, say plainly what happened and print the error.
     - Serves: delivery.
 
-  - [ ] 7.3 Open the pull request
+  - [x] 7.3 Open the pull request
     - Files: none.
     - Steps: first list the existing pull requests of the branch with `gh api "repos/EddieBax88/sentinel-skeleton/pulls?state=all&per_page=10"` (do not use `gh pr create`; the pull request subcommands do not work here). When none is open for the branch, create one with `gh api repos/EddieBax88/sentinel-skeleton/pulls -f title="Fix the dropped input key and key names in input errors" -f head="fix-dropped-input-key" -f base="main" -f body="<a short summary: the two defects, the fix, the result of the final verification, and a pointer to verification.md>"`. Keep the number and `html_url` from the answer. If a pull request cannot be opened, the pushed branch is enough: say why, and give the branch URL `https://github.com/EddieBax88/sentinel-skeleton/tree/fix-dropped-input-key`.
     - Serves: delivery.
 
-  - [ ] 7.4 The final report of the build
+  - [x] 7.4 The final report of the build
     - Files: none.
     - Steps: give the final report as the last message of the build. It lists: the result of each stage; the fail-before-fix record; each full run with its test counts; the exit code of the root `npm run verify` and the test count of each package; the outputs of V3 and V4; the output of `git diff --numstat 53ccc98`; the clean `git status`; the commit hash and the pull request number; and every conflict or judgment call found during the build, or "none".
     - Serves: delivery.

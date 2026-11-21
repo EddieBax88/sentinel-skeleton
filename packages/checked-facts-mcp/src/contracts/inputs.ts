@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { REASONS } from "../io/errors";
+import { REASONS, type Reason } from "../io/errors";
+import { fieldsKeyReasons, trailKeyReasons } from "./keyGuards";
 import { TARGET_DRILLS } from "./names";
 
 // Input shapes for the seven tools, as zod raw shapes. Schema messages are the
@@ -40,11 +41,21 @@ const fieldValue = z.union([z.string().max(BOUNDS.fieldStringLength, REASONS.too
   error: (issue) => (issue.input === undefined ? REASONS.missing : REASONS.wrongType),
 });
 
+function refuseKeys(reasonsOf: (value: unknown) => readonly Reason[]) {
+  return (value: unknown, ctx: z.core.$RefinementCtx<unknown>): unknown => {
+    for (const reason of reasonsOf(value)) ctx.addIssue({ code: "custom", message: reason });
+    return value;
+  };
+}
+
 export const runCalculatorInput = {
   calcId,
-  fields: z
-    .record(z.string().min(1, REASONS.empty).max(BOUNDS.fieldKeyLength, REASONS.tooLong), fieldValue, typeError)
-    .refine((record) => Object.keys(record).length <= BOUNDS.fieldKeys, REASONS.tooLong),
+  fields: z.preprocess(
+    refuseKeys((value) => fieldsKeyReasons(value, BOUNDS.fieldKeyLength)),
+    z
+      .record(z.string().min(1, REASONS.empty).max(BOUNDS.fieldKeyLength, REASONS.tooLong), fieldValue, typeError)
+      .refine((record) => Object.keys(record).length <= BOUNDS.fieldKeys, REASONS.tooLong),
+  ),
 };
 
 /** One text field with the 200 code point limit and the blank check. Shared by check_name and check_term. */
@@ -83,7 +94,7 @@ const drillLoose = z.looseObject({
 });
 
 export const validateCodeTrailInput = {
-  trail: z
+  trail: z.preprocess(refuseKeys(trailKeyReasons), z
     .union([trailLoose, drillLoose], {
       error: (issue) => (issue.input === undefined ? REASONS.missing : REASONS.notTrail),
     })
@@ -99,7 +110,7 @@ export const validateCodeTrailInput = {
       } else if (length > BOUNDS.trailJsonLength) {
         ctx.addIssue({ code: "custom", message: REASONS.tooLong });
       }
-    }),
+    })),
 };
 
 export const validateDataSetInput = {

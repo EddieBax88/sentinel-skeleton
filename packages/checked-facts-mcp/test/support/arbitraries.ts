@@ -168,7 +168,7 @@ export function arbInvalidFields(calcId: string, data: OracleData = realData()):
   const unknownKey = base.chain((fields) =>
     fc
       .tuple(
-        fc.string({ minLength: 1, maxLength: 20 }).filter((k) => !names.has(k)),
+        fc.string({ minLength: 1, maxLength: 20 }).filter((k) => !names.has(k) && k !== "__proto__"),
         fc.oneof(fc.string({ maxLength: 10 }), fc.integer()),
       )
       .map(([key, value]) => ({ ...fields, [key]: value })),
