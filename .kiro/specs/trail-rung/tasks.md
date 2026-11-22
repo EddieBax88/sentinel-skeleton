@@ -284,7 +284,7 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
   - **Criteria covered.** R12.18
   - **Edits (3).** E82 (requirements.md 444), E83 (requirements.md 447), E87 (requirements.md 95). Old and New text: design.md section 9.2, under each id.
 
-- [ ] 25. The edit-list gate command (Appendix C)
+- [x] 25. The edit-list gate command (Appendix C)
   - **Goal.** Run the Appendix C command and record its result. MU-D18 is a build-time command, like BP-1 and BP-2. It adds no file and no test case to the repository. It checks that the build changed no existing test line except the 50 test-line edits of design.md section 9.1, and that every one of those 49 edits is in place.
   - **Steps.**
     1. Save the Appendix C script outside the repository (for example in a scratch folder) and run `python3 check_tests.py <repository-root>` with no flag. Tasks 1 to 24 are done, so every edit must be in place.
