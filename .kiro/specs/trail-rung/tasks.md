@@ -86,7 +86,7 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
   - **Criteria covered.** R7.9, R12.13
   - **Edits (0).** none
 
-- [ ] 6. Fonts, THIRD_PARTY_LICENSES, and the built-output font check
+- [x] 6. Fonts, THIRD_PARTY_LICENSES, and the built-output font check
   - **Goal.** Bundle the three font files from the two packages, ship their license text, and check `dist` (Requirement 7 criteria 4 to 8, design.md sections 1 and 4, Gated Edit 7 in requirements.md).
   - **Files.**
     - `midnight-code-hunt/src/main.tsx`: before the `./styles/index.css` import, add `import "@fontsource/barlow-condensed/latin-600.css"`, `.../latin-700.css`, and `import "@fontsource/ibm-plex-mono/latin-500.css"`.
