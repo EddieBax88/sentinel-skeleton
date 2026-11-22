@@ -38,9 +38,9 @@ Branch `trail-rung` of `EddieBax88/sentinel-skeleton`. Tasks 1 to 27 of `tasks.m
 | 30 | `603355e` | one label for each contact on every screen |
 | 31 | `1330d49` | checkpoint after the fixes |
 | 32 | `c766cef`, `a487036` | update the build report |
-| 33 | `7a94026` | scope the row rules by contact count |
-| 34 | `290eebc` | checkpoint after the scope fix |
-| 35 | this commit | update the build report |
+| 33 | `7487e90` | scope the row rules by contact count |
+| 34 | `7487e90` | checkpoint after the scope fix (same commit; the checkpoint ran before it) |
+| 35 | `7fbf292` and this commit | update the build report (the report landed in two commits; the first named the wrong hashes, which this commit corrects) |
 
 The last pushed commit is the task 27 commit.
 
