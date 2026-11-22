@@ -10,7 +10,11 @@ export default defineConfig({
       "@sentinel/skeleton-core": fileURLToPath(
         new URL("../packages/skeleton-core/src/index.ts", import.meta.url),
       ),
+      "@sentinel/trail-rung": fileURLToPath(
+        new URL("../packages/trail-rung/src/index.ts", import.meta.url),
+      ),
     },
+    dedupe: ["react", "react-dom"],
   },
   build: {
     modulePreload: { polyfill: false },

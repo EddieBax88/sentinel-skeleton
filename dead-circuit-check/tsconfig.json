@@ -14,7 +14,8 @@
     "types": ["vite/client", "node"],
     "baseUrl": ".",
     "paths": {
-      "@sentinel/skeleton-core": ["../packages/skeleton-core/src/index.ts"]
+      "@sentinel/skeleton-core": ["../packages/skeleton-core/src/index.ts"],
+      "@sentinel/trail-rung": ["../packages/trail-rung/src/index.ts"]
     }
   },
   "include": ["src", "test", "vite.config.ts"]

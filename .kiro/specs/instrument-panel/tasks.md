@@ -30,7 +30,7 @@ These rules restate rules 5 to 16 of `requirements.md` (N3) for the builder. The
 
 ### Tier 1
 
-- [ ] **1. Install the package, the fonts, and the font check**
+- [x] **1. Install the package, the fonts, and the font check**
   - Commit message: `instrument-panel: task 1, install`
   - Depends on: the base commit of the branch (the design commits).
   - Files: `package.json` (root lock file); `dead-circuit-check/package.json`; `dead-circuit-check/vite.config.ts`; `dead-circuit-check/tsconfig.json`; `dead-circuit-check/src/main.tsx`; `dead-circuit-check/scripts/check-fonts.mjs` (copy); `dead-circuit-check/scripts/check-fonts.test.ts` (copy); `dead-circuit-check/scripts/check-fonts.guard.test.ts` (new); `dead-circuit-check/scripts/packageDeps.test.ts` (new); `dead-circuit-check/src/alias.trail-rung.smoke.test.ts` (new); `.kiro/specs/instrument-panel/proofs.md` (new)
