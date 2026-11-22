@@ -32,7 +32,7 @@ export function Shell({ title, children }: ShellProps) {
         <header
           className={`mx-auto flex w-full max-w-3xl flex-col px-4 pt-4 md:flex-row md:items-center md:justify-between ${GAP_CLASS}`}
         >
-          <h1 className="text-2xl font-bold text-primary md:text-3xl">{title}</h1>
+          <h1 className="font-label text-2xl font-bold text-ink md:text-3xl">{title}</h1>
           <SwitcherLink href={SWITCHER_URL} />
         </header>
         <main className={`mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 py-4 ${GAP_CLASS}`}>

@@ -170,7 +170,7 @@ function ActiveDrill({
         type="button"
         disabled={!checkable}
         onClick={() => dispatch({ type: "CHECK", nowMs: clock.nowMs() })}
-        className={`${TARGET_CLASS} self-start rounded border-2 border-primary px-4 py-2 font-semibold disabled:cursor-not-allowed disabled:opacity-60`}
+        className={`${TARGET_CLASS} self-start rounded bg-primary px-4 py-2 font-label font-semibold text-night disabled:cursor-not-allowed disabled:opacity-60`}
       >
         {FIXED.checkButton}
       </button>

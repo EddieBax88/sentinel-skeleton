@@ -40,8 +40,8 @@ function AnsweredClick(props: {
       ref={groupRef}
       className={`flex flex-col gap-1 ${FOCUS_RING}`}
     >
-      <p className="text-ink">
-        <span aria-hidden="true" className="text-primary">
+      <p className="text-live">
+        <span aria-hidden="true">
           {"\u2713 "}
         </span>
         <span>
@@ -78,7 +78,7 @@ function OpenClick(props: {
             type="button"
             onClick={() => onPick(click.depth, o.value)}
             className={`inline-flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-md border-2 px-4 py-2 text-left text-ink ${FOCUS_RING} ${
-              tried ? "border-primary bg-surface" : "border-muted bg-night"
+              tried ? "border-ink bg-plate" : "border-muted bg-night"
             }`}
           >
             <span>
@@ -164,7 +164,7 @@ export function GuidedStepFlow({ view, onPick }: GuidedStepFlowProps) {
           ref={(el) => {
             headingRefs.current[i] = el;
           }}
-          className={`text-lg font-semibold text-primary ${FOCUS_RING}`}
+          className={`font-label text-lg font-semibold text-ink ${FOCUS_RING}`}
         >
           {HEADINGS[step.label]}
         </h2>
@@ -186,7 +186,7 @@ export function GuidedStepFlow({ view, onPick }: GuidedStepFlowProps) {
       {flow.steps.map(renderStep)}
       {flow.showRowNote ? (
         <section aria-labelledby={`${baseId}-row`} className="flex flex-col gap-2">
-          <h2 id={`${baseId}-row`} className="text-lg font-semibold text-primary">
+          <h2 id={`${baseId}-row`} className="font-label text-lg font-semibold text-ink">
             {FIXED.stepRow}
           </h2>
           <p className="text-ink">{PROSE.rowLineIntro}</p>

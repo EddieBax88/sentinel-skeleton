@@ -41,8 +41,8 @@ const VERDICT_MARK: Readonly<Record<Verdict, string>> = {
 };
 
 const VERDICT_COLOR: Readonly<Record<Verdict, string>> = {
-  correct: "text-ok",
-  incorrect: "text-danger",
+  correct: "text-live",
+  incorrect: "text-fault",
   unanswered: "text-muted",
 };
 
@@ -62,7 +62,7 @@ function rowTitle(row: ResultRow): string {
 }
 
 function RowItem({ row }: { row: ResultRow }) {
-  const box = `flex flex-col ${GAP_CLASS} rounded border border-muted bg-surface px-3 py-2`;
+  const box = `flex flex-col ${GAP_CLASS} rounded border border-muted bg-plate px-3 py-2`;
   if (row.kind === "row-line") {
     const walk = row.tableWalk;
     return (
@@ -127,11 +127,11 @@ export function ResultScreen({
         {correct ? FIXED.overallCorrect : FIXED.overallIncorrect}
       </p>
       {model.timeUp ? <p>{PROSE.timeRanOut}</p> : null}
-      <p>
+      <p className="font-mono font-medium">
         {FIXED.elapsedLabel}: {elapsed}
       </p>
       {showBest ? (
-        <p>
+        <p className="font-mono font-medium">
           {FIXED.bestTimeLabel}: {formatTime(outcome.best)}
         </p>
       ) : null}
@@ -154,15 +154,15 @@ export function ResultScreen({
 
       <dl className={STACK_CLASS}>
         <div>
-          <dt className="font-semibold">{FIXED.answerLabel}</dt>
+          <dt className="font-label font-semibold">{FIXED.answerLabel}</dt>
           <dd>{model.answer}</dd>
         </div>
         <div>
-          <dt className="font-semibold">{FIXED.citationLabel}</dt>
+          <dt className="font-label font-semibold">{FIXED.citationLabel}</dt>
           <dd>{model.citation}</dd>
         </div>
         <div>
-          <dt className="font-semibold">{FIXED.hintLabel}</dt>
+          <dt className="font-label font-semibold">{FIXED.hintLabel}</dt>
           <dd>{model.hint}</dd>
         </div>
       </dl>
@@ -178,7 +178,7 @@ export function ResultScreen({
         <button
           type="button"
           onClick={onTryAgain}
-          className={`${TARGET_CLASS} rounded border-2 border-primary px-4 py-2 font-semibold`}
+          className={`${TARGET_CLASS} rounded bg-primary px-4 py-2 font-label font-semibold text-night`}
         >
           {FIXED.tryAgainButton}
         </button>

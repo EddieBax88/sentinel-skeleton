@@ -64,7 +64,7 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
   - **Criteria covered.** R2.1, R2.11
   - **Edits (0).** none
 
-- [ ] 4. Tokens, theme, and the look of every existing screen
+- [x] 4. Tokens, theme, and the look of every existing screen
   - **Goal.** Land the colors and the look of Requirement 7 (design.md section 1 "Fonts and tokens", section 4 "contrast.test", section 7 "Look").
   - **Files.**
     - `midnight-code-hunt/src/styles/theme.css`: rewrite as the design.md block (first comment line is the Gated Edit 6 text, edit E46). Remove `--color-ok` and `--color-surface`. `--color-danger` is `var(--color-fault)`. Keep `--color-primary: oklch(0.83 0.185 88)` and `--color-night: #050607` here only, so `test/content/tokens.test.ts` keeps passing. Add `--font-mono` and `--font-label` as shown.

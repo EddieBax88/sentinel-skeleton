@@ -28,7 +28,7 @@ const STEP_LABELS: Readonly<Record<StepLabel, string>> = {
 };
 
 function RowItem({ row }: { row: PathRow }) {
-  const box = `flex flex-col ${GAP_CLASS} rounded border border-muted bg-surface px-3 py-2`;
+  const box = `flex flex-col ${GAP_CLASS} rounded border border-muted bg-plate px-3 py-2`;
   if (row.kind === "row-line") {
     const walk = row.tableWalk;
     return (
@@ -119,7 +119,7 @@ export function GuidedEndScreen({ drill, method, picks, onRunTimed, onBack }: Gu
         <button
           type="button"
           onClick={onRunTimed}
-          className={`${TARGET_CLASS} rounded border-2 border-primary px-4 py-2 font-semibold`}
+          className={`${TARGET_CLASS} rounded bg-primary px-4 py-2 font-label font-semibold text-night`}
         >
           {FIXED.runTimedButton}
         </button>

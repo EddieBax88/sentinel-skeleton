@@ -690,10 +690,10 @@ describe("D14: wording wraps inside its own text, and uses existing theme tokens
     expect(indicator.className).toBe("text-muted");
   });
 
-  it("uses only the muted token, which the existing contrast test covers on night and surface", () => {
+  it("uses only the muted token, which the existing contrast test covers on night, panel, and plate", () => {
     const css = read(join(APP_ROOT, "src", "styles", "theme.css"));
     const muted = /--color-muted:\s*([^;]+);/.exec(css)![1]!.trim();
-    for (const bg of ["night", "surface"]) {
+    for (const bg of ["night", "panel", "plate"]) {
       const value = new RegExp(`--color-${bg}:\\s*([^;]+);`).exec(css)![1]!.trim();
       expect(contrastRatio(muted, value)).toBeGreaterThanOrEqual(4.5);
     }

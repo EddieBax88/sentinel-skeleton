@@ -165,7 +165,7 @@ function ActiveGuided({
           type="button"
           ref={fullPathRef}
           onClick={() => dispatch({ type: "FINISH" })}
-          className={`${TARGET_CLASS} self-start rounded border-2 border-primary px-4 py-2 font-semibold`}
+          className={`${TARGET_CLASS} self-start rounded bg-primary px-4 py-2 font-label font-semibold text-night`}
         >
           {FIXED.showFullPathButton}
         </button>
