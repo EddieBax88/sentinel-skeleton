@@ -400,6 +400,29 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
   - **Criteria covered.** R10.13, R12.14
   - **Edits (0).** none
 
+- [x] 36. Replace the hollow scope test
+  - **Goal.** The test "scopes every selector of every media block to a rung with a contact count" in `rung.layout.test.ts` passed in the full file but checked no selector inside a media block (found on a fresh clone of 9ad51a0). Three causes: (1) `MEDIA` is a shared /g regex, and `rulesOutsideMedia()` calls `MEDIA.exec`, which leaves `lastIndex` after the 62rem match, so the test's `matchAll(MEDIA)` found only the 73rem block; (2) `MEDIA` stops before the block's "{", so the scan treated each media block as one rule and skipped its selectors; (3) once those are fixed, splitting on every comma breaks the `:is(a, b)` selectors. Replace that one test with the text given by the founder side: a fresh pattern that includes the opening brace, a scan that starts inside the block, and a split on commas outside parentheses only. The stylesheet is right; `rung.css` is never committed.
+  - **Files.** `packages/trail-rung/src/rung.layout.test.ts` only. `rung.css` is edited temporarily in proof steps (b) and (c) and restored at once with `git checkout -- packages/trail-rung/src/rung.css`.
+  - **Proof steps.** (a) `npx vitest --run src/rung.layout.test.ts`, and the same with `-t "scopes every"`: both pass. (b) Plant `.tr-step { padding: 0; }` as the first rule inside the 62rem block: the test fails and names `.tr-step`. (c) Plant `.tr-rung[data-steps="5"] .tr-step, .tr-end { padding: 0; }` as the first rule inside the 73rem block: the test fails and names `.tr-end`.
+  - **Done when.** `npm run verify` in `packages/trail-rung` passes, and `git diff 9ad51a0 -- packages/trail-rung/src/rung.css` is empty.
+  - **Tests.** TR-D3 (the test it fixes).
+  - **Criteria covered.** R5.1, R5.2, R5.3, R5.7, R5.8, R12.4
+  - **Edits (0).** none
+
+- [ ] 37. Checkpoint after the test fix: npm run verify at the repository root
+  - **Goal.** Prove the fix at the repository root.
+  - **Steps.** Run `npm run verify` at the repository root and read the exit code (it must be 0). Run Appendix A, Appendix B, and Appendix C (no flag). Each must print `RESULT: OK`. If anything fails, STOP, commit nothing, and report which check failed with its output. Tick this box and commit `tasks.md` alone, with the verify and Appendix results in the commit message.
+  - **Tests.** BP-1 (command); BP-2 (command); MU-D18 (command).
+  - **Criteria covered.** R2.11, R10.13, R12.14, R12.18
+  - **Edits (0).** none
+
+- [ ] 38. Update the build report with fix round 3
+  - **Goal.** Read the real commit hashes of tasks 36 and 37 with `git log -n 2 --oneline` (never guess or plan a hash). In `build-report.md`, correct the Fix round 2 section (`rung.css` in 7487e90 is 104 insertions and 17 deletions; the founder side's 103 and 22 was `rung.css` alone in a pre-test) and add Fix round 3: the hollow test, its three causes, the replacement, the two planted cases that now fail, and the real hashes of tasks 36 and 37.
+  - **Done when.** `git cat-file -e` exits 0 for every commit hash named in `build-report.md`, `git diff 9ad51a0 -- packages/trail-rung/src/rung.css` is empty, and `build-report.md` and `tasks.md` are committed together on `trail-rung` and pushed.
+  - **Tests.** none.
+  - **Criteria covered.** R10.13, R12.14
+  - **Edits (0).** none
+
 ## Appendix B: the edit-list check
 
 Run as `python3 check_edits.py <repository-root>` (add `--applied` after the last tier, to check that every New text is present). The script is not part of the repository. It reads this file and `design.md` section 9.2, and prints `RESULT: OK` only when every one of the 93 edit ids appears in exactly one task and every test id of design.md section 8.1 appears in at least one task.

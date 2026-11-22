@@ -76,10 +76,12 @@ describe("TR-D3: layout contract", () => {
   });
 
   it("scopes every selector of every media block to a rung with a contact count", () => {
-    const blocks = [...css.matchAll(MEDIA)];
-    expect(blocks.length).toBeGreaterThan(0);
+    // A fresh pattern with the opening brace, so no shared lastIndex and the scan starts inside the block.
+    const blocks = [...css.matchAll(/@media \(min-width: (\d+)rem\) \{/g)];
+    expect(blocks.map((m) => m[1])).toEqual(["62", "73"]);
+    let checked = 0;
     for (const m of blocks) {
-      const start = m.index + m[0].length;
+      const start = m.index! + m[0].length;
       let depth = 1;
       let end = start;
       while (end < css.length && depth > 0) {
@@ -88,25 +90,28 @@ describe("TR-D3: layout contract", () => {
         end += 1;
       }
       const body = css.slice(start, end - 1);
-      // Selectors are the text between a closing brace (or the block start) and the next opening brace.
-      let cursor = 0;
-      for (;;) {
-        const open = body.indexOf("{", cursor);
-        if (open < 0) break;
-        const selectorText = body.slice(cursor, open).replace(/^\s*\}?\s*/, "").trim();
-        for (const selector of selectorText.split(",").map((x) => x.trim()).filter(Boolean)) {
+      for (const rule of body.matchAll(/([^{}]+)\{[^{}]*\}/g)) {
+        // Split on commas outside parentheses only, so :is(a, b) stays one selector.
+        const selectors: string[] = [];
+        let level = 0;
+        let current = "";
+        for (const ch of rule[1]) {
+          if (ch === "(") level += 1;
+          if (ch === ")") level -= 1;
+          if (ch === "," && level === 0) {
+            selectors.push(current);
+            current = "";
+          } else current += ch;
+        }
+        selectors.push(current);
+        for (const selector of selectors.map((x) => x.trim()).filter(Boolean)) {
           expect(selector.startsWith(".tr-rung"), selector).toBe(true);
           expect(selector.includes("data-steps"), selector).toBe(true);
-        }
-        let d = 1;
-        cursor = open + 1;
-        while (cursor < body.length && d > 0) {
-          if (body[cursor] === "{") d += 1;
-          else if (body[cursor] === "}") d -= 1;
-          cursor += 1;
+          checked += 1;
         }
       }
     }
+    expect(checked).toBeGreaterThan(20);
   });
 
   it("uses no animation and no transition", () => {
