@@ -72,7 +72,7 @@ describe("LiveCalculator", () => {
 
   it("shows the Trail panel and the study-aid line", () => {
     renderLive();
-    expect(screen.getAllByTestId("trail-row").length).toBeGreaterThan(0);
+    expect(document.querySelectorAll("ol[data-rung] > li.tr-step").length).toBeGreaterThan(0);
     expect(screen.getByTestId("trail-hint").textContent).toBe(fictionalBoxFill.hint);
     expect(screen.getByTestId("study-aid-line").textContent).toBe(PROSE.studyAidLine);
   });

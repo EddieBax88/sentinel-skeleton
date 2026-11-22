@@ -204,7 +204,7 @@ These rules restate rules 5 to 16 of `requirements.md` (N3) for the builder. The
   - Gate: In `dead-circuit-check` run `npm run typecheck`, `npm run check:static`, and `npm run test`. All three must exit 0 before the commit.
   - Check off this task in this file in the same commit.
 
-- [ ] **9. TrailPanel with the rung**
+- [x] **9. TrailPanel with the rung**
   - Commit message: `instrument-panel: task 9, TrailPanel rung`
   - Depends on: task 8 committed and its gate passed.
   - Files: `dead-circuit-check/src/ui/TrailPanel.tsx`; `dead-circuit-check/src/ui/LiveCalculator.tsx` (pass `calc`); `dead-circuit-check/src/ui/TrailPanel.test.tsx`; `dead-circuit-check/src/ui/LiveCalculator.test.tsx`

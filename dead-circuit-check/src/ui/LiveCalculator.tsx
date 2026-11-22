@@ -423,7 +423,7 @@ function LiveBody({
           ) : null}
         </section>
 
-        <TrailPanel dataSet={dataSet} buildMode={buildMode} />
+        <TrailPanel dataSet={dataSet} buildMode={buildMode} calc={{ kind, result, sweepId: null }} />
 
         <p data-testid="study-aid-line" className="text-muted">
           {PROSE.studyAidLine}
