@@ -72,6 +72,35 @@ Amended Nov 22, 2026: the end screen rung is built from the Calculator_Result th
 
 **Gated Edit decisions.** Gated Edits 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, and 12 are approved as written. Gated Edit 5 is approved and restated for five Presets (decision N1); its part (g), the `clearInputs` test helper, is approved as written. Conflict 13 is agreed: no change to `packages/trail-rung`. The older `dead-circuit-check` `design.md` and `tasks.md` stay as history.
 
+**N2. Design answers, Nov 22, 2026.** Edward Baxter answered the three questions that the design (commit 387d5c5) put to him, and made Change M1.
+
+1. Yes. The build may edit `dead-circuit-check/src/ui/diagrams/MotorDiagram.fit.test.tsx` line 90 from `fill-surface` to `fill-panel`. It is recorded as Gated Edit 2 (g), approved. No `surface` alias is kept.
+2. Yes. The alias resolution lives in a new `resolveAliases` helper applied after the light-theme merge. Gated Edit 2 (d) is restated that way, approved.
+3. Yes. The Rung_Model_Function takes no Data_Set. Requirement 1 criterion 1 is changed to match design section 2.4.
+
+Design section 10.4 items 3 and 5 are accepted as the design describes them.
+
+CHANGE M1 (the motor Meter word). When a motor Fault_Contact exists, the Meter state word and the Readout state word are the Check label, a colon, one space, then that Check's existing status word, built from the stored strings and holding no new literal: "Conductor check: Too small" or "Breaker check: Over the maximum". Reason: the motor reading is the table current, and a bare "Too small" next to it reads as if the current were too small. Box fill and conduit fill do not change: their state word stays "Over the limit". "Both checks clear" does not change. Update every place this touches: the recorded D1 (one "Amended Nov 22, 2026:" line), Requirement 1 criterion 7 and the table of criterion 14, design sections 2.4 and 7.3, the Readout height estimate of section 5.3 with the longest state word, and tests P09, P13, and D10. Run the transcript probe again for the "Undersized conductor" rung and for a 5 HP motor at 230 V with the conductor "14-awg" and the breaker "50-a", and print both in design section 7.3. If the Readout cannot hold its reading and state word in two lines at 320 CSS pixels, do not shorten the words: say so under Blocked.
+
+**N3. Rules for tasks.md.** These sixteen rules govern `tasks.md`, word for word.
+
+1. A builder who reads only tasks.md, design.md, and requirements.md can finish the build. Nothing may point to this chat.
+2. Follow the build order of design section 12: Tier 1, Tier 2, then the end. Each task names its files, the criteria it covers, and the tests it adds or edits.
+3. Every edit of design section 10.2, and Gated Edit 2 (g), appears in exactly one task. Give the count at the end of the file and say how you checked it.
+4. Every test of design section 11 (each P, D, and G row) appears in exactly one task. Give that count at the end of the file too.
+5. Task 1 is the one npm install of the build (the two font packages and the workspace dependency). If a package fails to install, stop and report.
+6. One commit for each task, with the message "instrument-panel: task N, " followed by a few words. Push at each checkpoint and at the end.
+7. Each tier ends with a checkpoint task: a fresh npm ci at the repository root, then npm run verify at the repository root, with the exit code and the test count of each workspace recorded. If it fails, stop and report. Do not start the next tier.
+8. A guard test counts only after it has been shown to fail: for each guard of design section 11.3, the task that adds it also runs its Planted_Case, records the failing output, restores the file, and shows git status clean.
+9. No test and no task may hold a count of the shipped data as a literal. Counts are read at run time.
+10. No optional task. No task marked with an asterisk. Every task is required.
+11. When a test, a rule, or a requirement rejects something, do not work around it, do not delete or weaken a requirement or a test, and do not change a file under packages/trail-rung, midnight-code-hunt, packages/skeleton-core, or packages/checked-facts-mcp. Stop, commit nothing more, and report which task and which rule.
+12. Add no on-screen wording that requirements.md does not give, and no code-book text.
+13. The last task writes .kiro/specs/instrument-panel/build-report.md: every task's commit hash; the test count of each workspace; the edit-list gate B04 printing RESULT: OK; the output of git diff --stat from commit 387d5c5 to HEAD for packages/trail-rung, midnight-code-hunt, packages/skeleton-core, and packages/checked-facts-mcp, which must print nothing; each guard's real-file proof (B02); the added size of dist; and the browser measurement B01. If no browser can start in the build session, write that plainly under B01 and record no measured number: an estimate is never written as a measurement.
+14. The build delivers on the branch instrument-panel only. No merge to main and no pull request.
+15. Tasks are checked off in tasks.md as they finish.
+16. Tasks run one at a time, in the order written. Write each task so that it depends on the task before it, and say in the Build rules that no two tasks run at the same time.
+
 ## Glossary
 
 - **Dead_Circuit_Check**: App 2, the static app in `dead-circuit-check/`.
