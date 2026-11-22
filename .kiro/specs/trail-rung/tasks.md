@@ -157,7 +157,7 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
   - **Criteria covered.** R6.9, R8.1, R8.2, R8.3, R8.4, R8.5, R8.6, R8.7, R8.8, R8.9, R8.10, R12.10
   - **Edits (2).** E54 (SpanishTerms.test.tsx 674), E55 (SpanishTerms.test.tsx 684). Old and New text: design.md section 9.2, under each id.
 
-- [ ] 13. Documents of Tier 1: the older midnight-code-hunt requirements
+- [x] 13. Documents of Tier 1: the older midnight-code-hunt requirements
   - **Goal.** Make the approved edits of the older requirements document that describe Tier 1 behavior (Gated Edits 1 (a to e), 2 (a, b), 3 (a), 4, 5 (a, b, e), 10 (a to c), 14 (a)).
   - **Files.** `.kiro/specs/midnight-code-hunt/requirements.md` only.
   - **How.** For each id below, open its block in design.md section 9.2, find the Old text in the file, and replace it with the New text. Change nothing else. Line numbers are from commit 159c46f and may have moved, so match by the Old text; it occurs once.
