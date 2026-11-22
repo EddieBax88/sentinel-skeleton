@@ -70,12 +70,10 @@ afterEach(() => {
 });
 
 describe("G14 model purity", () => {
-  it("rungModel.ts, endResult.ts (once it exists), and presets.ts are pure", () => {
+  it("rungModel.ts, endResult.ts, and presets.ts exist and are pure", () => {
     const entries = ["rungModel.ts", "endResult.ts", "presets.ts"].map((f) => join(LOGIC, f));
-    expect(existsSync(entries[0] as string)).toBe(true);
-    expect(existsSync(entries[2] as string)).toBe(true);
-    const present = entries.filter((f) => existsSync(f));
-    const problems = purityProblems(present, APP_ROOT);
+    for (const e of entries) expect(existsSync(e), e).toBe(true);
+    const problems = purityProblems(entries, APP_ROOT);
     expect(problems, problems.join("; ")).toEqual([]);
   });
 

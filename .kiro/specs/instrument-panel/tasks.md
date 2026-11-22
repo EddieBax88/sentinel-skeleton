@@ -153,7 +153,7 @@ These rules restate rules 5 to 16 of `requirements.md` (N3) for the builder. The
   - Gate: In `dead-circuit-check` run `npm run typecheck`, `npm run check:static`, and `npm run test`. All three must exit 0 before the commit.
   - Check off this task in this file in the same commit.
 
-- [ ] **6. The End_Result and the test-wide guards**
+- [x] **6. The End_Result and the test-wide guards**
   - Commit message: `instrument-panel: task 6, end result, guards`
   - Depends on: task 5 committed and its gate passed.
   - Files: `dead-circuit-check/src/logic/endResult.ts` (new); `dead-circuit-check/test/guards/numRuns.guard.test.ts` (new); `dead-circuit-check/test/guards/noCounts.guard.test.ts` (new)

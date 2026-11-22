@@ -136,3 +136,25 @@ AssertionError: src/logic/rungModel.ts: uses Date: expected [ 'src/logic/rungMod
       Tests  1 failed | 2 passed (3)
 exit=1 (the guard failed)
 ```
+
+## G18 numRuns guard (task 6)
+
+Planted case: a temporary property file `src/logic/planted.property.test.ts` with `numRuns: 10`, removed after the run.
+
+```
+ FAIL  test/guards/numRuns.guard.test.ts > G18 numRuns > every property test file sets numRuns of at least 100
+AssertionError: src/logic/planted.property.test.ts: numRuns 10 is below 100: expected [ Array(1) ] to deeply equal []
+      Tests  1 failed | 3 passed (4)
+exit=1 (the guard failed)
+```
+
+## G19 no count literals guard (task 6)
+
+Planted case: the line `expect(rows).toHaveLength(5);` was appended to `test/data/presets.test.ts` (unstaged), then the file was restored with `git checkout test/data/presets.test.ts`.
+
+```
+ FAIL  test/guards/noCounts.guard.test.ts > G19 no count literals > the new test files read every count at run time
+AssertionError: test/data/presets.test.ts:118 expect(rows).toHaveLength(5);: expected [ Array(1) ] to deeply equal []
+      Tests  1 failed | 2 passed (3)
+exit=1 (the guard failed)
+```
