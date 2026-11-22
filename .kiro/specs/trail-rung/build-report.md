@@ -40,7 +40,10 @@ Branch `trail-rung` of `EddieBax88/sentinel-skeleton`. Tasks 1 to 27 of `tasks.m
 | 32 | `c766cef`, `a487036` | update the build report |
 | 33 | `7487e90` | scope the row rules by contact count |
 | 34 | `7487e90` | checkpoint after the scope fix (same commit; the checkpoint ran before it) |
-| 35 | `7fbf292` and this commit | update the build report (the report landed in two commits; the first named the wrong hashes, which this commit corrects) |
+| 35 | `7fbf292`, `9ad51a0` | update the build report (the report landed in two commits; the first named wrong hashes for tasks 33 and 34, and the second corrected them) |
+| 36 | `96081f3` | replace the hollow scope test |
+| 37 | `0ba5adb` | checkpoint after the test fix |
+| 38 | this commit | update the build report with fix round 3 |
 
 The last pushed commit is the task 27 commit.
 
@@ -136,4 +139,24 @@ The build was checked on a fresh clone and in a real browser at 390 px and 1280 
 
 The founder side found in headless Chrome at `a487036` that the third `@media (min-width: 62rem)` block of `rung.css` held the row-layout rules with no contact-count scope. They applied to every rung at 62rem and up, so a rung that stayed a column (5 contacts below 73rem, or 6 or more at any width) got row-style contacts that ran past the rung's edge and off the screen (gec-service at 1104 px; gfci-kitchen-countertop, afci-bedroom and receptacle-spacing-living-room at 1280 px).
 
-Task 33 scopes every row rule: `.tr-rung:is([data-steps="0"], ..., [data-steps="4"])` at 62rem and `.tr-rung[data-steps="5"]` at 73rem, in two media blocks. `rung.layout.test.ts` now holds a test that inside every media block every selector starts with `.tr-rung` and holds `data-steps`. The diff of `rung.css` in this build was 104 insertions and 23 deletions (the founder side measured 103 and 22 before the new test; formatting differs). `requirements.md` Requirement 5 criterion 2 and `design.md` section 6 (the wide bullet, the DOM-order bullet, and the TR-D3 row) record the scope. Task 34: `npm run verify` at the repository root passed; Appendix A, B, and C printed `RESULT: OK`.
+Task 33 scopes every row rule: `.tr-rung:is([data-steps="0"], ..., [data-steps="4"])` at 62rem and `.tr-rung[data-steps="5"]` at 73rem, in two media blocks. `rung.layout.test.ts` now holds a test that inside every media block every selector starts with `.tr-rung` and holds `data-steps`. The diff of `rung.css` in `7487e90` is 104 insertions and 17 deletions (`git diff --numstat`). The founder side's 103 and 22 was `rung.css` alone in a pre-test; formatting differs. That scope test was hollow until fix round 3 (below). `requirements.md` Requirement 5 criterion 2 and `design.md` section 6 (the wide bullet, the DOM-order bullet, and the TR-D3 row) record the scope. Task 34: `npm run verify` at the repository root passed; Appendix A, B, and C printed `RESULT: OK`.
+
+## Fix round 3: the hollow scope test (tasks 36 to 38)
+
+The founder side found on a fresh clone of `9ad51a0` that the test "scopes every selector of every media block to a rung with a contact count" in `packages/trail-rung/src/rung.layout.test.ts` passed in the full file but checked no selector inside a media block. With `.tr-step { padding: 0; }` placed inside the 62rem block, the file still passed. Run alone (`vitest -t "scopes every"`), it failed on the 73rem block. The stylesheet was right. `rung.css` is unchanged from `9ad51a0`: `git diff 9ad51a0 -- packages/trail-rung/src/rung.css` is empty.
+
+Three causes:
+
+1. `MEDIA` is a shared /g regex, and `rulesOutsideMedia()` calls `MEDIA.exec`, which leaves `lastIndex` after the 62rem match, so the test's `matchAll(MEDIA)` found only the 73rem block.
+2. `MEDIA` stops before the block's "{", so the scan treated each media block as one rule and skipped its selectors.
+3. Once those were fixed, splitting on every comma broke the `:is(a, b)` selectors.
+
+Task 36 (`96081f3`) replaces that one test. It uses a fresh pattern that includes the opening brace, checks that the two blocks are 62rem and 73rem, scans the rules inside each block, splits selectors on commas outside parentheses only, and requires that more than 20 selectors were checked. `git diff --numstat` on `rung.layout.test.ts` is 22 insertions and 17 deletions. Nothing else in the file changed, and the trail-rung package passes 49 of 49.
+
+Proof, with `rung.css` restored by `git checkout` after each planted step:
+
+- (a) The file passes, and the test passes alone with `-t "scopes every"`.
+- (b) `.tr-step { padding: 0; }` as the first rule inside the 62rem block: the test fails and names `.tr-step`.
+- (c) `.tr-rung[data-steps="5"] .tr-step, .tr-end { padding: 0; }` as the first rule inside the 73rem block: the test fails and names `.tr-end`.
+
+Task 37 (`0ba5adb`): `npm run verify` at the repository root exited 0. Tests: checked-facts-mcp 244, skeleton-core 130, trail-rung 49, midnight-code-hunt 828, dead-circuit-check 636. Appendix A, B, and C each printed `RESULT: OK`.

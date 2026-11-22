@@ -416,7 +416,7 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
   - **Criteria covered.** R2.11, R10.13, R12.14, R12.18
   - **Edits (0).** none
 
-- [ ] 38. Update the build report with fix round 3
+- [x] 38. Update the build report with fix round 3
   - **Goal.** Read the real commit hashes of tasks 36 and 37 with `git log -n 2 --oneline` (never guess or plan a hash). In `build-report.md`, correct the Fix round 2 section (`rung.css` in 7487e90 is 104 insertions and 17 deletions; the founder side's 103 and 22 was `rung.css` alone in a pre-test) and add Fix round 3: the hollow test, its three causes, the replacement, the two planted cases that now fail, and the real hashes of tasks 36 and 37.
   - **Done when.** `git cat-file -e` exits 0 for every commit hash named in `build-report.md`, `git diff 9ad51a0 -- packages/trail-rung/src/rung.css` is empty, and `build-report.md` and `tasks.md` are committed together on `trail-rung` and pushed.
   - **Tests.** none.
