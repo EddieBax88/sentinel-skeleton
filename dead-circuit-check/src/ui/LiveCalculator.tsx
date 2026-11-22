@@ -16,6 +16,7 @@ import type { BuildMode } from "../logic/filterCalculators";
 import type { FieldMeta, Fields } from "../logic/fields";
 import { sizeMarks } from "../logic/liveView";
 import { resultRows, roundUpLine } from "../logic/resultRows";
+import { firstPreset } from "../logic/presets";
 import { summarize } from "../logic/rungModel";
 import { ruleForPart, ruleForSet, statusWord } from "../logic/statusWords";
 import { dataSetFor, listCalculators, type AnyDataSet, type CalcPluginFor } from "../logic/registry";
@@ -216,13 +217,19 @@ function LiveBody({
   buildMode: BuildMode;
 }) {
   const announce = useAnnouncer();
-  const [fields, setFields] = useState<Fields>({});
+  const presets = useMemo(() => presetItems(dataSet), [dataSet]);
+  // The first Preset that has a button loads each time the Calculator is shown.
+  const first = firstPreset(presets);
+  const [fields, setFields] = useState<Fields>(() => first?.fields ?? {});
+  const [activeId, setActiveId] = useState<string | null>(() => first?.id ?? null);
+  const counter = useRef(first ? 1 : 0);
+  // Held for the sweep: null shows the final state at once, a number is one Preset activation.
+  const [sweepId, setSweepId] = useState<number | null>(() => (first ? 1 : null));
   const [touched, setTouched] = useState(false);
 
   const kind = kindOf(dataSet);
   const meta = useMemo(() => metaFor(dataSet), [dataSet]);
   const optionLabels = useMemo(() => optionLabelsFor(dataSet), [dataSet]);
-  const presets = useMemo(() => presetItems(dataSet), [dataSet]);
 
   // Recomputed on every render, so it follows an input change in the same event turn.
   const result: CalcResult = plugin.calculate(fields);
@@ -254,10 +261,15 @@ function LiveBody({
   const setField = (name: string, value: string) => {
     setTouched(true);
     setFields((f) => ({ ...f, [name]: value }));
+    setActiveId(null);
+    setSweepId(null);
   };
-  const applyPreset = (next: Fields) => {
+  const applyPreset = (next: Fields, id: string) => {
     setTouched(true);
     setFields(next);
+    setActiveId(id);
+    counter.current += 1;
+    setSweepId(counter.current);
   };
 
   const inputNames = new Set(plugin.inputs.map((i) => i.name));
@@ -316,8 +328,8 @@ function LiveBody({
       </div>
       <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-6 px-4 py-4" data-columns>
       <section aria-label="Inputs" className="flex flex-col gap-4">
-        <PresetButtons presets={presets} current={fields} onApply={applyPreset} />
-        {!touched ? <p className="text-muted">{PROSE.choosePreset}</p> : null}
+        <PresetButtons presets={presets} current={fields} onApply={applyPreset} activeId={activeId} />
+        {!touched && activeId === null ? <p className="text-muted">{PROSE.choosePreset}</p> : null}
         <InputForm
           inputs={plugin.inputs}
           meta={meta}
@@ -431,7 +443,7 @@ function LiveBody({
         ) : null}
       </section>
       </div>
-    <TrailPanel dataSet={dataSet} buildMode={buildMode} calc={{ kind, result, sweepId: null }} />
+    <TrailPanel dataSet={dataSet} buildMode={buildMode} calc={{ kind, result, sweepId, onMethodChange: () => setSweepId(null) }} />
       <p data-testid="study-aid-line" className="mx-auto w-full max-w-6xl px-4 pb-4 text-muted">
         {PROSE.studyAidLine}
       </p>

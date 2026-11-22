@@ -5,6 +5,7 @@ import { FIXED, PROSE, SENTINEL_URL } from "../copy/strings";
 import { buildBoxFill } from "../logic/calc/boxFill";
 import { createCalcRegistry, type CalculatorEntry } from "../logic/registry";
 import { LiveCalculator } from "./LiveCalculator";
+import { clearInputs } from "../../test/support/clearInputs";
 
 const registry = createCalcRegistry([
   {
@@ -63,6 +64,7 @@ describe("LiveCalculator", () => {
 
   it("shows the Sentinel link with its href only once there is a result", () => {
     renderLive();
+    clearInputs();
     expect(screen.queryByTestId("sentinel-link")).toBeNull();
     applyPreset();
     const link = screen.getByTestId("sentinel-link");

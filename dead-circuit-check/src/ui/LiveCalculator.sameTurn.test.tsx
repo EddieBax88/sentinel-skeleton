@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { fictionalBoxFill } from "../../test/fixtures/fictionalBoxFill";
+import { clearInputs } from "../../test/support/clearInputs";
 import { buildBoxFill } from "../logic/calc/boxFill";
 import { createCalcRegistry, type CalculatorEntry } from "../logic/registry";
 import { LiveCalculator } from "./LiveCalculator";
@@ -59,6 +60,7 @@ describe("same-turn updates", () => {
 
   it("a Preset activation gives the final text of every part in the same turn", () => {
     render(<LiveCalculator registry={registry} calcId={fictionalBoxFill.calcId} buildMode="test" />);
+    clearInputs();
     const empty = snapshot();
     expect(empty.numbers).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /Fixture preset/ }));

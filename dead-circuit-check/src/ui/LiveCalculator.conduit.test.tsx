@@ -8,6 +8,7 @@ import { FIXED } from "../copy/strings";
 import { buildConduitFill } from "../logic/calc/conduitFill";
 import { createCalcRegistry } from "../logic/registry";
 import { LiveCalculator } from "./LiveCalculator";
+import { clearInputs } from "../../test/support/clearInputs";
 
 const ds = fictionalConduit;
 
@@ -53,6 +54,7 @@ describe("Live conduit view", () => {
 
   it("accepts a total of 1 and a total of 2", () => {
     setup();
+    clearInputs();
     pick("fixture-tube-1");
     type("Fixture wire 4", "1");
     expect(numbers()["Conductors"]).toBe("1");

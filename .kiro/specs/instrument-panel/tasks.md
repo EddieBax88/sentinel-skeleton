@@ -246,7 +246,7 @@ These rules restate rules 5 to 16 of `requirements.md` (N3) for the builder. The
   - Gate: In `dead-circuit-check` run `npm run typecheck`, `npm run check:static`, and `npm run test`. All three must exit 0 before the commit.
   - Check off this task in this file in the same commit.
 
-- [ ] **11. Presets: default load, active mark, first screen**
+- [x] **11. Presets: default load, active mark, first screen**
   - Commit message: `instrument-panel: task 11, Preset default load`
   - Depends on: task 10 committed and its gate passed.
   - Files: `dead-circuit-check/src/ui/PresetButtons.tsx`; `dead-circuit-check/src/ui/LiveCalculator.tsx`; `dead-circuit-check/test/support/clearInputs.ts` (new); `dead-circuit-check/src/ui/LiveCalculator.test.tsx`; `dead-circuit-check/src/ui/LiveCalculator.conduit.test.tsx`; `dead-circuit-check/src/ui/LiveCalculator.display.test.tsx`; `dead-circuit-check/src/ui/LiveCalculator.motor.test.tsx`

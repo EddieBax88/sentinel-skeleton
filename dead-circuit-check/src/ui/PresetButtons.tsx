@@ -19,6 +19,8 @@ export interface PresetButtonsProps {
   /** Current form values. The active mark clears as soon as any value differs from the applied Preset. */
   current: Fields;
   onApply: (fields: Fields, id: string) => void;
+  /** When defined, overrides the internal applied Preset: the id to mark, or null for none. */
+  activeId?: string | null;
 }
 
 function sameFields(a: Fields, b: Fields): boolean {
@@ -33,9 +35,10 @@ function sameFields(a: Fields, b: Fields): boolean {
  * A button per Preset with a visible label. The applied Preset shows a check
  * mark (not color alone) and aria-pressed until any input changes.
  */
-export function PresetButtons({ presets, current, onApply }: PresetButtonsProps) {
+export function PresetButtons({ presets, current, onApply, activeId: forcedActiveId }: PresetButtonsProps) {
   const [applied, setApplied] = useState<{ id: string; fields: Fields } | null>(null);
-  const activeId = applied && sameFields(applied.fields, current) ? applied.id : null;
+  const internalActiveId = applied && sameFields(applied.fields, current) ? applied.id : null;
+  const activeId = forcedActiveId !== undefined ? forcedActiveId : internalActiveId;
 
   return (
     <div role="group" aria-label="Presets" className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
