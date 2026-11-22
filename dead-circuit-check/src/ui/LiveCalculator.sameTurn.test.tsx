@@ -36,7 +36,7 @@ describe("same-turn updates", () => {
     render(<LiveCalculator registry={registry} calcId={fictionalBoxFill.calcId} buildMode="test" />);
     fireEvent.click(screen.getByRole("button", { name: /Fixture preset/ }));
     const before = snapshot();
-    expect(before.lit).toBe("true");
+    expect(before.rungStates.every((state) => state === "closed")).toBe(true);
     fireEvent.change(screen.getByLabelText(WIRE_4), { target: { value: "3" } });
     const after = snapshot();
     expect(after.status).toBe("over");
@@ -68,8 +68,9 @@ describe("same-turn updates", () => {
     expect(s.numbers).not.toBeNull();
     expect(s.diagram).not.toBeNull();
     expect(s.readout).toBe(s.meter);
-    expect(s.lit).toBe("true");
-    expect(document.querySelector(".tr-rung")?.getAttribute("data-complete")).toBe("true");
+    // The words are final at once; the drawing follows the sweep, which has not ticked yet.
+    expect(s.rungStates.every((state) => state === "closed")).toBe(true);
+    expect(document.querySelector(".tr-rung")?.getAttribute("data-complete")).toBe("false");
     expect(screen.getByTestId("trail-hint").textContent).toBe(fictionalBoxFill.hint);
   });
 });

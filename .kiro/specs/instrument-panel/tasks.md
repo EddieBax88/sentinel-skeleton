@@ -355,7 +355,7 @@ These rules restate rules 5 to 16 of `requirements.md` (N3) for the builder. The
   - Gate: In `dead-circuit-check` run `npm run typecheck`, `npm run check:static`, and `npm run test`. All three must exit 0 before the commit.
   - Check off this task in this file in the same commit.
 
-- [ ] **18. Tick_Source, Reduced_Motion, and the sweep**
+- [x] **18. Tick_Source, Reduced_Motion, and the sweep**
   - Commit message: `instrument-panel: task 18, sweep`
   - Depends on: task 17 committed and its gate passed.
   - Files: `dead-circuit-check/src/ui/providers.tsx`; `dead-circuit-check/src/ui/useReducedMotion.ts` (new); `dead-circuit-check/src/ui/RungPanel.tsx`; `dead-circuit-check/src/ui/LiveCalculator.tsx`; `dead-circuit-check/src/ui/TrailPanel.tsx`; `.kiro/specs/dead-circuit-check/requirements.md`
