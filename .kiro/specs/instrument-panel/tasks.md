@@ -307,7 +307,7 @@ These rules restate rules 5 to 16 of `requirements.md` (N3) for the builder. The
   - Gate: In `dead-circuit-check` run `npm run typecheck`, `npm run check:static`, and `npm run test`. All three must exit 0 before the commit.
   - Check off this task in this file in the same commit.
 
-- [ ] **15. Tier 1 checkpoint**
+- [x] **15. Tier 1 checkpoint**
   - Commit message: `instrument-panel: task 15, tier 1 checkpoint` (then push)
   - Depends on: task 14 committed and its gate passed.
   - Files: `.kiro/specs/instrument-panel/proofs.md`; `.kiro/specs/instrument-panel/tasks.md` (check-offs)

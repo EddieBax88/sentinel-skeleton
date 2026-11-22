@@ -215,3 +215,17 @@ AssertionError: at 1000px the band holds 768px but the rung needs 968px; at 1104
       Tests  1 failed | 3 passed (4)
 exit=1 (the guard failed)
 ```
+
+## Tier 1 checkpoint
+
+Run after task 14, at the repository root: a fresh `npm ci` (exit 0, after removing every `node_modules` folder), then `npm run verify` (exit 0). The root `verify` runs the `verify` script of each workspace in turn. Each workspace exited 0 with these test counts:
+
+| Workspace | Exit code | Test files | Tests |
+|---|---|---|---|
+| `packages/checked-facts-mcp` | 0 | 50 | 244 |
+| `packages/skeleton-core` | 0 | 21 | 130 |
+| `packages/trail-rung` | 0 | 6 | 49 |
+| `midnight-code-hunt` | 0 | 90 | 828 |
+| `dead-circuit-check` | 0 | 146 | 1011 |
+
+`dead-circuit-check` also ran `npm run build`, `npm run check:bundle`, and `npm run check:fonts` inside its `verify`, each exit 0.
