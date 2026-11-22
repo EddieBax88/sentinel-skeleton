@@ -240,3 +240,16 @@ AssertionError: planted.ts:1 innerWidth: expected [ 'planted.ts:1 innerWidth' ] 
       Tests  1 failed | 2 passed (3)
 exit=1 (the guard failed)
 ```
+
+## G06 rung placement guard, end screen leg (task 19)
+
+The guard of task 10 now also checks the end screen of each Calculator. Planted case, run again: the rung band in `src/ui/RungBand.tsx` was wrapped in `<div className="flex">` (unstaged), then restored with `git checkout src/ui/RungBand.tsx`.
+
+```
+ FAIL  test/guards/placement.guard.test.ts > G06 rung placement > holds on the Live screen of each shipped Calculator
+AssertionError: <div class="flex">: flex without flex-col: expected [ Array(1) ] to deeply equal []
+ FAIL  test/guards/placement.guard.test.ts > G06 rung placement > holds on the end screen of each shipped Calculator
+AssertionError: <div class="flex">: flex without flex-col: expected [ Array(1) ] to deeply equal []
+      Tests  2 failed | 3 passed (5)
+exit=1 (the guard failed)
+```

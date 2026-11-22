@@ -1,7 +1,11 @@
 import { cleanup } from "@testing-library/react";
+import { createElement as h, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { placementProblems } from "../support/placement";
 import { renderLiveScreen, shippedCount } from "../support/liveScreens";
+import { walkToEnd } from "../support/stepWalk";
+import { shippedEntries } from "../../src/App";
+import { createCalcRegistry } from "../../src/logic/registry";
 
 // Guard G06. Validates: Requirements 6.2, 12.4
 // The placement contract of design section 5.3, from the .tr-rung up to <main>: no grid, no flex-row,
@@ -26,6 +30,20 @@ describe("G06 rung placement", () => {
       expect(rung, `Calculator ${i}`).not.toBeNull();
       const problems = placementProblems(rung as Element);
       expect(problems, problems.join("; ")).toEqual([]);
+    }
+  });
+
+  it("holds on the end screen of each shipped Calculator", () => {
+    const entries = shippedEntries();
+    const registry = createCalcRegistry(entries);
+    const inMain = ({ children }: { children: ReactNode }) => h("main", { className: "flex w-full flex-1 flex-col" }, children);
+    for (const e of entries) {
+      walkToEnd(registry, e.dataSet.calcId, () => {}, inMain);
+      const rung = document.querySelector(".tr-rung");
+      expect(rung, e.dataSet.calcLabel).not.toBeNull();
+      const problems = placementProblems(rung as Element);
+      expect(problems, problems.join("; ")).toEqual([]);
+      cleanup();
     }
   });
 

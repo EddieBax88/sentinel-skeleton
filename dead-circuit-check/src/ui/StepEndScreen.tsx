@@ -1,6 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { FIXED, SENTINEL_URL } from "../copy/strings";
 import { STAGE_NAMES, STAGE_ORDER, type StageId } from "../logic/stageEngine";
+import { PageColumn } from "./PageColumn";
+import { RungBand } from "./RungBand";
 
 /** Screen-local generic copy. No NEC content, no step counts, no outcome promises. */
 const END_COPY = {
@@ -25,10 +27,12 @@ export interface StepEndScreenProps {
   hint: string;
   /** Returns to the Live calculator with the same Preset. */
   onBackToLive: () => void;
+  /** The rung of the End_Result, drawn in a full-width band between the heading and the path. */
+  rung?: ReactNode;
 }
 
 /** End screen for "Work it step by step": path, answer, citation, hint, Sentinel link, back button. */
-export function StepEndScreen({ accepted, why, answer, citation, hint, onBackToLive }: StepEndScreenProps) {
+export function StepEndScreen({ accepted, why, answer, citation, hint, onBackToLive, rung }: StepEndScreenProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -37,67 +41,71 @@ export function StepEndScreen({ accepted, why, answer, citation, hint, onBackToL
   }, []);
 
   return (
-    <section aria-labelledby="step-end-heading" className="flex flex-col gap-4" data-testid="step-end-screen">
-      <h2 id="step-end-heading" ref={headingRef} tabIndex={-1} className="text-lg font-semibold text-ink">
-        {END_COPY.heading}
-      </h2>
+    <section aria-labelledby="step-end-heading" className="flex w-full flex-col gap-4" data-testid="step-end-screen">
+      <PageColumn>
+        <h2 id="step-end-heading" ref={headingRef} tabIndex={-1} className="text-lg font-semibold text-ink">
+          {END_COPY.heading}
+        </h2>
+      </PageColumn>
+      {rung !== undefined && rung !== null ? <RungBand>{rung}</RungBand> : null}
+      <PageColumn>
+        <ol className="flex flex-col gap-3" data-testid="step-end-path">
+          {STAGE_ORDER.map((stage) => {
+            const picks = accepted[stage];
+            const sentence = why?.[stage];
+            if (picks === undefined && sentence === undefined) return null;
+            return (
+              <li key={stage} data-testid="step-end-row">
+                <span className="font-semibold">{STAGE_NAMES[stage]}</span>
+                {picks !== undefined && picks.length > 0 ? (
+                  <>
+                    {": "}
+                    <span data-testid="step-end-picks">{picks.join(" > ")}</span>
+                  </>
+                ) : null}
+                {sentence ? (
+                  <p data-testid="step-end-why" className="text-sm">
+                    {sentence}
+                  </p>
+                ) : null}
+              </li>
+            );
+          })}
+        </ol>
 
-      <ol className="flex flex-col gap-3" data-testid="step-end-path">
-        {STAGE_ORDER.map((stage) => {
-          const picks = accepted[stage];
-          const sentence = why?.[stage];
-          if (picks === undefined && sentence === undefined) return null;
-          return (
-            <li key={stage} data-testid="step-end-row">
-              <span className="font-semibold">{STAGE_NAMES[stage]}</span>
-              {picks !== undefined && picks.length > 0 ? (
-                <>
-                  {": "}
-                  <span data-testid="step-end-picks">{picks.join(" > ")}</span>
-                </>
-              ) : null}
-              {sentence ? (
-                <p data-testid="step-end-why" className="text-sm">
-                  {sentence}
-                </p>
-              ) : null}
-            </li>
-          );
-        })}
-      </ol>
+        <div>
+          <h3 className="font-semibold">{END_COPY.answerHeading}</h3>
+          <p data-testid="step-end-answer">{answer}</p>
+        </div>
+        <p data-testid="step-end-citation">
+          <span className="font-semibold">{END_COPY.citationLabel}</span>
+          {": "}
+          {citation}
+        </p>
+        <p data-testid="step-end-hint">
+          <span className="font-semibold">{END_COPY.hintLabel}</span>
+          {": "}
+          {hint}
+        </p>
 
-      <div>
-        <h3 className="font-semibold">{END_COPY.answerHeading}</h3>
-        <p data-testid="step-end-answer">{answer}</p>
-      </div>
-      <p data-testid="step-end-citation">
-        <span className="font-semibold">{END_COPY.citationLabel}</span>
-        {": "}
-        {citation}
-      </p>
-      <p data-testid="step-end-hint">
-        <span className="font-semibold">{END_COPY.hintLabel}</span>
-        {": "}
-        {hint}
-      </p>
+        <a
+          href={SENTINEL_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-11 items-center underline"
+          data-testid="sentinel-link"
+        >
+          {FIXED.sentinelLinkText}
+        </a>
 
-      <a
-        href={SENTINEL_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-flex min-h-11 items-center underline"
-        data-testid="sentinel-link"
-      >
-        {FIXED.sentinelLinkText}
-      </a>
-
-      <button
-        type="button"
-        onClick={onBackToLive}
-        className="min-h-11 min-w-11 self-start rounded border border-current px-4 py-2 font-semibold"
-      >
-        {END_COPY.backToLive}
-      </button>
+        <button
+          type="button"
+          onClick={onBackToLive}
+          className="min-h-11 min-w-11 self-start rounded border border-current px-4 py-2 font-semibold"
+        >
+          {END_COPY.backToLive}
+        </button>
+      </PageColumn>
     </section>
   );
 }

@@ -372,7 +372,7 @@ These rules restate rules 5 to 16 of `requirements.md` (N3) for the builder. The
   - Gate: In `dead-circuit-check` run `npm run typecheck`, `npm run check:static`, and `npm run test`. All three must exit 0 before the commit.
   - Check off this task in this file in the same commit.
 
-- [ ] **19. The end screen rung**
+- [x] **19. The end screen rung**
   - Commit message: `instrument-panel: task 19, end screen rung`
   - Depends on: task 18 committed and its gate passed.
   - Files: `dead-circuit-check/src/ui/StepEndScreen.tsx`; `dead-circuit-check/src/ui/StepByStep.tsx`

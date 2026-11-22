@@ -1,8 +1,11 @@
 import { SWEEP_TICK_MS } from "@sentinel/trail-rung";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App, shippedEntries } from "../App";
 import { makeFakeTicker, setReducedMotion } from "../../test/support/fakeTicker";
+import { walkToEnd } from "../../test/support/stepWalk";
+import { createCalcRegistry } from "../logic/registry";
 import { presetItems } from "./LiveCalculator";
 import { TickContext } from "./providers";
 import { ThemeProvider } from "./ThemeProvider";
@@ -96,6 +99,25 @@ describe("the sweep plays", () => {
     expect(ticker.started.length).toBe(2);
     expect(complete()).toBe(false);
     expect(ticker.active()).toBe(1);
+  });
+});
+
+describe("the end screen", () => {
+  it("plays the sweep, one interval of one tick length, one tick at a time, cancelled at the last tick", () => {
+    const registry = createCalcRegistry(entries);
+    for (const e of entries) {
+      const ticker = makeFakeTicker();
+      const wrapper = ({ children }: { children: ReactNode }) => <TickContext.Provider value={ticker}>{children}</TickContext.Provider>;
+      walkToEnd(registry, e.dataSet.calcId, () => {}, wrapper);
+      expect(ticker.started.map((s) => s.ms)).toEqual([SWEEP_TICK_MS]);
+      expect(complete()).toBe(false);
+      expect(ticker.active()).toBe(1);
+      const ticks = runToEnd(ticker);
+      expect(ticks).toBe(finalStates().length + 1);
+      expect(rung().getAttribute("data-lit")).toBe("true");
+      expect(ticker.active()).toBe(0);
+      cleanup();
+    }
   });
 });
 

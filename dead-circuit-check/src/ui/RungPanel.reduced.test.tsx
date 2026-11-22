@@ -1,9 +1,12 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App, shippedEntries } from "../App";
 import { makeFakeTicker, setReducedMotion } from "../../test/support/fakeTicker";
 import { okResultOf } from "../../test/support/rungArbitraries";
 import { buildRungModel } from "../logic/rungModel";
+import { walkToEnd } from "../../test/support/stepWalk";
+import { createCalcRegistry } from "../logic/registry";
 import { presetItems } from "./LiveCalculator";
 import { TickContext } from "./providers";
 import { RungPanel } from "./RungPanel";
@@ -73,6 +76,20 @@ describe("reduced motion", () => {
     fireEvent.click(screen.getByRole("button", { name: new RegExp(other.label) }));
     expect(rung().getAttribute("data-complete")).toBe("true");
     act(() => ticker.fire());
+    expect(ticker.started).toEqual([]);
+  });
+
+  it("draws the final end screen rung at the first render and starts no interval", () => {
+    const ticker = makeFakeTicker();
+    const entries = shippedEntries();
+    const registry = createCalcRegistry(entries);
+    const wrapper = ({ children }: { children: ReactNode }) => <TickContext.Provider value={ticker}>{children}</TickContext.Provider>;
+    for (const e of entries) {
+      walkToEnd(registry, e.dataSet.calcId, () => {}, wrapper);
+      expect(rung().getAttribute("data-complete")).toBe("true");
+      expect(rung().getAttribute("data-lit")).toBe("true");
+      cleanup();
+    }
     expect(ticker.started).toEqual([]);
   });
 });
