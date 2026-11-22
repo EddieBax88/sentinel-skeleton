@@ -3,6 +3,7 @@
 // The hint, the round-up note, and the preset "why" lines are founder wording, entered as written.
 
 import { makeTableValue } from "@sentinel/skeleton-core";
+import { FIXED } from "../copy/strings";
 import type { ConduitFillDataSet } from "./types";
 
 const EMT_SRC = "Chapter 9, Table 4, Electrical Metallic Tubing (EMT)";
@@ -94,7 +95,7 @@ export const conduitFillData: ConduitFillDataSet = {
   },
   presets: {
     "twelve-awg-in-half-inch-emt": {
-      label: "#12 in 1/2-inch EMT",
+      label: FIXED.presetTwelveAwgInHalfInchEmt,
       conduit: "emt-1-2",
       conductors: { "12-awg": 9 },
       why: {

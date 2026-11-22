@@ -38,3 +38,29 @@ exit=1
 Both planted cases are also run by `scripts/check-fonts.guard.test.ts`, with a clean paired case that exits 0.
 
 Dist size after task 1 (fonts added), same command: 441189 bytes.
+
+## G01 Energized guard (task 2)
+
+Planted case: a temporary file `src/planted.ts` holding the word was added (unstaged) and `npx vitest --run test/guards/energized.guard.test.ts` was run in `dead-circuit-check`. The file was removed afterward.
+
+```
+ FAIL  test/guards/energized.guard.test.ts > G01 the word Energized > is in no source, data, copy, or doc file of the app
+AssertionError: expected [ Array(1) ] to deeply equal []
+ Tests  2 failed (2)
+exit=1
+```
+
+(The second test also failed in this run, because the planted file sat in `src` and was found in addition to the temporary one.)
+
+## G11 Live-only guard (task 2)
+
+Planted case: in `src/App.tsx` (unstaged) the line `const usable = stepPresets(choices);` was replaced by the old filter `choices.filter((c) => c.fields !== null && c.fields !== undefined)`, and `npx vitest --run test/guards/liveOnly.guard.test.ts` was run. The file was then restored with `git checkout src/App.tsx`.
+
+```
+ FAIL  test/guards/liveOnly.guard.test.ts > G11 ... > App.tsx offers the step Presets through stepPresets
+AssertionError: expected 'import { useMemo, useState } from "re...' to contain 'stepPresets(choices)'
+ FAIL  test/guards/liveOnly.guard.test.ts > G11 ... > offers no Preset whose Data_Set entry has liveOnly: true
+AssertionError: expected [ 'four-inch-square-box', ...(1) ] to not include 'overfilled-box'
+ Tests  3 failed (3)
+exit=1
+```

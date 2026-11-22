@@ -52,6 +52,8 @@ export type StageBlock = {
 
 export type PresetCommon = {
   readonly label: string;
+  /** True: shown on the Live calculator only, never offered in Step_By_Step. */
+  readonly liveOnly?: boolean;
   /** One founder-written sentence each. */
   readonly why?: Partial<Record<"findRule" | "lookUp" | "doMath" | "pickSize", string>>;
 };

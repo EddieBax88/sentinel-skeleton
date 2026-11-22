@@ -121,23 +121,23 @@ export function presetItems(ds: AnyDataSet): PresetItem[] {
         allKeysIn(Object.keys(p.conductors), b.conductorSizes) &&
         allKeysIn(Object.keys(p.devices), b.conductorSizes) &&
         allKeysIn(Object.keys(p.grounds), b.conductorSizes);
-      if (!ok) return { id, label: p.label, fields: null };
+      if (!ok) return { id, label: p.label, fields: null, liveOnly: p.liveOnly };
       const fields: Record<string, string | number> = { box: p.box, clamps: p.clamps };
       for (const { group } of BOX_GROUPS) {
         for (const key of Object.keys(b.conductorSizes)) fields[`${group}.${key}`] = p[group][key] ?? 0;
       }
-      return { id, label: p.label, fields };
+      return { id, label: p.label, fields, liveOnly: p.liveOnly };
     });
   }
   if (kind === "conduit") {
     const c = ds as ConduitFillDataSet;
     return Object.entries(c.presets).map(([id, p]) => {
       if (!(p.conduit in c.conduits) || !allKeysIn(Object.keys(p.conductors), c.conductors)) {
-        return { id, label: p.label, fields: null };
+        return { id, label: p.label, fields: null, liveOnly: p.liveOnly };
       }
       const fields: Record<string, string | number> = { conduit: p.conduit };
       for (const key of Object.keys(c.conductors)) fields[`conductors.${key}`] = p.conductors[key] ?? 0;
-      return { id, label: p.label, fields };
+      return { id, label: p.label, fields, liveOnly: p.liveOnly };
     });
   }
   const m = ds as MotorDataSet;
@@ -148,10 +148,11 @@ export function presetItems(ds: AnyDataSet): PresetItem[] {
       p.phase in m.phases &&
       (p.chosenConductor === undefined || p.chosenConductor in m.conductors) &&
       (p.chosenBreaker === undefined || p.chosenBreaker in m.breakerSizes);
-    if (!ok) return { id, label: p.label, fields: null };
+    if (!ok) return { id, label: p.label, fields: null, liveOnly: p.liveOnly };
     return {
       id,
       label: p.label,
+      liveOnly: p.liveOnly,
       fields: {
         motor: p.motor,
         voltage: p.voltage,

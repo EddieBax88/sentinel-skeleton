@@ -3,6 +3,7 @@
 // The hint, the two notes, and the preset "why" lines are founder wording, entered as written.
 
 import { makeTableValue } from "@sentinel/skeleton-core";
+import { FIXED } from "../copy/strings";
 import { makeChecked } from "./types";
 import type { MotorDataSet, TableCurrentRow } from "./types";
 
@@ -125,7 +126,7 @@ export const motorData: MotorDataSet = {
   },
   presets: {
     "five-hp-motor": {
-      label: "5 HP motor",
+      label: FIXED.presetFiveHpMotor,
       motor: "5-hp",
       voltage: "230-v",
       phase: "three-phase",
@@ -136,6 +137,15 @@ export const motorData: MotorDataSet = {
         pickSize:
           "14 AWG at 20 A is the smallest conductor that covers 19 A. 250% of 15.2 A is 38 A. The next standard breaker up is 40 A.",
       },
+    },
+    "undersized-conductor": {
+      label: FIXED.presetUndersizedConductor,
+      liveOnly: true,
+      motor: "5-hp",
+      voltage: "208-v",
+      phase: "three-phase",
+      chosenConductor: "14-awg",
+      chosenBreaker: "40-a",
     },
   },
 };

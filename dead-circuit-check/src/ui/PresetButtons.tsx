@@ -10,6 +10,8 @@ export interface PresetItem {
    * points to an entry that does not exist. Such a Preset gets no button.
    */
   fields: Fields | null | undefined;
+  /** True: shown on the Live calculator only, never offered in Step_By_Step. */
+  liveOnly?: boolean;
 }
 
 export interface PresetButtonsProps {

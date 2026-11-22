@@ -13,6 +13,7 @@ import {
   type BuildMode,
   type CalculatorEntry,
 } from "./logic/filterCalculators";
+import { stepPresets } from "./logic/presets";
 import { createCalcRegistry } from "./logic/registry";
 import { CalculatorPicker } from "./ui/CalculatorPicker";
 import { LiveCalculator, presetItems } from "./ui/LiveCalculator";
@@ -54,7 +55,7 @@ export function App({ entries, buildMode }: AppProps = {}) {
     () => (selected ? presetItems(selected.entry.dataSet) : []),
     [selected],
   );
-  const usable = choices.filter((c) => c.fields !== null && c.fields !== undefined);
+  const usable = stepPresets(choices);
   const chosen = usable.find((c) => c.id === presetId) ?? null;
 
   const pickCalc = (id: string) => {

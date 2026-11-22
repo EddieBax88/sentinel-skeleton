@@ -51,7 +51,7 @@ These rules restate rules 5 to 16 of `requirements.md` (N3) for the builder. The
   - Gate: In `dead-circuit-check` run `npm run typecheck`, `npm run check:static`, and `npm run test`. All three must exit 0 before the commit.
   - Check off this task in this file in the same commit.
 
-- [ ] **2. Words, Preset data, and the Live-only mark**
+- [x] **2. Words, Preset data, and the Live-only mark**
   - Commit message: `instrument-panel: task 2, words and data`
   - Depends on: task 1 committed and its gate passed.
   - Files: `dead-circuit-check/src/copy/strings.ts`; `dead-circuit-check/src/data/types.ts`; `dead-circuit-check/src/data/boxFill.data.ts`; `dead-circuit-check/src/data/conduitFill.data.ts`; `dead-circuit-check/src/data/motor.data.ts`; `dead-circuit-check/src/logic/presets.ts` (new); `dead-circuit-check/src/ui/PresetButtons.tsx`; `dead-circuit-check/src/ui/LiveCalculator.tsx` (`presetItems` only); `dead-circuit-check/src/App.tsx`; `dead-circuit-check/test/data/shipped.test.ts`

@@ -57,6 +57,29 @@ export const FIXED = {
 
   sentinelLinkText: "Learn more at Sentinel Learning",
   switcherLinkText: "Midnight Code Hunt",
+
+  // Rung contact words
+  contactClosed: "Closed",
+  contactOpen: "Open",
+  contactFault: "Open \u2014 fault",
+  contactNoPower: "No power",
+  railOneTag: "L1",
+  railTwoTag: "L2",
+  checkFill: "Fill check",
+  checkConductor: "Conductor check",
+  checkBreaker: "Breaker check",
+  lightLabel: "Result",
+  lightUnlitFault: "Open circuit",
+  lightUnlitNone: "No result yet",
+  meterBothClear: "Both checks clear",
+  noValue: "--",
+
+  // Preset labels, stored once
+  presetFourInchSquareBox: "4-inch square box",
+  presetOverfilledBox: "Overfilled box",
+  presetTwelveAwgInHalfInchEmt: "#12 in 1/2-inch EMT",
+  presetFiveHpMotor: "5 HP motor",
+  presetUndersizedConductor: "Undersized conductor",
 } as const;
 
 /** Result URL for the Sentinel link. */
