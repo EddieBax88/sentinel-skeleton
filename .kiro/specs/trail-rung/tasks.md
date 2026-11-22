@@ -342,7 +342,7 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
   - **Criteria covered.** R2.3, R2.4, R3.4, R6.1, R6.2, R6.5
   - **Edits (0).** none
 
-- [ ] 29. The wide layout: row threshold by contact count, wider rung, no mid-word breaks
+- [x] 29. The wide layout: row threshold by contact count, wider rung, no mid-word breaks
   - **Goal.** Fix the wide layout (founder decision of November 21, 2026; `requirements.md` Requirement 5): the row layout starts at 62rem for up to four contacts, at 73rem for exactly five, and never for six or more; `RungView` puts the contact count on the rung as `data-steps` and no script measures width; in the row layout the rung is `width: min(78rem, calc(100vw - 2rem))` centered, each contact `flex: 1 1 11rem` with `min-width: 11rem`, the light and meter cell `flex: 0 0 12rem`; `overflow-wrap: break-word` replaces `anywhere` on the contacts and their spans in both layouts; the page never scrolls sideways.
   - **Files.** `packages/trail-rung/src/RungView.tsx` (the `data-steps` attribute), `packages/trail-rung/src/rung.css` (the two media blocks and the wrap rule). Update TR-D3 in `packages/trail-rung/src/rung.layout.test.ts` for the two media blocks, the 11rem contact, the 12rem end cell, and the wrap rule.
   - **Done when.** `npm run verify` in `packages/trail-rung` passes, and `npm run typecheck` and `npm run test` pass in `midnight-code-hunt`.

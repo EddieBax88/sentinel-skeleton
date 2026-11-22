@@ -9,12 +9,13 @@ import { RungView } from "./RungView";
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const css = readFileSync(path.join(dir, "rung.css"), "utf8");
-const MEDIA = "@media (min-width: 768px)";
+const MEDIA = /@media \(min-width: (\d+)rem\)/g;
 
 function rulesOutsideMedia(): string {
-  const start = css.indexOf(MEDIA);
-  return css.slice(0, start);
+  const m = MEDIA.exec(css);
+  return m === null ? css : css.slice(0, m.index);
 }
+MEDIA.lastIndex = 0;
 
 describe("TR-D3: layout contract", () => {
   it("keeps DOM order rail one, list, light block, rail two", () => {
@@ -24,20 +25,33 @@ describe("TR-D3: layout contract", () => {
     expect(order).toEqual(["tr-rail tr-rail-one", "tr-steps", "tr-end", "tr-rail tr-rail-two"]);
   });
 
-  it("holds the column rules by default and one min-width 768px block with the row rules", () => {
-    expect(css.split(MEDIA)).toHaveLength(2);
-    expect(css.match(/@media/g)).toHaveLength(1);
+  it("holds the column rules by default and the row layout starts by contact count, keyed on data-steps", () => {
+    expect([...css.matchAll(MEDIA)].map((m) => m[1])).toEqual(["62", "73", "62"]);
     const base = rulesOutsideMedia();
     expect(base).toMatch(/\.tr-rung\s*\{[^}]*flex-direction:\s*column/);
     expect(base).toMatch(/\.tr-steps\s*\{[^}]*flex-direction:\s*column/);
-    const wide = css.slice(css.indexOf(MEDIA));
-    expect(wide).toMatch(/\.tr-rung\s*\{[^}]*flex-direction:\s*row/);
-    expect(wide).toMatch(/\.tr-steps\s*\{[^}]*flex-direction:\s*row/);
+    // The 62rem block turns rows on for zero to four contacts; the 73rem block for exactly five.
+    expect(css).toMatch(/@media \(min-width: 62rem\)[\s\S]*data-steps="0"[\s\S]*data-steps="4"[\s\S]*flex-direction:\s*row/);
+    expect(css).toMatch(/@media \(min-width: 73rem\)[\s\S]*data-steps="5"[\s\S]*flex-direction:\s*row/);
+    // Six or more contacts have no row rule.
+    expect(css).not.toContain('data-steps="6"');
+    // The view puts the contact count on the rung, so no script measures width.
+    const { container } = render(createElement(RungView, propsFor(["closed", "closed", "closed"], true)));
+    expect(container.querySelector(".tr-rung")!.getAttribute("data-steps")).toBe("3");
   });
 
-  it("sets the pick at 1rem and lets long text wrap", () => {
+  it("makes the row rung wider than the page column, with an 11rem contact and a 12rem end cell", () => {
+    expect(css).toMatch(/width:\s*min\(78rem, calc\(100vw - 2rem\)\)/);
+    expect(css).toMatch(/margin-inline:\s*calc\(\(100% - min\(78rem, 100vw - 2rem\)\) \/ 2\)/);
+    expect(css).toMatch(/\.tr-step\s*\{[^}]*flex:\s*1 1 11rem/);
+    expect(css).toMatch(/\.tr-step\s*\{[^}]*min-width:\s*11rem/);
+    expect(css).toMatch(/\.tr-end\s*\{[^}]*flex:\s*0 0 12rem/);
+  });
+
+  it("sets the pick at 1rem and lets long text wrap without breaking in the middle of a word", () => {
     expect(css).toMatch(/\.tr-step > span:nth-child\(2\)\s*\{[^}]*font-size:\s*1rem/);
-    expect(css).toMatch(/overflow-wrap:\s*anywhere/);
+    expect(css).toMatch(/overflow-wrap:\s*break-word/);
+    expect(css).not.toMatch(/overflow-wrap:\s*anywhere/);
     expect(css).toMatch(/\.tr-step\s*\{[^}]*min-width:\s*0/);
   });
 
@@ -50,12 +64,15 @@ describe("TR-D3: layout contract", () => {
   });
 
   it("sets no fixed width wider than the viewport", () => {
-    const widths = [...css.matchAll(/(?:^|[;{\s])(?:min-)?width:\s*([\d.]+)(px|rem|vw)/g)];
+    // A literal width is fine only when a min() caps it by the viewport.
+    const withoutCapped = css.replace(/min\([^)]*\)/g, "");
+    const widths = [...withoutCapped.matchAll(/(?:^|[;{\s])(?:min-)?width:\s*([\d.]+)(px|rem|vw)/g)];
     for (const m of widths) {
       const value = Number(m[1]);
       const px = m[2] === "px" ? value : m[2] === "rem" ? value * 16 : (value / 100) * 320;
       expect(px).toBeLessThanOrEqual(320);
     }
+    expect(css).not.toMatch(/overflow-x:\s*(scroll|auto)/);
   });
 
   it("uses no animation and no transition", () => {

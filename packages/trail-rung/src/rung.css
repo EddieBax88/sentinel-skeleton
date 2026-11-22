@@ -49,7 +49,7 @@
   min-height: 6rem;
   padding: 0.5rem 0.75rem 0.5rem 0;
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   border-bottom: 1px solid var(--rung-hairline);
   background:
     linear-gradient(var(--tr-in), var(--tr-in)) left 1.25rem top 0 / 3px calc(50% - 2rem) no-repeat,
@@ -92,7 +92,7 @@
 
 .tr-step > span:nth-child(2) {
   font-size: 1rem;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .tr-badge {
@@ -190,7 +190,7 @@
   box-sizing: border-box;
   padding: 0.5rem 0.75rem;
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   background: var(--rung-plate);
   border-bottom: 1px solid var(--rung-hairline);
 }
@@ -279,7 +279,7 @@
   font-family: var(--rung-font-label);
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .tr-meter::first-line {
@@ -288,12 +288,29 @@
   font-size: 1.5rem;
 }
 
-@media (min-width: 768px) {
-  .tr-rung {
+@media (min-width: 62rem) {
+  .tr-rung[data-steps="0"],
+  .tr-rung[data-steps="1"],
+  .tr-rung[data-steps="2"],
+  .tr-rung[data-steps="3"],
+  .tr-rung[data-steps="4"] {
     flex-direction: row;
     align-items: stretch;
+    width: min(78rem, calc(100vw - 2rem));
+    margin-inline: calc((100% - min(78rem, 100vw - 2rem)) / 2);
   }
+}
 
+@media (min-width: 73rem) {
+  .tr-rung[data-steps="5"] {
+    flex-direction: row;
+    align-items: stretch;
+    width: min(78rem, calc(100vw - 2rem));
+    margin-inline: calc((100% - min(78rem, 100vw - 2rem)) / 2);
+  }
+}
+
+@media (min-width: 62rem) {
   .tr-rail {
     border-top: 0;
     padding-top: 0;
@@ -312,7 +329,8 @@
   }
 
   .tr-step {
-    flex: 1 1 8rem;
+    flex: 1 1 11rem;
+    min-width: 11rem;
     grid-template-columns: minmax(0, 1fr);
     grid-auto-rows: min-content;
     justify-items: start;
@@ -351,13 +369,14 @@
   }
 
   .tr-note {
-    flex: 1 1 8rem;
+    flex: 1 1 11rem;
+    min-width: 11rem;
     border-bottom: 0;
     border-right: 1px solid var(--rung-hairline);
   }
 
   .tr-end {
-    flex: 0 0 auto;
+    flex: 0 0 12rem;
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     padding: 0.5rem 0.75rem;

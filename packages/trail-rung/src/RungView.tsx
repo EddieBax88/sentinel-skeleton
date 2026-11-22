@@ -81,7 +81,7 @@ export function RungView(props: RungProps): ReactElement {
   const reading = frame.done ? meter : meterPending;
   const segmentLive = (j: number) => j < frame.liveSegments;
   return (
-    <div className="tr-rung" data-complete={frame.done} data-lit={frame.lightLit}>
+    <div className="tr-rung" data-complete={frame.done} data-lit={frame.lightLit} data-steps={steps.length}>
       <span className="tr-rail tr-rail-one" data-live={frame.railOneLive} aria-hidden="true">
         {railTags[0]}
       </span>
