@@ -2,6 +2,7 @@ import { useCallback, useState, type ReactNode } from "react";
 import { SWITCHER_URL } from "../config";
 import { Footer } from "./Footer";
 import { AnnouncerContext, type Announce } from "./providers";
+import { SoundSwitch } from "./SoundSwitch";
 import { SwitcherLink } from "./SwitcherLink";
 import { GAP_CLASS } from "./layout";
 
@@ -28,6 +29,7 @@ export function Shell({ title, children }: ShellProps) {
         >
           <h1 className="font-label text-2xl font-bold text-ink md:text-3xl">{title}</h1>
           <SwitcherLink href={SWITCHER_URL} />
+          <SoundSwitch />
         </header>
         <main className={`mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 py-4 ${GAP_CLASS}`}>
           {children}

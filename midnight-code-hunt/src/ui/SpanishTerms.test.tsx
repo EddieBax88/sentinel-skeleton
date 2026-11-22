@@ -436,6 +436,7 @@ describe("D7: accessibility of the control and the indicator", () => {
 
   it("works by keyboard: Tab, Shift+Tab, and Space; Enter does not toggle", async () => {
     const { user } = renderApp({ pack: checkedPackFor(TERMS) });
+    await user.tab(); // the Sound switch
     await user.tab();
     const box = checkbox();
     expect(box).toHaveFocus();
@@ -721,6 +722,7 @@ describe("D17: the control sits above the drill list", () => {
       "a[href], button, input, select, textarea, [tabindex]:not([tabindex='-1'])",
     );
     expect(focusable[0]).toBe(checkbox());
+    await user.tab(); // the Sound switch
     await user.tab();
     expect(checkbox()).toHaveFocus();
   });

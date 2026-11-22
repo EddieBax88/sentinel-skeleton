@@ -119,7 +119,7 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
   - **Criteria covered.** R1.1, R1.2, R1.3, R1.4, R1.5, R1.6, R1.7, R1.8, R1.9, R1.10, R1.11, R1.12, R1.13, R1.14, R1.15, R1.16, R1.17, R11.1, R11.2, R11.3, R11.4, R11.5, R11.6, R11.7, R11.8, R11.9, R11.10, R12.1
   - **Edits (0).** none
 
-- [ ] 9. Sound: engine, provider, switch, and the Tab edits
+- [x] 9. Sound: engine, provider, switch, and the Tab edits
   - **Goal.** Add the Sound_State and the switch (Requirement 4 criteria 10 to 21, Requirement 6 criteria 7 and 8; design.md section 1 "Sound", section 5 "The Sound switch").
   - **Files.** `midnight-code-hunt/src/logic/soundCues.ts` (`createSoundEngine`, Web Audio only, no file, no network, every call in `try` and `catch`), `src/ui/SoundProvider.tsx` (`SoundProvider`, `useSound`, in-memory state, Off on load, default context silent, optional `engine` prop), `src/ui/SoundSwitch.tsx` (native checkbox with `role="switch"` and the name "Sound", the value word hidden from assistive technology, a 44 by 44 target), `src/ui/Shell.tsx` (the switch is the last child of the header, after the Switcher link), `src/App.tsx` (mount `SoundProvider` above the screens). The sound code and its comments avoid the words that `scripts/check-static.mjs` bans.
   - **Tests (new files).** MU-D3 in `src/ui/SoundSwitch.test.tsx`, MU-D20 in `test/content/trailRung.sound.test.ts`.

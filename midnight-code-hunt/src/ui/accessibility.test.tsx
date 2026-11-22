@@ -193,6 +193,7 @@ describe("accessibility: method radio group", () => {
 describe("accessibility: keyboard operation and disabled state", () => {
   it("opens a drill, picks options, and checks using Enter and Space only (Req 14.1)", async () => {
     const { user } = setup();
+    await user.tab(); // the Sound switch
     await user.tab(); // the Spanish Book Terms checkbox
     await user.tab(); // first drill's Guided button
     await user.tab(); // first drill's Timed button
@@ -231,6 +232,7 @@ describe("accessibility: keyboard operation and disabled state", () => {
     await openFirst(user);
     await walkCorrect(user);
     await user.click(checkButton());
+    await user.tab(); // the Sound switch
     await user.tab();
     const link = document.activeElement as HTMLElement;
     expect(link.tagName).toBe("A");
@@ -484,10 +486,11 @@ describe("accessibility: Guided end screen", () => {
     await toEndScreen(user);
     expect(document.querySelectorAll('[aria-disabled="true"]')).toHaveLength(0);
     const stops = await tabStops(user);
-    expect(stops).toHaveLength(3);
-    expect(stops[0]!.tagName).toBe("A");
-    expect(stops[1]).toBe(screen.getByRole("button", { name: FIXED.runTimedButton }));
-    expect(stops[2]).toBe(screen.getByRole("button", { name: FIXED.backButton }));
+    expect(stops).toHaveLength(4);
+    expect(stops[0]).toBe(screen.getByRole("switch", { name: "Sound" }));
+    expect(stops[1]!.tagName).toBe("A");
+    expect(stops[2]).toBe(screen.getByRole("button", { name: FIXED.runTimedButton }));
+    expect(stops[3]).toBe(screen.getByRole("button", { name: FIXED.backButton }));
     expectDocumentOrder(stops);
     for (const el of stops) expect(el).not.toBeDisabled();
   });

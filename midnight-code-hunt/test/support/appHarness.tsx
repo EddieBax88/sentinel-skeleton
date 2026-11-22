@@ -100,8 +100,8 @@ export async function toBrokenResult(user: User) {
 }
 
 /** Guided drill screen of the table-of-contents fixture, no picks yet. */
-export async function openGuidedToc(user: User) {
-  await user.click(modeButton(FIXED.modeGuided));
+export async function openGuidedToc(user: User, label?: string) {
+  await user.click(modeButton(FIXED.modeGuided, label));
   await user.click(screen.getByRole("radio", { name: /Table of Contents Lookup/ }));
 }
 
