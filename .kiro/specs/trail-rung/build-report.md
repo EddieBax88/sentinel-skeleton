@@ -32,7 +32,12 @@ Branch `trail-rung` of `EddieBax88/sentinel-skeleton`. Tasks 1 to 27 of `tasks.m
 | 24 | `288363d` | documents of Tier 3 |
 | 25 | `27eb54d` | the edit-list gate command |
 | 26 | `26f38f9` | checkpoint of Tier 3 |
-| 27 | this commit | the build report |
+| 27 | `653156f` | the build report |
+| 28 | `e879d2c` | the flaky property: check each text node on its own |
+| 29 | `c37035b` | the wide layout: row threshold by contact count, wider rung, no mid-word breaks |
+| 30 | `603355e` | one label for each contact on every screen |
+| 31 | `1330d49` | checkpoint after the fixes |
+| 32 | this commit | update the build report |
 
 The last pushed commit is the task 27 commit.
 
@@ -44,8 +49,8 @@ From `npm run test` in each workspace at the Tier 3 checkpoint:
 |---|---|---|
 | `packages/checked-facts-mcp` | 50 | 244 |
 | `packages/skeleton-core` | 21 | 130 |
-| `packages/trail-rung` | 6 | 46 |
-| `midnight-code-hunt` | 90 | 826 |
+| `packages/trail-rung` | 6 | 48 |
+| `midnight-code-hunt` | 90 | 828 |
 | `dead-circuit-check` | 94 | 636 |
 
 ## BP-1
@@ -61,6 +66,7 @@ From `npm run test` in each workspace at the Tier 3 checkpoint:
 - End of Tier 1 (task 17): pass.
 - End of Tier 2 (task 20): pass.
 - End of Tier 3 (task 26): pass.
+- After the three fixes (task 31): pass.
 
 ## The added size of dist
 
@@ -75,6 +81,8 @@ Appendix B of `tasks.md`: `RESULT: OK` — 93 edits in design.md section 9.2, ea
 
 Appendix B with `--applied`: `RESULT: OK` — every edit's New text is present in its file.
 
+Appendix A at task 31: `RESULT: OK both ways` (163 criteria, 47 tests).
+
 ## Appendix C (MU-D18)
 
 Run from the checkpoints and task 25, each with `RESULT: OK`:
@@ -83,10 +91,11 @@ Run from the checkpoints and task 25, each with `RESULT: OK`:
 - Task 20 (`--through-task 20`): 45 of 50 edits required, none missing; no file changed outside the edit list.
 - Task 25 (no flag): 240 existing test files; 9 files with edits; 50 test-line edits; none missing; no file changed outside the edit list.
 - Task 26 (no flag): same as task 25, `RESULT: OK`.
+- Task 31 (no flag): same, `RESULT: OK`.
 
 ## Anything skipped
 
-None. Every task ran, every planned test was added, and every gate ran.
+None. Every task ran, every planned test was added, and every gate ran. The three fixes of the founder review ran as tasks 28 to 32.
 
 ## Anything that could not be checked
 
@@ -109,3 +118,11 @@ Two stops required the founder:
 
 1. **Task 22, Gated Edit 19.** `SpanishTerms.shipped.test.tsx` read the state badge of the Guided contact that awaits a pick as a pick host. The founder approved Gated Edit 19 (edit E93, the selector gains `:not(.tr-badge)`) on November 21, 2026. It is recorded in `requirements.md` Conflict 19, `design.md` section 9 (93 edits, 50 test-line edits), and `tasks.md`. The new test id MU-D22 pins the DOM of that contact. After the edit, the test passes and every Appendix check is OK.
 2. **Three additions beyond the design wording, all recorded here:** the `package-lock.json` diff was made additions-only after npm 11.4.2 dropped `libc` metadata from existing entries; `useRungSweep` raises each cue from the interval callback as well as from the effect, so several ticks landing in one render keep every cue; the font address definition above was chosen for `check-fonts.mjs`.
+
+## The founder review of November 21, 2026, and its three fixes
+
+The build was checked on a fresh clone and in a real browser at 390 px and 1280 px. Three defects were fixed as tasks 28 to 30, with the checkpoint at task 31.
+
+- **Task 28 (the flaky property).** The property in `packages/trail-rung/src/RungView.property.test.tsx` failed at random (seed -217814281): the joined-text check removed supplied words across the join of two touching words. The view was right; the test was wrong. The property now checks each text node on its own, and the counterexample is a fixed example case. Every other property test of this spec was checked for the same pattern and none was found. **The file passed 25 runs in a row.**
+- **Task 29 (the wide layout).** At 1280 px labels and picks broke in the middle of a word, and the Spanish wording and the edition pill were cut off. Founder decision of November 21, 2026 (recorded in `requirements.md` Requirement 5 and Open Question 7): the row layout depends on the contact count — 62rem for up to four contacts, 73rem for exactly five, never for six or more. `RungView` puts the contact count on the rung as `data-steps`; no script measures width. In the row layout the rung is `min(78rem, calc(100vw - 2rem))` wide and centered, each contact is at least 11rem, the light and meter cell is 12rem, and `overflow-wrap: break-word` replaced `anywhere` in both layouts. The page never scrolls sideways. TR-D3 in the package now checks these rules.
+- **Task 30 (one label per contact).** On Index Keyword Lookup the pick `250.66` was labeled INDEX on the drill screens and SECTION on the result screen. The result screen's label is now used on every screen: `pendingContacts` labels each contact from its click's level, and the Guided end screen labels its path rows the same way. The new test MU-D23 checks that the label of each contact is the same on the drill screen and the result screen, and on the Guided drill screen and the Guided end screen.
