@@ -27,10 +27,10 @@ export const PROSE = {
   methodTocDescription: "The second method. Start from the Table of Contents and walk down.",
 
   // Result and time messages
-  timeRanOut: "Time ran out. Steps with no pick are marked not answered.",
+  timeRanOut: "Time ran out. Steps with no pick stay open.",
   newBest: "New best time for this drill and method.",
   movedArticle: "Your picks match where this answer was located in the 2023 NEC.",
-  verdictsAgainst2023: "These marks compare your picks to the 2023 route.",
+  verdictsAgainst2023: "These marks compare your picks to the 2026 route.",
 
   // Storage note (100 characters or fewer)
   storageNote: "Best times will not be saved after this visit.",
@@ -95,8 +95,29 @@ export const FIXED = {
   verdictNotAnswered: "not answered",
 
   // Overall state
-  overallCorrect: "Correct",
-  overallIncorrect: "Incorrect",
+  overallCorrect: "Energized",
+  overallIncorrect: "Open circuit",
+
+  // Trail rung. Stored in mixed case; capitals come from the stylesheet only.
+  // {n} is the place of the contact on the rung, counted from 1.
+  bannerCorrectLine: "Correct. Every step closed, so the answer lit.",
+  bannerIncorrectLine: "Incorrect. The path broke at step {n}, the {step label}.",
+  contactClosed: "Closed",
+  contactOpen: "Open",
+  contactFault: "Open \u2014 fault",
+  contactNoPower: "No power",
+  meterLitReading: "120 V",
+  meterOpenReading: "0 V",
+  meterOpenWord: "Open at step {n}",
+  lightLabel: "Answer",
+  lightUnlitWord: "Not reached",
+  fixLabel: "Fix step {n} \u00B7 {step label}",
+  rightPickLine: "Right pick: {pick}.",
+  soundLabel: "Sound",
+  soundOff: "Off",
+  soundOn: "On",
+  railOneTag: "L1",
+  railTwoTag: "L2",
 
   // Buttons and links
   checkButton: "Check my answer",

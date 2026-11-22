@@ -100,7 +100,7 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
   - **Criteria covered.** R7.4, R7.5, R7.6, R7.7, R7.8, R12.13
   - **Edits (0).** none
 
-- [ ] 7. Copy: the new FIXED strings and the two source edits
+- [x] 7. Copy: the new FIXED strings and the two source edits
   - **Goal.** Store every on-screen string of the founder's decision D1 in `midnight-code-hunt/src/copy/strings.ts` (design.md section 7, first bullet). Mixed case. The characters U+2014 and U+00B7 are written as `\u2014` and `\u00B7`. Capitals come from the stylesheet only, and nothing in `src` calls `toUpperCase`.
   - **Files.** `midnight-code-hunt/src/copy/strings.ts`.
   - **Edits.** E13 (`PROSE.timeRanOut`), E14 and E15 (`FIXED.overallCorrect` and `FIXED.overallIncorrect`), E39 (Gated Edit 3 (b)). Apply each by its Old text from design.md section 9.2.
