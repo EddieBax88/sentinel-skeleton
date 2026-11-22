@@ -193,7 +193,7 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
   - **Criteria covered.** R12.18
   - **Edits (1).** E60 (guided.timedUnchanged.property.test.ts 13). Old and New text: design.md section 9.2, under each id.
 
-- [ ] 17. Checkpoint of Tier 1: npm run verify at the repository root
+- [x] 17. Checkpoint of Tier 1: npm run verify at the repository root
   - **Goal.** Prove Tier 1 at the repository root before Tier 2 starts.
   - **Steps.**
     1. Run `npm run verify` at the repository root. Record the result (pass or fail) and the test count of each workspace in the build report notes.
