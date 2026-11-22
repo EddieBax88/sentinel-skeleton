@@ -221,7 +221,7 @@ These rules restate rules 5 to 16 of `requirements.md` (N3) for the builder. The
   - Gate: In `dead-circuit-check` run `npm run typecheck`, `npm run check:static`, and `npm run test`. All three must exit 0 before the commit.
   - Check off this task in this file in the same commit.
 
-- [ ] **10. The Live screen skeleton**
+- [x] **10. The Live screen skeleton**
   - Commit message: `instrument-panel: task 10, Live skeleton`
   - Depends on: task 9 committed and its gate passed.
   - Files: `dead-circuit-check/src/ui/LiveCalculator.tsx`; `dead-circuit-check/src/styles/index.css`; `dead-circuit-check/src/App.tsx`; `dead-circuit-check/test/guards/placement.guard.test.ts` (new); `dead-circuit-check/test/guards/readoutPin.guard.test.ts` (new); `dead-circuit-check/test/guards/band.guard.test.ts` (new)

@@ -182,3 +182,36 @@ AssertionError: Readout.tsx: expected 'export interface ReadoutProps {\n  re...'
       Tests  2 failed | 2 passed (4)
 exit=1 (the guard failed)
 ```
+
+## G06 rung placement guard (task 10)
+
+Planted case: the rung band in `src/ui/RungBand.tsx` was wrapped in `<div className="flex">` (unstaged), then restored with `git checkout src/ui/RungBand.tsx`.
+
+```
+ FAIL  test/guards/placement.guard.test.ts > G06 rung placement > holds on the Live screen of each shipped Calculator
+AssertionError: <div class="flex">: flex without flex-col: expected [ Array(1) ] to deeply equal []
+      Tests  1 failed | 3 passed (4)
+exit=1 (the guard failed)
+```
+
+## G07 Readout pin guard (task 10)
+
+Planted case: the Shell root in `src/ui/Shell.tsx` was given `overflow-hidden` again (unstaged), then restored with `git checkout src/ui/Shell.tsx`.
+
+```
+ FAIL  test/guards/readoutPin.guard.test.ts > G07 Readout pin > holds on the Live screen of each shipped Calculator
+AssertionError: <div class="relative isolate flex min-h-screen flex-col overflow-hidden">: overflow-hidden: expected [ Array(1) ] to deeply equal []
+      Tests  1 failed | 4 passed (5)
+exit=1 (the guard failed)
+```
+
+## G12 band width guard (task 10)
+
+Planted case: the band in `src/ui/RungBand.tsx` was given `max-w-3xl` (unstaged), then restored with `git checkout src/ui/RungBand.tsx`.
+
+```
+ FAIL  test/guards/band.guard.test.ts > G12 band width > holds the rung at every width of Requirement 6 on each shipped Calculator
+AssertionError: at 1000px the band holds 768px but the rung needs 968px; at 1104px the band holds 768px but the rung needs 1072px; at 1180px the band holds 768px but the rung needs 1148px; at 1280px the band holds 768px but the rung needs 1248px; at 1920px the band holds 768px but the rung needs 124
+      Tests  1 failed | 3 passed (4)
+exit=1 (the guard failed)
+```

@@ -13,6 +13,11 @@
   --rung-night: var(--color-bg);
   --rung-font-label: var(--font-label);
   --rung-font-number: var(--font-mono);
+  --readout-offset: 4.5rem;
+}
+
+.live :is(a[href], button, input, select, textarea, [tabindex]) {
+  scroll-margin-top: var(--readout-offset);
 }
 
 html {

@@ -42,29 +42,33 @@ export function TrailPanel({ dataSet, buildMode, calc }: TrailPanelProps) {
   const showUnconfirmed = buildMode !== "production" && isDraft(dataSet);
 
   return (
-    <section aria-labelledby="trail-panel-heading" className="flex flex-col gap-3">
-      <h2 id="trail-panel-heading" className="text-lg font-semibold text-ink">
-        {FIXED.trailPanelHeading}
-      </h2>
-      {showUnconfirmed ? (
-        <p data-testid="unconfirmed-trail" className="font-semibold text-ink">
-          {FIXED.unconfirmedTrail}
-        </p>
-      ) : null}
-      <RadioChoice<Method>
-        label={FIXED.methodGroupLabel}
-        options={methods.map((m) => ({ value: m, label: METHOD_LABELS[m] }))}
-        value={method}
-        onChange={(next) => {
-          setChosen(next);
-          calc.onMethodChange?.();
-        }}
-      />
+    <section aria-labelledby="trail-panel-heading" className="flex w-full flex-col gap-3 pb-4" data-trail-panel>
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4">
+        <h2 id="trail-panel-heading" className="text-lg font-semibold text-ink">
+          {FIXED.trailPanelHeading}
+        </h2>
+        {showUnconfirmed ? (
+          <p data-testid="unconfirmed-trail" className="font-semibold text-ink">
+            {FIXED.unconfirmedTrail}
+          </p>
+        ) : null}
+        <RadioChoice<Method>
+          label={FIXED.methodGroupLabel}
+          options={methods.map((m) => ({ value: m, label: METHOD_LABELS[m] }))}
+          value={method}
+          onChange={(next) => {
+            setChosen(next);
+            calc.onMethodChange?.();
+          }}
+        />
+      </div>
       <RungBand>
         <RungPanel model={buildRungModel({ kind: calc.kind, rows, result: calc.result })} sweepId={calc.sweepId} />
       </RungBand>
-      <p data-testid="trail-hint">{dataSet.hint}</p>
-      <p data-testid="trail-citation">{dataSet.citation}</p>
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-1 px-4">
+        <p data-testid="trail-hint">{dataSet.hint}</p>
+        <p data-testid="trail-citation">{dataSet.citation}</p>
+      </div>
     </section>
   );
 }
