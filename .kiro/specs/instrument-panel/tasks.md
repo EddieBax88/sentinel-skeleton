@@ -440,7 +440,7 @@ These rules restate rules 5 to 16 of `requirements.md` (N3) for the builder. The
   - Gate: No code changes in this task.
   - Check off this task in this file in the same commit.
 
-- [ ] **24. The build report**
+- [x] **24. The build report**
   - Commit message: `instrument-panel: task 24, build report` (then push)
   - Depends on: task 23 committed and its gate passed.
   - Files: `.kiro/specs/instrument-panel/build-report.md` (new)
