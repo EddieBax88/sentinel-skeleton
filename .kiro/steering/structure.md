@@ -8,12 +8,13 @@ inclusion: always
 sentinel-skeleton/
 ├── packages/
 │   ├── skeleton-core/         # Shared engine and extension contracts only
+│   ├── trail-rung/            # Shared rung view (React), used by both apps
 │   └── checked-facts-mcp/     # Local developer tool (MCP server), NOT an app
 ├── midnight-code-hunt/    # App 1 — timed NEC navigation drills
 └── dead-circuit-check/    # App 2 — field calculators
 ```
 
-The repository is still **one shared core** (`packages/skeleton-core`), **two separate apps in two separate folders** (`midnight-code-hunt` and `dead-circuit-check`), and **one local developer tool that is not an app** (`packages/checked-facts-mcp`). The tool imports app data and logic and holds none of its own.
+The repository is still **one shared core** (`packages/skeleton-core`), **one shared rung view** (`packages/trail-rung`), **two separate apps in two separate folders** (`midnight-code-hunt` and `dead-circuit-check`), and **one local developer tool that is not an app** (`packages/checked-facts-mcp`). The tool imports app data and logic and holds none of its own.
 
 The server is a local, offline developer tool and not part of the deploys.
 
@@ -23,3 +24,4 @@ The server is a local, offline developer tool and not part of the deploys.
 - Calculator plug-ins and drill packs live inside their respective app folder (`midnight-code-hunt/` or `dead-circuit-check/`), never in the core.
 - Term pack data files live in the app folders (`midnight-code-hunt/` or `dead-circuit-check/`), never in the core.
 - Each app folder is a standalone Vite + React workspace package.
+- `packages/trail-rung` holds the shared rung view only. It contains no electrical-code name, no app-specific name, and no color or font value. Each app sets the tokens it reads.

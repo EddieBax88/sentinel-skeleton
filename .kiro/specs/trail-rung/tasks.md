@@ -166,7 +166,7 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
   - **Criteria covered.** R12.18
   - **Edits (21).** E01 (requirements.md 315), E02 (requirements.md 325), E03 (requirements.md 329), E04 (requirements.md 457), E05 (requirements.md 498), E07 (requirements.md 265), E08 (requirements.md 200), E09 (requirements.md 262), E10 (requirements.md 281), E11 (requirements.md 285), E12 (requirements.md 288), E38 (requirements.md 267), E40 (requirements.md 518), E41 (requirements.md 431), E42 (requirements.md 386), E43 (requirements.md 517), E45 (requirements.md 459), E56 (requirements.md 477), E57 (requirements.md 480), E58 (requirements.md 5), E75 (requirements.md 324). Old and New text: design.md section 9.2, under each id.
 
-- [ ] 14. Documents of Tier 1: the steering files
+- [x] 14. Documents of Tier 1: the steering files
   - **Goal.** Make the approved edits of the steering files (Gated Edits 1 (f), 5 (c), 8 (a to d), 10 (d), 14 (b)).
   - **Files.** `.kiro/steering/product.md`, `.kiro/steering/nec-rules.md`, `.kiro/steering/structure.md`, `.kiro/steering/tech.md` only.
   - **How.** As in the previous task: find each Old text by its text (design.md section 9.2), replace it with the New text, change nothing else.
