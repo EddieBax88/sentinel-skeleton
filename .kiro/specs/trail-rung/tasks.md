@@ -56,7 +56,7 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
   - **Criteria covered.** R2.1, R2.2, R2.3, R2.4, R2.5, R2.6, R2.7, R2.8, R2.9, R2.10, R2.12, R3.4, R3.5, R3.6, R4.1, R4.2, R4.3, R4.4, R4.5, R4.6, R4.8, R5.1, R5.2, R5.4, R5.5, R5.7, R5.8, R6.1, R6.2, R6.3, R6.4, R6.5, R7.2, R12.2, R12.4, R12.5, R12.6, R12.14
   - **Edits (0).** none
 
-- [ ] 3. Wire the package into midnight-code-hunt
+- [x] 3. Wire the package into midnight-code-hunt
   - **Goal.** Resolve `@sentinel/trail-rung` in the app the same way the Core is resolved (design.md section 3).
   - **Files.** `midnight-code-hunt/vite.config.ts` (add `"@sentinel/trail-rung"` to `resolve.alias`, pointing at `../packages/trail-rung/src/index.ts`, in the same `fileURLToPath(new URL(...))` form as the Core), `midnight-code-hunt/tsconfig.json` (add `"@sentinel/trail-rung": ["../packages/trail-rung/src/index.ts"]` to `paths`).
   - **Test notes.** None added or edited. The existing `src/alias.smoke.test.ts` and the whole app suite must still pass.
