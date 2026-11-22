@@ -13,7 +13,10 @@
     "verify": "npm run typecheck && npm run check:static && npm run test && npm run build && npm run check:bundle"
   },
   "dependencies": {
+    "@fontsource/barlow-condensed": "5.3.0",
+    "@fontsource/ibm-plex-mono": "5.3.0",
     "@sentinel/skeleton-core": "0.1.0",
+    "@sentinel/trail-rung": "0.1.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

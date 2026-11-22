@@ -29,7 +29,7 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
 
 ## Tier 1: the rung model, the shared view, the Timed result, sound, motion, layout, access, look, and the Spanish layout
 
-- [ ] 1. Install the new packages, once, and record the size of dist before any change
+- [x] 1. Install the new packages, once, and record the size of dist before any change
   - **Goal.** Add the workspace package and the two font packages with the one `npm install` of this build, and record the size of `dist` before anything else changes.
   - **Steps.**
     1. `git branch --show-current` prints `trail-rung`. If not, stop and report.
