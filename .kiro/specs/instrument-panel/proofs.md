@@ -287,3 +287,30 @@ git diff --stat 387d5c5..HEAD -- packages/trail-rung midnight-code-hunt packages
 ```
 
 Output: no output
+
+## Edit-list gate B04
+
+Command, run at the repository root after task 21 (the working tree and `HEAD` hold every edit of design section 10.2):
+
+```
+python3 .kiro/specs/instrument-panel/check_edits.py
+```
+
+Output:
+
+```
+76 edits checked
+RESULT: OK
+```
+
+The gate was also run against three planted failures, all restored afterward: a new text put back to its old text (E56), an appended text removed from its line (E43), and, in a script check, one file name taken out of the edit list. Each gave a `FAIL` line and `RESULT: FAIL`.
+
+## Added size of dist
+
+Command, run in `dead-circuit-check` after `npm run build` (the command of the baseline above):
+
+```
+find dist -type f -printf '%s\n' | awk '{s+=$1} END {print s}'
+```
+
+Result: **462827** bytes. Baseline: 329936 bytes. Added size: **132891** bytes.

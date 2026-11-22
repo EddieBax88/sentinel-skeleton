@@ -414,7 +414,7 @@ These rules restate rules 5 to 16 of `requirements.md` (N3) for the builder. The
   - Gate: No separate gate: the checkpoint is the gate.
   - Check off this task in this file in the same commit.
 
-- [ ] **22. The edit-list gate**
+- [x] **22. The edit-list gate**
   - Commit message: `instrument-panel: task 22, edit-list gate`
   - Depends on: task 21 committed and its gate passed.
   - Files: `.kiro/specs/instrument-panel/check_edits.py` (new); `.kiro/specs/instrument-panel/proofs.md`
