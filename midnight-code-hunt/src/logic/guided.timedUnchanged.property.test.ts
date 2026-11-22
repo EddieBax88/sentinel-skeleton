@@ -10,7 +10,7 @@ import { buildNamesIndex } from "./displayName";
 import { gradeAttempt, selectGradingInput } from "./grading";
 import { canCheck, optionsAt, resolvePath, treeFor, viewFlow } from "./stepEngine";
 
-// Feature: midnight-code-hunt, Property 38: Why sentences never change Timed
+// Feature: midnight-code-hunt, Property 38: Why sentences never change Timed grading or step-flow output
 // **Validates: Requirements 18.5, 20.8**
 
 const names = buildNamesIndex({

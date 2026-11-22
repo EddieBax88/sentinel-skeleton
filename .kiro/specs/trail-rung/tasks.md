@@ -184,7 +184,7 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
   - **Criteria covered.** R12.18
   - **Edits (4).** E51 (requirements.md 108), E52 (requirements.md 116), E53 (design.md 585), E61 (requirements.md 264). Old and New text: design.md section 9.2, under each id.
 
-- [ ] 16. Gated Edit 10 (e): the test comment
+- [x] 16. Gated Edit 10 (e): the test comment
   - **Goal.** Make the one comment edit of Gated Edit 10 (e) in an existing test file.
   - **Files.** `midnight-code-hunt/src/logic/guided.timedUnchanged.property.test.ts`, line 13 (the comment line only).
   - **Edits.** E60. Apply by its Old text from design.md section 9.2. No assertion changes.
