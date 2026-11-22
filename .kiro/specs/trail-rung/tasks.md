@@ -371,7 +371,7 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
   - **Criteria covered.** R2.11, R10.13, R12.14, R12.18
   - **Edits (0).** none
 
-- [ ] 32. Update the build report
+- [x] 32. Update the build report
   - **Goal.** Add the three fixes (tasks 28, 29, 30) and this checkpoint to `build-report.md`: their commits, the new test counts, the 25-run result of task 28, the layout decision, and the label decision.
   - **Done when.** The report is committed on `trail-rung`, `git push origin trail-rung` has run, and the reply holds it.
   - **Tests.** none.
