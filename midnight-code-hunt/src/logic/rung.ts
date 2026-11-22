@@ -5,6 +5,7 @@ import type { CheckedNamesIndex } from "./displayName";
 import type { ResultModel, ResultRow } from "./grading";
 import type { PathRow } from "./guided";
 import { optionsAt, resolvePath, treeFor } from "./stepEngine";
+import type { ClickView, FlowView, StepLabel } from "./stepEngine";
 
 /** A graded row: everything but the display-only row line. */
 export type GradedRow = Exclude<ResultRow, { kind: "row-line" }>;
@@ -201,4 +202,32 @@ export function pathContacts(
       pickText: row.pickText,
       state: "closed" as const,
     }));
+}
+
+/**
+ * The contacts of a running drill screen. Timed: one open contact for each pick made, in click
+ * order, so the rung shows no verdict before the answer is checked. The two clicks of the Index
+ * step are two contacts.
+ */
+export function pendingContacts(
+  flow: FlowView,
+  mode: "timed",
+  labelOf: (label: StepLabel) => string,
+  textOf: (click: ClickView) => string | undefined,
+): readonly RungContact[] {
+  void mode;
+  const out: RungContact[] = [];
+  for (const step of flow.steps) {
+    for (const click of step.clicks) {
+      if (click.selected === undefined) continue;
+      const pickText = textOf(click);
+      out.push({
+        position: out.length + 1,
+        stepLabel: labelOf(step.label),
+        ...(pickText !== undefined ? { pickText } : {}),
+        state: "open",
+      });
+    }
+  }
+  return out;
 }

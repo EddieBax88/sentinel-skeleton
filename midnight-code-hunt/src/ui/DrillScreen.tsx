@@ -4,6 +4,7 @@ import { bestTimeToSubmit, createAttemptReducer } from "../logic/attempt";
 import type { AttemptState } from "../logic/attempt";
 import type { SubmitOutcome } from "../logic/bestTimes";
 import type { BuildMode, DrillEntry } from "../logic/filterDrills";
+import { pendingContacts } from "../logic/rung";
 import { canCheck, treeFor, viewFlow } from "../logic/stepEngine";
 import { availableMethods } from "../model/methods";
 import type { MethodId } from "../model/types";
@@ -11,8 +12,10 @@ import { STACK_CLASS, TARGET_CLASS } from "./layout";
 import { MethodSelector } from "./MethodSelector";
 import { useBestTimes, useClock, useNames } from "./providers";
 import { ResultScreen } from "./ResultScreen";
+import { RungPanel } from "./RungPanel";
 import { SpanishTermsIndicator } from "./SpanishTerms";
 import { StepFlow } from "./StepFlow";
+import { labelOfStep } from "./stepLabels";
 import { TimerDisplay } from "./TimerDisplay";
 
 export interface DrillScreenProps {
@@ -166,6 +169,13 @@ function ActiveDrill({
       <StepFlow
         view={view}
         onPick={(depth, value) => dispatch({ type: "PICK", depth, value })}
+      />
+      <RungPanel
+        contacts={pendingContacts(view, "timed", labelOfStep, (click) =>
+          click.options.find((o) => o.selected)?.text,
+        )}
+        lit={false}
+        mode="pending"
       />
       <button
         type="button"

@@ -253,7 +253,7 @@ describe("D3: checked wording, label, and language tag render on matching texts"
     expectParts(matching[0]!.lastElementChild as HTMLElement, TERMS[0]!, 0);
     await walk(user);
     // One wording element for each matching option: five picks, no other option matches.
-    expect(wordingEls()).toHaveLength(TERMS.length);
+    expect(wordingEls()).toHaveLength(TERMS.length * 2);
     const hosts = textHosts("timed-drill");
     TERMS.forEach((term, i) => expectParts(hosts[i]!, term, i));
     await user.click(screen.getByRole("button", { name: FIXED.checkButton }));
@@ -680,7 +680,7 @@ describe("D14: wording wraps inside its own text, and uses existing theme tokens
     await openTimed(user);
     await walk(user);
     const els = wordingEls();
-    expect(els).toHaveLength(TERMS.length);
+    expect(els).toHaveLength(TERMS.length * 2);
     for (const wording of els) {
       const labelEl = wording.nextElementSibling as HTMLElement;
       for (const el of [wording, labelEl]) {
@@ -688,7 +688,7 @@ describe("D14: wording wraps inside its own text, and uses existing theme tokens
         expect(el.className.split(/\s+/)).toEqual(expect.arrayContaining(["text-muted"]));
       }
       // The wording sits in the same span that held the English text, inside the option button.
-      expect(wording.parentElement!.parentElement!.tagName).toBe("BUTTON");
+      expect(["BUTTON", "LI"]).toContain(wording.parentElement!.parentElement!.tagName);
     }
     const indicator = screen.getByText(FIXED.spanishBookTerms);
     expect(indicator.className).toBe("text-muted");

@@ -246,7 +246,7 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
 
 ## Tier 3: the rung on the drill screens
 
-- [ ] 21. The rung on the Timed drill screen
+- [x] 21. The rung on the Timed drill screen
   - **Goal.** Show the rung on `DrillScreen.tsx` in mode `"pending"` (design.md section 10 Tier 3, step 1): one contact per pick made, the Keyword pick included, in click order (the Index step is two contacts), each reading "Open" with its label and pick. A change or clear of a pick, or a change of Method, updates the rung at once. Before "Check my answer" there is no state word other than "Open", the light is unlit with "Not reached", the Meter reads "0 V" with no word, no cue plays, and no text of an unpicked option appears. Timer, change rule, Check rule, grading, and best times do not change.
   - **Files.** `midnight-code-hunt/src/logic/rung.ts` (add `pendingContacts(flow, "timed", labelOf, textOf)`), `midnight-code-hunt/src/ui/DrillScreen.tsx`.
   - **Test notes.** New file: MU-D5 `src/ui/DrillScreen.rung.test.tsx`.
