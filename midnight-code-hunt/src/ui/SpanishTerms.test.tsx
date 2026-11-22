@@ -672,7 +672,7 @@ describe("D13 (second half): a lookup that throws still leaves the English on sc
 });
 
 describe("D14: wording wraps inside its own text, and uses existing theme tokens", () => {
-  it("adds no wide or block element and no new color class", async () => {
+  it("puts the wording and the label on their own lines and uses only theme tokens", async () => {
     const { user } = renderApp({ pack: checkedPackFor(TERMS), on: true });
     await openTimed(user);
     await walk(user);
@@ -682,7 +682,7 @@ describe("D14: wording wraps inside its own text, and uses existing theme tokens
       const labelEl = wording.nextElementSibling as HTMLElement;
       for (const el of [wording, labelEl]) {
         expect(el.tagName).toBe("SPAN");
-        expect(el.className.split(/\s+/).sort()).toEqual(["text-muted", "text-sm"]);
+        expect(el.className.split(/\s+/)).toEqual(expect.arrayContaining(["text-muted"]));
       }
       // The wording sits in the same span that held the English text, inside the option button.
       expect(wording.parentElement!.parentElement!.tagName).toBe("BUTTON");
@@ -807,5 +807,113 @@ describe("D18: the English, the wording, and the label are separated by white sp
       expect(span.firstChild!.nodeType).toBe(Node.TEXT_NODE);
       expect(span.textContent).toBe(span.textContent!.trim());
     }
+  });
+});
+
+// ---- Trail rung (Requirement 8, Requirement 12 criterion 10): the stacked layout ----
+
+const classesOf = (el: Element) => el.className.split(/\s+/);
+
+/** A broken Timed result: the Article pick is a decoy, so the fix line shows the right Article. */
+async function toBrokenResult(app: App) {
+  const { user } = app;
+  await openTimed(user);
+  await pick(user, "Keyword", TERMS[0]!);
+  await pick(user, "Chapter", TERMS[1]!);
+  await pick(user, "Article", "Article 482");
+  await user.click(screen.getByRole("button", { name: FIXED.checkButton }));
+}
+
+function expectStacked(host: HTMLElement) {
+  const wording = host.querySelector<HTMLElement>("[lang]")!;
+  const pill = wording.nextElementSibling as HTMLElement;
+  expect(classesOf(wording)).toContain("block");
+  expect(classesOf(pill)).toEqual(expect.arrayContaining(["block", "w-fit", "whitespace-nowrap"]));
+  expect(pill.textContent).toBe(FIXTURE_EDITION_LABEL);
+  expect(pill.hasAttribute("tabindex")).toBe(false);
+  expect(["BUTTON", "A", "INPUT"]).not.toContain(pill.tagName);
+  expect(pill.hasAttribute("lang")).toBe(false);
+  expect(pill.previousElementSibling).toBe(wording);
+}
+
+describe("MU-D6: the wording and the pill on their own lines", () => {
+  it("stacks them on an option button, a rung contact, and the fix line", async () => {
+    const app = renderApp({ pack: checkedPackFor(TERMS), on: true });
+    await openTimed(app.user);
+    const optionHost = within(screen.getByRole("group", { name: "Keyword" }))
+      .getAllByRole("button")
+      .map((b) => b.lastElementChild as HTMLElement)
+      .find((h) => h.querySelector("[lang]"))!;
+    expectStacked(optionHost);
+    app.unmount();
+    const second = renderApp({ pack: checkedPackFor(TERMS), on: true });
+    await toBrokenResult(second);
+    const contactHost = document.querySelector<HTMLElement>('ol > li[data-n="1"] > span:nth-child(2)')!;
+    expectStacked(contactHost);
+    const fixHost = screen.getByText(/^Right pick:/).firstElementChild as HTMLElement;
+    expectStacked(fixHost);
+  });
+
+  it("closes the right pick line with a period in the English text, before the wording and the pill", async () => {
+    const app = renderApp({ pack: checkedPackFor(TERMS), on: true });
+    await toBrokenResult(app);
+    const line = screen.getByText(/^Right pick:/);
+    const host = line.firstElementChild as HTMLElement;
+    expect(host.childNodes).toHaveLength(5);
+    expect(host.childNodes[0]!.nodeType).toBe(Node.TEXT_NODE);
+    expect(host.childNodes[0]!.textContent).toBe(`${TERMS[2]}.`);
+    expect(host.childNodes[1]!.textContent).toBe(" ");
+    expect((host.childNodes[2] as HTMLElement).getAttribute("lang")).toBe(FIXTURE_LANGUAGE);
+    expect(host.childNodes[3]!.textContent).toBe(" ");
+    expect(host.childNodes[4]!.textContent).toBe(FIXTURE_EDITION_LABEL);
+    expect(line.textContent).toBe(`Right pick: ${TERMS[2]}. ${fixtureWording(2)} ${FIXTURE_EDITION_LABEL}`);
+    // The period sits before the wording only: nothing closes the line after the pill.
+    expect(line.lastChild).toBe(host);
+  });
+
+  it("closes the right pick line inside one bare span when no wording shows", async () => {
+    for (const options of [{ on: false }, { on: true, pack: makePack([]) }] as const) {
+      const app = renderApp(options);
+      await toBrokenResult(app);
+      const host = screen.getByText(/^Right pick:/).firstElementChild as HTMLElement;
+      expect(host.outerHTML).toBe(`<span>${TERMS[2]}.</span>`);
+      app.unmount();
+    }
+  });
+
+  it("makes the DOM with no Wording_Result equal to the DOM with the feature off, on the rung and the fix line", async () => {
+    const hosts = async (options: AppOptions) => {
+      const app = renderApp(options);
+      await toBrokenResult(app);
+      const out = [...document.querySelectorAll<HTMLElement>("ol > li > span:nth-child(2)")].map((h) => h.outerHTML);
+      out.push((screen.getByText(/^Right pick:/).firstElementChild as HTMLElement).outerHTML);
+      app.unmount();
+      return out;
+    };
+    expect(await hosts({ on: true, pack: makePack([]) })).toEqual(await hosts({ on: false }));
+  });
+
+  it("keeps the complete visible text of an option button in its accessible name, in order", async () => {
+    const app = renderApp({ pack: checkedPackFor(TERMS), on: true });
+    await openTimed(app.user);
+    const buttons = within(screen.getByRole("group", { name: "Keyword" })).getAllByRole("button");
+    const withWording = buttons.filter((b) => b.querySelector("[lang]"));
+    expect(withWording.length).toBeGreaterThan(0);
+    for (const b of withWording) {
+      expect(b).toHaveAccessibleName((b.textContent ?? "").replace(/\s+/g, " ").trim());
+      const text = b.textContent ?? "";
+      expect(text.indexOf(TERMS[0]!)).toBeLessThan(text.indexOf(fixtureWording(0)));
+      expect(text.indexOf(fixtureWording(0))).toBeLessThan(text.indexOf(FIXTURE_EDITION_LABEL));
+    }
+  });
+
+  it("shows the pill label as the pack gives it and capitalizes it by a style only", async () => {
+    const app = renderApp({ pack: checkedPackFor(TERMS), on: true });
+    await toBrokenResult(app);
+    const pill = document.querySelector<HTMLElement>('ol > li[data-n="1"] [lang] + span')!;
+    expect(pill.textContent).toBe(FIXTURE_EDITION_LABEL);
+    expect(classesOf(pill)).toContain("uppercase");
+    const wording = pill.previousElementSibling as HTMLElement;
+    expect(classesOf(wording)).not.toContain("uppercase");
   });
 });

@@ -148,11 +148,13 @@ export function TermText({ text, suffix = "" }: { text: string; suffix?: string 
     <>
       {line}
       {" "}
-      <span lang={language} className="text-muted text-sm">
+      <span lang={language} className="block text-sm text-muted">
         {result.wording}
       </span>
       {" "}
-      <span className="text-muted text-sm">{result.editionLabel}</span>
+      <span className="block w-fit whitespace-nowrap rounded-full border border-hairline bg-plate px-2 font-label text-sm uppercase text-muted">
+        {result.editionLabel}
+      </span>
     </>
   );
 }
