@@ -409,7 +409,7 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
   - **Criteria covered.** R5.1, R5.2, R5.3, R5.7, R5.8, R12.4
   - **Edits (0).** none
 
-- [ ] 37. Checkpoint after the test fix: npm run verify at the repository root
+- [x] 37. Checkpoint after the test fix: npm run verify at the repository root
   - **Goal.** Prove the fix at the repository root.
   - **Steps.** Run `npm run verify` at the repository root and read the exit code (it must be 0). Run Appendix A, Appendix B, and Appendix C (no flag). Each must print `RESULT: OK`. If anything fails, STOP, commit nothing, and report which check failed with its output. Tick this box and commit `tasks.md` alone, with the verify and Appendix results in the commit message.
   - **Tests.** BP-1 (command); BP-2 (command); MU-D18 (command).
