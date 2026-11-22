@@ -158,3 +158,14 @@ AssertionError: test/data/presets.test.ts:118 expect(rows).toHaveLength(5);: exp
       Tests  1 failed | 2 passed (3)
 exit=1 (the guard failed)
 ```
+
+## G05 no rung override guard (task 7)
+
+Planted case: a temporary stylesheet `src/styles/planted.css` with `.tr-step { padding: 0; }`, removed after the run.
+
+```
+ FAIL  test/guards/noRungOverride.guard.test.ts > G05 no override of the Shared_Rung > no stylesheet or source file of the app selects a .tr- class
+AssertionError: styles/planted.css:1 .tr-step { padding: 0; }: expected [ Array(1) ] to deeply equal []
+      Tests  1 failed | 2 passed (3)
+exit=1 (the guard failed)
+```

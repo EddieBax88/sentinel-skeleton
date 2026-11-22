@@ -171,7 +171,7 @@ These rules restate rules 5 to 16 of `requirements.md` (N3) for the builder. The
   - Gate: In `dead-circuit-check` run `npm run typecheck`, `npm run check:static`, and `npm run test`. All three must exit 0 before the commit.
   - Check off this task in this file in the same commit.
 
-- [ ] **7. RungPanel (final state) and RungBand**
+- [x] **7. RungPanel (final state) and RungBand**
   - Commit message: `instrument-panel: task 7, RungPanel`
   - Depends on: task 6 committed and its gate passed.
   - Files: `dead-circuit-check/src/ui/RungPanel.tsx` (new); `dead-circuit-check/src/ui/RungBand.tsx` (new); `dead-circuit-check/test/guards/noRungOverride.guard.test.ts` (new)
