@@ -77,7 +77,7 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
   - **Criteria covered.** R7.1, R7.3, R7.4, R7.10, R7.11, R7.12, R7.13, R7.14, R7.15, R7.17, R7.18, R12.12
   - **Edits (6).** E46 (theme.css 1), E77 (SpanishTerms.test.tsx 693), E78 (SpanishTerms.test.tsx 696), E79 (contrast.test.ts 11), E80 (contrast.test.ts 14), E81 (contrast.test.ts 15). Old and New text: design.md section 9.2, under each id.
 
-- [ ] 5. Remove the moon, bat, and cobweb art
+- [x] 5. Remove the moon, bat, and cobweb art
   - **Goal.** No moon, bat, or cobweb component or import remains (Requirement 7 criterion 9).
   - **Files.** Delete `midnight-code-hunt/src/ui/motifs/Moon.tsx`, `Bat.tsx`, and `Cobweb.tsx`, and the `motifs` folder. Remove their imports and uses from `midnight-code-hunt/src/ui/Shell.tsx`. `FIXED.appTitle` and the page title stay.
   - **Test notes.** Add MU-D11 to `midnight-code-hunt/test/content/trailRung.look.test.ts` (created in the previous task).

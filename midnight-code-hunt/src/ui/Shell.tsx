@@ -1,9 +1,6 @@
 import { useCallback, useState, type ReactNode } from "react";
 import { SWITCHER_URL } from "../config";
 import { Footer } from "./Footer";
-import { Bat } from "./motifs/Bat";
-import { Cobweb } from "./motifs/Cobweb";
-import { Moon } from "./motifs/Moon";
 import { AnnouncerContext, type Announce } from "./providers";
 import { SwitcherLink } from "./SwitcherLink";
 import { GAP_CLASS } from "./layout";
@@ -15,7 +12,7 @@ export interface ShellProps {
 }
 
 /**
- * Page frame for every screen: one <h1>, decorative motifs, switcher link,
+ * Page frame for every screen: one <h1>, switcher link,
  * <main> landmark, footer, and the single polite live region. The live
  * region is rendered on first mount, so it exists before any announcement.
  */
@@ -26,9 +23,6 @@ export function Shell({ title, children }: ShellProps) {
   return (
     <AnnouncerContext.Provider value={announce}>
       <div className="relative isolate flex min-h-screen flex-col overflow-hidden">
-        <Cobweb className="left-0 top-0" />
-        <Moon className="right-4 top-4" />
-        <Bat className="right-24 top-28 md:right-40" />
         <header
           className={`mx-auto flex w-full max-w-3xl flex-col px-4 pt-4 md:flex-row md:items-center md:justify-between ${GAP_CLASS}`}
         >

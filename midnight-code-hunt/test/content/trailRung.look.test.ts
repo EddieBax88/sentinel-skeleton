@@ -1,5 +1,6 @@
 // Uses fictional fixtures only. Not real NEC content.
 // Requirement 7 (trail-rung spec): tokens, fonts, and the look of every screen.
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
@@ -14,7 +15,7 @@ import {
   toGuidedEnd,
 } from "../support/appHarness";
 import { guidedKeywordSectionWhyDrill } from "../fixtures/guidedDrills";
-import { APP_ROOT, read, sourceFiles } from "../support/files";
+import { APP_ROOT, read, sourceFiles, walkFiles } from "../support/files";
 
 const theme = read(join(APP_ROOT, "src", "styles", "theme.css"));
 const indexCss = read(join(APP_ROOT, "src", "styles", "index.css"));
@@ -160,5 +161,30 @@ describe("MU-D8: the look holds on every screen", () => {
     await toGuidedEnd(user);
     expect(screen.getByRole("region", { name: FIXED.guidedEndHeading })).toBeInTheDocument();
     checkScreen();
+  });
+});
+
+describe("MU-D11: no moon, bat, or cobweb art", () => {
+  it("has no motifs folder and no motif component file", () => {
+    expect(existsSync(join(APP_ROOT, "src", "ui", "motifs"))).toBe(false);
+    for (const f of sourceFiles()) expect(f).not.toMatch(/(Moon|Bat|Cobweb)\.tsx$/);
+  });
+
+  it("imports no motif anywhere in src or test", () => {
+    const files = [...sourceFiles(), ...walkFiles(join(APP_ROOT, "test"))];
+    for (const f of files) {
+      if (f.endsWith("trailRung.look.test.ts")) continue;
+      expect(read(f), f).not.toMatch(/from\s+["'][^"']*motifs[^"']*["']|\b(Moon|Bat|Cobweb)\b\s*[,}]?\s*from/);
+    }
+  });
+
+  it("draws no svg in the Shell on the picker", () => {
+    renderApp();
+    expect(document.querySelectorAll("svg")).toHaveLength(0);
+  });
+
+  it("keeps the app name in the copy file and the page title", () => {
+    expect(FIXED.appTitle).toBe("Midnight Code Hunt");
+    expect(read(join(APP_ROOT, "index.html"))).toMatch(/<title>\s*Midnight Code Hunt\s*<\/title>/);
   });
 });
