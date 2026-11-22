@@ -5,6 +5,7 @@ import {
   METHOD_LABELS,
   availableMethods,
   defaultMethod,
+  rowLabel,
   rowsFor,
   type Method,
 } from "../logic/trailSets";
@@ -14,12 +15,6 @@ export interface TrailPanelProps {
   dataSet: AnyDataSet;
   /** Build mode. The unconfirmed label shows for a Draft Calculator outside production. */
   buildMode: BuildMode;
-}
-
-const KEYWORD_NAME = "Keyword";
-
-function levelName(level: string): string {
-  return level.charAt(0).toUpperCase() + level.slice(1);
 }
 
 /** Shows where a rule lives in the code book, for the selected Method. */
@@ -51,7 +46,7 @@ export function TrailPanel({ dataSet, buildMode }: TrailPanelProps) {
         {rows.map((row, i) => (
           <li key={`${row.kind === "keyword" ? "keyword" : row.level}-${i}`} data-testid="trail-row">
             <span className="font-semibold">
-              {row.kind === "keyword" ? KEYWORD_NAME : levelName(row.level)}
+              {rowLabel(row)}
             </span>
             {": "}
             <span>{row.answer}</span>

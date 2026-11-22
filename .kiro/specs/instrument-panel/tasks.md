@@ -123,7 +123,7 @@ These rules restate rules 5 to 16 of `requirements.md` (N3) for the builder. The
   - Gate: In `dead-circuit-check` run `npm run typecheck`, `npm run check:static`, and `npm run test`. All three must exit 0 before the commit.
   - Check off this task in this file in the same commit.
 
-- [ ] **5. The Rung_Model_Function**
+- [x] **5. The Rung_Model_Function**
   - Commit message: `instrument-panel: task 5, rung model`
   - Depends on: task 4 committed and its gate passed.
   - Files: `dead-circuit-check/src/logic/rungModel.ts` (new); `dead-circuit-check/src/logic/trailSets.ts` (`rowLabel`); `dead-circuit-check/src/ui/TrailPanel.tsx` (use `rowLabel`); `dead-circuit-check/test/support/` (generators); `dead-circuit-check/test/guards/modelPurity.guard.test.ts` (new)

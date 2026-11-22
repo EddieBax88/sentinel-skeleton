@@ -125,3 +125,14 @@ AssertionError: planted.ts:1 AudioContext: expected [ 'planted.ts:1 AudioContext
       Tests  1 failed | 2 passed (3)
 exit=1 (the guard failed)
 ```
+
+## G14 model purity (task 5)
+
+Planted case: the line `export const stamp = (): number => Date.now();` was appended to `src/logic/rungModel.ts` (unstaged), then the file was restored with `git checkout src/logic/rungModel.ts`.
+
+```
+ FAIL  test/guards/modelPurity.guard.test.ts > G14 model purity > rungModel.ts, endResult.ts (once it exists), and presets.ts are pure
+AssertionError: src/logic/rungModel.ts: uses Date: expected [ 'src/logic/rungModel.ts: uses Date' ] to deeply equal []
+      Tests  1 failed | 2 passed (3)
+exit=1 (the guard failed)
+```
