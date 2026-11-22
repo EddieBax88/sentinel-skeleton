@@ -27,11 +27,19 @@ export function useRungSweep(input: SweepInput | null, options: SweepOptions): S
   cueRef.current = options.onCue;
   const cued = useRef(new Set<string>());
 
+  /** Raises the cue of one tick, once. Several ticks that land in one render each keep their cue. */
+  const raise = (cueKey: string, cue: SweepFrame["cue"]) => {
+    if (cue === undefined || cued.current.has(cueKey)) return;
+    cued.current.add(cueKey);
+    cueRef.current?.(cue);
+  };
+
   useEffect(() => {
     if (input === null || reducedMotion || tickRef.current >= last) return;
     let t = tickRef.current;
     const cancel = ticker.setInterval(() => {
       t += 1;
+      raise(`${key}:${t}`, sweepFrame(input, t).cue);
       setState({ key, tick: t });
       if (t >= last) cancel();
     }, SWEEP_TICK_MS);
@@ -43,11 +51,8 @@ export function useRungSweep(input: SweepInput | null, options: SweepOptions): S
   const frame = input === null ? staticFrame(EMPTY, false) : sweepFrame(input, tick);
 
   useEffect(() => {
-    if (input === null || frame.cue === undefined) return;
-    const id = `${key}:${frame.tick}`;
-    if (cued.current.has(id)) return;
-    cued.current.add(id);
-    cueRef.current?.(frame.cue);
+    if (input === null) return;
+    raise(`${key}:${frame.tick}`, frame.cue);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, frame.tick, frame.cue]);
 

@@ -130,6 +130,7 @@ function ActiveDrill({
         model={state.result}
         outcome={outcome}
         storageUnavailable={!store.persistent}
+        context={{ drill: state.drill, method: state.method, names, picks: state.picks }}
         onTryAgain={() => dispatch({ type: "RESTART", nowMs: clock.nowMs() })}
         onBack={back}
       />

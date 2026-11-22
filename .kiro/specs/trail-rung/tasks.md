@@ -137,7 +137,7 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
   - **Criteria covered.** R3.4, R4.8, R8.10
   - **Edits (0).** none
 
-- [ ] 11. The Timed result screen as a rung
+- [x] 11. The Timed result screen as a rung
   - **Goal.** Replace the per-step row list of `ResultScreen.tsx` with the rung, the Meter, and the Fix_Line, in the order of Requirement 3 criterion 1 (design.md section 5 "The Timed result screen"). The banner, every contact word, and the Fix_Line are in the DOM at first render. The Row_Line is the `trailing` item. Fork sentences sit inside their contact. The three 2023 messages follow the Fix_Line. `ResultScreen` takes the new optional `context?: RungContext`, and with no context it shows no right pick. `DrillScreen.tsx` builds and passes the context (the drill, the method, the names index, and the picks in click order). The period of "Right pick: {text}." goes inside the English line through `TermText`'s `suffix` (Requirement 8 criterion 10). Focus, announcement, buttons, and best-time submit stay as they are.
   - **Files.** `midnight-code-hunt/src/ui/ResultScreen.tsx`, `src/ui/DrillScreen.tsx`, `src/styles/index.css` only if a rule for the screen's own classes is needed (tokens only).
   - **Test notes.** New files: MU-D1 `src/ui/ResultScreen.rung.test.tsx`, MU-D2 `src/ui/ResultScreen.sweep.test.tsx`, MU-D19 `src/ui/rung.negatives.test.tsx`. Added cases in existing files: MU-D12 and MU-D17 in `src/ui/accessibility.test.tsx`, MU-D13 in `src/ui/ResultScreen.test.tsx` (the existing tests as edited, plus the case with no provider and no context).

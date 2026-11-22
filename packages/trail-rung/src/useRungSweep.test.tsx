@@ -107,6 +107,13 @@ describe("TR-D6: the sweep driver", () => {
     expect(reduced.cues).toEqual(["halt"]);
   });
 
+  it("keeps every cue when several ticks land in one render", () => {
+    const r = run(lit);
+    act(() => r.ticker.advance(SWEEP_TICK_MS * 4));
+    expect(r.result.current.done).toBe(true);
+    expect(r.cues).toEqual(["close", "close", "close", "energize"]);
+  });
+
   it("restarts from tick 0 when the input changes", () => {
     const ticker = createFakeTicker();
     const { result, rerender } = renderHook(

@@ -23,6 +23,9 @@ const NEW_TEST_FILES: readonly string[] = [
   "midnight-code-hunt/test/content/trailRung.gates.test.ts",
   "midnight-code-hunt/test/content/trailRung.sound.test.ts",
   "midnight-code-hunt/src/ui/SoundSwitch.test.tsx",
+  "midnight-code-hunt/src/ui/ResultScreen.rung.test.tsx",
+  "midnight-code-hunt/src/ui/ResultScreen.sweep.test.tsx",
+  "midnight-code-hunt/src/ui/rung.negatives.test.tsx",
 ];
 
 const files = NEW_TEST_FILES.map((rel) => ({ rel, abs: path.join(REPO, rel) }));

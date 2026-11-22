@@ -93,7 +93,7 @@ describe("DrillScreen with two valid trails of one method", () => {
 
     expect(screen.getByText(FIXED.overallIncorrect)).toBeInTheDocument();
     expect(
-      within(rowFor(FIXED.stepKeyword)).getByText(FIXED.verdictCorrect, { exact: false }),
+      within(rowFor(FIXED.stepKeyword)).getByText(FIXED.contactClosed, { exact: false }),
     ).toBeInTheDocument();
     expect(store.get(drillId, "toc")).toBeUndefined();
   });
@@ -105,7 +105,7 @@ describe("DrillScreen with two valid trails of one method", () => {
 
     expect(screen.getByText(FIXED.overallIncorrect)).toBeInTheDocument();
     expect(
-      within(rowFor(FIXED.stepKeyword)).getByText(FIXED.verdictCorrect, { exact: false }),
+      within(rowFor(FIXED.stepKeyword)).getByText(FIXED.contactClosed, { exact: false }),
     ).toBeInTheDocument();
     expect(store.get(drillId, "toc")).toBeUndefined();
   });
@@ -120,7 +120,7 @@ describe("DrillScreen with two valid trails of one method", () => {
 
     expect(screen.getByText(FIXED.overallCorrect)).toBeInTheDocument();
     for (const li of rows()) {
-      expect(within(li).getByText(FIXED.verdictCorrect, { exact: false })).toBeInTheDocument();
+      expect(within(li).getByText(FIXED.contactClosed, { exact: false })).toBeInTheDocument();
     }
     expect(store.get(drillId, "toc")).toBe(5);
   });

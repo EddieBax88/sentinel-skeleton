@@ -74,7 +74,7 @@ function verdictOf(title: string): string {
     .find((el) => el.querySelector("span")?.textContent === title);
   if (li === undefined) throw new Error(`No result row titled ${title}`);
   const text = li.textContent ?? "";
-  for (const v of [FIXED.verdictNotAnswered, FIXED.verdictIncorrect, FIXED.verdictCorrect]) {
+  for (const v of [FIXED.contactFault, FIXED.contactNoPower, FIXED.contactClosed]) {
     if (text.includes(v)) return v;
   }
   throw new Error(`No verdict in row ${title}`);
@@ -153,8 +153,8 @@ describe("DrillScreen grading: Keyword_Pick", () => {
     await check(user);
 
     expect(screen.getByText(FIXED.overallIncorrect)).toBeInTheDocument();
-    expect(verdictOf("Keyword")).toBe(FIXED.verdictCorrect);
-    expect(verdictOf("Article")).toBe(FIXED.verdictIncorrect);
+    expect(verdictOf("Keyword")).toBe(FIXED.contactClosed);
+    expect(verdictOf("Article")).toBe(FIXED.contactFault);
     expect(store.get(articleNoPartsDrill.def.id, "toc")).toBeUndefined();
   });
 
@@ -168,8 +168,8 @@ describe("DrillScreen grading: Keyword_Pick", () => {
 
     expect(screen.getByText(FIXED.overallIncorrect)).toBeInTheDocument();
     expect(screen.queryByText(FIXED.overallCorrect)).toBeNull();
-    expect(verdictOf("Keyword")).toBe(FIXED.verdictIncorrect);
-    expect(verdictOf("Section")).toBe(FIXED.verdictCorrect);
+    expect(verdictOf("Keyword")).toBe(FIXED.contactFault);
+    expect(verdictOf("Section")).toBe(FIXED.contactNoPower);
     expect(screen.queryByText(PROSE.newBest)).toBeNull();
     expect(store.get(wrongKeywordDrill.def.id, "toc")).toBeUndefined();
   });
@@ -183,7 +183,7 @@ describe("DrillScreen grading: Keyword_Pick", () => {
     await check(user);
 
     expect(screen.getByText(FIXED.overallCorrect)).toBeInTheDocument();
-    expect(verdictOf("Keyword")).toBe(FIXED.verdictCorrect);
+    expect(verdictOf("Keyword")).toBe(FIXED.contactClosed);
     expect(store.get(wrongKeywordDrill.def.id, "toc")).toBeDefined();
   });
 });
@@ -225,7 +225,7 @@ describe("DrillScreen grading: movedFrom (Table of Contents Lookup)", () => {
     await check(user);
 
     expect(screen.getByText(FIXED.overallIncorrect)).toBeInTheDocument();
-    expect(verdictOf("Keyword")).toBe(FIXED.verdictIncorrect);
+    expect(verdictOf("Keyword")).toBe(FIXED.contactFault);
     expect(screen.queryByText(PROSE.movedArticle)).toBeNull();
     expect(screen.queryByText(PROSE.verdictsAgainst2023)).toBeNull();
     expect(screen.queryByText(/Fictional edition note/)).toBeNull();
@@ -243,8 +243,8 @@ describe("DrillScreen grading: synthetic Part row", () => {
     await check(user);
 
     expect(screen.getByText(FIXED.overallIncorrect)).toBeInTheDocument();
-    expect(verdictOf("Part")).toBe(FIXED.verdictIncorrect);
-    expect(verdictOf("Article")).toBe(FIXED.verdictIncorrect);
+    expect(verdictOf("Part")).toBe(FIXED.contactNoPower);
+    expect(verdictOf("Article")).toBe(FIXED.contactFault);
     expect(store.get(decoyHasPartsDrill.def.id, "toc")).toBeUndefined();
   });
 });
@@ -261,7 +261,7 @@ describe("DrillScreen grading: two valid trails of one method", () => {
       await pick(user, "Article", art);
       await pick(user, "Section", sec);
       await check(user);
-      expect(verdictOf("Keyword")).toBe(FIXED.verdictCorrect);
+      expect(verdictOf("Keyword")).toBe(FIXED.contactClosed);
       expect(screen.getByText(FIXED.overallCorrect)).toBeInTheDocument();
       cleanup();
     }
@@ -292,7 +292,7 @@ describe("DrillScreen grading: two valid trails of one method", () => {
     await pick(user, "Section", "711.8");
     await check(user);
 
-    expect(verdictOf("Keyword")).toBe(FIXED.verdictCorrect);
+    expect(verdictOf("Keyword")).toBe(FIXED.contactClosed);
     expect(screen.getByText(FIXED.overallIncorrect)).toBeInTheDocument();
     expect(store.get(drill.def.id, "toc")).toBeUndefined();
   });

@@ -195,6 +195,10 @@
   border-bottom: 1px solid var(--rung-hairline);
 }
 
+.tr-note > span {
+  display: block;
+}
+
 .tr-end {
   --tr-in: var(--rung-dead);
   display: grid;
