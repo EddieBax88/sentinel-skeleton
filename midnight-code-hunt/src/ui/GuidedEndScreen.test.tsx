@@ -48,7 +48,8 @@ function show(
   );
 }
 
-const rows = () => within(screen.getByRole("list")).getAllByRole("listitem");
+const rows = () =>
+  within(screen.getAllByRole("list").find((l) => !l.hasAttribute("data-rung"))!).getAllByRole("listitem");
 const whysOf = (drill: DrillRecord): string[] => {
   const out: string[] = [];
   const walk = (nodes: readonly { why?: string; next?: unknown }[]) => {
@@ -194,7 +195,7 @@ describe("GuidedEndScreen answer, link, buttons", () => {
   it("shows the answer, citation, and hint", () => {
     const drill = guidedAllWhyPartsDrill;
     show(drill, PARTS_PICKS);
-    expect(screen.getByText(FIXED.answerLabel)).toBeInTheDocument();
+    expect(screen.getAllByText(FIXED.answerLabel).find((el) => el.tagName === "DT")).toBeInTheDocument();
     expect(screen.getByText(drill.answer)).toBeInTheDocument();
     expect(screen.getByText(FIXED.citationLabel)).toBeInTheDocument();
     expect(screen.getByText(drill.citation)).toBeInTheDocument();
@@ -244,8 +245,8 @@ describe("GuidedEndScreen leaves out Timed content", () => {
     expect(text).not.toMatch(/Made-up fork text/);
     expect(screen.queryByText(FIXED.elapsedLabel)).toBeNull();
     expect(text).not.toMatch(/\b\d+:\d{2}\b/);
-    expect(screen.queryByText(FIXED.overallCorrect)).toBeNull();
-    expect(screen.queryByText(FIXED.overallIncorrect)).toBeNull();
+    expect(screen.queryByText(/^Correct\./)).toBeNull();
+    expect(screen.queryByText(/^Incorrect\./)).toBeNull();
     expect(screen.queryByText(FIXED.verdictCorrect)).toBeNull();
     expect(screen.queryByText(FIXED.movedLabel)).toBeNull();
     // The why sentences are still there.

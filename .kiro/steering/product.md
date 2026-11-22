@@ -21,13 +21,13 @@ The `packages/skeleton-core` package powers both apps. It provides:
 Every drill can be run two ways, listed in this order: Guided and Timed. Both ways use Index Keyword Lookup (selected by default) or Table of Contents Lookup.
 
 - **Guided** has no countdown and saves no best time. After each pick the app says right away whether the pick is correct. A correct pick shows that step's one-sentence reason when the founder wrote one and opens the next step. A wrong pick says so and lets the user pick again at that step. Guided ends on a screen with the full path and those reasons, the answer, the citation, the hint, and a button to run the same drill Timed.
-- **Timed** is the drill where the user works through the code-path trail against the clock. The audience is exam takers who already know electrical terms, so Timed gives no beginner hand-holding.
+- **Timed** is the drill where the user works through the code-path trail against the clock. The audience is exam takers who already know electrical terms, so Timed gives no beginner hand-holding while the user works. After the answer is checked, the result shows the right pick at the first wrong step.
 
 Includes drills covering articles that moved between the 2023 and 2026 NEC.
 
 **Spanish Book Terms** is a setting on the drill picker. It is off by default, and the choice is saved on the device. While it is on, each code term shown in English also shows, beside it, the checked wording from NFPA's 2023 Spanish edition, followed by that edition's label. Only code terms get this wording. Buttons, instructions, and messages stay in English. The setting changes no grading, option order, or timing.
 
-Theme: Sentinel dark — background `#050607`, primary `oklch(0.83 0.185 88)`.
+Theme: Sentinel dark — background `#050607`, primary `oklch(0.83 0.185 88)` for focus, links, and the one primary action button, and state colors live `#f5c400`, fault `#ff4558`, and dead metal `#5f6a7b`.
 
 ## App 2 — Dead Circuit Check
 
@@ -42,7 +42,7 @@ Theme: Sentinel light — background `oklch(0.985 0.003 260)`, primary `oklch(0.
 
 ## Both Apps
 
-- Halloween styling throughout.
+- Halloween styling in Dead Circuit Check. Midnight Code Hunt keeps its app name and midnight wording and draws no moon, bat, or cobweb art.
 - A switcher link to the other app.
 - A link to sentinellearning.com displayed after each drill or calculation.
 - The following footer, word for word:

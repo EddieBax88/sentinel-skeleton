@@ -193,6 +193,7 @@ describe("accessibility: method radio group", () => {
 describe("accessibility: keyboard operation and disabled state", () => {
   it("opens a drill, picks options, and checks using Enter and Space only (Req 14.1)", async () => {
     const { user } = setup();
+    await user.tab(); // the Sound switch
     await user.tab(); // the Spanish Book Terms checkbox
     await user.tab(); // first drill's Guided button
     await user.tab(); // first drill's Timed button
@@ -231,6 +232,7 @@ describe("accessibility: keyboard operation and disabled state", () => {
     await openFirst(user);
     await walkCorrect(user);
     await user.click(checkButton());
+    await user.tab(); // the Sound switch
     await user.tab();
     const link = document.activeElement as HTMLElement;
     expect(link.tagName).toBe("A");
@@ -279,7 +281,7 @@ describe("accessibility: targets, names, and verdict text", () => {
     await user.click(checkButton());
     const items = within(screen.getByRole("list")).getAllByRole("listitem");
     expect(items.length).toBeGreaterThan(0);
-    for (const li of items) expect(li).toHaveTextContent(FIXED.verdictCorrect);
+    for (const li of items) expect(li).toHaveTextContent(FIXED.contactClosed);
   });
 
   it("says 'not answered' in words for unanswered rows at expiry (Req 13.2)", async () => {
@@ -287,7 +289,7 @@ describe("accessibility: targets, names, and verdict text", () => {
     await openFirst(user);
     act(() => clock.advance(120_000));
     const items = within(screen.getByRole("list")).getAllByRole("listitem");
-    for (const li of items) expect(li).toHaveTextContent(FIXED.verdictNotAnswered);
+    items.forEach((li, i) => expect(li).toHaveTextContent(i === 0 ? FIXED.contactFault : FIXED.contactNoPower));
   });
 });
 
@@ -484,10 +486,11 @@ describe("accessibility: Guided end screen", () => {
     await toEndScreen(user);
     expect(document.querySelectorAll('[aria-disabled="true"]')).toHaveLength(0);
     const stops = await tabStops(user);
-    expect(stops).toHaveLength(3);
-    expect(stops[0]!.tagName).toBe("A");
-    expect(stops[1]).toBe(screen.getByRole("button", { name: FIXED.runTimedButton }));
-    expect(stops[2]).toBe(screen.getByRole("button", { name: FIXED.backButton }));
+    expect(stops).toHaveLength(4);
+    expect(stops[0]).toBe(screen.getByRole("switch", { name: "Sound" }));
+    expect(stops[1]!.tagName).toBe("A");
+    expect(stops[2]).toBe(screen.getByRole("button", { name: FIXED.runTimedButton }));
+    expect(stops[3]).toBe(screen.getByRole("button", { name: FIXED.backButton }));
     expectDocumentOrder(stops);
     for (const el of stops) expect(el).not.toBeDisabled();
   });
@@ -507,5 +510,104 @@ describe("accessibility: Guided end screen", () => {
     screen.getByRole("button", { name: FIXED.backButton }).focus();
     await user.keyboard(" ");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(FIXED.pickerHeading);
+  });
+});
+
+// ---- The trail rung (trail-rung spec, Requirements 3, 6, 12) ----
+
+async function toBrokenResult(user: User) {
+  await openFirst(user);
+  await pick(user, "Keyword", "Fictional gizmo wiring");
+  await pick(user, "Chapter", "Ch 4 Use: equipment");
+  await pick(user, "Article", "Article 482");
+  await user.click(checkButton());
+}
+
+const rungEl = () => document.querySelector<HTMLElement>(".tr-rung")!;
+
+describe("accessibility: the rung adds nothing to the screen's structure (MU-D12)", () => {
+  it("keeps one h1 and lang en on the picker, the drill, the result, and the Guided screen", async () => {
+    const html = readFileSync(resolve(process.cwd(), "index.html"), "utf8");
+    expect(html).toMatch(/<html[^>]*\slang="en"/);
+    const { user } = setup(filterDrills([guidedAllWhyPartsDrill], "test"));
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    await user.click(screen.getByRole("button", { name: new RegExp(`${FIXED.modeTimed}.*${articleWithPartsDrill.def.label}`) }));
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    await walkCorrect(user);
+    await user.click(checkButton());
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    await user.click(screen.getByRole("button", { name: FIXED.backButton }));
+    await openGuided(user, PARTS_LABEL);
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+  });
+
+  it("adds no status, alert, aria-live, heading, group, or control inside the rung", async () => {
+    const { user } = setup();
+    await toBrokenResult(user);
+    const bad = rungEl().querySelectorAll(
+      '[role="status"],[role="alert"],[role="group"],[aria-live],h1,h2,h3,h4,h5,h6,button,a,input,select,textarea,[tabindex]',
+    );
+    expect(bad).toHaveLength(0);
+    // The light, the meter, the banner, and the fix line are not live regions either.
+    expect(document.querySelectorAll("[aria-live]")).toHaveLength(1);
+  });
+
+  it("makes the rung an ordered list whose items hold the label, the pick, and the state word in order", async () => {
+    const { user } = setup();
+    await toBrokenResult(user);
+    const list = screen.getByRole("list");
+    expect(list.tagName).toBe("OL");
+    const items = within(list).getAllByRole("listitem").filter((li) => li.classList.contains("tr-step"));
+    expect(items).toHaveLength(5);
+    for (const li of items) {
+      const kids = [...li.children].filter((c) => c.tagName === "SPAN");
+      expect(kids.length).toBeGreaterThanOrEqual(3);
+      expect(kids.at(-1)!.classList.contains("tr-badge")).toBe(true);
+      expect(kids[0]!.textContent).toMatch(/^(Keyword|Chapter|Article|Part|Section)$/);
+    }
+    expect(rungEl().querySelector(".tr-light-label")!.textContent).toBe(FIXED.lightLabel);
+    expect(rungEl().querySelector(".tr-meter")!.textContent!.length).toBeGreaterThan(0);
+  });
+
+  it("keeps the Tab order equal to the reading order on the result, with the switch first in the header", async () => {
+    const { user } = setup();
+    await toBrokenResult(user);
+    const stops = await tabStops(user);
+    expect(stops[0]).toBe(screen.getByRole("switch", { name: "Sound" }));
+    expectDocumentOrder(stops);
+    expect(stops.map((s) => s.tagName)).toEqual(["INPUT", "A", "BUTTON", "BUTTON"]);
+  });
+
+  it("keeps the Tab order equal to the reading order on the Timed drill screen", async () => {
+    const { user } = setup();
+    await openFirst(user);
+    const stops = await tabStops(user);
+    expect(stops[0]).toBe(screen.getByRole("switch", { name: "Sound" }));
+    expectDocumentOrder(stops);
+  });
+});
+
+describe("accessibility: the polite region on a Timed result (MU-D17)", () => {
+  it("holds the existing announcement and nothing else, and the rung, the light, the meter, and the switch add none", async () => {
+    const { user, clock } = setup();
+    await openFirst(user);
+    await walkCorrect(user);
+    await user.click(checkButton());
+    const expected = ANNOUNCE.result(true, false, "0:00");
+    expect(liveRegion()).toHaveTextContent(expected);
+    expect(liveRegion().textContent).toBe(expected);
+    // Let the sweep run, then turn the switch on and off: the region does not change.
+    act(() => clock.advance(150 * 8));
+    await user.click(screen.getByRole("switch", { name: "Sound" }));
+    await user.click(screen.getByRole("switch", { name: "Sound" }));
+    expect(liveRegion().textContent).toBe(expected);
+    expect(document.querySelectorAll('[role="status"]')).toHaveLength(1);
+    expect(document.querySelectorAll("[aria-live]")).toHaveLength(1);
+  });
+
+  it("holds the existing announcement for a broken result", async () => {
+    const { user } = setup();
+    await toBrokenResult(user);
+    expect(liveRegion().textContent).toBe(ANNOUNCE.result(false, false, "0:00"));
   });
 });

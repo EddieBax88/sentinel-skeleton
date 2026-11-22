@@ -109,3 +109,21 @@ describe("TimerDisplay", () => {
     expect(announce).not.toHaveBeenCalled();
   });
 });
+
+describe("TimerDisplay color (trail-rung Requirement 7 criterion 3)", () => {
+  it("holds no color utility and one class list at 2:00, 1:00, 0:10, and 0:00", () => {
+    const { advance } = setup();
+    const lists: string[] = [];
+    const read = () => lists.push(screen.getByTestId("timer").className);
+    read();
+    advance(60_000);
+    read();
+    advance(50_000);
+    read();
+    advance(10_000);
+    read();
+    expect(new Set(lists).size).toBe(1);
+    const color = /(^|\s)(text|bg|border)-(ink|muted|primary|live|fault|danger|night|dead|dead-text|panel|plate|hairline)(\s|$)/;
+    expect(lists[0]).not.toMatch(color);
+  });
+});

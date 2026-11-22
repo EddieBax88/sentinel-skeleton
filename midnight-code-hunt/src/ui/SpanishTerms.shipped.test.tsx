@@ -34,7 +34,7 @@ const HOSTS = [
   'button[aria-pressed] > span:last-child', // Timed option
   '[role="group"] > button:not([aria-pressed]) > span:first-child', // Guided open option
   '[role="group"] > p > span:nth-child(2)', // Guided accepted pick
-  "ol > li > span:nth-child(2)", // result row and Guided end row
+  "ol > li > span:nth-child(2):not(.tr-badge)", // result row, Guided end row, and rung pick; a state badge is not a pick host
 ].join(", ");
 
 const englishOf = (host: HTMLElement): string =>

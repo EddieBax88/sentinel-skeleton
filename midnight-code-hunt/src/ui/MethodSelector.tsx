@@ -69,12 +69,12 @@ export function MethodSelector({ available, selected, onSelect }: MethodSelector
             tabIndex={m === tabStop ? 0 : -1}
             onClick={() => onSelect(m)}
             onKeyDown={(e) => onKeyDown(e, i)}
-            className={`flex min-h-[44px] min-w-[44px] flex-1 cursor-pointer flex-col gap-1 rounded-md border-2 bg-surface px-4 py-3 text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-              checked ? "border-primary" : "border-muted"
+            className={`flex min-h-[44px] min-w-[44px] flex-1 cursor-pointer flex-col gap-1 rounded-md border-2 bg-plate px-4 py-3 text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+              checked ? "border-ink" : "border-muted"
             }`}
           >
             <span className="flex items-center gap-2 font-semibold">
-              <span aria-hidden="true" className="inline-block w-5 text-primary">
+              <span aria-hidden="true" className="inline-block w-5 text-ink">
                 {checked ? "\u2713" : ""}
               </span>
               <span>{METHOD_LABELS[m]}</span>

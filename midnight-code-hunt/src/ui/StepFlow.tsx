@@ -47,10 +47,10 @@ function OptionGroup(props: {
           disabled={disabled}
           onClick={() => onPick(click.depth, o.value)}
           className={`inline-flex min-h-[44px] min-w-[44px] items-center ${GAP} rounded-md border-2 px-4 py-2 text-left text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60 ${
-            o.selected ? "border-primary bg-surface font-semibold" : "border-muted bg-night"
+            o.selected ? "border-ink bg-plate font-semibold" : "border-muted bg-night"
           }`}
         >
-          <span aria-hidden="true" className="inline-block w-5 text-primary">
+          <span aria-hidden="true" className="inline-block w-5 text-ink">
             {o.selected ? "\u2713" : ""}
           </span>
           <span>
@@ -101,7 +101,7 @@ export function StepFlow({ view, onPick, disabled = false }: StepFlowProps) {
           ref={(el) => {
             headingRefs.current[i] = el;
           }}
-          className="text-lg font-semibold text-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="font-label text-lg font-semibold text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           {HEADINGS[step.label]}
         </h2>
@@ -136,7 +136,7 @@ export function StepFlow({ view, onPick, disabled = false }: StepFlowProps) {
       {view.steps.map(renderStep)}
       {view.showRowNote ? (
         <section aria-labelledby={`${baseId}-row`} className="flex flex-col gap-2">
-          <h2 id={`${baseId}-row`} className="text-lg font-semibold text-primary">
+          <h2 id={`${baseId}-row`} className="font-label text-lg font-semibold text-ink">
             {FIXED.stepRow}
           </h2>
           <p className="text-ink">{PROSE.rowLineIntro}</p>

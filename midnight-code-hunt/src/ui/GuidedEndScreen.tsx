@@ -1,12 +1,14 @@
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { ANNOUNCE, FIXED, PROSE, SENTINEL_URL } from "../copy/strings";
 import { guidedPathRows } from "../logic/guided";
 import type { PathRow } from "../logic/guided";
-import type { StepLabel } from "../logic/stepEngine";
+import { pathContacts } from "../logic/rung";
 import type { DrillRecord, MethodId } from "../model/types";
 import { GAP_CLASS, STACK_CLASS, TARGET_CLASS } from "./layout";
 import { useAnnouncer, useNames } from "./providers";
+import { RungPanel } from "./RungPanel";
 import { SpanishTermsIndicator, TermText } from "./SpanishTerms";
+import { labelOfPathRow } from "./stepLabels";
 
 export interface GuidedEndScreenProps {
   drill: DrillRecord;
@@ -17,18 +19,8 @@ export interface GuidedEndScreenProps {
   onBack: () => void;
 }
 
-const STEP_LABELS: Readonly<Record<StepLabel, string>> = {
-  keyword: FIXED.stepKeyword,
-  index: FIXED.stepIndex,
-  chapter: FIXED.stepChapter,
-  article: FIXED.stepArticle,
-  part: FIXED.stepPart,
-  section: FIXED.stepSection,
-  table: FIXED.stepTable,
-};
-
 function RowItem({ row }: { row: PathRow }) {
-  const box = `flex flex-col ${GAP_CLASS} rounded border border-muted bg-surface px-3 py-2`;
+  const box = `flex flex-col ${GAP_CLASS} rounded border border-muted bg-plate px-3 py-2`;
   if (row.kind === "row-line") {
     const walk = row.tableWalk;
     return (
@@ -46,7 +38,7 @@ function RowItem({ row }: { row: PathRow }) {
       </li>
     );
   }
-  const title = row.kind === "keyword" ? FIXED.stepKeyword : STEP_LABELS[row.label];
+  const title = labelOfPathRow(row);
   return (
     <li className={box}>
       <span className="font-semibold">{title}</span>
@@ -69,7 +61,8 @@ function RowItem({ row }: { row: PathRow }) {
 export function GuidedEndScreen({ drill, method, picks, onRunTimed, onBack }: GuidedEndScreenProps) {
   const announce = useAnnouncer();
   const names = useNames();
-  const rows = guidedPathRows(drill, method, picks, names);
+  const rows = useMemo(() => guidedPathRows(drill, method, picks, names), [drill, method, picks, names]);
+  const contacts = useMemo(() => pathContacts(rows, labelOfPathRow), [rows]);
 
   useEffect(() => {
     const heading = document.querySelector("h1");
@@ -86,6 +79,8 @@ export function GuidedEndScreen({ drill, method, picks, onRunTimed, onBack }: Gu
     <section className={STACK_CLASS} aria-label={FIXED.guidedEndHeading}>
       <SpanishTermsIndicator />
       <p>{PROSE.guidedEndIntro}</p>
+
+      <RungPanel contacts={contacts} lit mode="end" />
 
       <ol className={STACK_CLASS}>
         {rows.map((row, i) => (
@@ -119,7 +114,7 @@ export function GuidedEndScreen({ drill, method, picks, onRunTimed, onBack }: Gu
         <button
           type="button"
           onClick={onRunTimed}
-          className={`${TARGET_CLASS} rounded border-2 border-primary px-4 py-2 font-semibold`}
+          className={`${TARGET_CLASS} rounded bg-primary px-4 py-2 font-label font-semibold text-night`}
         >
           {FIXED.runTimedButton}
         </button>

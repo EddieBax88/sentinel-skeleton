@@ -4,6 +4,7 @@ import { bestTimeToSubmit, createAttemptReducer } from "../logic/attempt";
 import type { AttemptState } from "../logic/attempt";
 import type { SubmitOutcome } from "../logic/bestTimes";
 import type { BuildMode, DrillEntry } from "../logic/filterDrills";
+import { pendingContacts } from "../logic/rung";
 import { canCheck, treeFor, viewFlow } from "../logic/stepEngine";
 import { availableMethods } from "../model/methods";
 import type { MethodId } from "../model/types";
@@ -11,8 +12,10 @@ import { STACK_CLASS, TARGET_CLASS } from "./layout";
 import { MethodSelector } from "./MethodSelector";
 import { useBestTimes, useClock, useNames } from "./providers";
 import { ResultScreen } from "./ResultScreen";
+import { RungPanel } from "./RungPanel";
 import { SpanishTermsIndicator } from "./SpanishTerms";
 import { StepFlow } from "./StepFlow";
+import { labelOfLevel } from "./stepLabels";
 import { TimerDisplay } from "./TimerDisplay";
 
 export interface DrillScreenProps {
@@ -130,6 +133,7 @@ function ActiveDrill({
         model={state.result}
         outcome={outcome}
         storageUnavailable={!store.persistent}
+        context={{ drill: state.drill, method: state.method, names, picks: state.picks }}
         onTryAgain={() => dispatch({ type: "RESTART", nowMs: clock.nowMs() })}
         onBack={back}
       />
@@ -166,11 +170,21 @@ function ActiveDrill({
         view={view}
         onPick={(depth, value) => dispatch({ type: "PICK", depth, value })}
       />
+      <RungPanel
+        contacts={pendingContacts(
+          view,
+          "timed",
+          (click) => labelOfLevel(click.level),
+          (click) => click.options.find((o) => o.selected)?.text,
+        )}
+        lit={false}
+        mode="pending"
+      />
       <button
         type="button"
         disabled={!checkable}
         onClick={() => dispatch({ type: "CHECK", nowMs: clock.nowMs() })}
-        className={`${TARGET_CLASS} self-start rounded border-2 border-primary px-4 py-2 font-semibold disabled:cursor-not-allowed disabled:opacity-60`}
+        className={`${TARGET_CLASS} self-start rounded bg-primary px-4 py-2 font-label font-semibold text-night disabled:cursor-not-allowed disabled:opacity-60`}
       >
         {FIXED.checkButton}
       </button>

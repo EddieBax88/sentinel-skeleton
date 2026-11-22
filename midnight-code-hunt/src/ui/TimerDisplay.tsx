@@ -63,7 +63,7 @@ export interface TimerDisplayProps {
 export function TimerDisplay({ startedAtMs, active, onTick }: TimerDisplayProps) {
   const remaining = useCountdown(startedAtMs, active, onTick);
   return (
-    <p aria-hidden="true" className="font-mono text-2xl tabular-nums" data-testid="timer">
+    <p aria-hidden="true" className="font-mono text-2xl font-medium tabular-nums" data-testid="timer">
       {formatTime(remaining)}
     </p>
   );

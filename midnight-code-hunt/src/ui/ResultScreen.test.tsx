@@ -79,7 +79,7 @@ describe("ResultScreen", () => {
       FIXED.stepSection,
     ]);
     for (const li of items) {
-      expect(within(li).getByText(FIXED.verdictCorrect, { exact: false })).toBeInTheDocument();
+      expect(within(li).getByText(FIXED.contactClosed, { exact: false })).toBeInTheDocument();
     }
     expect(screen.getByText(FIXED.overallCorrect)).toBeInTheDocument();
   });
@@ -93,9 +93,9 @@ describe("ResultScreen", () => {
         "Article 482",
       ]),
     );
-    expect(within(rowFor(FIXED.stepArticle)).getByText(FIXED.verdictIncorrect, { exact: false }))
+    expect(within(rowFor(FIXED.stepArticle)).getByText(FIXED.contactFault, { exact: false }))
       .toBeInTheDocument();
-    expect(within(rowFor(FIXED.stepSection)).getByText(FIXED.verdictNotAnswered, { exact: false }))
+    expect(within(rowFor(FIXED.stepSection)).getByText(FIXED.contactNoPower, { exact: false }))
       .toBeInTheDocument();
     expect(within(rowFor(FIXED.stepSection)).getByText(FIXED.noPickText)).toBeInTheDocument();
     expect(screen.getByText(FIXED.overallIncorrect)).toBeInTheDocument();
@@ -104,7 +104,7 @@ describe("ResultScreen", () => {
   it("marks an unanswered Keyword row when nothing was picked", () => {
     show(model(articleWithPartsDrill, [], { timeUp: true, elapsedSeconds: 120 }));
     expect(
-      within(rowFor(FIXED.stepKeyword)).getByText(FIXED.verdictNotAnswered, { exact: false }),
+      within(rowFor(FIXED.stepKeyword)).getByText(FIXED.contactFault, { exact: false }),
     ).toBeInTheDocument();
     expect(screen.getByText(PROSE.timeRanOut)).toBeInTheDocument();
   });
@@ -117,7 +117,7 @@ describe("ResultScreen", () => {
       "377.20",
     ]);
     show(m);
-    expect(screen.getByText(FIXED.answerLabel).nextElementSibling).toHaveTextContent(m.answer);
+    expect(screen.getAllByText(FIXED.answerLabel).find((el) => el.tagName === "DT")!.nextElementSibling).toHaveTextContent(m.answer);
     expect(screen.getByText(FIXED.citationLabel).nextElementSibling).toHaveTextContent(
       "Fictional section 377.20",
     );
@@ -170,7 +170,7 @@ describe("ResultScreen", () => {
     ).toBeInTheDocument();
     // The Row line is the last row and carries no verdict.
     expect(rows().at(-1)).toBe(row);
-    expect(within(row).queryByText(FIXED.verdictCorrect, { exact: false })).toBeNull();
+    expect(within(row).queryByText(FIXED.contactClosed, { exact: false })).toBeNull();
     unmount();
 
     show(model(articleNoPartsDrill, ["Fictional widget spacing"]));
@@ -219,7 +219,7 @@ describe("ResultScreen", () => {
     );
     expect(screen.getByText(FIXED.overallIncorrect)).toBeInTheDocument();
     expect(
-      within(rowFor(FIXED.stepKeyword)).getByText(FIXED.verdictCorrect, { exact: false }),
+      within(rowFor(FIXED.stepKeyword)).getByText(FIXED.contactClosed, { exact: false }),
     ).toBeInTheDocument();
   });
 
@@ -276,6 +276,49 @@ describe("ResultScreen", () => {
         onBack={onBack}
       />,
     );
+    await user.click(screen.getByRole("button", { name: FIXED.tryAgainButton }));
+    await user.click(screen.getByRole("button", { name: FIXED.backButton }));
+    expect(onTryAgain).toHaveBeenCalledTimes(1);
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("ResultScreen with only a model and two handlers (trail-rung)", () => {
+  function showAlone(m: ResultModel, extra: Partial<React.ComponentProps<typeof ResultScreen>> = {}) {
+    const onTryAgain = vi.fn();
+    const onBack = vi.fn();
+    const view = render(
+      <>
+        <h1>Placeholder heading</h1>
+        <ResultScreen model={m} onTryAgain={onTryAgain} onBack={onBack} {...extra} />
+      </>,
+    );
+    return { ...view, onTryAgain, onBack };
+  }
+
+  it("shows the banner, the rung, and the meter, and no right pick, with no provider and no drill data", () => {
+    showAlone(model(articleWithPartsDrill, ["Fictional gizmo wiring", "Chapter 4", "Article 482"]));
+    expect(screen.getByText(FIXED.overallIncorrect)).toBeInTheDocument();
+    expect(document.querySelector(".tr-rung")).not.toBeNull();
+    expect(document.querySelector(".tr-meter")).not.toBeNull();
+    expect(screen.queryByText(/Right pick/)).toBeNull();
+    expect(screen.queryByText(/^Fix step/)).toBeNull();
+  });
+
+  it("shows the lit banner for a correct result", () => {
+    showAlone(model(articleWithPartsDrill, CORRECT_PARTS));
+    expect(screen.getByText(FIXED.overallCorrect)).toBeInTheDocument();
+    expect(screen.getByText(FIXED.bannerCorrectLine)).toBeInTheDocument();
+  });
+
+  it("keeps focus on the heading, Try again, Back to drills, and the best-time lines", async () => {
+    const user = userEvent.setup();
+    const { onTryAgain, onBack } = showAlone(model(articleWithPartsDrill, CORRECT_PARTS), {
+      outcome: { best: 65, isNewBest: true },
+    });
+    expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
+    expect(screen.getByText("Best: 1:05")).toBeInTheDocument();
+    expect(screen.getByText(PROSE.newBest)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: FIXED.tryAgainButton }));
     await user.click(screen.getByRole("button", { name: FIXED.backButton }));
     expect(onTryAgain).toHaveBeenCalledTimes(1);

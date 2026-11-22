@@ -582,7 +582,7 @@ Five shipped entries are `"not_in_book"` and are outside this count. None is `"h
 8. **Secondary text uses `text-muted` and `text-sm`.** Both already exist. No new theme token, so the contrast test still covers the color.
 9. **The indicator is a `<p>` and the first child of the screen section, never a row in the path list.** Result and end tests read `firstElementChild` of each row. A paragraph inside a row would change that.
 10. **The off-state test uses a live oracle, not saved HTML.** Described above. It cannot go stale when a view function changes, and it does not store wording.
-11. **Wording stays on the same line as the English text.** The separator is a space character in the DOM, not a line break and not a style. `text-muted` and `text-sm` do not change that. On a tried Guided option the `(incorrect)` span stays a flex sibling on that same row. On an accepted Guided pick the verdict span stays in the same paragraph. On the result and end screens the verdict, and a why sentence when there is one, stay on the next line because they were already the next flex item.
+11. **Wording and label each sit on their own line.** The English text, the wording, and the label keep a space character between them in the DOM, and the lines come from styles. `text-muted` and `text-sm` do not change that. On a tried Guided option the `(incorrect)` span stays a flex sibling on that same row. On an accepted Guided pick the verdict span stays in the same paragraph. On the result and end screens the verdict, and a why sentence when there is one, stay on the next line because they were already the next flex item.
 
 ## Conflicts
 
