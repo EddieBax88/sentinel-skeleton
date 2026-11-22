@@ -175,7 +175,7 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
   - **Criteria covered.** R12.18
   - **Edits (8).** E06 (product.md 45), E44 (nec-rules.md 17), E47 (structure.md 10), E48 (structure.md 16), E49 (structure.md 25), E50 (tech.md 16), E59 (product.md 24), E76 (product.md 30). Old and New text: design.md section 9.2, under each id.
 
-- [ ] 15. Documents of Tier 1: the spanish-book-terms spec
+- [x] 15. Documents of Tier 1: the spanish-book-terms spec
   - **Goal.** Make the approved edits of the Spanish Book Terms spec documents (Gated Edits 9 (a, b, d) and 11 (a)).
   - **Files.** `.kiro/specs/spanish-book-terms/requirements.md` and `.kiro/specs/spanish-book-terms/design.md` only.
   - **How.** As in the previous task, by Old text from design.md section 9.2.

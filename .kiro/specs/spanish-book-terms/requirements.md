@@ -105,7 +105,7 @@ This spec does not touch `packages/skeleton-core`, `packages/checked-facts-mcp`,
 #### Acceptance Criteria
 
 1. THE Midnight_Code_Hunt SHALL render the English text unchanged, with the same characters, and the Wording_Element SHALL follow the English text in reading order.
-2. THE Wording_Element SHALL be clearly secondary: it SHALL use an existing muted theme token, SHALL use a font size no larger than the English text, and SHALL define no new color token.
+2. THE Wording_Element SHALL be clearly secondary: it SHALL use an existing muted theme token and SHALL use a font size no larger than the English text, and it SHALL sit on its own line directly under the English text. THE Label_Element SHALL be a pill on its own line directly under the Wording_Element, SHALL hold the full Edition_Label, and SHALL NOT wrap.
 3. THE Label_Element SHALL follow the Wording_Element in reading order and SHALL hold exactly the Edition_Label from the same Wording_Result.
 4. THE Midnight_Code_Hunt SHALL put the Language_Tag, read from the Term_Pack at run time, in the `lang` attribute of the Wording_Element only, and SHALL NOT set a `lang` attribute on the English text, the Label_Element, any other element, or the page.
 5. THE page language attribute SHALL stay `en` on every screen, in both Feature_On and Feature_Off.
@@ -113,7 +113,7 @@ This spec does not touch `packages/skeleton-core`, `packages/checked-facts-mcp`,
 7. THE Midnight_Code_Hunt SHALL show wording only together with its Edition_Label, and SHALL NOT show an Edition_Label without a Wording_Element.
 8. THE Midnight_Code_Hunt SHALL NOT show the Term_Pack `sourceTitle`, any read-at location, or any other field of the Term_Pack or Wording_Result besides the Pack_Wording and the Edition_Label.
 9. WHERE the Wording_Element sits inside a button or a link, THE accessible name of that control SHALL still contain its complete visible text in the same order, as Requirement 14 criterion 9 of the `midnight-code-hunt` spec requires.
-10. THE Pack_Wording and the Edition_Label SHALL wrap inside their container, and every screen SHALL still render without horizontal scrolling from 320 to 1920 CSS pixels and keep every tappable control at least 44 by 44 CSS pixels.
+10. THE Pack_Wording SHALL wrap inside its container. THE Label_Element SHALL NOT wrap. Every screen SHALL still render without horizontal scrolling from 320 to 1920 CSS pixels and keep every tappable control at least 44 by 44 CSS pixels.
 11. THE Midnight_Code_Hunt SHALL render Pack_Wording as plain text.
 12. THE live-region announcements (timer, result, and Guided verdict) SHALL hold the same text with Feature_On and Feature_Off, and SHALL never hold Pack_Wording or the Edition_Label.
 
@@ -261,7 +261,7 @@ These edits needed the founder's written approval. Both are now approved (see be
 
 1. **GATED: amend `.kiro/specs/midnight-code-hunt/requirements.md`** (and its design and tasks, if the founder wants them to match). The amendments needed are listed in Conflicts items 2 to 5. Needs the founder's written approval.
 2. **GATED: edit `.kiro/steering/product.md`** to describe Spanish Book Terms under App 1. Needs the founder's written approval.
-3. **GATED: edit `midnight-code-hunt/src/ui/accessibility.test.tsx`.** In the test "opens a drill, picks options, and checks using Enter and Space only (Req 14.1)", add exactly one Tab step before the two existing ones, so the three Tab presses land on the checkbox, then the first drill's Guided button, then the first drill's Timed button. Change no assertion and nothing else in that file.
+3. **GATED: edit `midnight-code-hunt/src/ui/accessibility.test.tsx`.** In the test "opens a drill, picks options, and checks using Enter and Space only (Req 14.1)", add exactly one Tab step before the two existing ones, so the four Tab presses land on the Sound switch, then the checkbox, then the first drill's Guided button, then the first drill's Timed button. Change no assertion and nothing else in that file.
 4. **GATED: edit `.kiro/specs/midnight-code-hunt/requirements.md`.** Add the one sentence "One more edit is allowed: the single Tab step that Gated Edit 3 of the spanish-book-terms spec adds to the picker keyboard test in src/ui/accessibility.test.tsx, which changes no assertion." to Requirement 22 criterion 11. Change nothing else in that file.
 
 **Founder approval.** The founder approved Gated Edits 1 and 2 in writing on November 18, 2026, strictly as scoped: the amendments to `.kiro/specs/midnight-code-hunt` that Conflicts items 2, 3, and 5 need, and the edit to `.kiro/steering/product.md` that describes Spanish Book Terms under App 1. Neither edit is made in this spec. Each is a task for the build and changes only what it names.
