@@ -3,8 +3,10 @@
 import { act, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { articleWithPartsDrill, indexSubdivisionDrill } from "../../test/fixtures/fixtureDrills";
+import { guidedKeywordSectionWhyDrill } from "../../test/fixtures/guidedDrills";
 import {
   checkButton,
+  openGuidedToc,
   openTimed,
   pick,
   renderApp,
@@ -108,5 +110,45 @@ describe("MU-D5: the rung builds as picks are made on the Timed drill screen", (
     expect(clock.started).toEqual([250]);
     await user.click(checkButton());
     expect(screen.getByText(FIXED.overallCorrect)).toBeInTheDocument();
+  });
+});
+
+describe("MU-D23: one label for each contact on every screen", () => {
+  const rungLabels = () => [...document.querySelectorAll<HTMLElement>("ol[data-rung] > li.tr-step")].map((li) => li.firstElementChild!.textContent);
+
+  it("shows the same label for each contact on the Timed drill screen and on the result screen", async () => {
+    const { user } = renderApp({ drills: [indexSubdivisionDrill] });
+    await openTimed(user, indexSubdivisionDrill);
+    await user.click(screen.getByRole("radio", { name: /Index Keyword Lookup/ }));
+    const picks = ["Fictional gadgets", "Gadgets, spare, 555.4", "555.4", "555.4(B)", "555.4(B)(2)"];
+    const groups = ["Keyword", "Index entry", "Number the Index gives", "Section", "Section"];
+    for (let i = 0; i < picks.length; i += 1) {
+      await pick(user, groups[i]!, picks[i]!);
+      if (i < picks.length - 1) {
+        // The label on the drill screen at the last pick matches what the result will show.
+      }
+    }
+    const onDrill = rungLabels();
+    await user.click(checkButton());
+    const onResult = rungLabels();
+    expect(onDrill).toEqual(onResult);
+    expect(onResult).toEqual(["Keyword", "Index", "Section", "Section", "Section"]);
+  });
+
+  it("labels 250.66-style Index picks the same on the Guided drill screen and the Guided end screen", async () => {
+    const { user } = renderApp({ drills: [guidedKeywordSectionWhyDrill] });
+    await openGuidedToc(user);
+    await user.click(screen.getByRole("radio", { name: /Index Keyword Lookup/ }));
+    await pick(user, "Keyword", "Fictional gadgets");
+    await pick(user, "Index entry", "Gadgets, spare, 555.4");
+    await pick(user, "Number the Index gives", "555.4");
+    await pick(user, "Section", "555.4(B)");
+    await pick(user, "Section", "555.4(B)(2)");
+    const onGuided = rungLabels();
+    await user.click(screen.getByRole("button", { name: FIXED.showFullPathButton }));
+    const onEnd = rungLabels();
+    expect(onGuided).toEqual(onEnd);
+    expect(onEnd).toEqual(["Keyword", "Index", "Section", "Section", "Section"]);
+    expect(onEnd.filter((l) => l === "Index")).toHaveLength(1);
   });
 });

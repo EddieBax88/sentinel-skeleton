@@ -350,7 +350,7 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
   - **Criteria covered.** R5.1, R5.2, R5.3, R5.5, R5.7, R5.8, R12.4, R2.10
   - **Edits (0).** none
 
-- [ ] 30. One label for each contact on every screen
+- [x] 30. One label for each contact on every screen
   - **Goal.** Use the result screen's step label for a contact on every screen that shows the rung (founder review of November 21, 2026; Requirement 10 criterion 2). On Index Keyword Lookup the pick `250.66` is a Section on the drill screens too, never an Index.
   - **Files.** `midnight-code-hunt/src/logic/rung.ts` (`pendingContacts` takes the label from the click's level, the same label the graded row carries), `midnight-code-hunt/src/ui/DrillScreen.tsx`, `midnight-code-hunt/src/ui/GuidedScreen.tsx` (pass the level-based label), `midnight-code-hunt/src/ui/stepLabels.ts` (`labelOfLevel`).
   - **Test to add.** New test id MU-D23 in `midnight-code-hunt/src/ui/DrillScreen.rung.test.tsx`: the label of each contact is the same on the Timed drill screen and on the result screen for the same picks (Index Keyword Lookup included), and the same on the Guided drill screen and the Guided end screen. Add its row to design.md section 8.1 (R10.2, R10.1, R9.4, R12.16).

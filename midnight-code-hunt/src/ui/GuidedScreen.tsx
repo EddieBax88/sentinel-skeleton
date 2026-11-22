@@ -14,7 +14,7 @@ import { useAnnouncer, useNames } from "./providers";
 import { RungPanel } from "./RungPanel";
 import { useSound } from "./SoundProvider";
 import { SpanishTermsIndicator } from "./SpanishTerms";
-import { labelOfStep } from "./stepLabels";
+import { labelOfLevel } from "./stepLabels";
 
 export interface GuidedScreenProps {
   /** Id of the drill to run. */
@@ -168,8 +168,11 @@ function ActiveGuided({
         onPick={(depth, value) => dispatch({ type: "PICK", depth, value })}
       />
       <RungPanel
-        contacts={pendingContacts(view.flow, "guided", labelOfStep, (click) =>
-          click.options.find((o) => o.selected)?.text,
+        contacts={pendingContacts(
+          view.flow,
+          "guided",
+          (click) => labelOfLevel(click.level),
+          (click) => click.options.find((o) => o.selected)?.text,
         )}
         lit={false}
         mode="pending"

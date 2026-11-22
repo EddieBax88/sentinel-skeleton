@@ -96,7 +96,7 @@ describe("MU-D4: the rung on the Guided end screen", () => {
     expect(contacts().map((li) => li.firstElementChild!.textContent)).toEqual([
       FIXED.stepKeyword,
       FIXED.stepIndex,
-      FIXED.stepIndex,
+      FIXED.stepSection,
       FIXED.stepSection,
       FIXED.stepSection,
     ]);

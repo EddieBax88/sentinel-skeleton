@@ -5,7 +5,7 @@ import type { CheckedNamesIndex } from "./displayName";
 import type { ResultModel, ResultRow } from "./grading";
 import type { PathRow } from "./guided";
 import { optionsAt, resolvePath, treeFor } from "./stepEngine";
-import type { ClickView, FlowView, StepLabel } from "./stepEngine";
+import type { ClickView, FlowView } from "./stepEngine";
 
 /** A graded row: everything but the display-only row line. */
 export type GradedRow = Exclude<ResultRow, { kind: "row-line" }>;
@@ -216,7 +216,7 @@ export function pathContacts(
 export function pendingContacts(
   flow: FlowView,
   mode: "timed" | "guided",
-  labelOf: (label: StepLabel) => string,
+  labelOf: (click: ClickView) => string,
   textOf: (click: ClickView) => string | undefined,
 ): readonly RungContact[] {
   const out: RungContact[] = [];
@@ -227,7 +227,7 @@ export function pendingContacts(
       const pickText = picked ? textOf(click) : undefined;
       out.push({
         position: out.length + 1,
-        stepLabel: labelOf(step.label),
+        stepLabel: labelOf(click),
         ...(pickText !== undefined ? { pickText } : {}),
         state: mode === "guided" && picked ? "closed" : "open",
       });

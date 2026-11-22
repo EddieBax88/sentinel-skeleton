@@ -15,7 +15,7 @@ import { ResultScreen } from "./ResultScreen";
 import { RungPanel } from "./RungPanel";
 import { SpanishTermsIndicator } from "./SpanishTerms";
 import { StepFlow } from "./StepFlow";
-import { labelOfStep } from "./stepLabels";
+import { labelOfLevel } from "./stepLabels";
 import { TimerDisplay } from "./TimerDisplay";
 
 export interface DrillScreenProps {
@@ -171,8 +171,11 @@ function ActiveDrill({
         onPick={(depth, value) => dispatch({ type: "PICK", depth, value })}
       />
       <RungPanel
-        contacts={pendingContacts(view, "timed", labelOfStep, (click) =>
-          click.options.find((o) => o.selected)?.text,
+        contacts={pendingContacts(
+          view,
+          "timed",
+          (click) => labelOfLevel(click.level),
+          (click) => click.options.find((o) => o.selected)?.text,
         )}
         lit={false}
         mode="pending"
