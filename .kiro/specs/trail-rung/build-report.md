@@ -37,7 +37,10 @@ Branch `trail-rung` of `EddieBax88/sentinel-skeleton`. Tasks 1 to 27 of `tasks.m
 | 29 | `c37035b` | the wide layout: row threshold by contact count, wider rung, no mid-word breaks |
 | 30 | `603355e` | one label for each contact on every screen |
 | 31 | `1330d49` | checkpoint after the fixes |
-| 32 | this commit | update the build report |
+| 32 | `c766cef`, `a487036` | update the build report |
+| 33 | `7a94026` | scope the row rules by contact count |
+| 34 | `290eebc` | checkpoint after the scope fix |
+| 35 | this commit | update the build report |
 
 The last pushed commit is the task 27 commit.
 
@@ -49,7 +52,7 @@ From `npm run test` in each workspace at the Tier 3 checkpoint:
 |---|---|---|
 | `packages/checked-facts-mcp` | 50 | 244 |
 | `packages/skeleton-core` | 21 | 130 |
-| `packages/trail-rung` | 6 | 48 |
+| `packages/trail-rung` | 6 | 49 |
 | `midnight-code-hunt` | 90 | 828 |
 | `dead-circuit-check` | 94 | 636 |
 
@@ -67,6 +70,7 @@ From `npm run test` in each workspace at the Tier 3 checkpoint:
 - End of Tier 2 (task 20): pass.
 - End of Tier 3 (task 26): pass.
 - After the three fixes (task 31): pass.
+- After the scope fix (task 34): pass.
 
 ## The added size of dist
 
@@ -92,6 +96,7 @@ Run from the checkpoints and task 25, each with `RESULT: OK`:
 - Task 25 (no flag): 240 existing test files; 9 files with edits; 50 test-line edits; none missing; no file changed outside the edit list.
 - Task 26 (no flag): same as task 25, `RESULT: OK`.
 - Task 31 (no flag): same, `RESULT: OK`.
+- Task 34 (no flag): same, `RESULT: OK`.
 
 ## Anything skipped
 
@@ -126,3 +131,9 @@ The build was checked on a fresh clone and in a real browser at 390 px and 1280 
 - **Task 28 (the flaky property).** The property in `packages/trail-rung/src/RungView.property.test.tsx` failed at random (seed -217814281): the joined-text check removed supplied words across the join of two touching words. The view was right; the test was wrong. The property now checks each text node on its own, and the counterexample is a fixed example case. Every other property test of this spec was checked for the same pattern and none was found. **The file passed 25 runs in a row.**
 - **Task 29 (the wide layout).** At 1280 px labels and picks broke in the middle of a word, and the Spanish wording and the edition pill were cut off. Founder decision of November 21, 2026 (recorded in `requirements.md` Requirement 5 and Open Question 7): the row layout depends on the contact count — 62rem for up to four contacts, 73rem for exactly five, never for six or more. `RungView` puts the contact count on the rung as `data-steps`; no script measures width. In the row layout the rung is `min(78rem, calc(100vw - 2rem))` wide and centered, each contact is at least 11rem, the light and meter cell is 12rem, and `overflow-wrap: break-word` replaced `anywhere` in both layouts. The page never scrolls sideways. TR-D3 in the package now checks these rules.
 - **Task 30 (one label per contact).** On Index Keyword Lookup the pick `250.66` was labeled INDEX on the drill screens and SECTION on the result screen. The result screen's label is now used on every screen: `pendingContacts` labels each contact from its click's level, and the Guided end screen labels its path rows the same way. The new test MU-D23 checks that the label of each contact is the same on the drill screen and the result screen, and on the Guided drill screen and the Guided end screen.
+
+## Fix round 2: the unscoped row rules (tasks 33 to 35)
+
+The founder side found in headless Chrome at `a487036` that the third `@media (min-width: 62rem)` block of `rung.css` held the row-layout rules with no contact-count scope. They applied to every rung at 62rem and up, so a rung that stayed a column (5 contacts below 73rem, or 6 or more at any width) got row-style contacts that ran past the rung's edge and off the screen (gec-service at 1104 px; gfci-kitchen-countertop, afci-bedroom and receptacle-spacing-living-room at 1280 px).
+
+Task 33 scopes every row rule: `.tr-rung:is([data-steps="0"], ..., [data-steps="4"])` at 62rem and `.tr-rung[data-steps="5"]` at 73rem, in two media blocks. `rung.layout.test.ts` now holds a test that inside every media block every selector starts with `.tr-rung` and holds `data-steps`. The diff of `rung.css` in this build was 104 insertions and 23 deletions (the founder side measured 103 and 22 before the new test; formatting differs). `requirements.md` Requirement 5 criterion 2 and `design.md` section 6 (the wide bullet, the DOM-order bullet, and the TR-D3 row) record the scope. Task 34: `npm run verify` at the repository root passed; Appendix A, B, and C printed `RESULT: OK`.
