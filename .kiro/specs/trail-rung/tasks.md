@@ -266,7 +266,7 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
   - **Criteria covered.** R10.6, R10.7, R10.8, R10.9, R10.10, R10.11, R10.12, R12.17
   - **Edits (2).** E89 (SpanishTerms.test.tsx 274), E93 (SpanishTerms.shipped.test.tsx 37). Old and New text: design.md section 9.2, under each id.
 
-- [ ] 23. Class contract on every screen that shows a rung
+- [x] 23. Class contract on every screen that shows a rung
   - **Goal.** Lock the layout classes on all rung screens (Requirement 5 criteria 3, 6, 9).
   - **Files.** None in `src` unless a class is missing, in which case change only that class in the screen file.
   - **Test notes.** MU-D15 in the new `midnight-code-hunt/src/ui/rung.classes.test.tsx`: the section keeps `flex-col` stacking; every button and link keeps `min-h-[44px]` and `min-w-[44px]`; no fixed width class wider than the viewport; no overflow-x scroll class; checked on the Timed result, the Guided end screen, the Timed drill screen, and the Guided drill screen.
