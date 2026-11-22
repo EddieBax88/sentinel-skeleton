@@ -205,27 +205,31 @@ export function pathContacts(
 }
 
 /**
- * The contacts of a running drill screen. Timed: one open contact for each pick made, in click
- * order, so the rung shows no verdict before the answer is checked. The two clicks of the Index
- * step are two contacts.
+ * The contacts of a running drill screen, one for each click in click order. The two clicks of
+ * the Index step are two contacts.
+ *
+ * Timed: one open contact for each pick made, so the rung shows no verdict before the answer is
+ * checked. Guided: one closed contact for each accepted pick, and one open contact with no pick
+ * for the click that awaits a pick. A wrong pick is never accepted, so it leaves that open
+ * contact as it was.
  */
 export function pendingContacts(
   flow: FlowView,
-  mode: "timed",
+  mode: "timed" | "guided",
   labelOf: (label: StepLabel) => string,
   textOf: (click: ClickView) => string | undefined,
 ): readonly RungContact[] {
-  void mode;
   const out: RungContact[] = [];
   for (const step of flow.steps) {
     for (const click of step.clicks) {
-      if (click.selected === undefined) continue;
-      const pickText = textOf(click);
+      const picked = click.selected !== undefined;
+      if (!picked && mode === "timed") continue;
+      const pickText = picked ? textOf(click) : undefined;
       out.push({
         position: out.length + 1,
         stepLabel: labelOf(step.label),
         ...(pickText !== undefined ? { pickText } : {}),
-        state: "open",
+        state: mode === "guided" && picked ? "closed" : "open",
       });
     }
   }

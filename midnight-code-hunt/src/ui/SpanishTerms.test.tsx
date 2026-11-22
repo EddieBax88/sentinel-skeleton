@@ -274,7 +274,7 @@ describe("D3: checked wording, label, and language tag render on matching texts"
     expect(matching).toHaveLength(1);
     expectParts(matching[0]!.firstElementChild as HTMLElement, TERMS[0]!, 0);
     await walk(user);
-    expect(wordingEls()).toHaveLength(TERMS.length);
+    expect(wordingEls()).toHaveLength(TERMS.length * 2);
     const picks = textHosts("guided-drill");
     TERMS.forEach((term, i) => expectParts(picks[i]!, term, i));
     await user.click(screen.getByRole("button", { name: FIXED.showFullPathButton }));

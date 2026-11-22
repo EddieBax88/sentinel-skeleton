@@ -701,6 +701,7 @@ Every test has an id, a file, and the requirement criteria it covers (`R<require
 | MU-D12 | `midnight-code-hunt/src/ui/accessibility.test.tsx` | deterministic | Added cases: on every screen one h1 and lang en; the rung adds no status, alert, aria-live, heading, group, or control; the tab order matches the reading order with the switch last in the header; the rung is an ordered list whose items hold label, pick, and state word, and the light and the meter have text; the polite region text equals the existing ANNOUNCE text on the result screen | R6.5, R6.6, R6.8, R3.12, R12.9 |
 | MU-D13 | `midnight-code-hunt/src/ui/ResultScreen.test.tsx` | deterministic | The existing result tests as edited still pass; a result rendered with only a model and two handlers (no provider, no context) shows banner, rung, and meter and no right pick; focus on the h1, Try again, Back to drills, and the best-time submit still work | R3.11, R3.15, R12.15 |
 | MU-D14 | `midnight-code-hunt/src/ui/GuidedScreen.rung.test.tsx` | deterministic | A spy clock counts setInterval calls: the Guided drill screen starts none across a full run; the Guided end screen starts exactly the sweep interval and cancels it | R10.11 |
+| MU-D22 | `midnight-code-hunt/src/ui/GuidedScreen.rung.test.tsx` | deterministic | The contact that awaits a pick holds a label span and a badge span and no pick span; the selector of E93 (`ol > li > span:nth-child(2):not(.tr-badge)`) matches no badge on the Guided drill screen | R10.8 |
 | MU-D15 | `midnight-code-hunt/src/ui/rung.classes.test.tsx` | deterministic | Class contract on every screen that shows a rung: the section keeps flex-col stacking; every button and link keeps min-h-[44px] and min-w-[44px]; no fixed width class wider than the viewport; no overflow-x scroll class | R5.3, R5.6, R5.9 |
 | MU-D16 | `midnight-code-hunt/src/ui/TimerDisplay.test.tsx` | deterministic | Added case: the timer class list holds no color utility and is identical at 2:00, 1:00, 0:10, and 0:00 | R7.3 |
 | MU-D17 | `midnight-code-hunt/src/ui/accessibility.test.tsx` | deterministic | The Shell polite region on a Timed result holds ANNOUNCE.result and nothing else; no announcement is added by the rung, light, meter, fix line, or switch | R3.12 |
@@ -743,7 +744,8 @@ Every edit below is a build task under a Gated Edit that the founder approved on
 | 14 | 5 |
 | 16 | 2 |
 | 17 | 4 |
-| **Total** | **49** |
+| 19 | 1 |
+| **Total** | **50** |
 
 Other edits in the list: 38 to older documents and 5 to source files that are not tests.
 
@@ -751,7 +753,7 @@ Gated Edit 11 counts one line for each inserted Tab step and each rewritten stop
 
 ### 9.2 The edits
 
-The list below was built by a script that reads this branch at commit `159c46f812c21686711f4d53c238420055cbd21a` (the commit that holds the founder decisions). For every edit the script checked that the old text sits at the stated line (or occurs exactly once in the file), and it stopped on any mismatch. It found 92 edits and 0 mismatches. After the founder's answers, the old text of all 92 edits was checked again against this branch at `47694b1` (the design commit) and found unchanged, because the answers changed no file outside `.kiro/specs/trail-rung/`. The stamp stays `159c46f`.
+The list below was built by a script that reads this branch at commit `159c46f812c21686711f4d53c238420055cbd21a` (the commit that holds the founder decisions). For every edit the script checked that the old text sits at the stated line (or occurs exactly once in the file), and it stopped on any mismatch. It found 92 edits and 0 mismatches. After the founder's answers, the old text of all 92 edits was checked again against this branch at `47694b1` (the design commit) and found unchanged, because the answers changed no file outside `.kiro/specs/trail-rung/`. The stamp stays `159c46f`. Edit E93 was added during the build with Gated Edit 19 (November 21, 2026), which makes the list 93 edits; its Old text sat at the stated line of `SpanishTerms.shipped.test.tsx` when it was applied in task 22.
 
 **E01. Gated Edit 1a. older document. `.kiro/specs/midnight-code-hunt/requirements.md`, line 315.**
 
@@ -2051,13 +2053,28 @@ and SHALL start no timer or interval, except the Sweep_Driver of the trail-rung 
 ```
 
 
+
+**E93. Gated Edit 19. existing test. `midnight-code-hunt/src/ui/SpanishTerms.shipped.test.tsx`, line 37.**
+
+Old:
+
+```
+  "ol > li > span:nth-child(2)", // result row and Guided end row
+```
+
+New:
+
+```
+  "ol > li > span:nth-child(2):not(.tr-badge)", // result row, Guided end row, and rung pick; a state badge is not a pick host
+```
+
 ### 9.3 Where this list differs from the Gated Edit text, and why
 
 Each difference is a refinement, and each is listed again under Reconciliations.
 
 - Gated Edit 11 (e) names lines 439, 448, and 724 of `SpanishTerms.test.tsx`. Line 448 needs no change: at that line the checkbox already has focus, so the next Tab still lands on the first drill's Guided button. Only 439 and 724 get the extra Tab.
 - Gated Edit 12 (c) is applied to the Guided end screen only. On the Timed result screen the rung is the only list, so its rows are found by the existing selector `ol > li > span:nth-child(2)`.
-- Gated Edit 17 (b) lists the Guided end count. Because Gated Edit 12 (c) keeps the Guided end hosts to the path list, the count at line 279 stays `TERMS.length`, and no edit is made there. Gated Edit 17 (c) needs no edit, because the existing `HOSTS` selector in `SpanishTerms.shipped.test.tsx` already contains `ol > li > span:nth-child(2)`, which matches the rung's pick spans.
+- Gated Edit 17 (b) lists the Guided end count. Because Gated Edit 12 (c) keeps the Guided end hosts to the path list, the count at line 279 stays `TERMS.length`, and no edit is made there. Gated Edit 17 (c) said the existing `HOSTS` selector in `SpanishTerms.shipped.test.tsx` already matched the rung's pick spans. That note was wrong: on the Guided drill screen the contact that awaits a pick holds no pick span, so its state badge becomes the second span, and the selector read the badge as a pick. Gated Edit 19 (Conflict 19 of `requirements.md`, edit E93) corrects the selector. It was written and approved during the build, at task 22.
 - The founder confirmed on November 21, 2026 that Gated Edit 12 (c) wins over Gated Edit 17 (b) for the Guided end screen. The count of 17 (b) for that screen is dropped from the edit list, and `requirements.md` says so in Conflict 17.
 - Gated Edit 12 (b): the helpers of `ResultScreen.test.tsx` line 48, `DrillScreen.twoTrails.test.tsx` line 81, and `accessibility.test.tsx` lines 280 and 289 stay, because the rung is then the only list and the row line is its last list item. This depends on the design placing the row line in the rung's list as the `trailing` item (section 2).
 - The Spanish property test `SpanishTerms.property.test.tsx` lines 131 and 486 need no edit: its harness renders the result screen alone, so the rung is the only list.

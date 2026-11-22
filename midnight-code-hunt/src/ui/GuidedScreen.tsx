@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useReducer, useRef } from "react";
 import { ANNOUNCE, FIXED, PROSE } from "../copy/strings";
 import { createGuidedReducer, viewGuided } from "../logic/guided";
+import { pendingContacts } from "../logic/rung";
 import type { GuidedState } from "../logic/guided";
 import type { BuildMode, DrillEntry } from "../logic/filterDrills";
 import { availableMethods } from "../model/methods";
@@ -10,7 +11,10 @@ import { GuidedStepFlow } from "./GuidedStepFlow";
 import { STACK_CLASS, TARGET_CLASS } from "./layout";
 import { MethodSelector } from "./MethodSelector";
 import { useAnnouncer, useNames } from "./providers";
+import { RungPanel } from "./RungPanel";
+import { useSound } from "./SoundProvider";
 import { SpanishTermsIndicator } from "./SpanishTerms";
+import { labelOfStep } from "./stepLabels";
 
 export interface GuidedScreenProps {
   /** Id of the drill to run. */
@@ -88,6 +92,7 @@ function ActiveGuided({
   const { drill, draft } = entry;
   const names = useNames();
   const announce = useAnnouncer();
+  const { play } = useSound();
 
   const reducer = useMemo(() => createGuidedReducer(), []);
   const [state, dispatch] = useReducer(
@@ -112,6 +117,8 @@ function ActiveGuided({
     announce(
       ANNOUNCE.guided(feedback.kind, feedback.kind === "correct" ? feedback.why : undefined),
     );
+    // A right pick closes its contact with a relay click; a wrong pick gets the drop.
+    play(feedback.kind === "correct" ? "relay" : "drop");
     // Announce once per feedback object.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [feedback]);
@@ -159,6 +166,13 @@ function ActiveGuided({
       <GuidedStepFlow
         view={view}
         onPick={(depth, value) => dispatch({ type: "PICK", depth, value })}
+      />
+      <RungPanel
+        contacts={pendingContacts(view.flow, "guided", labelOfStep, (click) =>
+          click.options.find((o) => o.selected)?.text,
+        )}
+        lit={false}
+        mode="pending"
       />
       {view.pathEnded ? (
         <button

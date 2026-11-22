@@ -738,9 +738,9 @@ The items from here on were found while reading the code and tests.
 
 - (a) Criterion 4.2, last sentence, becomes: "A trail step is a pick shown in a path, in a result row, or on a rung Contact, including the Keyword row and each Index click."
 - (b) The counts at `SpanishTerms.test.tsx` lines 253, 258, 274, 279, and 679 are computed from the number of places each stage shows. For a Timed drill screen, which shows each picked option and its Contact, the expected count becomes `TERMS.length * 2`; for the Timed Result_Screen, where the rung replaces the row list, `TERMS.length`. The Guided_End_Screen count is dropped from this edit (founder answer of November 21, 2026): Gated Edit 12 (c) keeps the Guided end hosts to the path list, so line 279 stays as it is.
-- (c) `SpanishTerms.shipped.test.tsx` `HOSTS` gains the selector for the rung's pick host, so that lines 78 and 82 keep counting every host.
+- (c) `SpanishTerms.shipped.test.tsx` `HOSTS` gains the selector for the rung's pick host, so that lines 78 and 82 keep counting every host. As written, this part said the existing selector `ol > li > span:nth-child(2)` needed no edit. That note was wrong: on the Guided drill screen, the contact that awaits a pick holds no pick span, so its state badge becomes the second span, and a badge is not the English text of a pick. The build stopped on this at task 22. Gated Edit 19 (Conflict 19) corrects the selector; the correction belongs to Gated Edit 19 and not to part (c).
 
-**Founder status.** Gated Edit 17 approved on November 21, 2026, as written, except that the Guided_End_Screen count of part (b) is dropped (founder answer, Reconciliation 1).
+**Founder status.** Gated Edit 17 approved on November 21, 2026, as written, except that the Guided_End_Screen count of part (b) is dropped (founder answer, Reconciliation 1). The note of part (c) that said the selector needed no edit is corrected (Gated Edit 19).
 
 ### Conflict 18: The Sweep on the Guided end screen against "no timer or interval" (answer 10)
 
@@ -754,6 +754,18 @@ The items from here on were found while reading the code and tests.
 **Gated Edit 18 (approved as worded).** Criterion 19.11 becomes: "THE Guided mode SHALL save no best time, SHALL read and write no Best_Times_Store value, SHALL write no other `localStorage` item, and SHALL start no timer or interval, except the Sweep_Driver of the trail-rung spec on the Guided_End_Screen."
 
 **Founder status.** Gated Edit 18 approved by Edward Baxter on November 21, 2026, as worded. The Tier 2 build is not blocked.
+
+### Conflict 19: The shipped-pack audit against a Guided contact with no pick
+
+**Existing text.**
+
+- `midnight-code-hunt/src/ui/SpanishTerms.shipped.test.tsx`, line 37, in the `HOSTS` list: `"ol > li > span:nth-child(2)", // result row and Guided end row`.
+
+**Why.** The audit reads every element that selector matches as the English text of a pick and expects it to hold exactly one child node. On the Guided drill screen the rung shows one contact with no pick text for the click that awaits a pick (Requirement 10 criterion 8). That contact holds a label span and a state badge span and no pick span, so the badge becomes the second span. The badge holds an icon and a word, which is two child nodes, so the audit failed. A state badge is never the English text of a pick, so reading it was wrong. Gated Edit 17 (c) had said this selector needed no edit; that note was wrong.
+
+**Gated Edit 19 (approved).** Line 37 becomes: `"ol > li > span:nth-child(2):not(.tr-badge)", // result row, Guided end row, and rung pick; a state badge is not a pick host`. Nothing else in the file changes. The DOM of the open Guided contact stays, and no placeholder pick text is added.
+
+**Founder status.** Gated Edit 19 approved by Edward Baxter on November 21, 2026, as worded. It is edit E93 of design.md section 9, made in task 22.
 
 ## Open Questions
 

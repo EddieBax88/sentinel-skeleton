@@ -6,9 +6,9 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
 
 - **Criteria** (`R<n>.<m>`) are the numbered acceptance criteria of Requirement `n` in `requirements.md`.
 - **Test ids** (`TR-`, `ML-`, `MU-`, `BP-`) are the rows of `design.md` section 8.1. Each row gives the test's file, what it checks, and the criteria it covers.
-- **Edit ids** (`E01` to `E92`) are the blocks of `design.md` section 9.2. Each block gives the file, the line, the Old text, and the New text. Line numbers are from commit `159c46f`. When an earlier edit has moved a line, find the edit by its Old text.
+- **Edit ids** (`E01` to `E93`) are the blocks of `design.md` section 9.2. Each block gives the file, the line, the Old text, and the New text. Line numbers are from commit `159c46f`. When an earlier edit has moved a line, find the edit by its Old text.
 - **Build order, the sweep table, the DOM, the drawing, the copy and look, and each existing gate** are `design.md` sections 10, 1, 5, 6, 7, and 4. Read section 4 before writing any file under `midnight-code-hunt/src`.
-- **Build-time commands.** Appendix B checks the edit list and the test ids. Appendix C checks that no existing test line changed outside the 49 test-line edits (test id MU-D18). Both are run by hand, read this folder and git, and add nothing to the repository. BP-1 and BP-2 are the other two commands.
+- **Build-time commands.** Appendix B checks the edit list and the test ids. Appendix C checks that no existing test line changed outside the 50 test-line edits (test id MU-D18). Both are run by hand, read this folder and git, and add nothing to the repository. BP-1 and BP-2 are the other two commands.
 - **Founder answers** that changed the requirements are in `requirements.md`, section "Founder Answers to the Design".
 
 ## Rules of this build
@@ -256,15 +256,15 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
   - **Criteria covered.** R10.1, R10.2, R10.3, R10.4, R10.5, R10.12, R10.13, R12.17
   - **Edits (3).** E88 (SpanishTerms.test.tsx 253), E90 (SpanishTerms.test.tsx 679), E91 (SpanishTerms.test.tsx 687). Old and New text: design.md section 9.2, under each id.
 
-- [ ] 22. The rung on the Guided drill screen
+- [x] 22. The rung on the Guided drill screen
   - **Goal.** Show the rung on `GuidedScreen.tsx` in mode `"pending"` (Requirement 10 criteria 6 to 12): a right pick closes its contact and, with Sound On, plays the relay click; a wrong pick leaves it open and plays the drop; one closed contact for each accepted pick and one open contact with no pick text for the click that awaits a pick; the light unlit and the Meter "0 V" with no word until the end screen; no total and no "n of m"; no heading, live region, or control added; focus rules unchanged. Play the cues from the existing feedback effect. Add no timer or interval and no storage use.
   - **Files.** `midnight-code-hunt/src/logic/rung.ts` (add the `"guided"` case of `pendingContacts`), `midnight-code-hunt/src/ui/GuidedScreen.tsx`.
   - **Test notes.** The file `src/ui/GuidedScreen.rung.test.tsx` exists since task 18. Add MU-D5b to it, and add the Guided drill half of MU-D14 (a spy clock: the Guided drill screen starts no interval across a full run).
-  - **Edits.** Gated Edit 17 (b), the line that counts wording on a Guided drill screen: E89. Apply by its Old text from design.md section 9.2.
+  - **Edits.** Gated Edit 17 (b), the line that counts wording on a Guided drill screen: E89. Gated Edit 19, the shipped audit selector: E93. Apply each by its Old text from design.md section 9.2. Gated Edit 19 was written and approved during the build, and `requirements.md`, `design.md` and this file are updated for it in the same commit as this task.
   - **Done when.** In `midnight-code-hunt`, `npm run typecheck` and `npm run test` pass.
-  - **Tests.** MU-D5b `midnight-code-hunt/src/ui/GuidedScreen.rung.test.tsx` (added to the file that an earlier task created); MU-D14 `midnight-code-hunt/src/ui/GuidedScreen.rung.test.tsx` (added to the file that an earlier task created). What each one checks is in the design.md section 8.1 row of the same id.
+  - **Tests.** MU-D5b `midnight-code-hunt/src/ui/GuidedScreen.rung.test.tsx` (added to the file that an earlier task created); MU-D14 `midnight-code-hunt/src/ui/GuidedScreen.rung.test.tsx` (added to the file that an earlier task created); MU-D22 `midnight-code-hunt/src/ui/GuidedScreen.rung.test.tsx` (added to the file that an earlier task created). What each one checks is in the design.md section 8.1 row of the same id.
   - **Criteria covered.** R10.6, R10.7, R10.8, R10.9, R10.10, R10.11, R10.12, R12.17
-  - **Edits (1).** E89 (SpanishTerms.test.tsx 274). Old and New text: design.md section 9.2, under each id.
+  - **Edits (2).** E89 (SpanishTerms.test.tsx 274), E93 (SpanishTerms.shipped.test.tsx 37). Old and New text: design.md section 9.2, under each id.
 
 - [ ] 23. Class contract on every screen that shows a rung
   - **Goal.** Lock the layout classes on all rung screens (Requirement 5 criteria 3, 6, 9).
@@ -285,7 +285,7 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
   - **Edits (3).** E82 (requirements.md 444), E83 (requirements.md 447), E87 (requirements.md 95). Old and New text: design.md section 9.2, under each id.
 
 - [ ] 25. The edit-list gate command (Appendix C)
-  - **Goal.** Run the Appendix C command and record its result. MU-D18 is a build-time command, like BP-1 and BP-2. It adds no file and no test case to the repository. It checks that the build changed no existing test line except the 49 test-line edits of design.md section 9.1, and that every one of those 49 edits is in place.
+  - **Goal.** Run the Appendix C command and record its result. MU-D18 is a build-time command, like BP-1 and BP-2. It adds no file and no test case to the repository. It checks that the build changed no existing test line except the 50 test-line edits of design.md section 9.1, and that every one of those 49 edits is in place.
   - **Steps.**
     1. Save the Appendix C script outside the repository (for example in a scratch folder) and run `python3 check_tests.py <repository-root>` with no flag. Tasks 1 to 24 are done, so every edit must be in place.
     2. Record the whole output in the commit message of this task and keep it for the build report (task 27).
@@ -301,7 +301,7 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
   - **Steps.**
     1. Run `npm run verify` at the repository root. Record the result and the test count of each workspace.
     2. BP-2 for Tier 3 is that result. Run the BP-1 commands of task 17 again.
-    3. Check the edit-list count with the script in Appendix B of this file (92 edits, each in exactly one task, and every edit's New text present in its file).
+    3. Check the edit-list count with the script in Appendix B of this file (93 edits, each in exactly one task, and every edit's New text present in its file).
     4. Run the Appendix C command with no flag and record its output. It must print `RESULT: OK`. If it prints `RESULT: FAILED`, STOP and report the task and the lines it names.
     5. Tick this box, commit, and `git push origin trail-rung`.
   - **If `npm run verify` fails, STOP and report the task and the rule or test that failed.**
@@ -378,7 +378,7 @@ if '--applied' in sys.argv:
         if new not in text:
             bad.append(m.group(1))
     print('New text not present:', bad)
-ok = len(listed) == 92 and not (dupes or missing or extra or untested or bad)
+ok = len(listed) == 93 and not (dupes or missing or extra or untested or bad)
 print('RESULT:', 'OK' if ok else 'FAILED')
 ```
 
@@ -390,7 +390,7 @@ It checks, for every `.test.ts` and `.test.tsx` file that exists at `159c46f`:
 
 - The file still exists.
 - Take the old file and remove the Old lines of the test-line edits that name it (design.md section 9.2, kinds "existing test"; an "insert before this line" edit keeps its Old line). Every line that is left is still in the new file, in the same order. So no existing line changed except the 49 edits, and added lines (new test cases) are allowed.
-- Each of the 49 edits has its New lines in place (for an inserted line, the New line directly above the old line).
+- Each of the 50 edits has its New lines in place (for an inserted line, the New line directly above the old line).
 
 With `--through-task N`, only the edits of tasks 1 to N (the `Edits` lines of this file) must have their New lines in place. Use it at the checkpoints of tasks 17 and 20. Use no flag in tasks 25 and 26. It prints `RESULT: OK` or `RESULT: FAILED`, and exits 0 or 1.
 
@@ -489,7 +489,7 @@ if due is not None:
     print('edits required so far (tasks 1 to ' + str(through) + '):', len([1 for v in by_file.values() for x in v if x[0] in due]), 'of', n_edits)
 print('edits whose New text is missing:', missing_new)
 print('edit files that are not existing test files:', unknown)
-ok = n_edits == 49 and not (deleted or lost or missing_new or unknown)
+ok = n_edits == 50 and not (deleted or lost or missing_new or unknown)
 print('RESULT:', 'OK' if ok else 'FAILED')
 sys.exit(0 if ok else 1)
 ```
@@ -514,8 +514,9 @@ Tasks with no edit are left out of the table.
 | 21 | 3 |
 | 22 | 1 |
 | 24 | 3 |
-| **Total** | **92** |
+| 22 | 2 |
+| **Total** | **93** |
 
-**92 edits, each in exactly one task.** The edit list is design.md section 9.2 (E01 to E92).
+**93 edits, each in exactly one task.** The edit list is design.md section 9.2 (E01 to E93).
 
 Tasks per tier: Tier 1 17, Tier 2 3, Tier 3 6, closing task 1.
