@@ -35,14 +35,14 @@ Field calculators for box fill, conduit fill, and motor branch circuits.
 
 - Live SVG cross-section that turns red when fill exceeds the limit.
 - 3-block motor diagram that flags use of table current, not nameplate current.
-- Presets: `"4-inch square box"`, `"#12 in 1/2-inch EMT"`, and `"5 HP motor"`.
+- Presets: `"4-inch square box"`, `"Overfilled box"` (Live calculator only), `"#12 in 1/2-inch EMT"`, `"5 HP motor"`, and `"Undersized conductor"` (Live calculator only).
 - Two modes, in this order: `"Live calculator"` (the main screen, shown first) and `"Work it step by step"`.
 
-Theme: Sentinel light — background `oklch(0.985 0.003 260)`, primary `oklch(0.58 0.19 50)`.
+Theme: Sentinel dark by default, with a light option. Dark: background `#050607`, primary `oklch(0.83 0.185 88)` for focus, links, and the one primary action button, and state colors live `#f5c400`, fault `#ff4558`, and dead metal `#5f6a7b`. Light: background `oklch(0.985 0.003 260)`, primary `oklch(0.58 0.19 50)`, and state colors proposed in design.
 
 ## Both Apps
 
-- Halloween styling in Dead Circuit Check. Midnight Code Hunt keeps its app name and midnight wording and draws no moon, bat, or cobweb art.
+- Neither app draws moon, bat, cobweb, or pumpkin art. Both apps keep their app names and midnight wording.
 - A switcher link to the other app.
 - A link to sentinellearning.com displayed after each drill or calculation.
 - The following footer, word for word:

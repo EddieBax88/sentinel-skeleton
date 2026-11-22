@@ -294,7 +294,7 @@ These rules restate rules 5 to 16 of `requirements.md` (N3) for the builder. The
   - Gate: In `dead-circuit-check` run `npm run typecheck`, `npm run check:static`, and `npm run test`. All three must exit 0 before the commit.
   - Check off this task in this file in the same commit.
 
-- [ ] **14. Document edits: product.md**
+- [x] **14. Document edits: product.md**
   - Commit message: `instrument-panel: task 14, product docs`
   - Depends on: task 13 committed and its gate passed.
   - Files: `.kiro/steering/product.md`
