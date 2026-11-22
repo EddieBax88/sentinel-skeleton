@@ -110,7 +110,7 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
   - **Criteria covered.** R7.16, R12.11
   - **Edits (4).** E13 (strings.ts 30), E14 (strings.ts 98), E15 (strings.ts 99), E39 (strings.ts 33). Old and New text: design.md section 9.2, under each id.
 
-- [ ] 8. The rung model function
+- [x] 8. The rung model function
   - **Goal.** Add `midnight-code-hunt/src/logic/rung.ts` with `buildRungModel` exactly as design.md section 2 gives it (the seven-step algorithm). Pure, no clock, no store, no `gradeTrail` call. Do not touch `guided.ts`. `pendingContacts` and `pathContacts` are added in later tasks.
   - **Files.** `midnight-code-hunt/src/logic/rung.ts` (new).
   - **Tests (new files).** `src/logic/rung.property.test.ts` (ML-P1 to ML-P9), `src/logic/rung.test.ts` (ML-D1, ML-D2), `test/content/trailRung.gates.test.ts` (ML-D3; it scans a literal list in the test of the test files that design.md section 8.1 marks as added by this spec, and reads no git data). Property tests build their drills from `test/fixtures` and generated trails, run at least 100 cases, and hold no drill count.
