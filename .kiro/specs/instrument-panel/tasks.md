@@ -323,7 +323,7 @@ These rules restate rules 5 to 16 of `requirements.md` (N3) for the builder. The
 
 ### Tier 2
 
-- [ ] **16. The Count_Grid**
+- [x] **16. The Count_Grid**
   - Commit message: `instrument-panel: task 16, count grid`
   - Depends on: task 15 committed and its gate passed.
   - Files: `dead-circuit-check/src/ui/CountGrid.tsx` (new); `dead-circuit-check/src/ui/InputForm.tsx`; `dead-circuit-check/src/ui/LiveCalculator.tsx`; `dead-circuit-check/test/support/` (`withSizes`)

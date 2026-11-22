@@ -23,6 +23,7 @@ import { dataSetFor, listCalculators, type AnyDataSet, type CalcPluginFor } from
 import { BoxDiagram } from "./diagrams/BoxDiagram";
 import { ConduitDiagram } from "./diagrams/ConduitDiagram";
 import { MotorDiagram } from "./diagrams/MotorDiagram";
+import type { CountGridSpec } from "./CountGrid";
 import { InputForm } from "./InputForm";
 import { MotorNotes } from "./MotorNotes";
 import { NameplatePanel } from "./NameplatePanel";
@@ -72,6 +73,15 @@ function boxMeta(ds: BoxFillDataSet): Record<string, FieldMeta> {
     }
   }
   return meta;
+}
+
+/** The Count_Grid of box fill, built from the Data_Set: one row for each group, one column for each size. */
+function boxGrid(ds: BoxFillDataSet): CountGridSpec {
+  return {
+    groups: BOX_GROUPS.map(({ group, label }) => ({ id: group, label, unit: ds.fieldUnits?.[group] ?? "" })),
+    sizes: Object.entries(ds.conductorSizes).map(([key, size]) => ({ key, label: size.label })),
+    fieldName: (groupId, sizeKey) => `${groupId}.${sizeKey}`,
+  };
 }
 
 function metaFor(ds: AnyDataSet): Record<string, FieldMeta> {
@@ -337,6 +347,7 @@ function LiveBody({
           optionLabels={optionLabels}
           error={fieldError}
           onChange={setField}
+          {...(kind === "box" ? { grid: boxGrid(dataSet as BoxFillDataSet) } : {})}
         />
       </section>
 
