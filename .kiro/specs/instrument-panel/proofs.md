@@ -97,7 +97,7 @@ Planted case: the line `--rung-dead-text` was deleted from `src/styles/index.css
  FAIL  test/guards/rungTokens.guard.test.ts > G04 Rung_Tokens > every --rung-* name rung.css reads is set from a theme token, with no color literal
 AssertionError: --rung-dead-text is not set under :root in index.css: expected [ Array(1) ] to deeply equal []
  FAIL  test/guards/rungTokens.guard.test.ts > G04 Rung_Tokens > names --rung-dead-text in a planted stylesheet that leaves it out (planted case)
-AssertionError: expected '@import "tailwindcss";\n@import "./th…' not to be '@import "tailwindcss";\n@import "./th…' // Object.is equality
+AssertionError: expected '@import "tailwindcss";\n@import "./th...' not to be '@import "tailwindcss";\n@import "./th...' // Object.is equality
       Tests  2 failed | 1 passed (3)
 exit=1 (the guard failed)
 ```
@@ -110,7 +110,7 @@ Planted case: a temporary component `src/ui/Planted.tsx` with `<h1 className="te
  FAIL  test/guards/primaryUse.guard.test.ts > G15 primary color use > is on links and the one primary action button only
 AssertionError: src/ui/Planted.tsx: primary color on <h1>: expected [ Array(1) ] to deeply equal []
  FAIL  test/guards/primaryUse.guard.test.ts > G15 primary color use > names a planted component with a primary heading (planted case)
-AssertionError: expected [ …(2) ] to deeply equal [ Array(1) ]
+AssertionError: expected [ ...(2) ] to deeply equal [ Array(1) ]
       Tests  2 failed | 2 passed (4)
 exit=1 (the guard failed)
 ```
@@ -167,5 +167,18 @@ Planted case: a temporary stylesheet `src/styles/planted.css` with `.tr-step { p
  FAIL  test/guards/noRungOverride.guard.test.ts > G05 no override of the Shared_Rung > no stylesheet or source file of the app selects a .tr- class
 AssertionError: styles/planted.css:1 .tr-step { padding: 0; }: expected [ Array(1) ] to deeply equal []
       Tests  1 failed | 2 passed (3)
+exit=1 (the guard failed)
+```
+
+## G08 no live region guard (task 8)
+
+Planted case: `aria-live="polite"` was added to the Readout in `src/ui/Readout.tsx` (unstaged), then the file was restored with `git checkout src/ui/Readout.tsx`.
+
+```
+ FAIL  test/guards/noLiveRegion.guard.test.ts > G08 no live region on the rung or the Readout > the rung, its Light and Meter, and the Readout hold none, in every state
+AssertionError: expected [ 'div[readout]: aria-live' ] to deeply equal []
+ FAIL  test/guards/noLiveRegion.guard.test.ts > G08 no live region on the rung or the Readout > the source of the Readout and the rung adapter holds no live-region attribute
+AssertionError: Readout.tsx: expected 'export interface ReadoutProps {\n  re...' not to match /aria-live|aria-atomic|role=["']?(?:st.../
+      Tests  2 failed | 2 passed (4)
 exit=1 (the guard failed)
 ```
