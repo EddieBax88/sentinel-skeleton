@@ -378,6 +378,28 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
   - **Criteria covered.** R10.13, R12.14
   - **Edits (0).** none
 
+- [x] 33. Scope the row rules by contact count
+  - **Goal.** The third 62rem media block held row-layout rules with no contact-count scope, so a rung that stayed a column got row-style contacts. Scope every row rule: `.tr-rung:is([data-steps="0"], ..., [data-steps="4"])` at 62rem, `.tr-rung[data-steps="5"]` at 73rem. Six or more contacts get no row rule.
+  - **Files.** `packages/trail-rung/src/rung.css`, `packages/trail-rung/src/rung.layout.test.ts` (the media list is now `["62", "73"]`, and a new test: inside every media block, every selector starts with `.tr-rung` and holds `data-steps`).
+  - **Done when.** `npm run verify` in `packages/trail-rung` passes, and `npm run test` passes in `midnight-code-hunt`.
+  - **Tests.** TR-D3 (the test it updates).
+  - **Criteria covered.** R5.1, R5.2, R5.3, R5.7, R5.8, R12.4
+  - **Edits (0).** none
+
+- [x] 34. Checkpoint after the scope fix: npm run verify at the repository root
+  - **Goal.** Prove the fix at the repository root.
+  - **Steps.** Run `npm run verify` at the repository root and record the result and the test count of each workspace. Run Appendix A, Appendix B, and Appendix C (no flag). Each must print `RESULT: OK`. If anything fails, STOP and report. Tick this box, commit, and `git push origin trail-rung`.
+  - **Tests.** BP-1 (command); BP-2 (command); MU-D18 (command).
+  - **Criteria covered.** R2.11, R10.13, R12.14, R12.18
+  - **Edits (0).** none
+
+- [x] 35. Update the build report with the scope fix
+  - **Goal.** Add the defect (row rules without a contact-count scope, contacts running past the rung's edge at 62rem and up), the fix, the commit hashes, and the new test counts to `build-report.md`.
+  - **Done when.** The report is committed on `trail-rung`, `git push origin trail-rung` has run, and the reply holds it.
+  - **Tests.** none.
+  - **Criteria covered.** R10.13, R12.14
+  - **Edits (0).** none
+
 ## Appendix B: the edit-list check
 
 Run as `python3 check_edits.py <repository-root>` (add `--applied` after the last tier, to check that every New text is present). The script is not part of the repository. It reads this file and `design.md` section 9.2, and prints `RESULT: OK` only when every one of the 93 edit ids appears in exactly one task and every test id of design.md section 8.1 appears in at least one task.

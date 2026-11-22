@@ -26,7 +26,7 @@ describe("TR-D3: layout contract", () => {
   });
 
   it("holds the column rules by default and the row layout starts by contact count, keyed on data-steps", () => {
-    expect([...css.matchAll(MEDIA)].map((m) => m[1])).toEqual(["62", "73", "62"]);
+    expect([...css.matchAll(MEDIA)].map((m) => m[1])).toEqual(["62", "73"]);
     const base = rulesOutsideMedia();
     expect(base).toMatch(/\.tr-rung\s*\{[^}]*flex-direction:\s*column/);
     expect(base).toMatch(/\.tr-steps\s*\{[^}]*flex-direction:\s*column/);
@@ -73,6 +73,40 @@ describe("TR-D3: layout contract", () => {
       expect(px).toBeLessThanOrEqual(320);
     }
     expect(css).not.toMatch(/overflow-x:\s*(scroll|auto)/);
+  });
+
+  it("scopes every selector of every media block to a rung with a contact count", () => {
+    const blocks = [...css.matchAll(MEDIA)];
+    expect(blocks.length).toBeGreaterThan(0);
+    for (const m of blocks) {
+      const start = m.index + m[0].length;
+      let depth = 1;
+      let end = start;
+      while (end < css.length && depth > 0) {
+        if (css[end] === "{") depth += 1;
+        else if (css[end] === "}") depth -= 1;
+        end += 1;
+      }
+      const body = css.slice(start, end - 1);
+      // Selectors are the text between a closing brace (or the block start) and the next opening brace.
+      let cursor = 0;
+      for (;;) {
+        const open = body.indexOf("{", cursor);
+        if (open < 0) break;
+        const selectorText = body.slice(cursor, open).replace(/^\s*\}?\s*/, "").trim();
+        for (const selector of selectorText.split(",").map((x) => x.trim()).filter(Boolean)) {
+          expect(selector.startsWith(".tr-rung"), selector).toBe(true);
+          expect(selector.includes("data-steps"), selector).toBe(true);
+        }
+        let d = 1;
+        cursor = open + 1;
+        while (cursor < body.length && d > 0) {
+          if (body[cursor] === "{") d += 1;
+          else if (body[cursor] === "}") d -= 1;
+          cursor += 1;
+        }
+      }
+    }
   });
 
   it("uses no animation and no transition", () => {
