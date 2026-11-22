@@ -145,7 +145,7 @@ export function buildRungModel(input: RungModelInput): RungModel;
 export function rowLabel(row: TrailRow): string;   // exported from trailSets.ts, used here
 ```
 
-`rowLabel` is new in `trailSets.ts`. It takes the `KEYWORD_NAME` ("Keyword") and `levelName` (the capitalized level) that `TrailPanel.tsx` holds today, so the Trail_Panel and the rung use one function (`StepStage.tsx` keeps its own copy of the same two, which this design does not touch). The Calculator_Result is read through `result.kind`, each part's `id` and `status`, and the named numbers `needed`, `totalArea`, `tableCurrent`, `minAmpacity`, and `allowedBreaker`, formatted by `formatOutput` from `resultRows.ts`. The Check specifications (part id, label constant, value name, status rule) sit in one table inside `rungModel.ts`, keyed by `DiagramKind`. Statuses come only from `result.parts`; `numbers` is read for display text only (Requirement 1 criterion 9). **Difference from Requirement 1 criterion 1:** the requirement lists the Data_Set among the inputs "read only for labels". Every label comes from `FIXED` and every value from `result.numbers`, so the function takes no Data_Set. Section 10.4 lists this under "Differences".
+`rowLabel` is new in `trailSets.ts`. It takes the `KEYWORD_NAME` ("Keyword") and `levelName` (the capitalized level) that `TrailPanel.tsx` holds today, so the Trail_Panel and the rung use one function (`StepStage.tsx` keeps its own copy of the same two, which this design does not touch). The Calculator_Result is read through `result.kind`, each part's `id` and `status`, and the named numbers `needed`, `totalArea`, `tableCurrent`, `minAmpacity`, and `allowedBreaker`, formatted by `formatOutput` from `resultRows.ts`. The Check specifications (part id, label constant, value name, status rule) sit in one table inside `rungModel.ts`, keyed by `DiagramKind`. Statuses come only from `result.parts`; `numbers` is read for display text only (Requirement 1 criterion 9). The function takes no Data_Set: every label comes from `FIXED` and every value from `result.numbers` (approved by the founder, N2 answer 3; Requirement 1 criterion 1 says the same). **The Meter state word (Change M1, N2).** For box fill and conduit fill it is `STATUS_WORDS.limit.within` when lit and `STATUS_WORDS.limit.over` ("Over the limit") when the fill Check is the Fault_Contact. For the motor, when a Check is the Fault_Contact the state word is built from two stored strings: the Check label constant (`FIXED.checkConductor` or `FIXED.checkBreaker`), a colon and one space, and that Check's existing status word (`STATUS_WORDS.min.over`, "Too small", or `STATUS_WORDS.max.over`, "Over the maximum"). The result is "Conductor check: Too small" or "Breaker check: Over the maximum". The code joins the two strings with the template `${label}: ${word}`, the same pattern `diagramModel.ts` already uses for its part text, so no new word and no new string literal is stored. "Both checks clear" is unchanged. The Readout takes the same value as the Meter.
 
 `summarize` serves the Readout, which does not need the trail rows. `buildRungModel` calls `summarize` and adds the trail contacts, so the Readout and the Meter come from one function.
 
@@ -415,11 +415,31 @@ One markup. The only differences are the `lg:` variants (`lg` is 64rem, 1024 CSS
 
 | Width | Lines | Height |
 |---|---|---|
-| 320 | one line (reading and word fit in 288 px, by the same estimate) | 8 + 28 + 8 + 1 = **45 px** |
+| 320 | one line (reading, 12 px gap, and word fit in 288 px) | 8 + 28 + 8 + 1 = **45 px** |
 | 320 | two lines (the word wraps under the reading) | 8 + 28 + 20 + 8 + 1 = **65 px** (never more) |
-| 1280 | one line (the right column is 548 px wide, and the longest reading plus word is estimated at about 310 px from 12 px for each mono character and about 9 px for each label character) | 8 + 28 + 8 + 2 = **46 px** |
+| 1280 | one line (the right column is 548 px wide, 516 px inside the padding, and the longest reading plus gap plus longest word is 424.6 px) | 8 + 28 + 8 + 2 = **46 px** |
 
-At 320 the worst case, 65 px, is 11 percent of a 568 px high screen. The build report measures the real heights in a browser (answer 13); the sandbox of this session could not run a browser (Blocked, section 12).
+At 320 the worst case, 65 px, is 11 percent of a 568 px high screen. **Text widths, computed from the font files (Change M1).** With the longest state word now "Breaker check: Over the maximum", the design checked whether the Readout can hold its reading and its state word in two lines at 320 px. A script (`probe/widths.mjs`, run in the outside copy) read the advance widths of the shipped font files with opentype.js (`barlow-condensed-latin-600-normal.woff` at 16 px, upper case, with the 0.8 px tracking of `tracking-wider`; `ibm-plex-mono-latin-500-normal.woff` at 20 px) and added them up. It does not apply kerning, and it is arithmetic from the font files, not a measurement in a browser. Its output:
+
+```
+units per em: label 1000 mono 1000
+word "Within the limit": 111.4 px (16 px, uppercase, 0.8 px tracking)
+word "Over the limit": 98.3 px (16 px, uppercase, 0.8 px tracking)
+word "Both checks clear": 129.1 px (16 px, uppercase, 0.8 px tracking)
+word "Conductor check: Too small": 196.2 px (16 px, uppercase, 0.8 px tracking)
+word "Breaker check: Over the maximum": 232.6 px (16 px, uppercase, 0.8 px tracking)
+reading "15.2 A": 72.0 px (20 px)
+reading "16.7 A": 72.0 px (20 px)
+reading "29.25 cu in.": 144.0 px (20 px)
+reading "0.1197 sq in.": 156.0 px (20 px)
+reading "123.4567 cu in.": 180.0 px (20 px)
+reading "--": 24.0 px (20 px)
+widest word 232.6, widest reading 180.0, gap 12; widest word + gap + widest reading = 424.6
+available at 320: 288; at 1280 right column: 548 - 32 = 516 (lg border 1 px each side)
+pairs 36: one line at 320 19, two lines 17, a single piece wider than 288 px: 0
+```
+
+No single piece (reading or word) is wider than 288 px, so the pieces always fit on a line of their own, and the Readout needs at most two lines at 320 px. The longest pair, 424.6 px, fits on one line at 1280 (516 px). The longest word, 232.6 px, leaves 55 px of room at 320, so a small difference between this arithmetic and a browser does not add a third line. The words are not shortened. The build report measures the real heights in a browser (answer 13); the sandbox of this session could not run a browser (Blocked, section 12).
 
 **The desktop breakpoint is `lg`, 64rem = 1024 CSS pixels.** Why it clears both rung thresholds:
 
@@ -530,7 +550,7 @@ The accessible name of a cell input is its label text, "Conductors, 12 AWG": the
 
 ### 7.3 What a screen reader reads, top to bottom
 
-Made by a script (`probe/transcript.probe.test.tsx`) that builds each rung with a prototype of `buildRungModel`, renders the real `RungView` in jsdom with the final frame, and prints each list item as its text nodes in order. `~` marks one space text node between two pieces. A number before an item is its Position (generated content). Calculator results come from `calculate` on the shipped Data_Sets: the "Overfilled box" and "Undersized conductor" Presets are built in memory with the founder's values, and each statuses line shows what `calculate` returned. The Method is Index Keyword Lookup, the default. The Readout is read first, then the rest of the screen (controls, result), then the Trail_Panel heading and Method choice, then this list and the light block, then the hint and citation. Only the Readout and the rung differ between the five cases. Ran at commit `d16c8a8`.
+Made by a script (`probe/transcript.probe.test.tsx`) that builds each rung with a prototype of `buildRungModel`, renders the real `RungView` in jsdom with the final frame, and prints each list item as its text nodes in order. `~` marks one space text node between two pieces. A number before an item is its Position (generated content). Calculator results come from `calculate` on the shipped Data_Sets: the "Overfilled box" and "Undersized conductor" Presets are built in memory with the founder's values, and each statuses line shows what `calculate` returned. The Method is Index Keyword Lookup, the default. The Readout is read first, then the rest of the screen (controls, result), then the Trail_Panel heading and Method choice, then this list and the light block, then the hint and citation. Only the Readout and the rung differ between the cases. With Change M1, the Meter and the Readout of the "Undersized conductor" rung read "16.7 A", then "Conductor check: Too small", and those of the sixth rung read "15.2 A", then "Breaker check: Over the maximum". Ran at commit `d16c8a8`.
 
 ```
 ### "4-inch square box" Preset   (calculate: fill=within; Method: Index Keyword Lookup)
@@ -552,14 +572,14 @@ list
   5 Fill check~29.25 cu in.~Open <U+2014> fault
   light block (grid items, no space between them): Result | Open circuit | 29.25 cu in.~Over the limit
 ### "Undersized conductor" Preset   (calculate: conductors=over, breaker=within; Method: Index Keyword Lookup)
-Readout: 16.7 A~Too small
+Readout: 16.7 A~Conductor check: Too small
 list
   1 Keyword~Full-load current motors~Closed
   2 Index~Alternating current, three-phase~Closed
   3 Table~Table 430.250~Closed
   4 Conductor check~20.875 A~Open <U+2014> fault
   5 Breaker check~45 A~No power
-  light block (grid items, no space between them): Result | Open circuit | 16.7 A~Too small
+  light block (grid items, no space between them): Result | Open circuit | 16.7 A~Conductor check: Too small
 ### "5 HP motor" Preset, no size picked   (calculate: conductors=null, breaker=null; Method: Index Keyword Lookup)
 Readout: 15.2 A
 list
@@ -578,9 +598,18 @@ list
   4 Conductor check~19 A~Closed
   5 Breaker check~40 A~Closed
   light block (grid items, no space between them): Result | 15.2 A~Both checks clear
+### "5 HP motor" Preset, conductor 14-awg and breaker 50-a picked   (calculate: conductors=within, breaker=over; Method: Index Keyword Lookup)
+Readout: 15.2 A~Breaker check: Over the maximum
+list
+  1 Keyword~Full-load current motors~Closed
+  2 Index~Alternating current, three-phase~Closed
+  3 Table~Table 430.250~Closed
+  4 Conductor check~19 A~Closed
+  5 Breaker check~40 A~Open <U+2014> fault
+  light block (grid items, no space between them): Result | Open circuit | 15.2 A~Breaker check: Over the maximum
 ```
 
-The fifth rung is lit: the conductor `14-awg` and the breaker `40-a` both return the status "within" for 5 HP at 230 V, so nothing is listed under Blocked for it. The "5 HP motor" Preset before any size is picked reads "Open" on the conductor check and "No power" on the breaker check, with the Light unlit and "No result yet", and its Meter shows the table current with no state word (Requirement 1 criterion 14, row "no status / no status").
+The fifth rung is lit (and a sixth, added for Change M1, is the same Preset with the breaker `50-a`, which is over the maximum): the conductor `14-awg` and the breaker `40-a` both return the status "within" for 5 HP at 230 V, so nothing is listed under Blocked for it. The "5 HP motor" Preset before any size is picked reads "Open" on the conductor check and "No power" on the breaker check, with the Light unlit and "No result yet", and its Meter shows the table current with no state word (Requirement 1 criterion 14, row "no status / no status").
 
 ## 8. The sweep, tick by tick
 
@@ -635,11 +664,11 @@ Where each sweep stops: the "4-inch square box" rung stops at tick 6 (900 ms) wi
   conduit over: checks [Open <U+2014> fault] light unlit word "Open circuit" meter word "Over the limit" - matches the table; no Closed after a state that is not Closed; sweep ends lit=false
   motor no result: checks [Open, No power] light unlit word "No result yet" meter word "" - matches the table; no Closed after a state that is not Closed; sweep ends lit=false
   within/within: checks [Closed, Closed] light lit word "" meter word "Both checks clear" - matches the table; no Closed after a state that is not Closed; sweep ends lit=true
-  within/over: checks [Closed, Open <U+2014> fault] light unlit word "Open circuit" meter word "Over the maximum" - matches the table; no Closed after a state that is not Closed; sweep ends lit=false
+  within/over: checks [Closed, Open <U+2014> fault] light unlit word "Open circuit" meter word "Breaker check: Over the maximum" - matches the table; no Closed after a state that is not Closed; sweep ends lit=false
   within/none: checks [Closed, Open] light unlit word "No result yet" meter word "" - matches the table; no Closed after a state that is not Closed; sweep ends lit=false
-  over/within: checks [Open <U+2014> fault, No power] light unlit word "Open circuit" meter word "Too small" - matches the table; no Closed after a state that is not Closed; sweep ends lit=false
-  over/over: checks [Open <U+2014> fault, No power] light unlit word "Open circuit" meter word "Too small" - matches the table; no Closed after a state that is not Closed; sweep ends lit=false
-  over/none: checks [Open <U+2014> fault, No power] light unlit word "Open circuit" meter word "Too small" - matches the table; no Closed after a state that is not Closed; sweep ends lit=false
+  over/within: checks [Open <U+2014> fault, No power] light unlit word "Open circuit" meter word "Conductor check: Too small" - matches the table; no Closed after a state that is not Closed; sweep ends lit=false
+  over/over: checks [Open <U+2014> fault, No power] light unlit word "Open circuit" meter word "Conductor check: Too small" - matches the table; no Closed after a state that is not Closed; sweep ends lit=false
+  over/none: checks [Open <U+2014> fault, No power] light unlit word "Open circuit" meter word "Conductor check: Too small" - matches the table; no Closed after a state that is not Closed; sweep ends lit=false
   none/within: checks [Open, No power] light unlit word "No result yet" meter word "" - matches the table; no Closed after a state that is not Closed; sweep ends lit=false
   none/over: checks [Open, No power] light unlit word "No result yet" meter word "" - matches the table; no Closed after a state that is not Closed; sweep ends lit=false
   none/none: checks [Open, No power] light unlit word "No result yet" meter word "" - matches the table; no Closed after a state that is not Closed; sweep ends lit=false
@@ -721,7 +750,7 @@ No pair is below 4.5 for text or 3.0 for a shape. The lowest dark text pair is `
 
 `edits.py` (kept outside the repository, with its output printed here) holds each edit as a file, a line range or an insert point, and the new text. It reads the repository checkout of the branch, checks that the old text is on the named line (an edit with an expected old text stops the script when the line differs), and prints the list. For the nine empty-form tests the insert point is found by searching for the test title and then the next mount call. The list below ran at commit `d16c8a8` of `instrument-panel`. In the printed text, a long dash (U+2014) of an existing line is shown as `<U+2014>`. The new texts are the texts of the Gated Edits in `requirements.md` (Conflicts 1 to 12); the script was run once more with `--apply` on the outside copy to make the experiments of 10.3.
 
-Totals: 76 edits in 12 groups (GE1 6, GE2 14, GE2x 1, GE3 20, GE4 3, GE5 25, GE6 1, GE7 1, GE8 1, GE9 1, GE10 2, GE12 1); by kind, test lines 49, doc lines 26, source comment lines 1. "test" means a line of an existing test file; "doc" means a line of `dead-circuit-check/requirements.md` or of `.kiro/steering/product.md`; "source" is the comment of `theme.css`. Gated Edit 11 (the Shell classes, code only) has no line to list. A new file, `test/support/clearInputs.ts`, is part of Gated Edit 5 (g).
+Totals: 76 edits in 12 groups (GE1 6, GE2 14 plus part (g) 1, GE3 20, GE4 3, GE5 25, GE6 1, GE7 1, GE8 1, GE9 1, GE10 2, GE12 1); by kind, test lines 49, doc lines 26, source comment lines 1. "test" means a line of an existing test file; "doc" means a line of `dead-circuit-check/requirements.md` or of `.kiro/steering/product.md`; "source" is the comment of `theme.css`. Gated Edit 11 (the Shell classes, code only) has no line to list. A new file, `test/support/clearInputs.ts`, is part of Gated Edit 5 (g).
 
 ### 10.2 The list
 
@@ -874,7 +903,7 @@ EDIT LIST at commit d16c8a8
         const gold = hueOf(dark.primary);
         const diff = Math.abs(red - gold) % 360;
 
-#### GE2x: 1 edits
+#### GE2 (g): 1 edit (approved, N2 answer 1)
 
 - E21. `dead-circuit-check/src/ui/diagrams/MotorDiagram.fit.test.tsx:90`
   - old:
@@ -1252,17 +1281,17 @@ Run in an outside copy of the repository (the branch checked out into a folder o
 **Experiment 3 (not asked for; it checks Gated Edits 1 and 2): the art and the tokens.** Changes in the copy: `theme.css` and `index.css` as in section 9, the four motif components and their imports removed, and the class changes of section 5.4.
 
 - Before the edits: **35 tests fail**, in 4 files. `test/content/contrast.test.ts` (32: the token list, the `surface`, `ok`, and `motif` pairs, and the hue test), `src/ui/Shell.test.tsx` (1, "hides every motif from assistive technology and from taps", `expected 2 to be greater than or equal to 4`), `test/content/tokens.test.ts` (1, "defines the Red_Token exactly once in each theme"), and `src/ui/diagrams/MotorDiagram.fit.test.tsx` (1, "puts a solid surface backing behind the text of every block, including a failing one", which asserts the class `fill-surface`).
-- After the edits of Gated Edits 1 and 2 and the one extra edit E21 (the `MotorDiagram.fit.test.tsx` line, not in an approved Gated Edit): **96 files, 683 tests, all pass** (the contrast test has more generated cases with the new token lists). `vite build` emitted the `--color-*` tokens and the eleven `--rung-*` rules.
+- After the edits of Gated Edits 1 and 2 and Gated Edit 2 (g), E21 (the `MotorDiagram.fit.test.tsx` line): **96 files, 683 tests, all pass** (the contrast test has more generated cases with the new token lists). `vite build` emitted the `--color-*` tokens and the eleven `--rung-*` rules.
 
-### 10.4 Where this list differs from the approved Gated Edit text
+### 10.4 Where this list differs from the Gated Edit text, and what the founder decided
 
-These are not decided here. Each needs the founder's word before the build.
+The founder answered these on November 22, 2026 (N2 in `requirements.md`).
 
-1. **Gated Edit 2 (d), first bullet.** The text says the `parseTokens` helper resolves one level of `var(--color-x)`. Resolving inside `parseTokens` is wrong for the light theme: `over` is written once, in the dark block, so the light merge (`{ ...dark, ...lightBlock }`) would keep the dark value of `over`. The list adds a helper `resolveAliases` and applies it after the merge (edits on `contrast.test.ts` lines 29, 78 to 79). The result is the same pairs, in both themes.
-2. **An edit that no approved Gated Edit lists: E21.** `src/ui/diagrams/MotorDiagram.fit.test.tsx` line 90 asserts the class `fill-surface`, and `surface` is replaced by `panel` (D10, Requirement 4 criterion 5). It is listed as "GE2x". If the founder does not approve it, the other choice is to keep `--color-surface` as an alias of `panel` (written once, like `over`), the backing keeps `fill-surface`, and the edit drops.
-3. **Gated Edit 3 (c).** The text says each render adds "the one prop". The list also adds the import of `trailFor` and `trailRows` and the constant `NO_RESULT` (two inserted lines), and `rowLevels` takes a count. These are the means of the stated change.
-4. **Requirement 1 criterion 1.** The requirement lists the Data_Set among the inputs of the Rung_Model_Function "read only for labels". The design's function takes no Data_Set (section 2.4): every label is in `FIXED`, and every value is in `result.numbers`.
-5. **Gated Edit 2 (c).** The comment edit on `theme.css` is one line; the file's own comment has more lines that stay.
+1. **Gated Edit 2 (d), first bullet.** The list adds a helper `resolveAliases` and applies it after the light merge (edits on `contrast.test.ts` lines 29, 78 to 79), because `over` is written once, in the dark block, and resolving inside `parseTokens` would give the light theme the dark value of `over`. Approved (N2 answer 2); `requirements.md` Gated Edit 2 (d) is restated that way.
+2. **E21, `src/ui/diagrams/MotorDiagram.fit.test.tsx` line 90** (`fill-surface` to `fill-panel`). Approved as Gated Edit 2 (g) (N2 answer 1). No `surface` alias is kept.
+3. **Gated Edit 3 (c).** The text says each render adds "the one prop". The list also adds the import of `trailFor` and `trailRows` and the constant `NO_RESULT` (two inserted lines), and `rowLevels` takes a count. Accepted by the founder as described.
+4. **Requirement 1 criterion 1.** The function takes no Data_Set (section 2.4). Approved (N2 answer 3); the requirement is changed to match.
+5. **Gated Edit 2 (c).** The comment edit on `theme.css` is one line; the file's own comment has more lines that stay. Accepted by the founder as described.
 
 ## 11. Test plan
 
@@ -1282,11 +1311,11 @@ Generators: a `CalcResult` generator (an invalid result, or an ok result whose p
 | P06 | property | `src/logic/rungModel.pure.property.test.ts` | The same input gives an equal Rung_Model; the input is deep-frozen before the call and is unchanged. | R1.1, R1.13, R11.7 | - |
 | P07 | property | `src/logic/rungModel.norule.property.test.ts` | `calculate` is called zero times (a spy); changing `numbers`, `usedKeys`, `candidates`, `breakdown`, or `overall` without changing the `parts` statuses changes no Contact_State, Light, or Meter state word. | R1.9, R11.8 | - |
 | P08 | property | `src/logic/rungModel.motor.property.test.ts` | The breaker Contact is "No power" after a conductor Contact that is not Closed, whatever the breaker's own status; `toDiagramVM` of the same result is unchanged by the rung. | R2.7, R11.9 | - |
-| P09 | property | `src/logic/rungModel.meter.property.test.ts` | The Readout equals the Meter reading and state word; the reading is "--" with no state word if and only if there is no result; the word under an unlit Light is "Open circuit" if and only if a Fault_Contact exists, else "No result yet"; the state word is the one of Requirement 1 criterion 7. | R1.7, R1.8, R3.1, R3.6, R11.10 | - |
+| P09 | property | `src/logic/rungModel.meter.property.test.ts` | The Readout equals the Meter reading and state word; the reading is "--" with no state word if and only if there is no result; the word under an unlit Light is "Open circuit" if and only if a Fault_Contact exists, else "No result yet"; the state word is the one of Requirement 1 criterion 7, including the motor words "Conductor check: Too small" and "Breaker check: Over the maximum" (Change M1), built in the test from `FIXED.checkConductor`, `FIXED.checkBreaker`, and `STATUS_WORDS`, and the unchanged "Over the limit" for box fill and conduit fill. | R1.7, R1.8, R3.1, R3.6, R11.10 | - |
 | P10 | property | `src/logic/rungModel.count.property.test.ts` | Contact_Count is Trail_Rows plus Checks of the kind; Check labels and order are the D1 labels. | R1.3, R11.11 | - |
 | P11 | property | `src/logic/rungModel.sweep.property.test.ts` | The sweep input's `lit` equals the model's Light, and `sweepFrame` at its last tick has `lightLit` equal to it. | R1.11, R11.12 | - |
 | P12 | property | `src/ui/CountGrid.property.test.tsx` | For a box fill Data_Set with 1 to the largest fixture count of sizes: one row for each group, one cell for each size, one input for each cell, each with the accessible name "group, size". | R8.1, R8.2, R8.3, R11.13 | - |
-| P13 | property | `src/logic/rungModel.table.property.test.ts` | For every row of the table of Requirement 1 criterion 14 (read from a typed copy of the table in the test), the model gives that row's states, Light, word, and Meter state word. | R1.14, R11.14 | - |
+| P13 | property | `src/logic/rungModel.table.property.test.ts` | For every row of the table of Requirement 1 criterion 14 (read from a typed copy of the table in the test, with the motor Meter words of Change M1), the model gives that row's states, Light, word, and Meter state word. | R1.14, R11.14 | - |
 | P14 | property | `src/logic/endResult.property.test.ts` | `endResult` writes each accepted size into the input of `PICK_INPUT`; with the Minimum_Answers accepted, every Check_Status is "within", and the rung built from it is all Closed with the Light lit. | R10.2, R11.15 | - |
 | P15 | property | `src/logic/rungModel.value.property.test.ts` | Each Check_Contact pick is the Check_Value formatted as the result list formats it in every state, and "--" when there is no result. | R1.5 | - |
 | P16 | property | `src/logic/presets.property.test.ts` | `firstPreset` returns the first item with a button (none when none has one); `stepPresets` returns every item with a button and not `liveOnly`, in order. | R5.8 | - |
@@ -1304,7 +1333,7 @@ Generators: a `CalcResult` generator (an invalid result, or an ok result whose p
 | D07 | deterministic | `src/ui/RungPanel.reduced.test.tsx` | With `matchMedia` set to reduce: the final state at first render, no interval started (fake Tick_Source count 0), on a Preset activation and on the end screen. | R10.5, R12.6 | - |
 | D08 | deterministic | `src/ui/RungPanel.sweep.test.tsx` | With a fake Tick_Source: the sweep ticks on a Preset activation, on the First_Preset default load, on a Calculator switch, and on the end screen, one tick per 150 ms; no sweep on an input change, a Method change, or a theme change; at most one interval, cancelled at the last tick and on unmount; every word final from the first render; the default Tick_Source is the browser interval. | R10.3, R10.4, R10.7, R10.8, R10.10, R12.7 | - |
 | D09 | deterministic | `src/ui/instrumentPanel.access.test.tsx` | The Readout text equals the Meter text; neither holds a live region; exactly one polite live region on each screen; the rung is an ordered list whose items hold label, pick, and state word in that order; no heading, button, link, or other control added; one `<h1>` and `lang="en"`; the tab order equals the DOM order, including the grid; every accessible name holds its visible text. | R7.1, R7.2, R7.3, R7.4, R7.5, R7.6, R7.9, R12.8 | - |
-| D10 | deterministic | `test/content/instrumentPanel.copy.test.ts` | Each D1 and N1 string equals its stored value character for character (including U+2014); each is in `FIXED`, in no `PROSE` entry; the content scan, the copy rules, and the reading-level tests run on them; the word "Energized" appears in no source, data, copy, or rendered text. | R4.12, R12.9 | - |
+| D10 | deterministic | `test/content/instrumentPanel.copy.test.ts` | Each D1 and N1 string equals its stored value character for character (including U+2014); each is in `FIXED`, in no `PROSE` entry; the content scan, the copy rules, and the reading-level tests run on them; the word "Energized" appears in no source, data, copy, or rendered text; the two motor fault words of Change M1 equal the Check label, a colon, one space, and the existing status word, and the source holds no literal of either full phrase. | R4.12, R12.9 | - |
 | D11 | deterministic | `test/data/presets.test.ts` | The five Presets, their labels and order across the Registry; each label has one literal (in `strings.ts`); the `liveOnly` marks; no `why` on the two new Presets; the key references of the two new Presets; the statuses of the "Overfilled box" and "Undersized conductor" Presets read from `calculate`; the "5 HP motor" Preset keeps no chosen size. | R5.1, R5.3, R5.10, R5.11, R5.12, R12.10 | - |
 | D12 | deterministic | `src/ui/LiveCalculator.presets.test.tsx` | The First_Preset loads each time a Calculator is shown (first load, a switch); the active mark shows and clears on an edit; the line `PROSE.choosePreset` is hidden while a Preset is active and shows for a Data_Set with no Preset; Step_By_Step offers no Live_Only_Preset and keeps its own choice. | R5.4, R5.6, R5.9, R12.10 | - |
 | D13 | deterministic | `test/content/contrast.test.ts` (extended) | Every pair of the matrix of section 9.2 in both themes (text 4.5, shapes 3.0), the focus ring, `on-primary` on `primary`, `fault` on `over-tint`, and the hue gap of `fault` and `primary`. | R3.9, R4.2, R7.8, R12.12 | - |
@@ -1357,7 +1386,7 @@ Each guard is a function that takes its input (a text, or a folder path) and ret
 
 ### 11.5 The two-way check
 
-`check_map.py` (Appendix A) reads the criteria out of `requirements.md` (every numbered line under a "### Requirement n" heading, 135 in all) and the rows of the three tables 11.1 to 11.4 out of this file. It fails when a criterion is in no row, when a row names a criterion that does not exist, when a row names none, when a guard row has no Planted_Case, or when two rows share an ID. Its result at commit `d16c8a8`:
+`check_map.py` (Appendix A) reads the criteria out of `requirements.md` (every numbered line under a "### Requirement n" heading, 135 in all) and the rows of the three tables 11.1 to 11.4 out of this file. It fails when a criterion is in no row, when a row names a criterion that does not exist, when a row names none, when a guard row has no Planted_Case, or when two rows share an ID. Its result, run again after the founder answers of N2 (the output below is the script printing it for this version of the files):
 
 ```
 criteria in requirements.md: 135; tests in the plan: 63 {'build-report': 3, 'deterministic': 27, 'guard': 17, 'property': 16}
@@ -1376,7 +1405,7 @@ Order inside the tier (each step keeps the earlier steps green):
 
 1. **Install.** `npm install` for the two fonts and the workspace dependency (the one install of the build); `vite.config.ts`, `tsconfig.json`, `package.json` scripts; `check-fonts.mjs` and its test; the alias smoke test; `src/main.tsx` imports. The repository passes `verify` here, with the old look.
 2. **Words and data.** `strings.ts` additions; Preset labels moved to `FIXED`; `liveOnly`; the two Live-only Presets; `presets.ts`; Gated Edit 5 (f) and (g) test edits and the `clearInputs.ts` helper land with the default load (step 5), not here.
-3. **Look.** `theme.css`, `index.css` (Rung_Tokens, scroll margin, heading fonts), the class changes of 5.4, the removal of the art and the `Shell` changes, and the Gated Edit 1, 2, and 2x test edits (`Shell.test.tsx`, `contrast.test.ts`, `tokens.test.ts`, `MotorDiagram.fit.test.tsx`). Tests D13, D31, D32, D04, G01 to G04, G15.
+3. **Look.** `theme.css`, `index.css` (Rung_Tokens, scroll margin, heading fonts), the class changes of 5.4, the removal of the art and the `Shell` changes, and the Gated Edit 1, 2, and 2 (g) test edits (`Shell.test.tsx`, `contrast.test.ts`, `tokens.test.ts`, `MotorDiagram.fit.test.tsx`). Tests D13, D31, D32, D04, G01 to G04, G15.
 4. **The model.** `rungModel.ts`, `endResult.ts` (code only), `rowLabel` in `trailSets.ts`. Property tests P01 to P11, P13 to P15; guards G14, G18, G19.
 5. **The Live screen.** `RungPanel` (final state only: `sweepId` is read but the sweep arrives in Tier 2, so every frame is `staticFrame(..., true)`), `RungBand`, `PageColumn`, `TrailPanel` with `calc`, `Readout`, the `LiveBody` skeleton and state (`activeId`, default load; `sweepId` is held but unused), `PresetButtons.activeId`, `App` with `stepPresets`. Gated Edits 3, 5 (g) (the nine tests), and the Gated Edit 4, 6 to 10, 12 document edits (Gated Edit 9 waits for Tier 2). Tests D01 to D03, D05, D06, D09, D10, D11, D12, D15, D17, D18, D20, D22, D24, D26; guards G05 to G08, G10 to G12, G16; P16.
 6. **Tier 1 gate.** `npm run verify` at the root. The build report records B04 so far and the real-file proofs of the Tier 1 guards.
@@ -1402,14 +1431,12 @@ Tier 1 ends with the rung on the Live screen in its final state, the Readout, fi
 
 Nothing in the build is blocked by a rule, a test, or a decision. Two things could not be checked in this session:
 
-1. **A real browser.** The sandbox's Chrome (`/usr/local/bin/chrome`, version 151) dumped core on start-up, in new and old headless mode, so no layout, height, or scroll measurement was possible. The Readout heights of 5.3 are arithmetic from fixed line heights, the layout table of section 6 is computed from `rung.css` and the Data_Sets, and the placement of the band is checked by the class contract. Rule: Requirement 6 criterion 6 and Requirement 3 criterion 8, which the founder made a build-report step (answer 13). The measurement is therefore B01 of the build.
+1. **A real browser.** The sandbox's Chrome (`/usr/local/bin/chrome`, version 151) dumped core on start-up, in new and old headless mode, so no layout, height, or scroll measurement was possible. The Readout heights of 5.3 are arithmetic from fixed line heights, and the text widths of 5.3 are arithmetic from the font files, the layout table of section 6 is computed from `rung.css` and the Data_Sets, and the placement of the band is checked by the class contract. Rule: Requirement 6 criterion 6 and Requirement 3 criterion 8, which the founder made a build-report step (answer 13). The measurement is therefore B01 of the build.
 2. **The Vercel project settings.** They are outside the repository. The design keeps the same assumption as Midnight_Code_Hunt (the alias path to `../packages/...` and a hoisted React, with `resolve.dedupe` as a guard). The founder checks the deployed preview after the build.
 
 ## New questions for the founder
 
-1. **Gated Edit 2 extension (E21).** May the build edit `MotorDiagram.fit.test.tsx` line 90 (`fill-surface` to `fill-panel`)? If not, the build keeps `--color-surface` as an alias of `panel`, written once, and the edit drops. (Section 10.4 item 2.)
-2. **Gated Edit 2 (d), first bullet.** May the alias resolution live in a new `resolveAliases` helper applied after the light merge, instead of in `parseTokens`? (Section 10.4 item 1.)
-3. **Requirement 1 criterion 1.** May the Rung_Model_Function take no Data_Set? (Section 10.4 item 4.)
+None. The three questions of the first version of this design were answered (N2 in `requirements.md`), and Change M1 is built into sections 2.4, 5.3, 7.3, and 11.
 
 ## Appendix A: the two-way check script
 
@@ -1493,4 +1520,33 @@ it("layout", () => {
   out.push("longest Contact_Count: " + longest);
   console.log("LAYOUT\n" + out.join("\n"));
 });
+```
+
+## Appendix C: the text width script
+
+`probe/widths.mjs` of section 5.3, run in the outside copy with `node widths.mjs` (opentype.js 2.x installed beside it; the font files come from `@fontsource/barlow-condensed` and `@fontsource/ibm-plex-mono` 5.3.0).
+
+```
+import opentype from "opentype.js";
+import { readFileSync } from "node:fs";
+const R = "/projects/sandbox/.scratch-ip/repo/node_modules/@fontsource/";
+const load = (p) => { const b = readFileSync(R + p); return opentype.parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)); };
+const label = load("barlow-condensed/files/barlow-condensed-latin-600-normal.woff");
+const mono = load("ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff");
+const w = (f, text, size, track = 0) => f.getAdvanceWidth(text, size) + track * text.length;
+const words = ["Within the limit", "Over the limit", "Both checks clear", "Conductor check: Too small", "Breaker check: Over the maximum", "Breaker check: Over the maximum"];
+const readings = ["15.2 A", "16.7 A", "29.25 cu in.", "0.1197 sq in.", "123.4567 cu in.", "--"];
+console.log("units per em: label", label.unitsPerEm, "mono", mono.unitsPerEm);
+const out = [];
+for (const wd of [...new Set(words)]) out.push(`word "${wd}": ${w(label, wd.toUpperCase(), 16, 0.8).toFixed(1)} px (16 px, uppercase, 0.8 px tracking)`);
+for (const r of readings) out.push(`reading "${r}": ${w(mono, r, 20).toFixed(1)} px (20 px)`);
+const maxWord = Math.max(...words.map((x) => w(label, x.toUpperCase(), 16, 0.8)));
+const maxRead = Math.max(...readings.map((x) => w(mono, x, 20)));
+out.push(`widest word ${maxWord.toFixed(1)}, widest reading ${maxRead.toFixed(1)}, gap 12; widest word + gap + widest reading = ${(maxWord + maxRead + 12).toFixed(1)}`);
+out.push(`available at 320: ${320 - 32}; at 1280 right column: 548 - 32 = 516 (lg border 1 px each side)`);
+// every pair
+let oneLine320 = 0, pairs = 0, twoLines = 0, over = 0;
+for (const r of readings) for (const wd of words) { const t = w(mono, r, 20) + 12 + w(label, wd.toUpperCase(), 16, 0.8); pairs++; if (t <= 288) oneLine320++; else twoLines++; if (w(mono, r, 20) > 288 || w(label, wd.toUpperCase(), 16, 0.8) > 288) over++; }
+out.push(`pairs ${pairs}: one line at 320 ${oneLine320}, two lines ${twoLines}, a single piece wider than 288 px: ${over}`);
+console.log(out.join("\n"));
 ```
