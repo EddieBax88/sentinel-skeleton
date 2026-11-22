@@ -126,22 +126,27 @@ export function SpanishTermsIndicator() {
  * the English text is followed by a space, the wording, a space, and the edition label.
  * With no wording result this returns the bare string and adds nothing.
  *
+ * The optional `suffix` closes the English line (a period, for example). It is joined to the
+ * English text as one string, so it sits before the wording and the label, and the lookup still
+ * sees the English text alone. With no suffix the output is exactly what it was without the prop.
+ *
  * The language tag sits on the wording element only. The wording and the label come from the
  * lookup result at run time. No part of either is typed here.
  */
-export function TermText({ text }: { text: string }): ReactNode {
+export function TermText({ text, suffix = "" }: { text: string; suffix?: string }): ReactNode {
   const { on, language, lookup } = useSpanishTerms();
-  if (!on) return text;
+  const line = `${text}${suffix}`;
+  if (!on) return line;
   let result: LearnerResult;
   try {
     result = lookup(text);
   } catch {
-    return text;
+    return line;
   }
-  if (!("wording" in result)) return text;
+  if (!("wording" in result)) return line;
   return (
     <>
-      {text}
+      {line}
       {" "}
       <span lang={language} className="text-muted text-sm">
         {result.wording}

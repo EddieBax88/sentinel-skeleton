@@ -1,0 +1,40 @@
+import { FIXED } from "../copy/strings";
+import type { StepLabel } from "../logic/stepEngine";
+import type { GradedRow } from "../logic/rung";
+
+const LEVEL_LABELS: Readonly<Record<string, string>> = {
+  chapter: FIXED.stepChapter,
+  annex: FIXED.stepAnnex,
+  article: FIXED.stepArticle,
+  part: FIXED.stepPart,
+  section: FIXED.stepSection,
+  table: FIXED.stepTable,
+  row: FIXED.stepRow,
+  index: FIXED.stepIndex,
+};
+
+const STEP_LABELS: Readonly<Record<StepLabel, string>> = {
+  keyword: FIXED.stepKeyword,
+  index: FIXED.stepIndex,
+  chapter: FIXED.stepChapter,
+  article: FIXED.stepArticle,
+  part: FIXED.stepPart,
+  section: FIXED.stepSection,
+  table: FIXED.stepTable,
+};
+
+/** The step label of a graded row, as the result screen has always shown it. */
+export function labelOfRow(row: GradedRow): string {
+  if (row.kind === "keyword") return FIXED.stepKeyword;
+  return LEVEL_LABELS[row.level] ?? row.level;
+}
+
+/** The step label text of a step-flow label key. */
+export function labelOfStep(label: StepLabel): string {
+  return STEP_LABELS[label];
+}
+
+/** Fills `{name}` placeholders of a stored string. */
+export function fill(template: string, values: Readonly<Record<string, string | number>>): string {
+  return template.replace(/\{([^{}]+)\}/g, (whole, key: string) => (key in values ? String(values[key]) : whole));
+}
