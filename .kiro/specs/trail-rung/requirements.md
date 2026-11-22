@@ -54,7 +54,7 @@ Each requirement names the item of the founder's brief it covers (A to K).
 - **Sound_Switch**: The control labeled "Sound" with the values "Off" and "On" (Requirement 4). There is one, and it is the last item of the Shell header.
 - **Sound_State**: Whether Sound is Off or On for the current page session.
 - **Sound_Cue**: One of three sounds: the **relay click** (a Contact closes), the **tone** (the Light comes on), the **drop** (a dull sound at a Fault).
-- **Narrow_Layout**: The layout at viewport widths below the wide breakpoint, checked at 390 CSS pixels. **Wide_Layout**: the layout at and above the wide breakpoint. The breakpoint is 768 CSS pixels, the existing `md` step that `src/ui/layout.ts` already uses (Open Question 7, answered).
+- **Narrow_Layout**: The layout at viewport widths below the rung's row-layout threshold, checked at 390 CSS pixels. **Wide_Layout**: the layout at and above the threshold. The threshold depends on the Contact count: 62rem for up to four Contacts, 73rem for exactly five, and never for six or more (Open Question 7, answered on November 21, 2026).
 - **Body_Text_Size**: The size of ordinary body text on the screen that shows the rung.
 - **Result_Screen, Drill_Screen, Guided_Screen, Guided_End_Screen, Shell, Drill_Picker, Timed, Guided, Overall_Result, Why_Sentence, Drill_Record, Option, Table_Walk, Footer_Disclaimer, Switcher_Link**: As defined in the `midnight-code-hunt` spec.
 - **Spanish_Book_Terms, Feature_On, Feature_Off, Pack_Wording, Edition_Label, Wording_Element, Label_Element, Wording_Result**: As defined in the `spanish-book-terms` spec.
@@ -120,6 +120,13 @@ Edward Baxter, November 21, 2026, on the design (commit 47694b1). These answers 
 - **The period of "Right pick: {text}."** sits inside the English line, before the Wording_Element and the pill (Requirement 8 criterion 10).
 - **Weights and the `.woff` copies** are accepted. The build report states the added size of `dist`.
 - **Vercel build root** is not a blocker: the live apps already build while importing `../packages/skeleton-core/src`. The founder checks the deployed preview after the build.
+## Founder Decisions of November 21, 2026, on the built app
+
+Edward Baxter, November 21, 2026, after checking the build in a real browser at 390 CSS pixels and 1280 CSS pixels. These decisions change the criteria named here, and they win over any earlier line of this document that disagrees.
+
+- **The row layout depends on the Contact count.** Up to four Contacts: the row layout starts at a viewport of 62rem. Exactly five Contacts: at 73rem. Six or more Contacts: never; the rung uses the column layout at any width. In the row layout the rung is wider than the page column (`width: min(78rem, calc(100vw - 2rem))`), and each Contact is at least 11rem wide. Requirement 5 and Open Question 7 are changed to match. The earlier answer of 768 CSS pixels is replaced.
+- **Contact labels are the step labels of the result screen on every screen that shows the rung** (Requirement 1 criterion 3, Requirement 10 criterion 2). The pick `250.66` on the Index Keyword Lookup is a Section, never an Index.
+
 
 ## Requirements
 
@@ -135,7 +142,7 @@ The requirements are numbered 1 to 12 and grouped by tier. A criterion in the Te
 
 1. THE Rung_Model_Function SHALL be a pure, deterministic function. It SHALL take a Graded_Result and, optionally, the drill data of criterion 11, and return a Rung_Model. It SHALL read no clock, storage, or DOM, and SHALL NOT modify its input.
 2. THE Rung_Model SHALL hold one Contact for each Graded_Row of the Graded_Result, in the same order as the rows. The Row_Line SHALL NOT produce a Contact. A synthetic Part row and an extra-pick row are Graded_Rows and SHALL each produce a Contact.
-3. EACH Contact SHALL carry the Step_Label of its row, the pick text of its row (or no pick when the row has none), its Position `n`, and its Contact_State.
+3. EACH Contact SHALL carry the Step_Label of its row, the pick text of its row (or no pick when the row has none), its Position `n`, and its Contact_State. The Step_Label SHALL be the label the result screen has always shown for that row, so it is the same on every screen that shows the rung (Requirement 10 criterion 2).
 4. THE Rung_Model_Function SHALL set the Contact_State of every Contact before the first Graded_Row whose verdict is not "correct" to Closed.
 5. THE Rung_Model_Function SHALL set the Contact_State of that first Graded_Row (verdict "incorrect" or "unanswered") to Fault, and SHALL set no other Contact to Fault.
 6. THE Rung_Model_Function SHALL set the Contact_State of every Contact after the Fault_Contact to No_Power, whatever the verdict of that Contact's own row.
@@ -227,13 +234,13 @@ The requirements are numbered 1 to 12 and grouped by tier. A criterion in the Te
 
 #### Acceptance Criteria
 
-1. AT a viewport width of 390 CSS pixels (the Narrow_Layout), THE rung SHALL run from top to bottom: the L1 Rail on top, then the Contacts in order, then the Light, then the L2 Rail at the bottom.
-2. AT the Wide_Layout, THE rung SHALL run from left to right: the L1 Rail at the left, then the Contacts in order, then the Light, then the L2 Rail at the right.
+1. WHERE the row layout is not in effect (the Narrow_Layout, checked at 390 CSS pixels), THE rung SHALL run from top to bottom: the L1 Rail on top, then the Contacts in order, then the Light, then the L2 Rail at the bottom.
+2. WHERE the row layout is in effect (the Wide_Layout), THE rung SHALL run from left to right: the L1 Rail at the left, then the Contacts in order, then the Light, then the L2 Rail at the right. THE row layout depends on the Contact count: for up to four Contacts it starts at a viewport of 62rem; for exactly five Contacts it starts at 73rem; for six or more Contacts the rung SHALL use the column layout at any width. The Contact count on the rung element SHALL be the only input to the threshold; no script SHALL measure width. In the row layout the rung is wider than the page column: width `min(78rem, calc(100vw - 2rem))`, centered, and each Contact is at least 11rem wide, with the Light and Meter cell at least 12rem wide.
 3. THE rung SHALL cause no sideways scroll at any viewport width from 320 to 1920 CSS pixels, on every screen that shows it.
 4. NO pick text on the rung SHALL be smaller than the Body_Text_Size.
-5. A long pick text SHALL wrap inside its Contact. IT SHALL NOT be cut off, hidden, or run outside the screen.
+5. A long pick text SHALL wrap inside its Contact without breaking in the middle of a word (`overflow-wrap: break-word`, never `anywhere`), in both layouts. IT SHALL NOT be cut off, hidden, or run outside the screen; the Spanish Book Terms wording and the Edition_Label pill SHALL NOT be cut off at the Contact's edge.
 6. EVERY control on a screen that shows the rung SHALL keep a target of at least 44 by 44 CSS pixels, with at least 8 CSS pixels between neighboring controls, as Requirement 13 criterion 2 of the `midnight-code-hunt` spec already says.
-7. WHEN the viewport width changes while the page is open, THE rung SHALL change its direction at the wide breakpoint without a reload.
+7. WHEN the viewport width changes while the page is open, THE rung SHALL change its direction at its row-layout threshold without a reload.
 8. THE Rail tags "L1" and "L2" SHALL be visible in both layouts.
 9. THE rung's layout rules SHALL hold for the rung on the Result_Screen, on the drill screens (Requirement 10), and on the Guided_End_Screen (Requirement 9).
 
@@ -323,7 +330,7 @@ The requirements are numbered 1 to 12 and grouped by tier. A criterion in the Te
 #### Acceptance Criteria
 
 1. THE Timed Drill_Screen SHALL show the rung with one Contact for each pick made, the Keyword pick included, in click order. The two clicks of the Index step are two Contacts.
-2. EACH Contact on the Timed Drill_Screen SHALL read "Open" and SHALL show the pick and its Step_Label. It SHALL show no verdict.
+2. EACH Contact on the Timed Drill_Screen SHALL read "Open" and SHALL show the pick and its Step_Label. Its Step_Label SHALL be the label the result screen shows for the same pick, so the label of each Contact is the same on every screen that shows the rung. It SHALL show no verdict.
 3. WHEN the user changes a pick or clears picks (including a change of Method), THE rung SHALL update at once to match the current picks, following the existing change rule of Requirement 8 criterion 10 of the `midnight-code-hunt` spec.
 4. BEFORE the user activates "Check my answer", NO hint of right or wrong SHALL appear on the Timed Drill_Screen through the rung: the Contacts SHALL use the "Open" state only (never amber for live, never crimson), the Light SHALL be unlit with "Not reached" under it, the Meter SHALL read "0 V" with no state word, and no Sound_Cue SHALL play.
 5. THE rung on the Timed Drill_Screen SHALL show no text of an option the user has not picked.
@@ -777,7 +784,7 @@ Each question below is answered by Edward Baxter, November 21, 2026. The criteri
 4. **Where is the fault for a 2023-route result whose picked route never leaves the 2026 route in the rows shown?** Answer: the last Contact. Requirement 1 criterion 10 stands and is no longer provisional.
 5. **Does "These marks compare your picks to the 2023 route." stay?** Answer: Gated Edit 3 (b) is approved: "These marks compare your picks to the 2026 route." The other two 2023 messages keep their text.
 6. **Does `PROSE.timeRanOut` change?** Answer: yes, to "Time ran out. Steps with no pick stay open." (Gated Edit 2 (c)).
-7. **Is 768 CSS pixels the desktop breakpoint?** Answer: yes (Requirement 5).
+7. **Is 768 CSS pixels the desktop breakpoint?** Answer of November 21, 2026, on the built app: no. The row layout starts at 62rem for up to four Contacts, at 73rem for exactly five, and never for six or more (Requirement 5 criterion 2). The earlier answer ("yes") is replaced.
 8. **Is a real-browser check of layout wanted?** Answer: no browser test tool in this spec. The tests check the DOM order and the class contract. The founder checks real widths on a phone and on a desktop (Requirement 12 criterion 4).
 9. **Guided drill screen.** Answer: (a) the Light stays unlit until the Guided end screen; (b) with Sound On, a right pick plays the relay click and a wrong pick plays the fault drop, on the Guided drill screen only, and a Timed pick still plays nothing; (c) a Position number with no total shows on every rung (Requirement 10 criteria 6, 7, 9, and 10; Requirement 4 criterion 18).
 10. **Guided_End_Screen.** Answer: it shows the Light and the Meter ("120 V", "Energized"). The rung sits right under that screen's existing heading and intro line, above the path list. There is no result banner (Requirement 21 criterion 7 as Gated Edit 16 words it). It plays the same Sweep and, with Sound On, the same cues as a correct Timed result, under the same Reduced_Motion rule (Requirement 9). This needs Gated Edit 18 (Conflict 18).

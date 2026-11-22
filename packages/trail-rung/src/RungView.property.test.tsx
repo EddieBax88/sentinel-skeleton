@@ -80,14 +80,44 @@ describe("RungView over any generic steps", () => {
         expect(banned).toHaveLength(0);
         const supplied = new Set<string>([tag, lightLabel, unlit]);
         for (const s of steps) [s.label, s.pick as string, s.stateWord].forEach((w) => supplied.add(w));
-        const seen = (container.textContent ?? "").split(/\s+/).filter(Boolean);
-        // Words may run together where two supplied words touch; check by removal instead.
-        let rest = container.textContent ?? "";
-        for (const w of [...supplied].sort((a, b) => b.length - a.length)) rest = rest.split(w).join(" ");
-        expect(rest.trim()).toBe("");
-        expect(seen.length).toBeGreaterThanOrEqual(0);
+        // The view prints no fixed text of its own: every non-empty text node, trimmed, is one
+        // supplied word. Checking node by node keeps two touching words apart.
+        const nodes = nonEmptyTextNodes(container);
+        expect(nodes.length).toBeGreaterThan(0);
+        for (const node of nodes) expect(supplied, node).toContain(node);
       }),
       RUNS,
     );
   });
+
+  it("shows only supplied words when two of them touch (the seed -217814281 case)", () => {
+    // Fixed example: the earlier joined-text check removed words across the join and failed here.
+    const { container } = render(
+      <RungView
+        steps={[]}
+        railTags={["OO", "OO"]}
+        light={{ label: "0", unlitWord: "AO" }}
+        meter={{ reading: "0" }}
+        meterPending={{ reading: "0" }}
+        frame={staticFrame({ states: [], lit: false }, false)}
+      />,
+    );
+    const supplied = new Set(["OO", "0", "AO"]);
+    for (const node of nonEmptyTextNodes(container)) expect(supplied).toContain(node);
+  });
 });
+
+/** The text of every text node under root that holds more than whitespace. */
+function nonEmptyTextNodes(root: HTMLElement): string[] {
+  const out: string[] = [];
+  const walk = (node: Node) => {
+    for (const child of [...node.childNodes]) {
+      if (child.nodeType === Node.TEXT_NODE) {
+        const text = (child.nodeValue ?? "").trim();
+        if (text !== "") out.push(text);
+      } else if (child.nodeType === Node.ELEMENT_NODE) walk(child);
+    }
+  };
+  walk(root);
+  return out;
+}

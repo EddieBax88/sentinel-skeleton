@@ -13,7 +13,7 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
 
 ## Rules of this build
 
-1. **Order.** Do the tasks in number order. Tier 1 is tasks 1 to 17, Tier 2 is tasks 18 to 20, Tier 3 is tasks 21 to 26, and task 27 is last. Each tier ends with a checkpoint task that runs `npm run verify` at the repository root and records the result. If it fails, stop and report. Do not start the next tier.
+1. **Order.** Do the tasks in number order. Tier 1 is tasks 1 to 17, Tier 2 is tasks 18 to 20, Tier 3 is tasks 21 to 26, and tasks 27 to 32 follow. Each tier ends with a checkpoint task that runs `npm run verify` at the repository root and records the result. If it fails, stop and report. Do not start the next tier.
 2. **Install once.** Task 1 runs the only `npm install` of this build. If either font package fails to install, stop and report. No later task installs or adds a package.
 3. **When a rule or test rejects something, stop and report.** This covers every test, `tsc`, `check-static`, `check-boundary`, `check-bundle`, `check-fonts`, the content scan, the copy rules, the reading-level test, the contrast test, the token test, the motion test, and `external.test`. Do not work around it. Do not weaken, skip, or delete a test. Do not delete or rewrite a requirement. Report the task number and the rule or test that rejected the work.
 4. **Existing tests change only where an edit says so.** An existing test that fails and that no edit of the current task explains is a stop-and-report. New tests are added as new files, or as new cases in an existing file, as each task says.
@@ -332,9 +332,55 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
   - **Criteria covered.** R10.13, R12.14
   - **Edits (0).** none
 
+## Closing task
+
+- [x] 28. The flaky property: check each text node on its own
+  - **Goal.** Fix the property in `packages/trail-rung/src/RungView.property.test.tsx` that failed at random on a fresh clone (seed -217814281). The joined-text check cut across two touching supplied words. Check each text node on its own: every non-empty text node, trimmed, equals one supplied word. The view prints no fixed text of its own. Add the counterexample (`[[]], "OO", "0", "AO"`) as a fixed example case. Check every other property test this spec added for the same joined-text pattern; none was found (each other test compares whole `textContent` values, never removed words across a join).
+  - **Files.** `packages/trail-rung/src/RungView.property.test.tsx` only (a test this spec created; it is not an existing test outside the edit list).
+  - **Done when.** The file passes 25 runs in a row, and `npm run verify` in `packages/trail-rung` passes.
+  - **Tests.** TR-P2 (the test it fixes).
+  - **Criteria covered.** R2.3, R2.4, R3.4, R6.1, R6.2, R6.5
+  - **Edits (0).** none
+
+- [ ] 29. The wide layout: row threshold by contact count, wider rung, no mid-word breaks
+  - **Goal.** Fix the wide layout (founder decision of November 21, 2026; `requirements.md` Requirement 5): the row layout starts at 62rem for up to four contacts, at 73rem for exactly five, and never for six or more; `RungView` puts the contact count on the rung as `data-steps` and no script measures width; in the row layout the rung is `width: min(78rem, calc(100vw - 2rem))` centered, each contact `flex: 1 1 11rem` with `min-width: 11rem`, the light and meter cell `flex: 0 0 12rem`; `overflow-wrap: break-word` replaces `anywhere` on the contacts and their spans in both layouts; the page never scrolls sideways.
+  - **Files.** `packages/trail-rung/src/RungView.tsx` (the `data-steps` attribute), `packages/trail-rung/src/rung.css` (the two media blocks and the wrap rule). Update TR-D3 in `packages/trail-rung/src/rung.layout.test.ts` for the two media blocks, the 11rem contact, the 12rem end cell, and the wrap rule.
+  - **Done when.** `npm run verify` in `packages/trail-rung` passes, and `npm run typecheck` and `npm run test` pass in `midnight-code-hunt`.
+  - **Tests.** TR-D3 (the test it updates).
+  - **Criteria covered.** R5.1, R5.2, R5.3, R5.5, R5.7, R5.8, R12.4, R2.10
+  - **Edits (0).** none
+
+- [ ] 30. One label for each contact on every screen
+  - **Goal.** Use the result screen's step label for a contact on every screen that shows the rung (founder review of November 21, 2026; Requirement 10 criterion 2). On Index Keyword Lookup the pick `250.66` is a Section on the drill screens too, never an Index.
+  - **Files.** `midnight-code-hunt/src/logic/rung.ts` (`pendingContacts` takes the label from the click's level, the same label the graded row carries), `midnight-code-hunt/src/ui/DrillScreen.tsx`, `midnight-code-hunt/src/ui/GuidedScreen.tsx` (pass the level-based label), `midnight-code-hunt/src/ui/stepLabels.ts` (`labelOfLevel`).
+  - **Test to add.** New test id MU-D23 in `midnight-code-hunt/src/ui/DrillScreen.rung.test.tsx`: the label of each contact is the same on the Timed drill screen and on the result screen for the same picks (Index Keyword Lookup included), and the same on the Guided drill screen and the Guided end screen. Add its row to design.md section 8.1 (R10.2, R10.1, R9.4, R12.16).
+  - **Done when.** `npm run typecheck` and `npm run test` pass in `midnight-code-hunt`.
+  - **Tests.** MU-D23 `midnight-code-hunt/src/ui/DrillScreen.rung.test.tsx` (added to the file that an earlier task created). Its row is in design.md section 8.1.
+  - **Criteria covered.** R10.1, R10.2, R9.4, R12.16
+  - **Edits (0).** none
+
+- [ ] 31. Checkpoint after the fixes: npm run verify at the repository root
+  - **Goal.** Prove the fixes at the repository root.
+  - **Steps.**
+    1. Run `npm run verify` at the repository root. Record the result and the test count of each workspace.
+    2. Run Appendix A, Appendix B, and Appendix C (no flag). Each must print `RESULT: OK`.
+    3. If anything fails, STOP and report the task and the rule or test that failed.
+    4. Tick this box, commit, and `git push origin trail-rung`.
+  - **Test notes.** BP-1, BP-2, and MU-D18 (commands, not files).
+  - **Tests.** BP-1 (command, reported in the build report); BP-2 (command, reported in the build report); MU-D18 (command, reported in the build report).
+  - **Criteria covered.** R2.11, R10.13, R12.14, R12.18
+  - **Edits (0).** none
+
+- [ ] 32. Update the build report
+  - **Goal.** Add the three fixes (tasks 28, 29, 30) and this checkpoint to `build-report.md`: their commits, the new test counts, the 25-run result of task 28, the layout decision, and the label decision.
+  - **Done when.** The report is committed on `trail-rung`, `git push origin trail-rung` has run, and the reply holds it.
+  - **Tests.** none.
+  - **Criteria covered.** R10.13, R12.14
+  - **Edits (0).** none
+
 ## Appendix B: the edit-list check
 
-Run as `python3 check_edits.py <repository-root>` (add `--applied` after the last tier, to check that every New text is present). The script is not part of the repository. It reads this file and `design.md` section 9.2, and prints `RESULT: OK` only when every one of the 92 edit ids appears in exactly one task and every test id of design.md section 8.1 appears in at least one task.
+Run as `python3 check_edits.py <repository-root>` (add `--applied` after the last tier, to check that every New text is present). The script is not part of the repository. It reads this file and `design.md` section 9.2, and prints `RESULT: OK` only when every one of the 93 edit ids appears in exactly one task and every test id of design.md section 8.1 appears in at least one task.
 
 ```python
 import re, sys
