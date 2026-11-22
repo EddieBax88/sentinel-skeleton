@@ -1,6 +1,6 @@
 import { FIXED } from "../copy/strings";
 import type { StepLabel } from "../logic/stepEngine";
-import type { GradedRow } from "../logic/rung";
+import type { GradedRow, PathPickRow } from "../logic/rung";
 
 const LEVEL_LABELS: Readonly<Record<string, string>> = {
   chapter: FIXED.stepChapter,
@@ -32,6 +32,11 @@ export function labelOfRow(row: GradedRow): string {
 /** The step label text of a step-flow label key. */
 export function labelOfStep(label: StepLabel): string {
   return STEP_LABELS[label];
+}
+
+/** The step label of a Guided path row. */
+export function labelOfPathRow(row: PathPickRow): string {
+  return row.kind === "keyword" ? FIXED.stepKeyword : STEP_LABELS[row.label];
 }
 
 /** Fills `{name}` placeholders of a stored string. */

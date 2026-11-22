@@ -210,7 +210,7 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
 
 ## Tier 2: the rung on the Guided end screen
 
-- [ ] 18. The rung on the Guided end screen
+- [x] 18. The rung on the Guided end screen
   - **Start condition.** Gated Edit 18 is approved as worded (Edward Baxter, November 21, 2026; `requirements.md`, Conflict 18). Tier 2 is not blocked. Tier 1's checkpoint (task 17) passed.
   - **Goal.** Show the rung on `GuidedEndScreen.tsx` right under the heading and intro line and above the path list, in mode `"end"`: one contact per accepted pick in click order (the Index step is two contacts), all closed, the light lit, the Meter "120 V" with "Energized", the same sweep and cues as a correct Timed result, the same Reduced_Motion rule. No banner, no Fix_Line, no "at step", no storage read or write (Requirement 9; design.md section 10 Tier 2).
   - **Files.** `midnight-code-hunt/src/logic/rung.ts` (add `pathContacts(rows, labelOf)` from `guidedPathRows`), `midnight-code-hunt/src/ui/GuidedEndScreen.tsx`. Do not touch `guided.ts`.

@@ -162,8 +162,11 @@ function textHosts(stage: Stage): HTMLElement[] {
   if (stage === "timed-drill") {
     return [...document.querySelectorAll<HTMLElement>('button[aria-pressed="true"] > span:last-child')];
   }
-  if (stage === "timed-result" || stage === "guided-end") {
+  if (stage === "timed-result") {
     return [...document.querySelectorAll<HTMLElement>("ol > li > span:nth-child(2)")];
+  }
+  if (stage === "guided-end") {
+    return [...document.querySelectorAll<HTMLElement>("ol:not([data-rung]) > li > span:nth-child(2)")];
   }
   return [...document.querySelectorAll<HTMLElement>('[role="group"] > p > span:nth-child(2)')];
 }

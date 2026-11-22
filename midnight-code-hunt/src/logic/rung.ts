@@ -3,6 +3,7 @@ import type { DrillRecord, MethodId, OptionNode } from "../model/types";
 import { resolveDisplay } from "./displayName";
 import type { CheckedNamesIndex } from "./displayName";
 import type { ResultModel, ResultRow } from "./grading";
+import type { PathRow } from "./guided";
 import { optionsAt, resolvePath, treeFor } from "./stepEngine";
 
 /** A graded row: everything but the display-only row line. */
@@ -179,4 +180,25 @@ function rightPickAt(
   const node = correct[0] as OptionNode;
   const why = node.why !== undefined && node.why !== "" ? node.why : undefined;
   return { text: resolveDisplay(node, context.names).text, ...(why !== undefined ? { why } : {}) };
+}
+
+/** A path row of the Guided end screen: everything but the display-only row line. */
+export type PathPickRow = Exclude<PathRow, { kind: "row-line" }>;
+
+/**
+ * The contacts of the Guided end screen: one closed contact for each accepted pick, in click
+ * order. The row line is not a contact.
+ */
+export function pathContacts(
+  rows: readonly PathRow[],
+  labelOf: (row: PathPickRow) => string,
+): readonly RungContact[] {
+  return rows
+    .filter((r): r is PathPickRow => r.kind !== "row-line")
+    .map((row, i) => ({
+      position: i + 1,
+      stepLabel: labelOf(row),
+      pickText: row.pickText,
+      state: "closed" as const,
+    }));
 }
