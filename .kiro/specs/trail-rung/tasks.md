@@ -44,7 +44,7 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
   - **Criteria covered.** R2.1, R7.5, R7.8
   - **Edits (0).** none
 
-- [ ] 2. Build the shared package: types, sweep, hook, view, styles, boundary scan
+- [x] 2. Build the shared package: types, sweep, hook, view, styles, boundary scan
   - **Goal.** Create `packages/trail-rung` as design.md sections 1 and 2 describe. It imports only `react`, holds no on-screen word, and reads every color and font from `var(--rung-*)` with no fallback.
   - **Files (all new, under `packages/trail-rung/`).**
     - `tsconfig.json` (same compiler options as `midnight-code-hunt/tsconfig.json`, no `paths`, `include` `src`, `scripts`, and `test`), `vitest.config.ts` (jsdom, a setup file `test/setup.ts` that loads `@testing-library/jest-dom/vitest` and cleans up, `include` `src/**/*.test.{ts,tsx}` and `scripts/**/*.test.ts`).
