@@ -280,7 +280,7 @@ These rules restate rules 5 to 16 of `requirements.md` (N3) for the builder. The
   - Gate: In `dead-circuit-check` run `npm run typecheck`, `npm run check:static`, and `npm run test`. All three must exit 0 before the commit.
   - Check off this task in this file in the same commit.
 
-- [ ] **13. Document edits: the dead-circuit-check requirements**
+- [x] **13. Document edits: the dead-circuit-check requirements**
   - Commit message: `instrument-panel: task 13, dead-circuit-check docs`
   - Depends on: task 12 committed and its gate passed.
   - Files: `.kiro/specs/dead-circuit-check/requirements.md`
