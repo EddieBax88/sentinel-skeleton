@@ -1,0 +1,111 @@
+# Build Report: Trail Rung
+
+Branch `trail-rung` of `EddieBax88/sentinel-skeleton`. Tasks 1 to 27 of `tasks.md`, all done. Not merged to `main`; no pull request opened.
+
+## Commit hashes
+
+| Task | Commit | Subject |
+|---|---|---|
+| 1 | `6bb1159` | install the new packages once |
+| 2 | `0349e6d` | the shared package |
+| 3 | `5e7b71e` | wire the package into midnight-code-hunt |
+| 4 | `a50a10b` | tokens, theme, and the look of every existing screen |
+| 5 | `6a3b76e` | remove the moon, bat, and cobweb art |
+| 6 | `c2d5323` | fonts, THIRD_PARTY_LICENSES, and the built-output font check |
+| 7 | `e44f9eb` | copy for the rung |
+| 8 | `dae59c4` | the rung model function |
+| 9 | `d037351` | sound: engine, provider, switch, and the Tab edits |
+| 10 | `876bd72` | Timed result support: reduced motion, step labels, RungPanel, TermText suffix |
+| 11 | `281958f` | the Timed result screen as a rung |
+| 12 | `839279b` | Spanish layout: the wording and the pill on their own lines |
+| 13 | `624b632` | documents of Tier 1: the older midnight-code-hunt requirements |
+| 14 | `9bd70f8` | documents of Tier 1: the steering files |
+| 15 | `f31e1d1` | documents of Tier 1: the spanish-book-terms spec |
+| 16 | `b6f8ad3` | Gated Edit 10 (e): the test comment |
+| 17 | `722fc79` | checkpoint of Tier 1 |
+| 18 | `98f550a` | the rung on the Guided end screen |
+| 19 | `00ea648` | documents of Tier 2 |
+| 20 | `75ac389` | checkpoint of Tier 2 |
+| 21 | `c0977a9` | the rung on the Timed drill screen |
+| 22 | `d2eb816` | the rung on the Guided drill screen |
+| 23 | `dfa95da` | class contract on every screen that shows a rung |
+| 24 | `288363d` | documents of Tier 3 |
+| 25 | `27eb54d` | the edit-list gate command |
+| 26 | `26f38f9` | checkpoint of Tier 3 |
+| 27 | this commit | the build report |
+
+The last pushed commit is the task 27 commit.
+
+## Test counts per workspace
+
+From `npm run test` in each workspace at the Tier 3 checkpoint:
+
+| Workspace | Files | Tests |
+|---|---|---|
+| `packages/checked-facts-mcp` | 50 | 244 |
+| `packages/skeleton-core` | 21 | 130 |
+| `packages/trail-rung` | 6 | 46 |
+| `midnight-code-hunt` | 90 | 826 |
+| `dead-circuit-check` | 94 | 636 |
+
+## BP-1
+
+`git diff --stat 159c46f..HEAD -- dead-circuit-check packages/skeleton-core` printed nothing (empty).
+
+`grep -rnE "from ['\"]react" packages/skeleton-core/src packages/skeleton-core/src-test-utils` printed nothing (empty).
+
+## BP-2
+
+`npm run verify` at the repository root passed at the end of each tier:
+
+- End of Tier 1 (task 17): pass.
+- End of Tier 2 (task 20): pass.
+- End of Tier 3 (task 26): pass.
+
+## The added size of dist
+
+- Baseline before any change (task 1): 307,750 bytes.
+- Final total after task 26: 436,409 bytes.
+- Added: 128,659 bytes.
+- The six font files under `dist/assets` account for 110,512 bytes of that, the figure design.md section 1 expects. The rest is the rung code, styles, and copy.
+
+## The edit list
+
+Appendix B of `tasks.md`: `RESULT: OK` — 93 edits in design.md section 9.2, each in exactly one task, no duplicates, no missing, no unknown ids, and every test id of section 8.1 in a task.
+
+Appendix B with `--applied`: `RESULT: OK` — every edit's New text is present in its file.
+
+## Appendix C (MU-D18)
+
+Run from the checkpoints and task 25, each with `RESULT: OK`:
+
+- Task 17 (`--through-task 17`): 240 existing test files at `159c46f`; 8 files with edits; 39 of 50 edits required so far, none missing; no file changed outside the edit list.
+- Task 20 (`--through-task 20`): 45 of 50 edits required, none missing; no file changed outside the edit list.
+- Task 25 (no flag): 240 existing test files; 9 files with edits; 50 test-line edits; none missing; no file changed outside the edit list.
+- Task 26 (no flag): same as task 25, `RESULT: OK`.
+
+## Anything skipped
+
+None. Every task ran, every planned test was added, and every gate ran.
+
+## Anything that could not be checked
+
+- The look and the sweep on a real phone and a desktop browser: this build adds no browser test tool (Open Question 8). The founder checks real widths on a phone and on a desktop.
+- Real audio output: the cues are synthesized with Web Audio and exercised through a fake audio engine; no sound was heard in a real browser.
+- The deployed preview: the Vercel project settings are outside the repository. The founder checks the deployed preview after the build.
+- The fallback `.woff` files are in `dist` but no current-browser download path was measured (current browsers take the `.woff2` files).
+
+## Colors
+
+None. No color value changed because the contrast test required it. The founder's value `dead` `#5f6a7b` holds on `panel` (3.367) and on `plate` (3.152) at the required 3.0:1, and every text token reaches 4.5:1 on `night`, `panel`, and `plate` (the extended `contrast.test.ts`, MU-D9, passed).
+
+## The font address definition
+
+`midnight-code-hunt/scripts/check-fonts.mjs` (task 6): a font address is an `http` or `https` address inside a CSS `url(...)`, or any `http` or `https` address that ends in `.woff2`, `.woff`, `.ttf`, or `.otf`. Other addresses that a JavaScript bundle holds, such as the SVG namespace string inside React, are not font addresses. The check also fails when `dist` holds no `.woff2` file.
+
+## Stops during the build
+
+Two stops required the founder:
+
+1. **Task 22, Gated Edit 19.** `SpanishTerms.shipped.test.tsx` read the state badge of the Guided contact that awaits a pick as a pick host. The founder approved Gated Edit 19 (edit E93, the selector gains `:not(.tr-badge)`) on November 21, 2026. It is recorded in `requirements.md` Conflict 19, `design.md` section 9 (93 edits, 50 test-line edits), and `tasks.md`. The new test id MU-D22 pins the DOM of that contact. After the edit, the test passes and every Appendix check is OK.
+2. **Three additions beyond the design wording, all recorded here:** the `package-lock.json` diff was made additions-only after npm 11.4.2 dropped `libc` metadata from existing entries; `useRungSweep` raises each cue from the interval callback as well as from the effect, so several ticks landing in one render keep every cue; the font address definition above was chosen for `check-fonts.mjs`.

@@ -313,7 +313,7 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
 
 ## Closing task
 
-- [ ] 27. The build report
+- [x] 27. The build report
   - **Goal.** Write `.kiro/specs/trail-rung/build-report.md`, commit it, push it, and reply with its content. Deliver on branch `trail-rung` only: do not merge, do not open a pull request unless the founder asks.
   - **The report holds, each as its own heading:**
     1. **Commit hashes.** The commit of every task, and the last pushed commit.
