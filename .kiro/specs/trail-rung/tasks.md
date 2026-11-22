@@ -8,6 +8,7 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
 - **Test ids** (`TR-`, `ML-`, `MU-`, `BP-`) are the rows of `design.md` section 8.1. Each row gives the test's file, what it checks, and the criteria it covers.
 - **Edit ids** (`E01` to `E92`) are the blocks of `design.md` section 9.2. Each block gives the file, the line, the Old text, and the New text. Line numbers are from commit `159c46f`. When an earlier edit has moved a line, find the edit by its Old text.
 - **Build order, the sweep table, the DOM, the drawing, the copy and look, and each existing gate** are `design.md` sections 10, 1, 5, 6, 7, and 4. Read section 4 before writing any file under `midnight-code-hunt/src`.
+- **Build-time commands.** Appendix B checks the edit list and the test ids. Appendix C checks that no existing test line changed outside the 49 test-line edits (test id MU-D18). Both are run by hand, read this folder and git, and add nothing to the repository. BP-1 and BP-2 are the other two commands.
 - **Founder answers** that changed the requirements are in `requirements.md`, section "Founder Answers to the Design".
 
 ## Rules of this build
@@ -22,6 +23,7 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
 8. **A task is done** when its "Done when" line holds, the files it names are the only files it changed, and the box below is ticked. The gate for a task that changes `midnight-code-hunt` is `npm run typecheck` and `npm run test` in that workspace.
 9. **Commits.** One commit per task, on branch `trail-rung`, with the box ticked in the same commit. The message is `trail-rung: task N, <short title>`. Push at each checkpoint with `git push origin trail-rung`. Deliver on `trail-rung` only. Do not merge to `main`. Do not open a pull request unless the founder asks.
 10. **Checking off.** Change `- [ ]` to `- [x]` for a task when it is finished, and not before.
+11. **Nothing in the repository reads git.** No test and no script that this build adds to the repository may read git history, a commit hash, or a branch name. `npm run verify` must pass on a fresh copy with no git data. The commands that read git (BP-1, Appendix C) run by hand during the build, and no file for them is added to the repository. If a planned test or script would need git, stop and report it.
 
 
 
@@ -92,7 +94,7 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
     - `midnight-code-hunt/scripts/check-fonts.mjs`: reads every file under `dist`; fails and names the file when a font address that starts with `http` is found (a font address is an `http` or `https` address inside a CSS `url(...)`, or any `http` or `https` address that ends in `.woff2`, `.woff`, `.ttf`, or `.otf`; other addresses that a JavaScript bundle holds, such as the SVG namespace string inside React, are not font addresses; state this definition in the build report); fails when `dist` holds no `.woff2` file; passes on a clean `dist`.
     - `midnight-code-hunt/package.json`: add the script `check:fonts` (`node scripts/check-fonts.mjs`) and append `&& npm run check:fonts` to `verify`, after `check:bundle`.
     - No font file and no license file under any `src` folder.
-  - **Test notes.** MU-D10 in the new `midnight-code-hunt/scripts/check-fonts.test.ts`. Its repository check compares `THIRD_PARTY_LICENSES` with each installed `LICENSE` file after line endings are made equal and nothing else. It does not look for an address in that file. The checks on `dist` stay.
+  - **Test notes.** MU-D10 in the new `midnight-code-hunt/scripts/check-fonts.test.ts`. Its repository check compares `THIRD_PARTY_LICENSES` with each installed `LICENSE` file after line endings are made equal and nothing else; it finds each installed package by walking up from the test file to the nearest `node_modules/@fontsource/<name>`. It does not look for an address in that file. The checks on `dist` stay. The package check reads the `package.json` files: the two font packages and `@sentinel/trail-rung` are present with exact versions, and no other font package is listed. It compares nothing with an earlier commit. (That the build added no other dependency is checked in task 1, step 6, and reported in the build report.)
   - **Done when.** In `midnight-code-hunt`, `npm run typecheck` and `npm run test` pass. Then `npm run build` and `npm run check:fonts` in `midnight-code-hunt` pass. Write down the byte size of the six font files under `dist/assets` and the new total size of `dist` (the same command as task 1) for the build report.
   - **Tests.** MU-D10 `midnight-code-hunt/scripts/check-fonts.test.ts` (new file). What each one checks is in the design.md section 8.1 row of the same id.
   - **Criteria covered.** R7.4, R7.5, R7.6, R7.7, R7.8, R12.13
@@ -111,7 +113,7 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
 - [ ] 8. The rung model function
   - **Goal.** Add `midnight-code-hunt/src/logic/rung.ts` with `buildRungModel` exactly as design.md section 2 gives it (the seven-step algorithm). Pure, no clock, no store, no `gradeTrail` call. Do not touch `guided.ts`. `pendingContacts` and `pathContacts` are added in later tasks.
   - **Files.** `midnight-code-hunt/src/logic/rung.ts` (new).
-  - **Tests (new files).** `src/logic/rung.property.test.ts` (ML-P1 to ML-P9), `src/logic/rung.test.ts` (ML-D1, ML-D2), `test/content/trailRung.gates.test.ts` (ML-D3; task 25 adds MU-D18 to this file). Property tests build their drills from `test/fixtures` and generated trails, run at least 100 cases, and hold no drill count.
+  - **Tests (new files).** `src/logic/rung.property.test.ts` (ML-P1 to ML-P9), `src/logic/rung.test.ts` (ML-D1, ML-D2), `test/content/trailRung.gates.test.ts` (ML-D3; it scans a literal list in the test of the test files that design.md section 8.1 marks as added by this spec, and reads no git data). Property tests build their drills from `test/fixtures` and generated trails, run at least 100 cases, and hold no drill count.
   - **Done when.** In `midnight-code-hunt`, `npm run typecheck` and `npm run test` pass.
   - **Tests.** ML-P1 `midnight-code-hunt/src/logic/rung.property.test.ts` (new file); ML-P2 `midnight-code-hunt/src/logic/rung.property.test.ts` (new file); ML-P3 `midnight-code-hunt/src/logic/rung.property.test.ts` (new file); ML-P4 `midnight-code-hunt/src/logic/rung.property.test.ts` (new file); ML-P5 `midnight-code-hunt/src/logic/rung.property.test.ts` (new file); ML-P6 `midnight-code-hunt/src/logic/rung.property.test.ts` (new file); ML-P7 `midnight-code-hunt/src/logic/rung.property.test.ts` (new file); ML-P8 `midnight-code-hunt/src/logic/rung.property.test.ts` (new file); ML-P9 `midnight-code-hunt/src/logic/rung.property.test.ts` (new file); ML-D1 `midnight-code-hunt/src/logic/rung.test.ts` (new file); ML-D2 `midnight-code-hunt/src/logic/rung.test.ts` (new file); ML-D3 `midnight-code-hunt/test/content/trailRung.gates.test.ts` (new file). What each one checks is in the design.md section 8.1 row of the same id.
   - **Criteria covered.** R1.1, R1.2, R1.3, R1.4, R1.5, R1.6, R1.7, R1.8, R1.9, R1.10, R1.11, R1.12, R1.13, R1.14, R1.15, R1.16, R1.17, R11.1, R11.2, R11.3, R11.4, R11.5, R11.6, R11.7, R11.8, R11.9, R11.10, R12.1
@@ -159,7 +161,7 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
   - **Goal.** Make the approved edits of the older requirements document that describe Tier 1 behavior (Gated Edits 1 (a to e), 2 (a, b), 3 (a), 4, 5 (a, b, e), 10 (a to c), 14 (a)).
   - **Files.** `.kiro/specs/midnight-code-hunt/requirements.md` only.
   - **How.** For each id below, open its block in design.md section 9.2, find the Old text in the file, and replace it with the New text. Change nothing else. Line numbers are from commit 159c46f and may have moved, so match by the Old text; it occurs once.
-  - **Test notes.** None. MU-D18 (task 25) checks the edit list.
+  - **Test notes.** None. The Appendix C command (task 25) checks the edit list for test files.
   - **Done when.** `git diff` of this task touches only that file, and every Old text is gone and every New text is present.
   - **Criteria covered.** R12.18
   - **Edits (21).** E01 (requirements.md 315), E02 (requirements.md 325), E03 (requirements.md 329), E04 (requirements.md 457), E05 (requirements.md 498), E07 (requirements.md 265), E08 (requirements.md 200), E09 (requirements.md 262), E10 (requirements.md 281), E11 (requirements.md 285), E12 (requirements.md 288), E38 (requirements.md 267), E40 (requirements.md 518), E41 (requirements.md 431), E42 (requirements.md 386), E43 (requirements.md 517), E45 (requirements.md 459), E56 (requirements.md 477), E57 (requirements.md 480), E58 (requirements.md 5), E75 (requirements.md 324). Old and New text: design.md section 9.2, under each id.
@@ -196,12 +198,13 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
   - **Steps.**
     1. Run `npm run verify` at the repository root. Record the result (pass or fail) and the test count of each workspace in the build report notes.
     2. BP-2 for Tier 1 is that result. BP-1: `git diff --stat 159c46f..HEAD -- dead-circuit-check packages/skeleton-core` prints nothing, and `grep -rnE "from ['\"]react" packages/skeleton-core/src packages/skeleton-core/src-test-utils` prints nothing.
-    3. Check by test or by reading: the Guided drill screen and the Guided end screen show no rung yet.
-    4. Tick this box, commit, and `git push origin trail-rung`.
+    3. Run the Appendix C command with `--through-task 17` and record its output. If it prints `RESULT: FAILED`, STOP and report the task and the lines it names.
+    4. Check by test or by reading: the Guided drill screen and the Guided end screen show no rung yet.
+    5. Tick this box, commit, and `git push origin trail-rung`.
   - **If `npm run verify` fails, STOP and report the task and the rule or test that failed. Do not start Tier 2.**
-  - **Test notes.** BP-1 and BP-2 (commands, not files).
-  - **Tests.** BP-1 (command, reported in the build report); BP-2 (command, reported in the build report). What each one checks is in the design.md section 8.1 row of the same id.
-  - **Criteria covered.** R2.11, R10.13, R12.14
+  - **Test notes.** BP-1, BP-2, and MU-D18 (commands, not files).
+  - **Tests.** BP-1 (command, reported in the build report); BP-2 (command, reported in the build report); MU-D18 (command, reported in the build report). What each one checks is in the design.md section 8.1 row of the same id.
+  - **Criteria covered.** R2.11, R10.13, R12.14, R12.18
   - **Edits (0).** none
 
 
@@ -232,11 +235,12 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
   - **Steps.**
     1. Run `npm run verify` at the repository root. Record the result and the test count of each workspace.
     2. BP-2 for Tier 2 is that result. Run the BP-1 commands of task 17 again.
-    3. Tick this box, commit, and `git push origin trail-rung`.
+    3. Run the Appendix C command with `--through-task 20` and record its output. If it prints `RESULT: FAILED`, STOP and report the task and the lines it names.
+    4. Tick this box, commit, and `git push origin trail-rung`.
   - **If `npm run verify` fails, STOP and report the task and the rule or test that failed. Do not start Tier 3.**
-  - **Test notes.** BP-1 and BP-2 (commands, not files).
-  - **Tests.** BP-1 (command, reported in the build report); BP-2 (command, reported in the build report). What each one checks is in the design.md section 8.1 row of the same id.
-  - **Criteria covered.** R2.11, R10.13, R12.14
+  - **Test notes.** BP-1, BP-2, and MU-D18 (commands, not files).
+  - **Tests.** BP-1 (command, reported in the build report); BP-2 (command, reported in the build report); MU-D18 (command, reported in the build report). What each one checks is in the design.md section 8.1 row of the same id.
+  - **Criteria covered.** R2.11, R10.13, R12.14, R12.18
   - **Edits (0).** none
 
 
@@ -280,11 +284,15 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
   - **Criteria covered.** R12.18
   - **Edits (3).** E82 (requirements.md 444), E83 (requirements.md 447), E87 (requirements.md 95). Old and New text: design.md section 9.2, under each id.
 
-- [ ] 25. The edit-list gate test
-  - **Goal.** Add MU-D18 to `midnight-code-hunt/test/content/trailRung.gates.test.ts` (the file task 8 created). It checks that the build changed no existing test line except the 49 test-line edits of design.md section 9.1.
-  - **How.** The test reads `git diff` of the test files against commit `159c46f` (the commit the list was computed at). It holds, as data, the Old and New line text of every test-line edit from design.md section 9.2 (E16 to E37, E54, E55, E60, E62 to E74, E77 to E81, E85, E86, E88 to E91, nothing else) and the list of existing test files they touch. It fails if an existing test file outside that list changed, or if, after the Old lines of the list are taken out of the old file, the remaining old lines are not still present in the new file in the same order. Added lines (new tests) are allowed in existing test files. For the four edits that insert a line (E62, E63, E68, E69) the Old line stays and the New line must appear directly above it. Files created by this spec are not existing files. If git is not available to the test, it must fail with a clear message, not skip.
-  - **Done when.** In `midnight-code-hunt`, `npm run typecheck` and `npm run test` pass.
-  - **Tests.** MU-D18 `midnight-code-hunt/test/content/trailRung.gates.test.ts` (added to the file that an earlier task created). What each one checks is in the design.md section 8.1 row of the same id.
+- [ ] 25. The edit-list gate command (Appendix C)
+  - **Goal.** Run the Appendix C command and record its result. MU-D18 is a build-time command, like BP-1 and BP-2. It adds no file and no test case to the repository. It checks that the build changed no existing test line except the 49 test-line edits of design.md section 9.1, and that every one of those 49 edits is in place.
+  - **Steps.**
+    1. Save the Appendix C script outside the repository (for example in a scratch folder) and run `python3 check_tests.py <repository-root>` with no flag. Tasks 1 to 24 are done, so every edit must be in place.
+    2. Record the whole output in the commit message of this task and keep it for the build report (task 27).
+    3. If the output ends with `RESULT: FAILED`, STOP and report this task and the files or edit ids it names. Do not edit a test to make it pass.
+  - **Files.** None changed except the tick of this box in `tasks.md`.
+  - **Done when.** The output ends with `RESULT: OK`.
+  - **Tests.** MU-D18 (command, reported in the build report). What it checks is in the design.md section 8.1 row of the same id.
   - **Criteria covered.** R12.18
   - **Edits (0).** none
 
@@ -294,11 +302,12 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
     1. Run `npm run verify` at the repository root. Record the result and the test count of each workspace.
     2. BP-2 for Tier 3 is that result. Run the BP-1 commands of task 17 again.
     3. Check the edit-list count with the script in Appendix B of this file (92 edits, each in exactly one task, and every edit's New text present in its file).
-    4. Tick this box, commit, and `git push origin trail-rung`.
+    4. Run the Appendix C command with no flag and record its output. It must print `RESULT: OK`. If it prints `RESULT: FAILED`, STOP and report the task and the lines it names.
+    5. Tick this box, commit, and `git push origin trail-rung`.
   - **If `npm run verify` fails, STOP and report the task and the rule or test that failed.**
-  - **Test notes.** BP-1 and BP-2 (commands, not files).
-  - **Tests.** BP-1 (command, reported in the build report); BP-2 (command, reported in the build report). What each one checks is in the design.md section 8.1 row of the same id.
-  - **Criteria covered.** R2.11, R10.13, R12.14
+  - **Test notes.** BP-1, BP-2, and MU-D18 (commands, not files).
+  - **Tests.** BP-1 (command, reported in the build report); BP-2 (command, reported in the build report); MU-D18 (command, reported in the build report). What each one checks is in the design.md section 8.1 row of the same id.
+  - **Criteria covered.** R2.11, R10.13, R12.14, R12.18
   - **Edits (0).** none
 
 
@@ -313,11 +322,12 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
     4. **BP-2.** The `npm run verify` result at the end of each tier.
     5. **The added size of dist.** The baseline from task 1, the new total, the difference in bytes, and the size of the six font files (design.md section 1 expects 110,512 bytes for them).
     6. **The edit list.** The result of the Appendix B script.
-    7. **Anything skipped.** Every task or check not done, and why. Write "none" if none.
-    8. **Anything that could not be checked.** At least: the look and the sweep on a real phone and a desktop browser, real audio output, and the deployed preview that the founder checks after the build. Add every other check that could not run.
-    9. **Colors.** Any color value that changed because the contrast test required it, with the value, the pair, and the ratio (Requirement 7 criterion 12). Write "none" if none.
-    10. **The font address definition** used by `check-fonts.mjs` (task 6).
-  - **Test notes.** None added. BP-1 and BP-2 are reported here from the checkpoints.
+    7. **Appendix C (MU-D18).** The full output of the Appendix C command from task 25, and from tasks 17, 20, and 26.
+    8. **Anything skipped.** Every task or check not done, and why. Write "none" if none.
+    9. **Anything that could not be checked.** At least: the look and the sweep on a real phone and a desktop browser, real audio output, and the deployed preview that the founder checks after the build. Add every other check that could not run.
+    10. **Colors.** Any color value that changed because the contrast test required it, with the value, the pair, and the ratio (Requirement 7 criterion 12). Write "none" if none.
+    11. **The font address definition** used by `check-fonts.mjs` (task 6).
+  - **Test notes.** None added. BP-1, BP-2, and MU-D18 are reported here from the checkpoints and task 25.
   - **Done when.** The report is committed on `trail-rung`, `git push origin trail-rung` has run, and the reply holds the report.
   - **Criteria covered.** R10.13, R12.14
   - **Edits (0).** none
@@ -370,6 +380,118 @@ if '--applied' in sys.argv:
     print('New text not present:', bad)
 ok = len(listed) == 92 and not (dupes or missing or extra or untested or bad)
 print('RESULT:', 'OK' if ok else 'FAILED')
+```
+
+## Appendix C: the existing-test gate (MU-D18)
+
+Run as `python3 check_tests.py <repository-root>`. It is a build-time command, like BP-1 and BP-2. It is not part of the repository, and it adds no file and no test case to it. It reads git once, to get the existing test files at commit `159c46f` (the commit the edit list was computed at). Nothing that `npm run verify` runs reads git.
+
+It checks, for every `.test.ts` and `.test.tsx` file that exists at `159c46f`:
+
+- The file still exists.
+- Take the old file and remove the Old lines of the test-line edits that name it (design.md section 9.2, kinds "existing test"; an "insert before this line" edit keeps its Old line). Every line that is left is still in the new file, in the same order. So no existing line changed except the 49 edits, and added lines (new test cases) are allowed.
+- Each of the 49 edits has its New lines in place (for an inserted line, the New line directly above the old line).
+
+With `--through-task N`, only the edits of tasks 1 to N (the `Edits` lines of this file) must have their New lines in place. Use it at the checkpoints of tasks 17 and 20. Use no flag in tasks 25 and 26. It prints `RESULT: OK` or `RESULT: FAILED`, and exits 0 or 1.
+
+```python
+import re, subprocess, sys
+root = sys.argv[1].rstrip('/') + '/'
+BASE = '159c46f'
+def fail(msg):
+    print(msg)
+    print('RESULT: FAILED')
+    sys.exit(1)
+def git(*args):
+    r = subprocess.run(['git', '-C', root] + list(args), capture_output=True, text=True)
+    if r.returncode != 0:
+        fail('git ' + ' '.join(args) + ' failed: ' + r.stderr.strip())
+    return r.stdout
+def lines_of(text):
+    return [l.rstrip('\r') for l in text.split('\n')]
+def read_new(path):
+    try:
+        return lines_of(open(root + path, encoding='utf-8').read())
+    except FileNotFoundError:
+        return None
+def first_lost(old, new):
+    # greedy subsequence test: the first old line that cannot be matched, or None
+    j = 0
+    for i, line in enumerate(old):
+        while j < len(new) and new[j] != line:
+            j += 1
+        if j == len(new):
+            return i
+        j += 1
+    return None
+def has_block(block, new):
+    n = len(block)
+    return any(new[k:k + n] == block for k in range(len(new) - n + 1))
+
+des = open(root + '.kiro/specs/trail-rung/design.md', encoding='utf-8').read()
+a = des.index('### 9.2 The edits'); b = des.index('### 9.3 ')
+sec = des[a:b]
+hdr = re.compile(r'^\*\*(E\d\d)\. (Gated Edit [^.]*)\. ([^.]*?)\. `([^`]+)`, line (\d+)\.\*\*$', re.M)
+ms = list(hdr.finditer(sec))
+fence = '`' * 3
+by_file = {}
+for i, m in enumerate(ms):
+    eid, ge, kind, path, ln = m.groups()
+    if kind not in ('existing test', 'insert before this line'):
+        continue
+    body = sec[m.end(): ms[i + 1].start() if i + 1 < len(ms) else len(sec)]
+    old, new = re.findall(fence + r'\n(.*?)\n' + fence, body, re.S)[:2]
+    by_file.setdefault(path, []).append((eid, kind, int(ln), old.split('\n'), new.split('\n')))
+n_edits = sum(len(v) for v in by_file.values())
+through = None
+if '--through-task' in sys.argv:
+    through = int(sys.argv[sys.argv.index('--through-task') + 1])
+due = None
+if through is not None:
+    due = set()
+    cur = 0
+    for line in open(root + '.kiro/specs/trail-rung/tasks.md', encoding='utf-8').read().split('\n'):
+        t = re.match(r'^- \[[ x]\] (\d+)\. ', line)
+        if t:
+            cur = int(t.group(1))
+        e = re.match(r'^\s+- \*\*Edits \((\d+)\)\.\*\* (.*)$', line)
+        if e and cur <= through:
+            due |= set(re.findall(r'\bE\d\d\b', e.group(2)))
+
+tracked = [p for p in git('ls-tree', '-r', '--name-only', BASE).split('\n') if re.search(r'\.test\.tsx?$', p)]
+lost, missing_new, deleted = [], [], []
+for path in tracked:
+    old = lines_of(git('show', BASE + ':' + path))
+    new = read_new(path)
+    if new is None:
+        deleted.append(path)
+        continue
+    removed = set()
+    for eid, kind, ln, o, n in by_file.get(path, []):
+        if old[ln - 1: ln - 1 + len(o)] != o:
+            fail(eid + ': the Old text is not at line ' + str(ln) + ' of ' + path + ' at ' + BASE)
+        if kind == 'existing test':
+            removed |= set(range(ln - 1, ln - 1 + len(o)))
+    kept = [l for k, l in enumerate(old) if k not in removed]
+    k = first_lost(kept, new)
+    if k is not None:
+        lost.append((path, kept[k][:80]))
+    for eid, kind, ln, o, n in by_file.get(path, []):
+        block = n + o if kind != 'existing test' else n
+        if (due is None or eid in due) and not has_block(block, new):
+            missing_new.append(eid)
+unknown = sorted(set(by_file) - set(tracked))
+print('existing test files at ' + BASE + ':', len(tracked))
+print('files with edits:', len(by_file), ' test-line edits:', n_edits)
+print('deleted:', deleted)
+print('changed outside the edit list (file, first lost line):', lost)
+if due is not None:
+    print('edits required so far (tasks 1 to ' + str(through) + '):', len([1 for v in by_file.values() for x in v if x[0] in due]), 'of', n_edits)
+print('edits whose New text is missing:', missing_new)
+print('edit files that are not existing test files:', unknown)
+ok = n_edits == 49 and not (deleted or lost or missing_new or unknown)
+print('RESULT:', 'OK' if ok else 'FAILED')
+sys.exit(0 if ok else 1)
 ```
 
 ## Count of edits
