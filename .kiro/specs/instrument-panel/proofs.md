@@ -314,3 +314,60 @@ find dist -type f -printf '%s\n' | awk '{s+=$1} END {print s}'
 ```
 
 Result: **462827** bytes. Baseline: 329936 bytes. Added size: **132891** bytes.
+
+## Browser measurement B01
+
+**A browser started, through the Playwright power of the build session.** The bare binary `/usr/local/bin/chrome` did not start. The command and its error output:
+
+```
+/usr/local/bin/chrome --headless=new --no-sandbox --disable-gpu --disable-dev-shm-usage --user-data-dir=/projects/sandbox/.dp-tools/chrome-data --dump-dom about:blank
+chrome_crashpad_handler: --database is required
+Try 'chrome_crashpad_handler --help' for more information.
+[6:6:1122/213558.340286:ERROR:third_party/crashpad/crashpad/util/linux/socket.cc:120] recvmsg: Connection reset by peer (104)
+timeout: the monitored command dumped core   (exit 133)
+```
+
+The same crash came with `--headless=old`, `--disable-crash-reporter --disable-breakpad --no-zygote`, and `--single-process`. The Playwright browser of the power ran, so the measurement below comes from it.
+
+**How it was measured.**
+
+- The page is the production build of `dead-circuit-check` (`npm run build`, then `dist`, from the commit of task 22). The Playwright browser cannot reach the local network of the build session, and it blocks `file:` addresses. So a script (kept outside the repository) answered every request of `http://dcc.test/` from the files of `dist`, through `page.route`. The two stylesheet and script files were sent as text, and the three `.woff2` font files by file path.
+- A first run served the fonts in a form the browser did not accept, so the fonts stayed in the state `loading` and the text used the fallback fonts. Its numbers were discarded and are not recorded here. In the run recorded here `document.fonts` reports all three fonts `loaded`, and `document.fonts.check` is true for both families.
+- Headless Chrome draws no scrollbar (`window.innerWidth` equal to `documentElement.clientWidth`). A classic scrollbar of 17 CSS pixels was stood in for by `padding-right: 17px` on `<html>`, which takes 17 px of content width and leaves `100vw` and the media queries at the full width. `body { overflow-x: visible !important }` was injected, as design section 5.1 says, so a real overflow shows. This is a stand-in for the scrollbar, not a real one.
+- Viewport sizes: 320, 390, 1000, 1104, 1180, 1280, and 1920 CSS pixels wide; 700 px high below 1000 and 900 px high from 1000.
+- For every Calculator and every Method it offers (35 cases): the Calculator and the Method were chosen with the real controls, and the page was in its first-screen state (the First_Preset active).
+
+**Results.**
+
+- Sideways scroll: `scrollWidth - clientWidth` of the document was **0** in all 35 cases (maximum 0).
+- The rung box lay inside the viewport content width in all 35 cases, and every contact box lay inside its rung box in all 35 cases. No contact box had content wider than itself (0 contacts).
+- In the 11 cases that drew the Row_Layout, the narrowest contact was **177 px** (the stylesheet minimum is 11rem, 176 px).
+- The rung width and layout of each case (the layout, then the rung width in px):
+
+| Calculator | Method | Contacts | 320 | 390 | 1000 | 1104 | 1180 | 1280 | 1920 |
+|---|---|---|---|---|---|---|---|---|---|
+| Box fill | Index Keyword Lookup | 5 | column 303 | column 373 | column 983 | column 1087 | row 1148 | row 1248 | row 1248 |
+| Box fill | Table of Contents Lookup | 6 | column 303 | column 373 | column 983 | column 1087 | column 1163 | column 1263 | column 1903 |
+| Conduit fill | Table of Contents Lookup | 4 | column 303 | column 373 | row 968 | row 1072 | row 1148 | row 1248 | row 1248 |
+| Motor branch circuit | Index Keyword Lookup | 5 | column 303 | column 373 | column 983 | column 1087 | row 1148 | row 1248 | row 1248 |
+| Motor branch circuit | Table of Contents Lookup | 7 | column 303 | column 373 | column 983 | column 1087 | column 1163 | column 1263 | column 1903 |
+
+- The Readout height (it is the box of `[data-testid=readout]`; the design's arithmetic gave 45 px and at most 65 px at 320, and 46 px at 1280):
+
+| Width (CSS px) | Readout height, first screen of each Calculator (px) | Readout height, worst-case words (px) | Readout width, worst-case (px) |
+|---|---|---|---|
+| 320 | 45, 65 | 65 | 303 |
+| 390 | 45 | 45 | 373 |
+| 1000 | 45 | 45 | 983 |
+| 1104 | 46 | 46 | 515.5 |
+| 1180 | 46 | 46 | 548 |
+| 1280 | 46 | 46 | 548 |
+| 1920 | 46 | 46 | 548 |
+
+  The worst-case words were made with the motor, conductor 14 AWG and breaker 50 A: "15.2 A Breaker check: Over the maximum". At 320 the word wrapped under the reading (65 px), and at no width was the Readout taller than 65 px.
+- Readout still in view after scrolling to the band: after `scrollIntoView({block: "start"})` on the Rung_Band, the Readout box was inside the viewport in all 35 cases (its top at 0).
+- A focused control clear of the Readout: in each of the 35 cases every control under `.live` (504 focus operations in all) was scrolled past and then given keyboard focus with `focus()`. After the browser scrolled it into view, **none** lay under the Readout box or outside the viewport (0 of 504).
+
+**Finding, not a pass: the band's top edge sits under the Readout when the band is scrolled to the top of the viewport.** With `scrollIntoView({block: "start"})` the top of the band is at the top of the viewport, so the Readout box covers the first 44.6 to 65.4 px of the band in 24 of 35 cases (the full-width bar below 1024 px, and the right half at wider widths when the rung is a column). The stylesheet has a scroll margin for controls under `.live` (Requirement 3 criterion 4) but none for the band itself. Whether this breaks Requirement 6 criterion 8 depends on how "scrolled to the band" is read. Task 23 allows no code change, so nothing was changed. A rule of the form `[data-band="rung"] { scroll-margin-top: var(--readout-offset); }` in `index.css` would leave the band clear of the Readout. This is open for the founder.
+
+Everything above is a measurement in one browser (headless Chromium of the Playwright power), with the scrollbar stood in for as stated.

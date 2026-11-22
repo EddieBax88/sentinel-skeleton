@@ -427,7 +427,7 @@ These rules restate rules 5 to 16 of `requirements.md` (N3) for the builder. The
   - Gate: Run `python3 .kiro/specs/instrument-panel/check_edits.py`; it must print `RESULT: OK`.
   - Check off this task in this file in the same commit.
 
-- [ ] **23. The browser measurement**
+- [x] **23. The browser measurement**
   - Commit message: `instrument-panel: task 23, browser measurement`
   - Depends on: task 22 committed and its gate passed.
   - Files: `.kiro/specs/instrument-panel/proofs.md`
