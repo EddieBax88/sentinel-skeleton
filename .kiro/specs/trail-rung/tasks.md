@@ -221,7 +221,7 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
   - **Criteria covered.** R9.1, R9.2, R9.3, R9.4, R9.5, R9.6, R9.7, R9.8, R9.9, R9.10, R10.11, R12.16
   - **Edits (6).** E70 (GuidedEndScreen.test.tsx 51), E71 (SpanishTerms.test.tsx 165), E72 (SpanishTerms.test.tsx 166), E74 (GuidedEndScreen.test.tsx 197), E85 (GuidedEndScreen.test.tsx 247), E86 (GuidedEndScreen.test.tsx 248). Old and New text: design.md section 9.2, under each id.
 
-- [ ] 19. Documents of Tier 2
+- [x] 19. Documents of Tier 2
   - **Goal.** Make the two approved document edits of Tier 2: Gated Edit 16 (a) and Gated Edit 18.
   - **Files.** `.kiro/specs/midnight-code-hunt/requirements.md` only.
   - **Edits.** E84 (Requirement 21, Gated Edit 16 (a)) and E92 (Requirement 19 criterion 11, Gated Edit 18, approved as worded on November 21, 2026). Apply each by its Old text from design.md section 9.2.
