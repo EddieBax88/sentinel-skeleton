@@ -359,7 +359,7 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
   - **Criteria covered.** R10.1, R10.2, R9.4, R12.16
   - **Edits (0).** none
 
-- [ ] 31. Checkpoint after the fixes: npm run verify at the repository root
+- [x] 31. Checkpoint after the fixes: npm run verify at the repository root
   - **Goal.** Prove the fixes at the repository root.
   - **Steps.**
     1. Run `npm run verify` at the repository root. Record the result and the test count of each workspace.
