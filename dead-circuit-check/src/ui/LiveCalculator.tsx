@@ -24,6 +24,7 @@ import { MotorDiagram } from "./diagrams/MotorDiagram";
 import { InputForm } from "./InputForm";
 import { MotorNotes } from "./MotorNotes";
 import { NameplatePanel } from "./NameplatePanel";
+import { PageColumn } from "./PageColumn";
 import { PresetButtons, type PresetItem } from "./PresetButtons";
 import { useAnnouncer } from "./providers";
 import { TrailPanel } from "./TrailPanel";
@@ -304,129 +305,131 @@ function LiveBody({
   const tableCurrent = ok?.numbers.tableCurrent;
 
   return (
-    <div className="flex flex-col gap-6">
-      <section aria-label="Inputs" className="flex flex-col gap-4">
-        <PresetButtons presets={presets} current={fields} onApply={applyPreset} />
-        {!touched ? <p className="text-muted">{PROSE.choosePreset}</p> : null}
-        <InputForm
-          inputs={plugin.inputs}
-          meta={meta}
-          fields={fields}
-          optionLabels={optionLabels}
-          error={fieldError}
-          onChange={setField}
-        />
-      </section>
+    <PageColumn>
+      <div className="flex flex-col gap-6">
+        <section aria-label="Inputs" className="flex flex-col gap-4">
+          <PresetButtons presets={presets} current={fields} onApply={applyPreset} />
+          {!touched ? <p className="text-muted">{PROSE.choosePreset}</p> : null}
+          <InputForm
+            inputs={plugin.inputs}
+            meta={meta}
+            fields={fields}
+            optionLabels={optionLabels}
+            error={fieldError}
+            onChange={setField}
+          />
+        </section>
 
-      <section aria-labelledby="live-result-heading" className="flex flex-col gap-4">
-        <h2 id="live-result-heading" className="text-lg font-semibold text-ink">
-          Result
-        </h2>
+        <section aria-labelledby="live-result-heading" className="flex flex-col gap-4">
+          <h2 id="live-result-heading" className="text-lg font-semibold text-ink">
+            Result
+          </h2>
 
-        {generalMessage ? (
-          <p data-testid="live-invalid-message" className="rounded-md border-2 border-ink px-3 py-2 text-ink">
-            <span aria-hidden="true">{"\u26A0 "}</span>
-            {generalMessage}
-          </p>
-        ) : null}
-
-        {ok && vm ? (
-          <>
-            <div data-testid="live-diagram">{diagram}</div>
-
-            <ul data-testid="live-status" className="flex flex-col gap-1">
-              {vm.parts
-                .filter((p) => p.id !== "motor")
-                .map((p) => (
-                  <li
-                    key={p.id}
-                    data-testid={`live-status-${p.id}`}
-                    data-state={p.state}
-                    className={`font-semibold ${p.state === "over" ? "text-over" : "text-ink"}`}
-                  >
-                    <span aria-hidden="true">{statusIcon(p.state === "idle" ? null : p.state)} </span>
-                    {p.label}: {statusWords(p.state === "idle" ? null : p.state, ruleForPart(kind, p.id))}
-                  </li>
-                ))}
-            </ul>
-
-            <dl data-testid="live-numbers" className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-              {rows.map((row) => (
-                <div key={row.id} className="contents" data-testid={`live-row-${row.id}`}>
-                  <dt className="text-muted">{row.label}</dt>
-                  <dd className="font-semibold text-ink">{row.value}</dd>
-                </div>
-              ))}
-            </dl>
-
-            {roundUp !== null ? (
-              <p data-testid="live-round-up" className="font-semibold text-ink">
-                {roundUp}
-              </p>
-            ) : null}
-
-            {Object.entries(marks).map(([set, list]) =>
-              list.length > 0 && set in LABELS.sizeHeadings ? (
-                <div key={set} data-testid={`live-sizes-${set}`} className="flex flex-col gap-1">
-                  <h3 className="font-semibold text-ink">
-                    {LABELS.sizeHeadings[set as keyof typeof LABELS.sizeHeadings]}
-                  </h3>
-                  {list.every((m) => m.status === "over") ? (
-                    <p data-testid="live-no-size-fits" className="text-ink">
-                      {PROSE.noSizeFits}
-                    </p>
-                  ) : null}
-                  <ul className="flex flex-wrap gap-2">
-                    {[...list]
-                      .sort((a, b) => a.order - b.order)
-                      .map((m) => (
-                        <li
-                          key={m.key}
-                          data-testid="live-size-mark"
-                          data-key={m.key}
-                          data-status={m.status}
-                          className={`rounded-md border-2 px-2 py-1 ${
-                            m.status === "over" ? "border-over text-over" : "border-muted text-ink"
-                          }`}
-                        >
-                          <span aria-hidden="true">{statusIcon(m.status)} </span>
-                          {m.label}: {statusWords(m.status, ruleForSet(set))}
-                        </li>
-                      ))}
-                  </ul>
-                </div>
-              ) : null,
-            )}
-
-            {notes && notes.showNameplatePanel && nameplate !== null && typeof tableCurrent === "number" ? (
-              <NameplatePanel tableCurrent={tableCurrent} nameplate={nameplate} />
-            ) : null}
-
-            <p>
-              <a
-                data-testid="sentinel-link"
-                href={SENTINEL_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center font-semibold text-primary-text underline"
-              >
-                {FIXED.sentinelLinkText}
-              </a>
+          {generalMessage ? (
+            <p data-testid="live-invalid-message" className="rounded-md border-2 border-ink px-3 py-2 text-ink">
+              <span aria-hidden="true">{"\u26A0 "}</span>
+              {generalMessage}
             </p>
-          </>
-        ) : null}
+          ) : null}
 
-        {notes ? (
-          <MotorNotes standingNote={notes.standingNote} breakerExplanation={notes.breakerExplanation} />
-        ) : null}
-      </section>
+          {ok && vm ? (
+            <>
+              <div data-testid="live-diagram">{diagram}</div>
 
-      <TrailPanel dataSet={dataSet} buildMode={buildMode} />
+              <ul data-testid="live-status" className="flex flex-col gap-1">
+                {vm.parts
+                  .filter((p) => p.id !== "motor")
+                  .map((p) => (
+                    <li
+                      key={p.id}
+                      data-testid={`live-status-${p.id}`}
+                      data-state={p.state}
+                      className={`font-semibold ${p.state === "over" ? "text-over" : "text-ink"}`}
+                    >
+                      <span aria-hidden="true">{statusIcon(p.state === "idle" ? null : p.state)} </span>
+                      {p.label}: {statusWords(p.state === "idle" ? null : p.state, ruleForPart(kind, p.id))}
+                    </li>
+                  ))}
+              </ul>
 
-      <p data-testid="study-aid-line" className="text-muted">
-        {PROSE.studyAidLine}
-      </p>
-    </div>
+              <dl data-testid="live-numbers" className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+                {rows.map((row) => (
+                  <div key={row.id} className="contents" data-testid={`live-row-${row.id}`}>
+                    <dt className="text-muted">{row.label}</dt>
+                    <dd className="font-semibold text-ink">{row.value}</dd>
+                  </div>
+                ))}
+              </dl>
+
+              {roundUp !== null ? (
+                <p data-testid="live-round-up" className="font-semibold text-ink">
+                  {roundUp}
+                </p>
+              ) : null}
+
+              {Object.entries(marks).map(([set, list]) =>
+                list.length > 0 && set in LABELS.sizeHeadings ? (
+                  <div key={set} data-testid={`live-sizes-${set}`} className="flex flex-col gap-1">
+                    <h3 className="font-semibold text-ink">
+                      {LABELS.sizeHeadings[set as keyof typeof LABELS.sizeHeadings]}
+                    </h3>
+                    {list.every((m) => m.status === "over") ? (
+                      <p data-testid="live-no-size-fits" className="text-ink">
+                        {PROSE.noSizeFits}
+                      </p>
+                    ) : null}
+                    <ul className="flex flex-wrap gap-2">
+                      {[...list]
+                        .sort((a, b) => a.order - b.order)
+                        .map((m) => (
+                          <li
+                            key={m.key}
+                            data-testid="live-size-mark"
+                            data-key={m.key}
+                            data-status={m.status}
+                            className={`rounded-md border-2 px-2 py-1 ${
+                              m.status === "over" ? "border-over text-over" : "border-muted text-ink"
+                            }`}
+                          >
+                            <span aria-hidden="true">{statusIcon(m.status)} </span>
+                            {m.label}: {statusWords(m.status, ruleForSet(set))}
+                          </li>
+                        ))}
+                    </ul>
+                  </div>
+                ) : null,
+              )}
+
+              {notes && notes.showNameplatePanel && nameplate !== null && typeof tableCurrent === "number" ? (
+                <NameplatePanel tableCurrent={tableCurrent} nameplate={nameplate} />
+              ) : null}
+
+              <p>
+                <a
+                  data-testid="sentinel-link"
+                  href={SENTINEL_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] items-center font-semibold text-primary-text underline"
+                >
+                  {FIXED.sentinelLinkText}
+                </a>
+              </p>
+            </>
+          ) : null}
+
+          {notes ? (
+            <MotorNotes standingNote={notes.standingNote} breakerExplanation={notes.breakerExplanation} />
+          ) : null}
+        </section>
+
+        <TrailPanel dataSet={dataSet} buildMode={buildMode} />
+
+        <p data-testid="study-aid-line" className="text-muted">
+          {PROSE.studyAidLine}
+        </p>
+      </div>
+    </PageColumn>
   );
 }
 

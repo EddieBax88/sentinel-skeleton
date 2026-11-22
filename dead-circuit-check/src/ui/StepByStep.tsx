@@ -21,6 +21,7 @@ import { BoxDiagram } from "./diagrams/BoxDiagram";
 import { ConduitDiagram } from "./diagrams/ConduitDiagram";
 import { MotorDiagram } from "./diagrams/MotorDiagram";
 import { RadioChoice } from "./RadioChoice";
+import { PageColumn } from "./PageColumn";
 import { StepEndScreen } from "./StepEndScreen";
 import { StepStage } from "./StepStage";
 import { TARGET_CLASS } from "./layout";
@@ -128,11 +129,19 @@ export function StepByStep(props: StepByStepProps) {
   const plugin = listCalculators(props.registry).find((p) => p.id === props.calcId);
   const dataSet = dataSetFor(props.registry, props.calcId);
   if (!plugin || !dataSet || props.presetId === null || props.presetFields === null) {
-    return <p data-testid="step-choose-preset" className="text-ink">{COPY.choosePreset}</p>;
+    return (
+      <PageColumn>
+        <p data-testid="step-choose-preset" className="text-ink">{COPY.choosePreset}</p>
+      </PageColumn>
+    );
   }
   const result: CalcResult = plugin.calculate(props.presetFields);
   if (result.kind !== "ok") {
-    return <p data-testid="step-cannot-start" className="text-ink">{COPY.cannotStart}</p>;
+    return (
+      <PageColumn>
+        <p data-testid="step-cannot-start" className="text-ink">{COPY.cannotStart}</p>
+      </PageColumn>
+    );
   }
   return (
     <StepBody
@@ -227,50 +236,52 @@ function StepBody({ registry, calcId, presetId, dataSet, result, presetFields, o
   const presetLabel = (dataSet.presets as Record<string, { label: string }>)[presetId]?.label ?? presetId;
 
   return (
-    <div className="flex flex-col gap-6" data-testid="step-by-step">
-      <p className="font-semibold text-ink" data-testid="step-preset-label">
-        {presetLabel}
-      </p>
+    <PageColumn>
+      <div className="flex flex-col gap-6" data-testid="step-by-step">
+        <p className="font-semibold text-ink" data-testid="step-preset-label">
+          {presetLabel}
+        </p>
 
-      <div data-testid="step-diagram">{diagram}</div>
+        <div data-testid="step-diagram">{diagram}</div>
 
-      {state.stage === "done" ? (
-        <StepEndScreen
-          accepted={pathPicks}
-          {...(ctx.why !== undefined ? { why: ctx.why } : {})}
-          answer={answerLine(result, ctx, kind)}
-          citation={dataSet.citation}
-          hint={dataSet.hint}
-          onBackToLive={onBackToLive}
-        />
-      ) : (
-        <>
-          {state.stage === "findRule" && methods.length > 1 ? (
-            <RadioChoice<Method>
-              label={COPY.methodLabel}
-              options={methods.map((m) => ({ value: m, label: METHOD_LABELS[m] }))}
-              value={state.method}
-              onChange={(method) => dispatch({ type: "setMethod", method })}
-            />
-          ) : null}
-          <StepStage
-            state={state}
-            ctx={ctx}
-            pools={pools}
-            dispatch={dispatch}
-            lookUpLabel={lookUpLabelOf}
+        {state.stage === "done" ? (
+          <StepEndScreen
+            accepted={pathPicks}
+            {...(ctx.why !== undefined ? { why: ctx.why } : {})}
+            answer={answerLine(result, ctx, kind)}
+            citation={dataSet.citation}
+            hint={dataSet.hint}
+            onBackToLive={onBackToLive}
           />
-          <button
-            type="button"
-            onClick={leave}
-            data-testid="step-leave"
-            className={`${TARGET_CLASS} self-start rounded-md border-2 border-muted bg-panel px-4 font-semibold text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary`}
-          >
-            {COPY.leave}
-          </button>
-        </>
-      )}
-    </div>
+        ) : (
+          <>
+            {state.stage === "findRule" && methods.length > 1 ? (
+              <RadioChoice<Method>
+                label={COPY.methodLabel}
+                options={methods.map((m) => ({ value: m, label: METHOD_LABELS[m] }))}
+                value={state.method}
+                onChange={(method) => dispatch({ type: "setMethod", method })}
+              />
+            ) : null}
+            <StepStage
+              state={state}
+              ctx={ctx}
+              pools={pools}
+              dispatch={dispatch}
+              lookUpLabel={lookUpLabelOf}
+            />
+            <button
+              type="button"
+              onClick={leave}
+              data-testid="step-leave"
+              className={`${TARGET_CLASS} self-start rounded-md border-2 border-muted bg-panel px-4 font-semibold text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary`}
+            >
+              {COPY.leave}
+            </button>
+          </>
+        )}
+      </div>
+    </PageColumn>
   );
 }
 

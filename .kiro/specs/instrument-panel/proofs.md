@@ -114,3 +114,14 @@ AssertionError: expected [ …(2) ] to deeply equal [ Array(1) ]
       Tests  2 failed | 2 passed (4)
 exit=1 (the guard failed)
 ```
+
+## G10 no sound code (task 4)
+
+Planted case: a temporary source file `src/planted.ts` with `new AudioContext()`, removed after the run.
+
+```
+ FAIL  test/guards/noSound.guard.test.ts > G10 no sound code > src and index.html name no sound code
+AssertionError: planted.ts:1 AudioContext: expected [ 'planted.ts:1 AudioContext' ] to deeply equal []
+      Tests  1 failed | 2 passed (3)
+exit=1 (the guard failed)
+```

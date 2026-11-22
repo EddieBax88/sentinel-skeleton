@@ -25,9 +25,9 @@ export function Shell({ title, modeArea, children }: ShellProps) {
 
   return (
     <AnnouncerContext.Provider value={announce}>
-      <div className="relative isolate flex min-h-screen flex-col overflow-hidden">
+      <div className="relative isolate flex min-h-screen flex-col">
         <header
-          className={`mx-auto flex w-full max-w-3xl flex-col px-4 pt-4 md:flex-row md:items-center md:justify-between ${GAP_CLASS}`}
+          className={`mx-auto flex w-full max-w-6xl flex-col px-4 pt-4 md:flex-row md:items-center md:justify-between ${GAP_CLASS}`}
         >
           <h1 className="text-2xl font-bold text-ink md:text-3xl">{title}</h1>
           <div className={`flex flex-wrap items-center ${GAP_CLASS}`}>
@@ -36,13 +36,11 @@ export function Shell({ title, modeArea, children }: ShellProps) {
           </div>
         </header>
         {modeArea ? (
-          <div className={`mx-auto flex w-full max-w-3xl flex-col px-4 pt-2 ${GAP_CLASS}`}>
+          <div className={`mx-auto flex w-full max-w-6xl flex-col px-4 pt-2 ${GAP_CLASS}`}>
             {modeArea}
           </div>
         ) : null}
-        <main className={`mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 py-4 ${GAP_CLASS}`}>
-          {children}
-        </main>
+        <main className="flex w-full flex-1 flex-col">{children}</main>
         <Footer />
         <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
           {message}
