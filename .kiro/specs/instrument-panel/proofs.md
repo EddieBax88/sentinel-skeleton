@@ -267,3 +267,23 @@ Run after task 19, at the repository root: a fresh `npm ci` (exit 0, after remov
 | `dead-circuit-check` | 0 | 154 | 1066 |
 
 `dead-circuit-check` also ran `npm run build`, `npm run check:bundle`, and `npm run check:fonts` inside its `verify`, each exit 0.
+
+## Final checkpoint
+
+Run after task 20, at the repository root: a fresh `npm ci` (exit 0, after removing every `node_modules` folder), then `npm run verify` (exit 0). Each workspace exited 0 with these test counts:
+
+| Workspace | Exit code | Test files | Tests |
+|---|---|---|---|
+| `packages/checked-facts-mcp` | 0 | 50 | 244 |
+| `packages/skeleton-core` | 0 | 21 | 130 |
+| `packages/trail-rung` | 0 | 6 | 49 |
+| `midnight-code-hunt` | 0 | 90 | 828 |
+| `dead-circuit-check` | 0 | 154 | 1066 |
+
+Package diff, run at the repository root:
+
+```
+git diff --stat 387d5c5..HEAD -- packages/trail-rung midnight-code-hunt packages/skeleton-core packages/checked-facts-mcp
+```
+
+Output: no output

@@ -401,7 +401,7 @@ These rules restate rules 5 to 16 of `requirements.md` (N3) for the builder. The
 
 ### The end
 
-- [ ] **21. Final checkpoint and the package diff**
+- [x] **21. Final checkpoint and the package diff**
   - Commit message: `instrument-panel: task 21, final checkpoint` (then push)
   - Depends on: task 20 committed and its gate passed.
   - Files: `.kiro/specs/instrument-panel/proofs.md`
