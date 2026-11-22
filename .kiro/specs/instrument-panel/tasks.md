@@ -74,7 +74,7 @@ These rules restate rules 5 to 16 of `requirements.md` (N3) for the builder. The
   - Gate: In `dead-circuit-check` run `npm run typecheck`, `npm run check:static`, and `npm run test`. All three must exit 0 before the commit.
   - Check off this task in this file in the same commit.
 
-- [ ] **3. Tokens, theme, and the removal of the art**
+- [x] **3. Tokens, theme, and the removal of the art**
   - Commit message: `instrument-panel: task 3, tokens, theme, art`
   - Depends on: task 2 committed and its gate passed.
   - Files: `dead-circuit-check/src/styles/theme.css`; `dead-circuit-check/src/styles/index.css`; `dead-circuit-check/src/ui/**` (class changes only); `dead-circuit-check/src/ui/diagrams/**`; `dead-circuit-check/src/ui/motifs/` (delete); `dead-circuit-check/src/ui/Shell.tsx` (art and the h1 class only); `dead-circuit-check/test/content/contrast.test.ts`; `dead-circuit-check/test/content/tokens.test.ts`; `dead-circuit-check/src/ui/diagrams/MotorDiagram.fit.test.tsx`; `dead-circuit-check/src/ui/Shell.test.tsx`

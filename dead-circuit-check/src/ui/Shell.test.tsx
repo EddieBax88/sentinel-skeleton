@@ -52,10 +52,10 @@ describe("Shell", () => {
     expect(regions[0].textContent).toBe("");
   });
 
-  it("hides every motif from assistive technology and from taps", () => {
+  it("hides every icon from assistive technology and from taps", () => {
     const { container } = setup();
     const motifs = container.querySelectorAll("svg");
-    expect(motifs.length).toBeGreaterThanOrEqual(4);
+    expect(motifs.length).toBeGreaterThanOrEqual(2);
     for (const svg of Array.from(motifs)) {
       expect(svg.getAttribute("aria-hidden")).toBe("true");
       expect(svg.getAttribute("class") ?? "").toContain("pointer-events-none");

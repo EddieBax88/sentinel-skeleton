@@ -324,7 +324,7 @@ function LiveBody({
         </h2>
 
         {generalMessage ? (
-          <p data-testid="live-invalid-message" className="rounded-md border-2 border-primary px-3 py-2 text-ink">
+          <p data-testid="live-invalid-message" className="rounded-md border-2 border-ink px-3 py-2 text-ink">
             <span aria-hidden="true">{"\u26A0 "}</span>
             {generalMessage}
           </p>

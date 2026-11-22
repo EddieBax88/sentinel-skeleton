@@ -28,6 +28,20 @@ function parseTokens(body: string): Record<string, string> {
   return tokens;
 }
 
+function resolveAliases(tokens: Record<string, string>): Record<string, string> {
+  const out = { ...tokens };
+  for (const k of Object.keys(out)) {
+    const ref = /^var\(--color-([a-z-]+)\)$/.exec(out[k]);
+    if (ref && out[ref[1]] !== undefined) out[k] = out[ref[1]];
+  }
+  return out;
+}
+
+function hueOf(value: string): number {
+  const [r, g, b] = toLinear(value);
+  return ((Math.atan2(Math.sqrt(3) * (g - b), 2 * r - g - b) * 180) / Math.PI + 360) % 360;
+}
+
 function parseOklch(value: string): Oklch | null {
   const m = /^oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\)$/.exec(value);
   return m ? { l: Number(m[1]), c: Number(m[2]), h: Number(m[3]) } : null;
@@ -75,16 +89,17 @@ function contrast(fg: string, bg: string): number {
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
-const dark = parseTokens(blockBody(css, "@theme"));
-const light = { ...dark, ...parseTokens(blockBody(css, '[data-theme="light"]')) };
+const darkBlock = parseTokens(blockBody(css, "@theme"));
+const dark = resolveAliases(darkBlock);
+const light = resolveAliases({ ...darkBlock, ...parseTokens(blockBody(css, '[data-theme="light"]')) });
 const themes = { dark, light };
 
 describe("theme tokens parse", () => {
   it("finds the expected tokens in both themes", () => {
     for (const t of Object.values(themes)) {
       for (const k of [
-        "bg", "surface", "ink", "muted", "primary", "primary-text",
-        "on-primary", "over", "over-tint", "ok", "motif",
+        "bg", "panel", "plate", "ink", "muted", "primary", "primary-text", "on-primary",
+        "over", "over-tint", "live", "fault", "dead", "dead-text", "hairline",
       ]) {
         expect(t[k], k).toBeTruthy();
       }
@@ -93,15 +108,15 @@ describe("theme tokens parse", () => {
 });
 
 describe.each(Object.entries(themes))("%s theme contrast", (_name, t) => {
-  const surfaces = ["bg", "surface"] as const;
+  const surfaces = ["bg", "panel", "plate"] as const;
 
   for (const s of surfaces) {
-    for (const text of ["ink", "muted", "primary-text", "over", "ok"]) {
+    for (const text of ["ink", "muted", "primary-text", "over", "live", "fault", "dead-text"]) {
       it(`${text} on ${s} is at least 4.5:1`, () => {
         expect(contrast(t[text], t[s])).toBeGreaterThanOrEqual(4.5);
       });
     }
-    for (const shape of ["primary", "over", "ok", "motif"]) {
+    for (const shape of ["primary", "over", "live", "fault", "dead"]) {
       it(`${shape} shape on ${s} is at least 3:1`, () => {
         expect(contrast(t[shape], t[s])).toBeGreaterThanOrEqual(3);
       });
@@ -119,11 +134,53 @@ describe.each(Object.entries(themes))("%s theme contrast", (_name, t) => {
 
 describe("dark red versus dark primary", () => {
   it("differ by at least 30 degrees of hue", () => {
-    const red = parseOklch(dark.over);
-    const gold = parseOklch(dark.primary);
-    expect(red).not.toBeNull();
-    expect(gold).not.toBeNull();
-    const diff = Math.abs(red!.h - gold!.h) % 360;
+    const red = hueOf(dark.over);
+    const gold = hueOf(dark.primary);
+    const diff = Math.abs(red - gold) % 360;
+    expect(Math.min(diff, 360 - diff)).toBeGreaterThanOrEqual(30);
+  });
+});
+
+describe("D13 instrument panel pairs", () => {
+  const hexOf = (v: string) => v.toLowerCase();
+
+  it("dark values are the founder's values", () => {
+    expect(hexOf(dark.live)).toBe("#f5c400");
+    expect(hexOf(dark.fault)).toBe("#ff4558");
+    expect(hexOf(dark.dead)).toBe("#5f6a7b");
+    expect(hexOf(dark["dead-text"])).toBe("#8d97a6");
+    expect(hexOf(dark.panel)).toBe("#11141a");
+    expect(hexOf(dark.plate)).toBe("#171b22");
+    expect(hexOf(dark.hairline)).toBe("#272d38");
+    expect(hexOf(dark.ink)).toBe("#eef0f2");
+    expect(hexOf(dark.muted)).toBe("#a6afbb");
+    expect(hexOf(dark.bg)).toBe("#050607");
+  });
+
+  it("over is an alias of fault in both themes", () => {
+    expect(darkBlock.over).toBe("var(--color-fault)");
+    expect(dark.over).toBe(dark.fault);
+    expect(light.over).toBe(light.fault);
+  });
+
+  describe.each(Object.entries(themes))("%s theme", (_name, t) => {
+    for (const s of ["bg", "panel", "plate"] as const) {
+      it(`the focus ring (primary) on ${s} is at least 3:1`, () => {
+        expect(contrast(t.primary, t[s])).toBeGreaterThanOrEqual(3);
+      });
+      it(`dead metal on ${s} is at least 3:1 and dead text is at least 4.5:1`, () => {
+        expect(contrast(t.dead, t[s])).toBeGreaterThanOrEqual(3);
+        expect(contrast(t["dead-text"], t[s])).toBeGreaterThanOrEqual(4.5);
+      });
+    }
+
+    it("fault text on over-tint is at least 4.5:1", () => {
+      expect(contrast(t.fault, t["over-tint"])).toBeGreaterThanOrEqual(4.5);
+    });
+  });
+
+  it("dark fault and dark primary differ by at least 30 degrees of hue", () => {
+    const diff = Math.abs(hueOf(dark.fault) - hueOf(dark.primary)) % 360;
     expect(Math.min(diff, 360 - diff)).toBeGreaterThanOrEqual(30);
   });
 });

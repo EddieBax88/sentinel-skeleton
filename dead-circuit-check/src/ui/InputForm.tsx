@@ -17,7 +17,7 @@ export interface InputFormProps {
   onChange: (name: string, value: string) => void;
 }
 
-const CONTROL_CLASS = `${TARGET_CLASS} rounded-md border-2 border-muted bg-surface px-3 py-2 text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary`;
+const CONTROL_CLASS = `${TARGET_CLASS} rounded-md border-2 border-muted bg-panel px-3 py-2 text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary`;
 
 /**
  * One control per input descriptor. Each control has a visible label, unit text,
@@ -104,7 +104,7 @@ export function InputForm({
             {message ? (
               <p
                 id={errId}
-                className="rounded-md border-2 border-primary px-3 py-1 text-ink"
+                className="rounded-md border-2 border-ink px-3 py-1 text-ink"
               >
                 <span aria-hidden="true">{"\u26A0 "}</span>
                 {message}

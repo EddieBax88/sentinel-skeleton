@@ -87,7 +87,7 @@ describe("MotorDiagram text backing", () => {
     for (const id of ["motor-block", "conductors-block", "breaker-block"]) {
       const box = container.querySelector(`[data-testid="${id}-box"]`) as Element;
       const backing = container.querySelector(`[data-testid="${id}-backing"]`) as Element;
-      expect(backing.getAttribute("class")).toContain("fill-surface");
+      expect(backing.getAttribute("class")).toContain("fill-panel");
       // Backing sits inside the hatched outline and is drawn after it, so it covers the hatch.
       expect(num(backing, "x")).toBeGreaterThan(num(box, "x"));
       expect(num(backing, "x") + num(backing, "width")).toBeLessThan(num(box, "x") + num(box, "width"));

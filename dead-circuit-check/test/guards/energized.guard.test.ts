@@ -34,7 +34,8 @@ describe("G01 the word Energized", () => {
   it("is in no source, data, copy, or doc file of the app", () => {
     const files = appFiles();
     expect(files.length).toBeGreaterThan(10);
-    expect(offenders(files)).toEqual([]);
+    const found = offenders(files);
+    expect(found, found.join("; ")).toEqual([]);
   });
 
   it("is found in a planted temporary source file (planted case)", () => {

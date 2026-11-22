@@ -99,15 +99,15 @@ export function RadioChoice<T extends string = string>({
               tabIndex={i === tabIndexStop ? 0 : -1}
               onClick={() => onChange(opt.value)}
               onKeyDown={(e) => onKeyDown(e, i)}
-              className={`flex ${TARGET_CLASS} flex-1 cursor-pointer flex-col gap-1 rounded-md border-2 bg-surface px-4 py-2 text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-                checked ? "border-primary" : "border-muted"
+              className={`flex ${TARGET_CLASS} flex-1 cursor-pointer flex-col gap-1 rounded-md border-2 bg-panel px-4 py-2 text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                checked ? "border-ink" : "border-muted"
               }`}
             >
               <span className="flex items-center gap-2 font-semibold">
                 <span
                   aria-hidden="true"
                   data-testid="radio-check"
-                  className="inline-block w-5 text-primary-text"
+                  className="inline-block w-5 text-ink"
                 >
                   {checked ? "\u2713" : ""}
                 </span>

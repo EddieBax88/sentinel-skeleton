@@ -56,7 +56,7 @@ function Block({ part, x, hatchId, testId, sizedFromTable }: BlockProps) {
   const over = part.state === "over";
   const within = part.state === "within";
   const stroke = over ? "stroke-over" : "stroke-ink";
-  const wordClass = over ? "fill-over" : within ? "fill-ok" : "fill-muted";
+  const wordClass = over ? "fill-over" : within ? "fill-live" : "fill-muted";
   const cx = x + BLOCK_W / 2;
 
   return (
@@ -69,7 +69,7 @@ function Block({ part, x, hatchId, testId, sizedFromTable }: BlockProps) {
         rx={6}
         fill={over ? hatchFill(hatchId) : "none"}
         strokeWidth={over ? 4 : 2}
-        className={over ? stroke : within ? "stroke-ok" : stroke}
+        className={over ? stroke : within ? "stroke-live" : stroke}
         data-testid={`${testId}-box`}
       />
       {/* Solid backing so the text never sits on the red hatch. */}
@@ -79,7 +79,7 @@ function Block({ part, x, hatchId, testId, sizedFromTable }: BlockProps) {
         width={BLOCK_W - 12}
         height={BLOCK_H - 12}
         rx={3}
-        className="fill-surface"
+        className="fill-panel"
         data-testid={`${testId}-backing`}
       />
       <text x={cx} y={BLOCK_Y + 26} textAnchor="middle" fontSize={14} fontWeight={700} className="fill-ink">
@@ -111,7 +111,7 @@ function Block({ part, x, hatchId, testId, sizedFromTable }: BlockProps) {
             fill="none"
             strokeWidth={2.5}
             strokeLinecap="round"
-            className="stroke-ok"
+            className="stroke-live"
             data-testid={`${testId}-icon-within`}
           />
         ) : null}

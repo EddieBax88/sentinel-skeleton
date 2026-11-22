@@ -264,7 +264,7 @@ function StepBody({ registry, calcId, presetId, dataSet, result, presetFields, o
             type="button"
             onClick={leave}
             data-testid="step-leave"
-            className={`${TARGET_CLASS} self-start rounded-md border-2 border-muted bg-surface px-4 font-semibold text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary`}
+            className={`${TARGET_CLASS} self-start rounded-md border-2 border-muted bg-panel px-4 font-semibold text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary`}
           >
             {COPY.leave}
           </button>

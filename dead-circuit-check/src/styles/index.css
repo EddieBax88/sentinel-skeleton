@@ -1,6 +1,20 @@
 @import "tailwindcss";
 @import "./theme.css";
 
+:root {
+  --rung-live: var(--color-live);
+  --rung-fault: var(--color-fault);
+  --rung-dead: var(--color-dead);
+  --rung-dead-text: var(--color-dead-text);
+  --rung-plate: var(--color-plate);
+  --rung-hairline: var(--color-hairline);
+  --rung-ink: var(--color-ink);
+  --rung-muted: var(--color-muted);
+  --rung-night: var(--color-bg);
+  --rung-font-label: var(--font-label);
+  --rung-font-number: var(--font-mono);
+}
+
 html {
   background-color: var(--color-bg);
   color: var(--color-ink);
@@ -12,6 +26,14 @@ body {
   background-color: var(--color-bg);
   color: var(--color-ink);
   overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+label,
+legend {
+  font-family: var(--font-label);
 }
 
 :focus-visible {

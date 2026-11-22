@@ -64,3 +64,53 @@ AssertionError: expected [ 'four-inch-square-box', ...(1) ] to not include 'over
  Tests  3 failed (3)
 exit=1
 ```
+
+## G02 removed color tokens (task 3)
+
+Planted case: a temporary source file `src/ui/Planted.tsx` with `fill-ok`, removed after the run.
+
+```
+ FAIL  test/guards/removedTokens.guard.test.ts > G02 removed color tokens > no source file in src names a removed token
+AssertionError: ui/Planted.tsx:1 fill-ok: expected [ 'ui/Planted.tsx:1 fill-ok' ] to deeply equal []
+      Tests  1 failed | 2 passed (3)
+exit=1 (the guard failed)
+```
+
+## G03 art guard (task 3)
+
+Planted case: a temporary source file `src/ui/Planted.tsx` that imports `./motifs/Bat`, removed after the run.
+
+```
+ FAIL  test/guards/art.guard.test.ts > G03 the art is gone > src holds no art file, folder, import, or component
+AssertionError: ui/Planted.tsx: imports ./motifs/Bat: expected [ Array(1) ] to deeply equal []
+ FAIL  test/guards/art.guard.test.ts > G03 the art is gone > keeps the Theme_Changer moon and sun icons
+AssertionError: expected [ Array(1) ] to deeply equal []
+      Tests  2 failed | 2 passed (4)
+exit=1 (the guard failed)
+```
+
+## G04 Rung_Token guard (task 3)
+
+Planted case: the line `--rung-dead-text` was deleted from `src/styles/index.css` (unstaged), then restored with `git checkout src/styles/index.css`.
+
+```
+ FAIL  test/guards/rungTokens.guard.test.ts > G04 Rung_Tokens > every --rung-* name rung.css reads is set from a theme token, with no color literal
+AssertionError: --rung-dead-text is not set under :root in index.css: expected [ Array(1) ] to deeply equal []
+ FAIL  test/guards/rungTokens.guard.test.ts > G04 Rung_Tokens > names --rung-dead-text in a planted stylesheet that leaves it out (planted case)
+AssertionError: expected '@import "tailwindcss";\n@import "./th…' not to be '@import "tailwindcss";\n@import "./th…' // Object.is equality
+      Tests  2 failed | 1 passed (3)
+exit=1 (the guard failed)
+```
+
+## G15 primary color guard (task 3)
+
+Planted case: a temporary component `src/ui/Planted.tsx` with `<h1 className="text-primary">`, removed after the run.
+
+```
+ FAIL  test/guards/primaryUse.guard.test.ts > G15 primary color use > is on links and the one primary action button only
+AssertionError: src/ui/Planted.tsx: primary color on <h1>: expected [ Array(1) ] to deeply equal []
+ FAIL  test/guards/primaryUse.guard.test.ts > G15 primary color use > names a planted component with a primary heading (planted case)
+AssertionError: expected [ …(2) ] to deeply equal [ Array(1) ]
+      Tests  2 failed | 2 passed (4)
+exit=1 (the guard failed)
+```

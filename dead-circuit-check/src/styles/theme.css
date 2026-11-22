@@ -1,5 +1,5 @@
 /*
-  Sentinel theme tokens. This is the only file that defines color values.
+  Sentinel theme tokens. This is the only file in this app that defines color values. The shared trail rung package defines none and reads --rung-* names that src/styles/index.css sets from these tokens.
   All values are proposals the founder checks against brand values (open items
   O5 and O9). test/content/contrast.test.ts is the authority; if it disagrees,
   the token changes, not the test.
@@ -10,36 +10,46 @@
 @theme {
   /* Dark (default). Also applies under [data-theme="dark"] through :root. */
   --color-bg: #050607;
-  --color-surface: oklch(0.2 0.006 260);
-  --color-ink: oklch(0.96 0.005 90);
-  --color-muted: oklch(0.75 0.01 260);
+  --color-panel: #11141a;
+  --color-plate: #171b22;
+  --color-hairline: #272d38;
+  --color-ink: #eef0f2;
+  --color-muted: #a6afbb;
+  /* Closed, within the limit. */
+  --color-live: #f5c400;
+  /* The fault, over the limit. Red_Token: fault and over-limit shapes and text only. */
+  --color-fault: #ff4558;
+  /* Alias of fault, written once, so the existing over classes keep working. */
+  --color-over: var(--color-fault);
+  --color-over-tint: oklch(0.26 0.08 20);
+  /* Open and No power. */
+  --color-dead: #5f6a7b;
+  --color-dead-text: #8d97a6;
   --color-primary: oklch(0.83 0.185 88);
   --color-primary-text: oklch(0.83 0.185 88);
   --color-on-primary: #050607;
-  /* Red_Token: over-limit shapes and text only. */
-  --color-over: oklch(0.7 0.2 22);
-  --color-over-tint: oklch(0.26 0.08 20);
-  --color-ok: oklch(0.78 0.16 150);
-  --color-motif: oklch(0.66 0.15 300);
-  --color-motif-warm: oklch(0.72 0.17 55);
 
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-label: "Barlow Condensed", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 [data-theme="light"] {
   --color-bg: oklch(0.985 0.003 260);
-  --color-surface: oklch(0.955 0.006 260);
+  --color-panel: oklch(0.955 0.006 260);
+  --color-plate: #ffffff;
+  --color-hairline: oklch(0.88 0.006 260);
   --color-ink: oklch(0.22 0.03 290);
   --color-muted: oklch(0.45 0.02 280);
+  --color-live: #8a6100;
+  /* Red_Token */
+  --color-fault: oklch(0.46 0.18 12);
+  --color-over-tint: oklch(0.96 0.03 10);
+  --color-dead: #7d8898;
+  --color-dead-text: #566170;
   --color-primary: oklch(0.58 0.19 50);
   --color-primary-text: oklch(0.5 0.17 50);
   --color-on-primary: oklch(1 0 0);
-  /* Red_Token */
-  --color-over: oklch(0.46 0.18 12);
-  --color-over-tint: oklch(0.96 0.03 10);
-  --color-ok: oklch(0.45 0.12 150);
-  --color-motif: oklch(0.42 0.1 300);
-  --color-motif-warm: oklch(0.93 0.06 70);
 }

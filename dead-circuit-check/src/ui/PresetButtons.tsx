@@ -52,11 +52,11 @@ export function PresetButtons({ presets, current, onApply }: PresetButtonsProps)
               setApplied({ id: p.id, fields: target });
               onApply(target, p.id);
             }}
-            className={`${TARGET_CLASS} flex cursor-pointer items-center gap-2 rounded-md border-2 bg-surface px-4 py-2 font-semibold text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-              active ? "border-primary" : "border-muted"
+            className={`${TARGET_CLASS} flex cursor-pointer items-center gap-2 rounded-md border-2 bg-panel px-4 py-2 font-semibold text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+              active ? "border-ink" : "border-muted"
             }`}
           >
-            <span aria-hidden="true" data-testid="preset-active-mark" className="inline-block w-5 text-primary-text">
+            <span aria-hidden="true" data-testid="preset-active-mark" className="inline-block w-5 text-ink">
               {active ? "\u2713" : ""}
             </span>
             <span>{p.label}</span>
