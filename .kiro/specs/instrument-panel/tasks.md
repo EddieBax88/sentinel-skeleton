@@ -266,7 +266,7 @@ These rules restate rules 5 to 16 of `requirements.md` (N3) for the builder. The
   - Gate: In `dead-circuit-check` run `npm run typecheck`, `npm run check:static`, and `npm run test`. All three must exit 0 before the commit.
   - Check off this task in this file in the same commit.
 
-- [ ] **12. Access and announcements**
+- [x] **12. Access and announcements**
   - Commit message: `instrument-panel: task 12, access tests`
   - Depends on: task 11 committed and its gate passed.
   - Files: `dead-circuit-check/src/ui/instrumentPanel.access.test.tsx` (new); `dead-circuit-check/src/ui/LiveCalculator.announce.rung.test.tsx` (new)
