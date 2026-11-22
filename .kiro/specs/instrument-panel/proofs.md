@@ -229,3 +229,14 @@ Run after task 14, at the repository root: a fresh `npm ci` (exit 0, after remov
 | `dead-circuit-check` | 0 | 146 | 1011 |
 
 `dead-circuit-check` also ran `npm run build`, `npm run check:bundle`, and `npm run check:fonts` inside its `verify`, each exit 0.
+
+## G16 no width script guard (task 17)
+
+Planted case: a temporary source file `src/planted.ts` with `window.innerWidth`, removed after the run.
+
+```
+ FAIL  test/guards/noWidthScript.guard.test.ts > G16 no width script > no source file under src reads the viewport width
+AssertionError: planted.ts:1 innerWidth: expected [ 'planted.ts:1 innerWidth' ] to deeply equal []
+      Tests  1 failed | 2 passed (3)
+exit=1 (the guard failed)
+```

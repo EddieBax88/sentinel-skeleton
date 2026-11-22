@@ -336,8 +336,8 @@ function LiveBody({
           <Readout reading={readout.reading} {...(readout.stateWord !== undefined ? { stateWord: readout.stateWord } : {})} />
         </div>
       </div>
-      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-6 px-4 py-4" data-columns>
-      <section aria-label="Inputs" className="flex flex-col gap-4">
+      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-6 px-4 py-4 lg:grid-cols-2" data-columns>
+      <section aria-label="Inputs" className="flex flex-col gap-4 lg:col-start-1">
         <PresetButtons presets={presets} current={fields} onApply={applyPreset} activeId={activeId} />
         {!touched && activeId === null ? <p className="text-muted">{PROSE.choosePreset}</p> : null}
         <InputForm
@@ -351,7 +351,7 @@ function LiveBody({
         />
       </section>
 
-      <section aria-labelledby="live-result-heading" className="flex flex-col gap-4">
+      <section aria-labelledby="live-result-heading" className="flex flex-col gap-4 lg:col-start-2">
         <h2 id="live-result-heading" className="text-lg font-semibold text-ink">
           Result
         </h2>
