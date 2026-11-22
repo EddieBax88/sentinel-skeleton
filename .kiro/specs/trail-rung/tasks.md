@@ -275,7 +275,7 @@ This file is the task list for the build of the `trail-rung` spec, on branch `tr
   - **Criteria covered.** R5.3, R5.6, R5.9
   - **Edits (0).** none
 
-- [ ] 24. Documents of Tier 3
+- [x] 24. Documents of Tier 3
   - **Goal.** Make the approved document edits of Tier 3: Gated Edits 15 (a, b) and 17 (a).
   - **Files.** `.kiro/specs/midnight-code-hunt/requirements.md` (E82, E83) and `.kiro/specs/spanish-book-terms/requirements.md` (E87) only.
   - **How.** By Old text from design.md section 9.2, nothing else changed.
