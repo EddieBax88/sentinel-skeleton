@@ -453,18 +453,107 @@ These rules restate rules 5 to 16 of `requirements.md` (N3) for the builder. The
   - Gate: No separate gate.
   - Check off this task in this file in the same commit.
 
+### Fix round 1
+
+These tasks carry out N4 of `requirements.md` (the founder decisions F1 to F4 of Nov 22, 2026) on the branch `instrument-panel`, starting from commit 437ca27. The Build rules above apply to them unchanged: one commit for each task with the message `instrument-panel: task N, ` and a few words, tasks one at a time and in order, each new guard shown to fail on a Planted_Case (rule 8), no optional task, no file under `packages/trail-rung`, `midnight-code-hunt`, `packages/skeleton-core`, or `packages/checked-facts-mcp`, no new dependency, no `npm install` (`npm ci` is allowed), no on-screen wording, no code-book text. Two points differ from the rules above, both by the founder's order for this round: tasks 25 to 29 push nothing, and the one push (`git push origin instrument-panel`) comes after the commit of task 30; and rule 13 is met by task 30, which adds a section to the existing `build-report.md`. Plain 7-bit ASCII in `design.md`, `tasks.md`, `proofs.md`, and `build-report.md`. If a number of F4 is not met, record the measured value and report it: never adjust the number.
+
+- [ ] **25. F1: the page order of the Live calculator**
+  - Commit message: `instrument-panel: task 25, page order`
+  - Depends on: task 24 committed.
+  - Files: `dead-circuit-check/src/ui/LiveCalculator.tsx`; `dead-circuit-check/src/ui/LiveCalculator.desktop.test.tsx` (edit E77); `dead-circuit-check/src/ui/LiveCalculator.order.test.tsx` (new); `.kiro/specs/instrument-panel/proofs.md`
+  - Criteria: R5.5, R6.10, R7.1, R9.5, R12.16
+  - Do:
+    - In `LiveBody` (`LiveCalculator.tsx`), as design section 2.12 and the listing of section 5.3 say: take `PresetButtons` and the `PROSE.choosePreset` line (with its `!touched && activeId === null` condition) out of the controls section and put them in a `PageColumn` right after the Readout bar; move `TrailPanel` from after the columns to before `[data-columns]`. The controls section keeps `InputForm` only. The study-aid line stays the last child of `.live`. Change no prop, no state, no class name, and no string.
+    - Apply E77 in `LiveCalculator.desktop.test.tsx`: `DOCUMENT_POSITION_FOLLOWING` becomes `DOCUMENT_POSITION_PRECEDING` on the line that tests the band against the columns. This is the only edit under Gated Edit 13. Change no other assertion of any existing test. Run the whole `dead-circuit-check` suite: if any other existing test fails, stop and report (rule 11).
+    - Write D33. It is a test and not a guard, but show it fails on the old order all the same: (a) stage the task's work with `git add`; (b) copy the committed old file over the new one, without staging (`git show HEAD:dead-circuit-check/src/ui/LiveCalculator.tsx > dead-circuit-check/src/ui/LiveCalculator.tsx`); (c) run D33, copy the failing output under `D33` in `proofs.md`, and stage `proofs.md`; (d) restore the staged file (`git checkout -- dead-circuit-check/src/ui/LiveCalculator.tsx`) and show `git status` with nothing unstaged.
+  - Edits: E77
+  - Tests: D33
+    - D33 (`src/ui/LiveCalculator.order.test.tsx`): For each Calculator of the Registry (read at run time, chosen with the real Calculator choice): the DOM order Mode choice, Calculator choice, Readout, the Preset group (`role="group"`, name "Presets"), the Trail_Panel (its heading, the Method choice, the band, the hint, the citation, in that order), the controls section, the result section, the study-aid line, the Footer_Disclaimer; the Preset group is not inside `[data-columns]` or the controls section; the controls section holds no Preset button; the tab order of the tabbable controls equals the DOM order; the Preset group comes before the Method choice. It holds no count as a literal.
+  - Gate: In `dead-circuit-check` run `npm run typecheck`, `npm run check:static`, and `npm run test`. All three must exit 0 before the commit.
+  - Check off this task in this file in the same commit.
+
+- [ ] **26. F2 and F3: the scroll margin, and the Meter line**
+  - Commit message: `instrument-panel: task 26, scroll margin`
+  - Depends on: task 25 committed and its gate passed.
+  - Files: `dead-circuit-check/src/styles/index.css`; `dead-circuit-check/test/guards/bandMargin.guard.test.ts` (new); `.kiro/specs/instrument-panel/proofs.md`
+  - Criteria: R6.8, R6.13, R12.14
+  - Do:
+    - F2: in `index.css`, after the existing `.live :is(...)` rule, add the rule of design section 5.5: the selectors `[data-band="rung"]` and `#trail-panel-heading`, the declaration `scroll-margin-top: var(--readout-offset);`. Do not change `--readout-offset`.
+    - Add G20. The guard function takes the text of a stylesheet and returns the offenders. Its paired test feeds it the two Planted_Cases of design section 11.3 and the real `index.css`. Follow rule 8: the real-file proof deletes the new rule from `index.css` (unstaged), runs the guard, records the failing output under `G20` in `proofs.md`, restores the file, and shows `git status` clean of unstaged changes.
+    - F3: change nothing in this task. Under `F3 arithmetic` in `proofs.md`, record what `packages/trail-rung/src/rung.css` says (read it with `grep` and `sed`, and change nothing): the `flex` and the `padding` of `.tr-end` in the row layout, the `padding` and `border` of `.tr-meter`, the `font-size` of `.tr-meter::first-line`, its `letter-spacing`, and whether any rule sets `white-space`; then the widths of design section 5.5 worked out from those values (the text area of the Meter, the width of "29.25 CU IN.", the room left for a rung of 5 contacts at 1180). If every value is as design section 5.5 says, write that F3 is Blocked and that task 29 measures the real widths to confirm it. If a value differs and F3 can be done in the stylesheet of the app or in how the band is composed without breaking Requirement 4 criterion 13 or the guard G05, stop and report instead of building it: the founder decides (rule 11).
+  - Edits: none
+  - Tests: G20
+    - G20 (`test/guards/bandMargin.guard.test.ts`): `index.css` holds one rule whose selectors are `[data-band="rung"]` and `#trail-panel-heading` and whose declaration is `scroll-margin-top: var(--readout-offset)`, and `:root` sets `--readout-offset` to at least 66 px (4.125rem).
+      - Planted_Case and proof (rule 8): A temporary stylesheet with `--readout-offset` set but the rule left out, and one that sets `scroll-margin-top: 0` on the band. The real-file proof is the deleted rule in `index.css`.
+  - Gate: In `dead-circuit-check` run `npm run typecheck`, `npm run check:static`, and `npm run test`. All three must exit 0 before the commit.
+  - Check off this task in this file in the same commit.
+
+- [ ] **27. Fix round 1 checkpoint**
+  - Commit message: `instrument-panel: task 27, fix round 1 checkpoint`
+  - Depends on: task 26 committed and its gate passed.
+  - Files: `.kiro/specs/instrument-panel/proofs.md`; `.kiro/specs/instrument-panel/tasks.md` (check-offs)
+  - Criteria: none (a document, record, or checkpoint task)
+  - Do:
+    - Run the checkpoint of Build rules, rule 7: a fresh `npm ci` at the repository root, then `npm run verify` at the repository root. Record in `proofs.md`, under `Fix round 1 checkpoint`, the exit code and the test count of each workspace (`packages/checked-facts-mcp`, `packages/skeleton-core`, `packages/trail-rung`, `midnight-code-hunt`, `dead-circuit-check`).
+    - Run `git diff --stat 387d5c5..HEAD -- packages/trail-rung midnight-code-hunt packages/skeleton-core packages/checked-facts-mcp` and record its output under the same heading (an empty output is written as the words `no output`). If it prints a line, stop and report (rule 11).
+    - If anything fails, stop and report. Do not push in this task.
+  - Edits: none
+  - Tests: none added or edited
+  - Gate: No separate gate: the checkpoint is the gate.
+  - Check off this task in this file in the same commit.
+
+- [ ] **28. The edit-list gate**
+  - Commit message: `instrument-panel: task 28, edit-list gate`
+  - Depends on: task 27 committed and its gate passed.
+  - Files: `.kiro/specs/instrument-panel/proofs.md`
+  - Criteria: R12.15
+  - Do:
+    - Run `python3 .kiro/specs/instrument-panel/check_edits.py` from the repository root. With E77 applied it must print `77 edits checked` and `RESULT: OK`. Record the output under `Fix round 1 edit-list gate B04` in `proofs.md`.
+    - Run the two-way check of design Appendix A and the check of the Appendix of this file: copy each script out of its appendix to a file outside the repository, run it as its appendix says, and record both outputs under the same heading. Both must print `RESULT: OK` (the first prints `RESULT: OK both ways`).
+  - Edits: none
+  - Tests: none added or edited
+  - Gate: `check_edits.py` prints `RESULT: OK`.
+  - Check off this task in this file in the same commit.
+
+- [ ] **29. The browser measurement**
+  - Commit message: `instrument-panel: task 29, browser measurement`
+  - Depends on: task 28 committed and its gate passed.
+  - Files: `.kiro/specs/instrument-panel/proofs.md`
+  - Criteria: R6.8, R6.11, R6.12, R6.13
+  - Do:
+    - Repeat the measurement by the method recorded for task 23 under `Browser measurement B01` in `build-report.md`: build `dead-circuit-check` (`npm run build`), serve `dist` to a real browser (the bare `/usr/local/bin/chrome` first, then the Playwright power with every request answered from `dist` through `page.route`, with the fonts confirmed `loaded`), inject `body { overflow-x: visible !important }`, and stand in for the 17 px scrollbar with `padding-right: 17px` on `<html>`. The page is in its first-screen state (the first Preset active). Run the helper script outside the repository.
+    - Record under `Fix round 1 browser measurement B05` in `proofs.md`, every number as measured, by width and Calculator (and Method where the case has one): (1) at 1280 wide by 800 tall: the top and bottom edge of the Rung_Band from the top of the page for box fill (Index Keyword Lookup), conduit fill, and motor (Index Keyword Lookup), and whether the bottom edge is within 800 px; (2) at 390 wide: whether the Preset buttons come before the Rung_Band in the document and on the page, the top edge of the Rung_Band for each Calculator, and whether it is under 900 px; (3) at 320, 390, 1000, 1104, 1180, 1280, and 1920, for every Calculator and Method (as in task 23): the document `scrollWidth` minus `clientWidth`; whether every contact box lies inside its rung box and the rung box inside the viewport; after `scrollIntoView({block: "start"})` on the Rung_Band, the overlap in px of the Readout box with the band box (0 expected) and whether the Readout is in view; and, for every control under `.live` given keyboard focus with `focus()`, whether it lies under the Readout box (0 expected); (4) from 1104 to 1920, for every case that draws the Row_Layout: the number of lines of the Meter reading, the width of the Meter text area, and the width its reading needs, which confirm or refute F3 (Blocked, no change).
+    - If no browser can start in this session, write that plainly under that heading, with the command tried and its error output, record no measured number, and go on: an estimate is never written as a measurement. If a number of F4 is not met, record the measured value and do not adjust the number or the code in this task.
+  - Edits: none
+  - Tests: none added or edited
+  - Gate: No code changes in this task. `git status` shows only `proofs.md` and this file.
+  - Check off this task in this file in the same commit.
+
+- [ ] **30. The fix round 1 section of the build report**
+  - Commit message: `instrument-panel: task 30, fix round 1 report` (then push)
+  - Depends on: task 29 committed and its gate passed.
+  - Files: `.kiro/specs/instrument-panel/build-report.md`
+  - Criteria: none (a document, record, or checkpoint task)
+  - Do:
+    - Add a section `## Fix round 1` at the end of `build-report.md`, written from `proofs.md` and the git log, with these parts: the commit hashes of the round, one row each, with the subject (`record fix round 1`, `fix round 1, documents`, `fix round 1, design task numbers`, `fix round 1, tasks`, and tasks 25 to 29; task 30 reads `this commit (see git log)`); the test count of each workspace at the checkpoint of task 27; the package diff (`git diff --stat 387d5c5..HEAD -- packages/trail-rung midnight-code-hunt packages/skeleton-core packages/checked-facts-mcp`, run again here, written as `no output` when empty); the edit-list gate (`RESULT: OK`); the proofs of D33 and G20 (the failing output and the clean `git status`); every F4 number of task 29 as measured, by width and Calculator; whether F3 was done or is Blocked, with the measured widths; and `Deviations` (anything that differed from `design.md`, or the words `none`). Plain 7-bit ASCII. Write no estimate as a measurement.
+    - Check off tasks 25 to 30 in this file. Commit, then push: `git push origin instrument-panel`. Do not merge. Open no pull request.
+  - Edits: none
+  - Tests: none added or edited
+  - Gate: No separate gate.
+  - Check off this task in this file in the same commit.
+
 ## Counts and how they were checked
 
-- **Edits of design section 10.2: 76**, E1 to E76, each in exactly one task. E21 is Gated Edit 2 (g) (`MotorDiagram.fit.test.tsx` line 90). Edits by task: task 2 4; task 3 15; task 9 18; task 11 13; task 13 22; task 14 3; task 18 1.
-- **Tests of design section 11: 60** (16 property tests P01 to P16, 27 deterministic tests D01 to D32 as listed, and 17 guards G01 to G19 as listed), each in exactly one task. The 3 build-report checks are not counted in the 60: B04 is task 22, B01 is task 23, and B02 is the guard proofs of the guard tasks collected in task 24.
-- **Tasks: 24** (Tier 1: 15, Tier 2: 5, the end: 4).
+- **Edits of design section 10.2: 77**, E1 to E77, each in exactly one task. E21 is Gated Edit 2 (g) (`MotorDiagram.fit.test.tsx` line 90). E77 is Gated Edit 13 (page order, `LiveCalculator.desktop.test.tsx` line 61), task 25. Edits by task: task 2 4; task 3 15; task 9 18; task 11 13; task 13 22; task 14 3; task 18 1; task 25 1.
+- **Tests of design section 11: 62** (16 property tests P01 to P16, 28 deterministic tests D01 to D33 as listed, and 18 guards G01 to G20 as listed), each in exactly one task. D33 is task 25 and G20 is task 26. The D25 row changed by E77 stays in task 17, where it was added. The 4 build-report checks are not counted in the 62: B04 is task 22 (and again task 28), B01 is task 23, B02 is the guard proofs of the guard tasks collected in task 24, and B05 is task 29.
+- **Tasks: 30** (Tier 1: 15, Tier 2: 5, the end: 4, fix round 1: 6).
 - **How they were checked.** `check_tasks.py` (Appendix) reads `design.md` and this file. It takes the edit numbers from the `- E<n>.` items of design section 10.2 and the test IDs from the three tables of design sections 11.1 to 11.3. It reads the `Edits:` and `Tests:` lines of each task here. It fails if any edit or test is in no task, in two tasks, or in a task but not in the design, and if a task is not numbered in order. Its output at the commit of this file is printed at the end of this section.
 
 Output of `check_tasks.py` for this file and `design.md`:
 
 ```
-tasks: 24; edits in design 10.2: 76, placed once: 76
-tests in design 11.1 to 11.3: 60 (P 16, D 27, G 17), placed once: 60
+tasks: 30; edits in design 10.2: 77, placed once: 77
+tests in design 11.1 to 11.3: 62 (P 16, D 28, G 18), placed once: 62
 RESULT: OK
 ```
 
