@@ -4,6 +4,8 @@
 
 This design builds the requirements of `requirements.md` (commit d16c8a8) for Dead Circuit Check (`dead-circuit-check/`). It adds a rung to the Trail_Panel of the Live_Calculator and to the end screen of Work it step by step, a Readout, five Presets, a Count_Grid, a two-column desktop layout, the shared look (tokens, fonts, no art), and the tests that pin them. It changes no file in `packages/trail-rung` or `midnight-code-hunt/` (D11, Conflict 13). It carries out no Gated Edit now: section 10 lists them for the build.
 
+**Fix round 1 (N4 in `requirements.md`, Nov 22, 2026).** After the build (commit 437ca27) the founder side measured three defects in a real browser: the Rung_Band sits far below the first screen, the Readout covers the first 45 px of the band when the page is scrolled to it, and the Meter reading breaks onto two lines in the row layout. Decisions F1 to F4 answer them. They change sections 2.12, 5.3, 7.3, 10.2 (Gated Edit 13), 11, and 12, and add section 5.5. Everything else in this file stands as built.
+
 **Writing note.** This file is plain 7-bit ASCII. The fault state word has a long dash (U+2014) in the app. Here it is written `Open <U+2014> fault`, and every listing below that prints it shows `<U+2014>` where the dash is. Every printed listing in sections 6 to 10 comes from a script run on this branch; the scripts and the commit they ran at are named where they print.
 
 **Facts the design rests on (all read from the files named).**
@@ -24,6 +26,7 @@ The decisions are recorded in `requirements.md` (D1 to D11 with their amendments
 - `primary` keeps the focus ring, links, and the one primary action button. Headings, the app title, and selected choices use `ink` (answer 7).
 - The Count_Grid wraps its size columns inside a group's row (answer 8). The form gets no new control (answer 9).
 - No new test dependency. The real-browser measurement is a build-report step (answer 13).
+- Fix round 1 (N4): the Preset buttons and the whole Trail_Panel come before the two columns at every width (F1); the band and the Trail_Panel heading get the scroll margin of `--readout-offset` (F2); the Meter reading stays on one line only if it can be done inside the fence (F3, section 5.5); the first screen is measured in a real browser against the numbers of F4.
 
 ## 1. Where each piece lives, and which piece owns which state
 
@@ -279,6 +282,8 @@ onMethodChange():        setSweepId(null);
 
 The `choosePreset` line shows when `!touched && activeId === null`. The result, the Diagram, the Readout (`summarize(kind, result).meter`), and the `TrailCalc` are all derived from `fields` on each render, so they update in the event turn of an input change (Requirement 2 criterion 4). `PresetButtons.test.tsx` renders `PresetButtons` without `activeId`, so its internal behavior and its three tests are unchanged.
 
+**Render order of `LiveBody` after fix round 1 (F1).** `PresetButtons` and the `PROSE.choosePreset` line (which shows when `!touched && activeId === null`) move out of the controls section into a `PageColumn` (`src/ui/PageColumn.tsx`, which exists) placed after the Readout bar. `TrailPanel` moves from after the columns to before them. `LiveBody` keeps all its state and its props (`PresetButtons` gets the same props), and `PresetButtons`, `TrailPanel`, `RungBand`, and `PageColumn` change no interface. The render order is: Readout bar, `PageColumn` (Preset buttons and the line), `TrailPanel`, `[data-columns]` (the controls section holds the `InputForm` only; the result section as before), the study-aid line. The study-aid line is not named by F1. It stays the last child of `.live`, as it was, so it now follows the columns.
+
 ## 3. How `dead-circuit-check` resolves `@sentinel/trail-rung`, and the order of `npm run verify`
 
 **Files that change** (all inside `dead-circuit-check/` except the root lock file; none of them is edited now):
@@ -373,17 +378,20 @@ One markup. The only differences are the `lg:` variants (`lg` is 64rem, 1024 CSS
     </div>
    </div>
   </div>
-  <div class="mx-auto grid w-full max-w-6xl grid-cols-1 gap-6 px-4 py-4 lg:grid-cols-2" data-columns>
-   <section aria-label="Inputs" class="flex flex-col gap-4 lg:col-start-1"> Presets, line, InputForm (box, clamps, Count_Grid) </section>
-   <section aria-labelledby="live-result-heading" class="flex flex-col gap-4 lg:col-start-2">
-     h2 "Result", Diagram, Status_Labels, result list, size marks, nameplate panel, Sentinel link, motor notes
-   </section>
+  <div class="mx-auto w-full max-w-6xl px-4 py-2">                              <- PageColumn (fix round 1, F1)
+   <div class="flex max-w-3xl flex-col gap-2"> <div role="group" aria-label="Presets">...buttons...</div> the line "Choose a preset..." when it shows </div>
   </div>
-  <section aria-labelledby="trail-panel-heading" class="flex w-full flex-col gap-3 pb-4" data-trail-panel>   <- the Trail_Panel is the band
+  <section aria-labelledby="trail-panel-heading" class="flex w-full flex-col gap-3 pb-4" data-trail-panel>   <- the Trail_Panel is the band, now before the columns (F1)
    <div class="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4"> h2, "Unconfirmed trail", Method choice </div>
    <div data-band="rung" class="w-full"> <div class="tr-rung" data-steps="5">...</div> </div>              <- the Shared_View
    <div class="mx-auto flex w-full max-w-6xl flex-col gap-1 px-4"> hint, citation </div>
   </section>
+  <div class="mx-auto grid w-full max-w-6xl grid-cols-1 gap-6 px-4 py-4 lg:grid-cols-2" data-columns>
+   <section aria-label="Inputs" class="flex flex-col gap-4 lg:col-start-1"> InputForm (box, clamps, Count_Grid) </section>
+   <section aria-labelledby="live-result-heading" class="flex flex-col gap-4 lg:col-start-2">
+     h2 "Result", Diagram, Status_Labels, result list, size marks, nameplate panel, Sentinel link, motor notes
+   </section>
+  </div>
   <p class="mx-auto w-full max-w-6xl px-4 pb-4 text-muted" data-testid="study-aid-line">...</p>
  </div>
 </main>
@@ -392,15 +400,15 @@ One markup. The only differences are the `lg:` variants (`lg` is 64rem, 1024 CSS
 | | 390 | 1280 |
 |---|---|---|
 | Readout | full-bleed bar, 390 wide, pinned at the top | 548 px wide, right column x-range, pinned at the top |
-| Columns | one (`grid-cols-1`), controls first, then the result | two (`lg:grid-cols-2`): 1152 px container, 16 px side padding, 24 px gap, 548 px each |
+| Columns (after the Trail_Panel, F1) | one (`grid-cols-1`), controls first, then the result | two (`lg:grid-cols-2`): 1152 px container, 16 px side padding, 24 px gap, 548 px each |
 | Rung_Band | 390 wide, no padding. Column layout for every Contact_Count | 1280 wide, no padding. Row layout when the Contact_Count is 5 or less (and the 73rem threshold is met for 5) |
 | Trail_Panel text (heading, Method, hint) | 390 wide, `px-4` | centered in 1152, `px-4` |
 
-**Where the band sits.** `data-band="rung"` is a child of the Trail_Panel `<section>`, which is a child of `.live`, which is a child of `<main>`. The chain from the rung to `<main>` is `section.flex.flex-col.w-full` then `div.live.flex.flex-col.w-full` then `main.flex.flex-col.w-full`. Every one of them is a block-direction flex column with no width cap, no padding, and no grid. The two columns are the sibling `[data-columns]`, and the band is not inside it. So a Row_Layout rung (`min(78rem, 100vw - 2rem)` wide, centered by its own margin) sits in a parent as wide as the page content area. The band content box is `100vw` minus a vertical scrollbar of at most 17 px, and the rung is at most `100vw - 32px`, so the rung is never wider than its parent (the margin is `(parent - rung) / 2`, at least 7.5 px).
+**Where the band sits.** `data-band="rung"` is a child of the Trail_Panel `<section>`, which is a child of `.live`, which is a child of `<main>`. The chain from the rung to `<main>` is `section.flex.flex-col.w-full` then `div.live.flex.flex-col.w-full` then `main.flex.flex-col.w-full`. Every one of them is a block-direction flex column with no width cap, no padding, and no grid. The two columns are the sibling `[data-columns]`, which now follows the Trail_Panel (F1), and the band is not inside it. So a Row_Layout rung (`min(78rem, 100vw - 2rem)` wide, centered by its own margin) sits in a parent as wide as the page content area. The band content box is `100vw` minus a vertical scrollbar of at most 17 px, and the rung is at most `100vw - 32px`, so the rung is never wider than its parent (the margin is `(parent - rung) / 2`, at least 7.5 px).
 
 **The placement contract** that the guard tests (G-06) check, in the DOM and in class names: from the `.tr-rung` element up to and including `<main>`, no element has a class that is `grid`, `inline-grid`, `grid-cols-*`, `flex-row*`, `flex-wrap`, `max-w-*`, `w-<number>`, `w-[...]`, `px-*`, `pl-*`, `pr-*`, `p-*`, `overflow-*`, or `columns-*` (with or without a variant prefix), and every element that has the class `flex` also has `flex-col`.
 
-**How the Readout is pinned.** `[data-readout-bar]` is `position: sticky; top: 0` inside `.live`, whose height spans the Readout, the columns, the band, and the study-aid line. No element from the Readout bar up to `<html>` has `overflow` other than `visible` (the Shell root loses `overflow-hidden`, and `body`'s `overflow-x: hidden` propagates to the viewport because `html` is `visible`, so it does not clip the sticky bar). The bar is transparent and `pointer-events-none`, and the Readout box inside it is `pointer-events-auto`, so the empty left half of the bar at 1280 does not block a click on the controls under it. At 1280 the Readout sits in the right column's x-range (`lg:col-start-2`) and stays there as the page scrolls, including over the band.
+**How the Readout is pinned.** `[data-readout-bar]` is `position: sticky; top: 0` inside `.live`, whose height spans the Readout, the Preset buttons, the band, the columns, and the study-aid line. No element from the Readout bar up to `<html>` has `overflow` other than `visible` (the Shell root loses `overflow-hidden`, and `body`'s `overflow-x: hidden` propagates to the viewport because `html` is `visible`, so it does not clip the sticky bar). The bar is transparent and `pointer-events-none`, and the Readout box inside it is `pointer-events-auto`, so the empty left half of the bar at 1280 does not block a click on the controls under it. At 1280 the Readout sits in the right column's x-range (`lg:col-start-2`) and stays there as the page scrolls, including over the band.
 
 **Scroll padding that keeps a focused control clear.** `index.css` gains
 
@@ -409,7 +417,7 @@ One markup. The only differences are the `lg:` variants (`lg` is 64rem, 1024 CSS
 .live :is(a[href], button, input, select, textarea, [tabindex]) { scroll-margin-top: var(--readout-offset); }
 ```
 
-4.5rem is 72 CSS pixels. The tallest Readout is 66 px (below), so when the browser scrolls a focused control into view, it leaves at least 6 px between the bottom of the Readout and the control. The Rung_Band's own Method radios are inside `.live`, so they get the same margin. The guard G-07 checks the rule, the sticky classes, and the absence of a clipping ancestor.
+4.5rem is 72 CSS pixels. The tallest Readout is 66 px (below), so when the browser scrolls a focused control into view, it leaves at least 6 px between the bottom of the Readout and the control. The Rung_Band's own Method radios are inside `.live`, so they get the same margin. The guard G-07 checks the rule, the sticky classes, and the absence of a clipping ancestor. The band and the Trail_Panel heading are not controls, so the rule above does not reach them: section 5.5 adds their margin (F2).
 
 **The Readout height, in CSS pixels.** Heights come from fixed line heights, so they do not depend on the font that loads. Reading: `text-xl leading-7` (20 px size, 28 px line). State word: `text-base leading-5` (16 px size, 20 px line). Padding `py-2` (8 px top and 8 px bottom). Border: 1 px bottom at narrow widths, 1 px top and bottom from `lg`.
 
@@ -468,6 +476,32 @@ Found by searching `src` for token classes (non-test files):
 | `text-over`, `border-over`, `fill-over`, `stroke-over` | Live status, size marks, Diagrams, `Hatch` | stay (`over` is an alias of `fault`) |
 
 The headings (`h1`, `h2`, `h3`) and `label` and `legend` get `font-label` from one rule in `index.css` (`h1, h2, h3, label, legend { font-family: var(--font-label); }`), and numbers get `font-mono` (the Readout reading, the result list `dd`, the nameplate panel numbers; the Meter, the Position numbers, and the Meter reading already read `--rung-font-number`).
+
+### 5.5 Fix round 1: the order of the screen, the scroll margin, and the Meter line
+
+**F1, the order.** The listing of 5.3 is the new markup. Why a `PageColumn` for the Preset buttons: it exists, it gives the left edge of the header and a 48rem column, and it adds no new wrapper component. The Preset buttons keep `role="group"` and `aria-label="Presets"`, so a test finds them by that group. Nothing in the controls section, the result section, or the Trail_Panel changes inside. Because the DOM order is the visual order at every width (the only grid is `[data-columns]`, and the new blocks are outside it), the tab order equals the DOM order with no `tabindex`. The placement contract of 5.3 (G06) is untouched: the chain from the rung to `<main>` is the same three elements. Step mode and its end screen are not touched.
+
+**F2, the scroll margin.** `index.css` gets one rule after the existing `.live :is(...)` rule:
+
+```
+[data-band="rung"],
+#trail-panel-heading {
+  scroll-margin-top: var(--readout-offset);
+}
+```
+
+`--readout-offset` is 4.5rem (72 px) and the tallest Readout is 65 px at 320 (66 px in the guard G07), so when the browser scrolls the band or the heading to the top of the viewport, the Readout is above it and the overlap is 0 px. The band is not a control, so the rule for controls does not reach it. The rule also matches the band of the end screen, where there is no Readout, and does no harm there. The guard G20 reads `index.css` at test time and checks that one rule lists both selectors and that its declaration is `scroll-margin-top: var(--readout-offset)`, and that `:root` sets `--readout-offset` to at least the 66 px of G07.
+
+**F3, the Meter reading on one line.** The arithmetic from the files, not a browser measurement. In the row layout (`rung.css`, media blocks of 62rem and 73rem) the light cell `.tr-end` is `flex: 0 0 12rem`, `box-sizing: border-box`, with `padding: 0.5rem 0.75rem`: 192 px wide, 168 px of content. `.tr-meter` has `padding: 0.25rem 0.5rem` and a 1 px border, so its text has at most 150 px. The first line of the Meter is `font-size: 1.5rem` (24 px) in the number font with `letter-spacing: 0.05em` and `text-transform: uppercase`. IBM Plex Mono advances 0.6 em (the reading "29.25 cu in." is 144 px at 20 px in 5.3, 12 characters), so one character takes 14.4 + 1.2 = 15.6 px, and "29.25 CU IN." takes 187.2 px. It does not fit in 150 px, and the line breaks at the space after "CU": the defect that was measured. Four ways were checked:
+
+1. *Widen the light cell.* Needs a rule on `.tr-end` (or on `.tr-meter`), which Requirement 4 criterion 13 and the guard G05 forbid for this app, and the room is not there either: for the box fill rung of 5 contacts at 1180 CSS pixels the rung is 1148 px wide, the five contacts need 5 x 176 = 880 px, the light cell 192 px, so 76 px is left for the two rails, and the measured narrowest contact of task 23 was 177 px. Adding the 37 px that the Meter needs would push a contact under its 11rem minimum.
+2. *Make the text smaller or tighter.* The size is in `.tr-meter::first-line` and the spacing in `.tr-meter`, both in the package. A rule of the app on them is the same override as in 1.
+3. *Inherit `white-space: nowrap` from the band.* The band is the app's own element, and `white-space` inherits, so the Meter would not break. But every pick and badge of the rung would stop wrapping too, which breaks Requirement 6 criterion 4, and the Meter text (205 px with its padding) would still overflow its 168 px cell.
+4. *A non-breaking space in the reading.* It changes the string, and the Meter has `overflow-wrap: break-word`, so the text would break inside a word instead.
+
+None of the four fits the fence. The design therefore expects F3 to end under Blocked, with no change for F3. The build still measures the real Meter width and the real cell width at 1104 to 1920 (task 28) before it writes that; if the measurement shows a way that the arithmetic missed, it is used only if it stays in the stylesheet of the app or in how the band is composed, breaks no rule of `requirements.md`, and leaves every contact inside its rung. What the founder can choose is in "New questions for the founder".
+
+**F4, the measurement.** Nothing in this design is an estimate of F4. The numbers are measured in the build by the method recorded for task 23 in `build-report.md` (the built `dist`, a real browser, `body { overflow-x: visible !important }`, a 17 px stand-in for the scrollbar), with the first Preset loaded, and recorded in `proofs.md` under the heading of task 31. The order of the page above the band at 1280 is the header, the Mode choice and the Calculator choice, the Readout bar (46 px, in the flow), one row of Preset buttons, the Trail_Panel heading, the Method choice, and then the band; at 390 the same parts, with the Preset buttons stacked. If a number of F4 is not met, the measured value is recorded and reported, and the number is not changed.
 
 ## 6. Contact_Count and layout of every Calculator and Method
 
@@ -550,7 +584,7 @@ The accessible name of a cell input is its label text, "Conductors, 12 AWG": the
 
 ### 7.3 What a screen reader reads, top to bottom
 
-Made by a script (`probe/transcript.probe.test.tsx`) that builds each rung with a prototype of `buildRungModel`, renders the real `RungView` in jsdom with the final frame, and prints each list item as its text nodes in order. `~` marks one space text node between two pieces. A number before an item is its Position (generated content). Calculator results come from `calculate` on the shipped Data_Sets: the "Overfilled box" and "Undersized conductor" Presets are built in memory with the founder's values, and each statuses line shows what `calculate` returned. The Method is Index Keyword Lookup, the default. The Readout is read first, then the rest of the screen (controls, result), then the Trail_Panel heading and Method choice, then this list and the light block, then the hint and citation. Only the Readout and the rung differ between the cases. With Change M1, the Meter and the Readout of the "Undersized conductor" rung read "16.7 A", then "Conductor check: Too small", and those of the sixth rung read "15.2 A", then "Breaker check: Over the maximum". Ran at commit `d16c8a8`.
+Made by a script (`probe/transcript.probe.test.tsx`) that builds each rung with a prototype of `buildRungModel`, renders the real `RungView` in jsdom with the final frame, and prints each list item as its text nodes in order. `~` marks one space text node between two pieces. A number before an item is its Position (generated content). Calculator results come from `calculate` on the shipped Data_Sets: the "Overfilled box" and "Undersized conductor" Presets are built in memory with the founder's values, and each statuses line shows what `calculate` returned. The Method is Index Keyword Lookup, the default. After fix round 1 (F1) the Readout is read first, then the Preset buttons, then the Trail_Panel heading and Method choice, then this list and the light block, then the hint and citation, then the rest of the screen (controls, result). The listings below print only the Readout and the rung of each case, so they do not change. Only the Readout and the rung differ between the cases. With Change M1, the Meter and the Readout of the "Undersized conductor" rung read "16.7 A", then "Conductor check: Too small", and those of the sixth rung read "15.2 A", then "Breaker check: Over the maximum". Ran at commit `d16c8a8`.
 
 ```
 ### "4-inch square box" Preset   (calculate: fill=within; Method: Index Keyword Lookup)
@@ -750,7 +784,7 @@ No pair is below 4.5 for text or 3.0 for a shape. The lowest dark text pair is `
 
 `edits.py` (kept outside the repository, with its output printed here) holds each edit as a file, a line range or an insert point, and the new text. It reads the repository checkout of the branch, checks that the old text is on the named line (an edit with an expected old text stops the script when the line differs), and prints the list. For the nine empty-form tests the insert point is found by searching for the test title and then the next mount call. The list below ran at commit `d16c8a8` of `instrument-panel`. In the printed text, a long dash (U+2014) of an existing line is shown as `<U+2014>`. The new texts are the texts of the Gated Edits in `requirements.md` (Conflicts 1 to 12); the script was run once more with `--apply` on the outside copy to make the experiments of 10.3.
 
-Totals: 76 edits in 12 groups (GE1 6, GE2 14 plus part (g) 1, GE3 20, GE4 3, GE5 25, GE6 1, GE7 1, GE8 1, GE9 1, GE10 2, GE12 1); by kind, test lines 49, doc lines 26, source comment lines 1. "test" means a line of an existing test file; "doc" means a line of `dead-circuit-check/requirements.md` or of `.kiro/steering/product.md`; "source" is the comment of `theme.css`. Gated Edit 11 (the Shell classes, code only) has no line to list. A new file, `test/support/clearInputs.ts`, is part of Gated Edit 5 (g).
+Totals: 77 edits in 13 groups (GE1 6, GE2 14 plus part (g) 1, GE3 20, GE4 3, GE5 25, GE6 1, GE7 1, GE8 1, GE9 1, GE10 2, GE12 1, GE13 1); by kind, test lines 50, doc lines 26, source comment lines 1. GE13 was added in fix round 1: the Preset buttons and the Trail_Panel move before the columns (F1), and the one existing test assertion that states the old order is listed as E77. It was found by making that move in a scratch copy of the repository and running the whole `dead-circuit-check` test suite: 1 test failed of 1066, and it is the one of E77. "test" means a line of an existing test file; "doc" means a line of `dead-circuit-check/requirements.md` or of `.kiro/steering/product.md`; "source" is the comment of `theme.css`. Gated Edit 11 (the Shell classes, code only) has no line to list. A new file, `test/support/clearInputs.ts`, is part of Gated Edit 5 (g).
 
 ### 10.2 The list
 
@@ -1249,6 +1283,14 @@ EDIT LIST at commit d16c8a8
   - new:
     Theme: Sentinel dark by default, with a light option. Dark: background `#050607`, primary `oklch(0.83 0.185 88)` for focus, links, and the one primary action button, and state colors live `#f5c400`, fault `#ff4558`, and dead metal `#5f6a7b`. Light: background `oklch(0.985 0.003 260)`, primary `oklch(0.58 0.19 50)`, and state colors proposed in design.
 
+#### GE13 (page order), approved: 1 edit
+
+- E77. `dead-circuit-check/src/ui/LiveCalculator.desktop.test.tsx:61`
+  - old:
+        expect(columns.compareDocumentPosition(band) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  - new:
+        expect(columns.compareDocumentPosition(band) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
+
 New file `dead-circuit-check/test/support/clearInputs.ts` (Gated Edit 5 g):
     import { fireEvent, screen } from "@testing-library/react";
     
@@ -1345,12 +1387,13 @@ Generators: a `CalcResult` generator (an invalid result, or an ok result whose p
 | D21 | deterministic | `src/ui/CountGrid.test.tsx` | On the shipped box fill Data_Set and on fixtures with other size counts: unit text and range of each cell; the error message next to its input with `aria-describedby` and `aria-invalid`; the cells wrap inside their row (`flex-wrap`, fixed 5.5rem cells); the tab order is row by row; the conduit and motor forms render with no grid; one control for each input descriptor. | R8.5, R8.6, R8.7, R8.8, R8.9, R12.11 | - |
 | D22 | deterministic | `src/App.readout.test.tsx` | The Readout is absent in Step_By_Step, on the production empty message, and on the waiting message. | R3.10 | - |
 | D24 | deterministic | `src/ui/targets.rung.test.tsx` | Every control on the Live screen (grid inputs, Presets, Method choice, theme choice, link) carries the 44 pixel target classes and the 8 pixel gap. | R6.9, R8.4 | - |
-| D25 | deterministic | `src/ui/LiveCalculator.desktop.test.tsx` | The class contract of the columns: `grid-cols-1` and `lg:grid-cols-2` (64rem); the controls section comes first in the DOM and takes `lg:col-start-1`; the result section takes `lg:col-start-2`; the Sentinel link is in the result section; the Rung_Band is a sibling of the columns, not inside them. | R9.1, R9.2, R9.5, R9.6 | - |
+| D25 | deterministic | `src/ui/LiveCalculator.desktop.test.tsx` | The class contract of the columns: `grid-cols-1` and `lg:grid-cols-2` (64rem); the controls section comes first in the DOM and takes `lg:col-start-1`; the result section takes `lg:col-start-2`; the Sentinel link is in the result section; the Rung_Band is a sibling of the columns, not inside them, and comes before them in the DOM (Gated Edit 13, E77). | R9.1, R9.2, R9.5, R9.6 | - |
 | D26 | deterministic | `src/ui/LiveCalculator.announce.rung.test.tsx` | The existing announcement texts are unchanged; a change in the rung (a Method change, a Preset activation) posts no announcement of its own. | R7.7 | - |
 | D27 | deterministic | `src/alias.trail-rung.smoke.test.ts` and `scripts/packageDeps.test.ts` | `@sentinel/trail-rung` resolves through the alias; `package.json` lists `@sentinel/trail-rung` 0.1.0 and the two fonts at 5.3.0; `vite.config.ts` and `tsconfig.json` name the alias and the path. | R4.13 | - |
 | D28 | deterministic | `scripts/check-fonts.test.ts` (copy) | The `dist` cases; the font imports in `main.tsx` in order; the exact pins; no font file or license text under any `src`; `THIRD_PARTY_LICENSES` holds each font's license text word for word. | R4.7, R4.9 | - |
 | D31 | deterministic | `src/ui/diagrams/colors.test.tsx` | Within marks carry `fill-live` or `stroke-live`, over marks carry the `over` classes, no Diagram class names a removed token, and the hatch, dashed outline, icon, and words stay. | R4.1, R4.10 | - |
 | D32 | deterministic | `src/ui/screens.look.test.tsx` | On each screen (Live, each Step stage, the end screen, the Preset prompt, the cannot-start message, the production empty message, the waiting message): no art, headings use `text-ink`, no removed token, no "Energized". | R4.6, R4.14 | - |
+| D33 | deterministic | `src/ui/LiveCalculator.order.test.tsx` | For each Calculator of the Registry (read at run time, chosen with the real Calculator choice): the DOM order Mode choice, Calculator choice, Readout, the Preset group, the Trail_Panel (its heading, the Method choice, the band, the hint, the citation, in that order), the controls section, the result section, the study-aid line, the Footer_Disclaimer; the Preset group is not inside `[data-columns]` or the controls section; the controls section holds no Preset button; the tab order of the tabbable controls equals the DOM order; the Preset group comes before the Method choice. | R5.5, R6.10, R7.1, R9.5, R12.16 | - |
 
 ### 11.3 Guard tests
 
@@ -1375,23 +1418,25 @@ Each guard is a function that takes its input (a text, or a folder path) and ret
 | G16 | guard | `test/guards/noWidthScript.guard.test.ts` | No source file reads the viewport width (`innerWidth`, `ResizeObserver`, `clientWidth`, `matchMedia` with a width query). | R9.8 | A temporary source file with `window.innerWidth`. |
 | G18 | guard | `test/guards/numRuns.guard.test.ts` | Every `*.property.test.ts` and `*.property.test.tsx` file of this spec sets `numRuns` to at least 100. | R11.1 | A temporary property file with `numRuns: 10`. |
 | G19 | guard | `test/guards/noCounts.guard.test.ts` | New test files hold no numeric literal in `toHaveLength(...)`, `.length).toBe(...)`, or `.toEqual([N...` against a collection derived from a Data_Set (rows, contacts, sizes, presets), apart from an allow-list of structural constants (the 11 Rung_Tokens, the 2 rail tags). | R12.1 | A temporary test with `expect(rows).toHaveLength(5)`. |
+| G20 | guard | `test/guards/bandMargin.guard.test.ts` | `index.css` holds one rule whose selectors are `[data-band="rung"]` and `#trail-panel-heading` and whose declaration is `scroll-margin-top: var(--readout-offset)`, and `:root` sets `--readout-offset` to at least 66 px (4.125rem). | R6.8, R12.14 | A temporary stylesheet with `--readout-offset` set but the rule left out, and one that sets `scroll-margin-top: 0` on the band. |
 
 ### 11.4 Build-report checks
 
 | ID | Kind | File | What it checks | Covers | Planted_Case |
 |---|---|---|---|---|---|
-| B01 | build-report | build report | A real-browser measurement at 320, 390, 1000, 1104, 1180, 1280, and 1920 CSS pixels for every Calculator and Method: no sideways scroll with `body { overflow-x: visible !important }` and a 17 px scrollbar; every contact box inside the rung box; the rung box inside the viewport; the Readout height; the Readout still in view after scrolling to the band; a focused control clear of the Readout; reflow at 320. | R3.8, R6.3, R6.6, R9.7 | - |
+| B01 | build-report | build report | A real-browser measurement at 320, 390, 1000, 1104, 1180, 1280, and 1920 CSS pixels for every Calculator and Method: no sideways scroll with `body { overflow-x: visible !important }` and a 17 px scrollbar; every contact box inside the rung box; the rung box inside the viewport; the Readout height; the Readout still in view after scrolling to the band; a focused control clear of the Readout; reflow at 320. Repeated after fix round 1 by B05. | R3.8, R6.3, R6.6, R9.7 | - |
 | B02 | build-report | build report | One real-file proof for each guard of 11.3 (the change, the failing output, the restore). | R12.14 | - |
 | B04 | build-report | build report | The edit-list gate: a script compares the files changed since the base commit with the list of section 10; the existing test files changed are exactly those listed; every new text is present. Prints `RESULT: OK`. | R12.15 | - |
+| B05 | build-report | build report | The measurement of fix round 1 on the built `dist`, by the method of B01, with the first Preset loaded: at 1280 by 800 the whole band within the first 800 px for box fill (Index Keyword Lookup), conduit fill, and motor (Index Keyword Lookup); at 390 the Preset buttons before the band and the band top under 900 px; at 320, 390, 1000, 1104, 1180, 1280, and 1920 no sideways scroll, every contact inside its rung, the Readout overlap of the band 0 px after `scrollIntoView`, the Readout in view, and no focused control under the Readout; the Meter line at 1104 to 1920 (done, or Blocked with the measured widths). | R6.8, R6.11, R6.12, R6.13 | - |
 
 ### 11.5 The two-way check
 
-`check_map.py` (Appendix A) reads the criteria out of `requirements.md` (every numbered line under a "### Requirement n" heading, 135 in all) and the rows of the three tables 11.1 to 11.4 out of this file. It fails when a criterion is in no row, when a row names a criterion that does not exist, when a row names none, when a guard row has no Planted_Case, or when two rows share an ID. Its result, run again after the founder answers of N2 (the output below is the script printing it for this version of the files):
+`check_map.py` (Appendix A) reads the criteria out of `requirements.md` (every numbered line under a "### Requirement n" heading, 140 in all after fix round 1) and the rows of the three tables 11.1 to 11.4 out of this file. It fails when a criterion is in no row, when a row names a criterion that does not exist, when a row names none, when a guard row has no Planted_Case, or when two rows share an ID. Its result, run again after fix round 1 (N4), which adds criteria R6.10 to R6.13 and R12.16 and the rows D33, G20, and B05 (the output below is the script printing it for this version of the files):
 
 ```
-criteria in requirements.md: 135; tests in the plan: 63 {'build-report': 3, 'deterministic': 27, 'guard': 17, 'property': 16}
-criteria covered: 135 of 135; tests with at least one criterion: 63 of 63
-guards with a Planted_Case: 17 of 17
+criteria in requirements.md: 140; tests in the plan: 66 {'build-report': 4, 'deterministic': 28, 'guard': 18, 'property': 16}
+criteria covered: 140 of 140; tests with at least one criterion: 66 of 66
+guards with a Planted_Case: 18 of 18
 RESULT: OK both ways
 ```
 
@@ -1420,6 +1465,15 @@ Tier 1 ends with the rung on the Live screen in its final state, the Readout, fi
 4. **End screen.** `StepEndScreen.rung`, `StepBody`'s End_Result and `rung` node, the band wrappers of the step screens. Tests P14 (already in Tier 1 as code), D14.
 5. **Tier 2 gate.** `npm run verify` at the root; B01 (the real-browser measurement for Requirements 3, 6, 8, and 9); the real-file proofs of the remaining guards.
 
+### Fix round 1 (N4, tasks 25 and up in `tasks.md`)
+
+1. **F1.** `LiveCalculator.tsx`: the Preset row moves into a `PageColumn` after the Readout bar, and `TrailPanel` moves before `[data-columns]`. The test `LiveCalculator.order.test.tsx` (D33) and Gated Edit 13 (E77, the one assertion of `LiveCalculator.desktop.test.tsx`).
+2. **F2 and F3.** The rule of 5.5 in `index.css` and the guard G20 (with its Planted_Case). For F3 the build measures the Meter width and the cell width, and changes nothing if the arithmetic of 5.5 holds.
+3. **Checkpoint.** A fresh `npm ci`, then `npm run verify` at the root.
+4. **Edit-list gate.** `check_edits.py` to `RESULT: OK`, with E77, and `check_map.py` (Appendix A) to `RESULT: OK both ways`.
+5. **Measurement.** B05, by the method of task 23, in `proofs.md`.
+6. **Build report.** A section "Fix round 1" in `build-report.md`.
+
 ### The end
 
 1. Re-run every guard's real-file proof (B02) and the edit-list gate (B04) at the final commit.
@@ -1429,14 +1483,20 @@ Tier 1 ends with the rung on the Live screen in its final state, the Readout, fi
 
 ## Blocked
 
-Nothing in the build is blocked by a rule, a test, or a decision. Two things could not be checked in this session:
+Nothing in the build was blocked by a rule, a test, or a decision, except item 3 below (fix round 1). Two things could not be checked in the design session:
 
 1. **A real browser.** The sandbox's Chrome (`/usr/local/bin/chrome`, version 151) dumped core on start-up, in new and old headless mode, so no layout, height, or scroll measurement was possible. The Readout heights of 5.3 are arithmetic from fixed line heights, and the text widths of 5.3 are arithmetic from the font files, the layout table of section 6 is computed from `rung.css` and the Data_Sets, and the placement of the band is checked by the class contract. Rule: Requirement 6 criterion 6 and Requirement 3 criterion 8, which the founder made a build-report step (answer 13). The measurement is therefore B01 of the build.
 2. **The Vercel project settings.** They are outside the repository. The design keeps the same assumption as Midnight_Code_Hunt (the alias path to `../packages/...` and a hoisted React, with `resolve.dedupe` as a guard). The founder checks the deployed preview after the build.
+3. **F3, the Meter reading on one line (fix round 1).** Expected blocked by the arithmetic of section 5.5, to be confirmed by the measurement of task 28. Rule: N4 F3 (only the stylesheet of the app or the composition of the band; nothing in `packages/trail-rung`), Requirement 4 criterion 13, and the guard G05. If the measurement confirms it, the build changes nothing for F3.
 
 ## New questions for the founder
 
-None. The three questions of the first version of this design were answered (N2 in `requirements.md`), and Change M1 is built into sections 2.4, 5.3, 7.3, and 11.
+Fix round 1 asks one question, about F3 (section 5.5). The arithmetic shows that the Meter reading ("29.25 CU IN." is 187.2 px in a 150 px text area) cannot stay on one line from 1104 to 1920 CSS pixels without a rule on a `.tr-` class of the Shared_Rung, and the room does not exist at 1180 for a rung of 5 contacts. Which of these does the founder choose?
+
+- (a) Accept two lines for the Meter reading and close F3.
+- (b) Change `packages/trail-rung` (for example `.tr-end` wider from 1168 px, and a smaller Meter first line), which the fence forbids in this round, and which also changes `midnight-code-hunt`.
+- (c) Allow one rule of the app that selects the Meter, which means amending Requirement 4 criterion 13 and the guard G05. At 1180 it would still have to make the text smaller, because no room is left.
+
 
 ## Appendix A: the two-way check script
 

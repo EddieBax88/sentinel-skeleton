@@ -272,7 +272,7 @@ The requirements are numbered 1 to 12 and grouped by tier.
 2. THE Presets "Overfilled box" and "Undersized conductor" SHALL each be a Live_Only_Preset. THE Data_Set SHALL mark each as such, and the Step_By_Step Preset choice SHALL NOT offer either.
 3. THE Preset "Overfilled box", run through the box fill Calculator on the shipped Data_Set, SHALL return a result whose status is "over", and the Preset "4-inch square box" SHALL return "within". THE Preset "Undersized conductor", run through the motor Calculator on the shipped Data_Set, SHALL return the conductors status "over" and the breaker status "within". THESE checks SHALL read the statuses from `calculate` at test time and SHALL hold no volume and no current as a literal.
 4. EACH time a Calculator is shown (on first load, and when the user switches to it), THE Live_Calculator SHALL load its First_Preset: fill every input with the Preset values, mark that Preset as the active choice, and show its result, the rung, and the Readout at once. THE Step_By_Step mode SHALL keep its own Preset choice.
-5. THE first screen SHALL show the first Calculator in Registry order with its First_Preset active and a live result, with the Readout in view without scrolling.
+5. THE first screen SHALL show the first Calculator in Registry order with its First_Preset active and a live result, with the Readout in view without scrolling. [N4 F1] THE Preset buttons SHALL come before the Rung_Band (Requirement 6 criterion 10).
 6. THE mark of the active Preset (a non-color indicator and `aria-pressed`) SHALL show for a Preset loaded by default, and SHALL clear when the user changes any input, as Requirement 12 criterion 3 of the `dead-circuit-check` spec says.
 7. WHEN the Calculator_Result is invalid (for example a count below the range, or a total conduit count below 1), THE Live_Calculator SHALL show the no-result state: no result, the Meter and Readout "--" with no state word, the Light unlit with "No result yet". THIS spec SHALL add no control and SHALL change no form: the no-result state is reached by an invalid input.
 8. WHEN a Preset refers to a Data_Set entry that does not exist, THE Dead_Circuit_Check SHALL load the next Preset that has a button as the First_Preset, and SHALL load none when no Preset has a button.
@@ -294,8 +294,12 @@ The requirements are numbered 1 to 12 and grouped by tier.
 5. THE tests SHALL check the layout with the real Contact_Counts of this app's Data_Sets, read at test time, for every Data_Set and every Method it offers, including the longest. THE Contact_Count of each is its Trail_Rows plus its Checks. THE widths SHALL include 390, 1000, 1104, 1180, and 1280 CSS pixels, and the extremes 320 and 1920. FOR each pair of Contact_Count and width, the test SHALL compute the expected layout from the thresholds read from `rung.css` at test time (62rem and 73rem converted to pixels, and the `data-steps` scope), and SHALL check the placement contract of criterion 2 for each Row_Layout case. THE committed tests check the class contract and the thresholds read from `rung.css`, and add no test dependency.
 6. A real-browser measurement at the same widths SHALL confirm criterion 3 for the shipped Data_Sets, with a classic vertical scrollbar of up to 17 CSS pixels present, and its result SHALL be recorded in the build report. THIS measurement is a build-report step and not a committed test.
 7. WHEN the Method changes the Contact_Count across a threshold while the page is open, THE layout SHALL change at once without a reload, with no script involved.
-8. THE Rung_Band SHALL NOT sit under the Readout when the page is scrolled to the band, and SHALL leave the last line of the page reachable above the Footer_Disclaimer.
+8. THE Rung_Band SHALL NOT sit under the Readout when the page is scrolled to the band, and SHALL leave the last line of the page reachable above the Footer_Disclaimer. [N4 F2] THE Rung_Band and the heading of the Trail_Panel SHALL each carry `scroll-margin-top` equal to the existing `--readout-offset` of `dead-circuit-check/src/styles/index.css`, so that scrolling or focusing to the band never puts its top under the Readout. AFTER `scrollIntoView` on the Rung_Band, THE Readout SHALL overlap the band by 0 px.
 9. EVERY control on a screen that shows the rung SHALL keep the target and spacing of Requirement 16 criterion 2 of the `dead-circuit-check` spec.
+10. [N4 F1] ON the Live_Calculator, at every width, in the DOM and on screen, THE parts SHALL come in this order: the Mode choice and the Calculator choice; the Readout; the Preset buttons (with the line `PROSE.choosePreset` when it shows), in the page column and not inside the controls column; then the whole Trail_Panel, unchanged inside (its heading, the "Unconfirmed trail" label where it shows, the Method choice, the Rung_Band at full width, then the hint and the citation); then the two columns (the controls without the Preset buttons on one side; the Diagram, status, and result list on the other); then the study-aid line and the Footer_Disclaimer. THE tab order SHALL equal this order. NOTHING else about the columns changes. THE step mode and its end screen SHALL NOT change. NO string changes.
+11. [N4 F4] WITH the first Preset loaded, measured in a real browser on the built `dist`: at 1280 CSS pixels wide by 800 tall, for box fill (Index Keyword Lookup), conduit fill, and motor branch circuit (Index Keyword Lookup), THE whole Rung_Band, top edge to bottom edge, SHALL lie within the first 800 px of the page. AT 390 CSS pixels wide, THE Preset buttons SHALL come before the Rung_Band and the top edge of the band SHALL be less than 900 px from the top of the page. THIS measurement is a build-report step and not a committed test. IF a number is not met, THE measured value SHALL be recorded and the number SHALL NOT be adjusted.
+12. [N4 F4] THE real-browser measurement of criterion 6 SHALL be repeated on the built `dist` with the first Preset loaded, at 320, 390, 1000, 1104, 1180, 1280, and 1920 CSS pixels, and SHALL show: no sideways scroll; every contact inside its rung; after `scrollIntoView` on the Rung_Band, the Readout overlapping it by 0 px; the Readout still in view; and a focused control never under the Readout.
+13. [N4 F3] THE Meter reading SHALL stay on one line in the Row_Layout from 1104 to 1920 CSS pixels, with no sideways scroll and no contact pushed out of its rung. THIS SHALL be done only in the stylesheet of `dead-circuit-check` or by how the app composes the band, and SHALL change no file under `packages/trail-rung`. IF it cannot be done without changing `packages/trail-rung`, NOTHING SHALL be changed for this criterion and the case SHALL be listed under Blocked.
 
 ### Requirement 7: Access (brief item G)
 
@@ -303,7 +307,7 @@ The requirements are numbered 1 to 12 and grouped by tier.
 
 #### Acceptance Criteria
 
-1. THE tab order SHALL equal the reading order on every screen, including the desktop layout of Requirement 9: the controls, in the document order that matches their visual left-to-right, top-to-bottom order.
+1. THE tab order SHALL equal the reading order on every screen, including the desktop layout of Requirement 9: the controls, in the document order that matches their visual left-to-right, top-to-bottom order. [N4 F1] ON the Live_Calculator that order is the one of Requirement 6 criterion 10.
 2. EVERY screen SHALL have exactly one polite live region, the one the Shell renders on first mount. THE rung, the Light, the Meter, and the Readout SHALL NOT use `role="status"`, `role="alert"`, `role="log"`, or `aria-live`.
 3. THE rung SHALL be an ordered list with one list item for each Contact, in order. EACH list item SHALL give its label, its pick, and its state in words, in that order. NO state SHALL be shown by color alone.
 4. THE Light SHALL have text: its label "Result", and its unlit word while it is unlit. THE Meter and the Readout SHALL have text: a reading and a state word.
@@ -337,11 +341,11 @@ The requirements are numbered 1 to 12 and grouped by tier.
 
 #### Acceptance Criteria
 
-1. FROM a width that design sets, THE Live_Calculator SHALL use the extra width in two columns: the controls (the Presets and the inputs) on one side, and the Readout, the Diagram, and the rest of the result (the Status_Labels, the result list, the Sentinel_Link, and the motor notes) on the other.
+1. FROM a width that design sets, THE Live_Calculator SHALL use the extra width in two columns: the controls (the inputs; the Preset buttons sit above the columns, in the page column, Requirement 6 criterion 10) on one side, and the Readout, the Diagram, and the rest of the result (the Status_Labels, the result list, the Sentinel_Link, and the motor notes) on the other.
 2. BELOW that width, THE Live_Calculator SHALL show one column, as it does today, with the Readout pinned at the top.
 3. THE Trail_Panel with its rung SHALL stay in the Rung_Band, outside both columns, so that Requirement 6 holds at every width from 320 to 1920 CSS pixels without squeezing, without horizontal overflow, and without a Row_Layout rung in a column narrower than its own width.
 4. THE Readout SHALL stay pinned in view in the two-column layout, at the top of the column that holds the Diagram, and SHALL meet Requirement 3.
-5. THE tab order SHALL equal the reading order in the two-column layout: the controls column first in the document and on the left.
+5. THE tab order SHALL equal the reading order in the two-column layout: the controls column before the result column in the document and on the left, both after the Preset buttons and the Trail_Panel (Requirement 6 criterion 10).
 6. THE Sentinel_Link SHALL stay next to the result, and the rule of Requirement 10 criterion 8 of the `dead-circuit-check` spec SHALL hold in the single-column layout. [Conflict 4]
 7. THE layout SHALL reflow at 320 CSS pixels (400 percent zoom) with no loss of content or function.
 8. THE columns SHALL be set by styles keyed on the viewport, with no script that measures width.
@@ -420,7 +424,9 @@ The requirements are numbered 1 to 12 and grouped by tier.
     - No sound code: a temporary source file that names `AudioContext`.
     - A Live_Only_Preset is never offered in Step_By_Step: a fixture Data_Set whose Live_Only_Preset shows there.
     - No sideways scroll and no squeezed contact at the widths of Requirement 6: a Planted_Case that gives the band a width cap below `min(78rem, 100vw - 2rem)`. (Tier 1)
+    - The Rung_Band and the Trail_Panel heading keep `scroll-margin-top` equal to `--readout-offset`: a temporary stylesheet that leaves the rule out. (Fix round 1)
 15. NO existing test assertion SHALL change except the ones listed under Conflicts, and only after the founder approves the Gated Edit that lists it. NEW test files SHALL sit next to the files they test and in the test-only folders, as the existing tests do. (Tier 1)
+16. [N4 F1] THE tests SHALL render the Live_Calculator for each Calculator of the Registry, read at run time, and SHALL check the DOM order of Requirement 6 criterion 10, that the Preset buttons are not inside the controls column, and that the tab order equals the DOM order. (Fix round 1)
 
 ## Conflicts
 
@@ -508,7 +514,7 @@ Line numbers are the lines of the commit this spec starts from (79308b9). Test e
 - Same file, Requirement 10 criterion 8: "THE Live_Calculator SHALL show the Sentinel_Link without the user scrolling past the result on a 320 CSS pixel wide screen."
 - Same file, Glossary: "**Live_Calculator**: The main screen and first mode, named "Live calculator" in the interface. Inputs, presets, live Diagram, result, Trail_Panel, and Sentinel link on one screen."
 
-**Why.** C adds the Readout to the Live_Calculator. I puts the controls and the answer in two columns at desktop width. The Readout is pinned, so it takes part of the 320 pixel screen at every scroll position and is not part of the result. Without a note, criterion 10.8 can be read as counting the Readout. The Trail_Panel with its rung sits in the Rung_Band, below the columns.
+**Why.** C adds the Readout to the Live_Calculator. I puts the controls and the answer in two columns at desktop width. The Readout is pinned, so it takes part of the 320 pixel screen at every scroll position and is not part of the result. Without a note, criterion 10.8 can be read as counting the Readout. The Trail_Panel with its rung sits in the Rung_Band, below the columns (changed by N4 F1: above the columns, after the Preset buttons).
 
 **Gated Edit 4 (approved).**
 
@@ -647,6 +653,16 @@ I found no change to `packages/trail-rung` that D1 to D11 require. The three pla
 - The package sets no attribute that tells a Trail_Contact from a Check_Contact. The tests tell them apart by order and by label.
 
 **Founder status.** Agreed by Edward Baxter on November 22, 2026. No change to `packages/trail-rung`.
+
+### Conflict 14: The page order of the Live calculator, against one existing test (fix round 1)
+
+**Existing text.** One test assertion of `dead-circuit-check` states the old order. `dead-circuit-check/src/ui/LiveCalculator.desktop.test.tsx` line 61, in the test "keeps the Rung_Band a sibling of the columns, not inside them": `expect(columns.compareDocumentPosition(band) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();`. It says the band follows the columns. Found by moving the Preset buttons and the Trail_Panel in a scratch copy of the repository and running the whole `dead-circuit-check` test suite: this was the only failing test (1 failed of 1066).
+
+**Why.** N4 F1 puts the Preset buttons and the whole Trail_Panel before the two columns, so the band now comes before the columns in the DOM. The test's other assertions (the band is not inside the columns, it is inside `[data-live]`, and no ancestor of the band is the columns) stay true.
+
+**Gated Edit 13 (page order), approved.** Design section 10.2 lists the edit as E77. It changes `DOCUMENT_POSITION_FOLLOWING` to `DOCUMENT_POSITION_PRECEDING` on that line. Only assertions about the order or position of the Preset buttons, the Trail_Panel, and the Rung_Band may change under it. If the build finds another existing test that fails for the same reason, it is listed in section 10.2 as a further numbered edit under Gated Edit 13 before it is changed.
+
+**Founder status.** Gated Edit 13 approved by Edward Baxter in N4 (Nov 22, 2026).
 
 ### Checked, no clash
 
