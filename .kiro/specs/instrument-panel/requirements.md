@@ -103,6 +103,29 @@ CHANGE M1 (the motor Meter word). When a motor Fault_Contact exists, the Meter s
 15. Tasks are checked off in tasks.md as they finish.
 16. Tasks run one at a time, in the order written. Write each task so that it depends on the task before it, and say in the Build rules that no two tasks run at the same time.
 
+**N4. Fix round 1, Nov 22, 2026.** Edward Baxter, after the founder side measured the build at commit 437ca27 in a real browser (headless Chrome, the built dist). This entry holds the measurement, the three defects, and decisions F1 to F4 in full.
+
+What the founder side measured: everything functional passes. There is no sideways scroll, every contact is inside its rung, and every state word is correct, at 320, 390, 1000, 1104, 1180, 1280, and 1920 CSS pixels.
+
+- Defect 1. The Rung_Band is far below the first screen. Its top edge, from the top of the page, with the first Preset loaded: 1132 px (box fill) and 1798 px (motor) at 1280 wide; 2064 px (box fill) and 3150 px (motor) at 390 wide. The rung is the idea of the app and nobody sees it without a long scroll.
+- Defect 2. The open finding of task 23 in build-report.md is confirmed: when the page is scrolled to the Rung_Band, the Readout covers its first 45 px or so.
+- Defect 3. In the row layout the Meter reading breaks onto two lines ("29.25 CU" then "IN." at 1280 wide).
+
+FOUNDER DECISIONS FOR THIS ROUND
+
+F1. Page order on the Live calculator, at every width, in the DOM and on screen: the Mode choice and the Calculator choice (as now); the Readout (as now); the Preset buttons, in the page column, no longer inside the controls column; then the whole Trail_Panel, unchanged inside (its heading, the Method choice, the Rung_Band at full width, then the hint and the citation); then the two columns (the controls without the Preset buttons on one side; the Diagram, status, and result list on the other, as now); then the footer. Tab order equals this order. Nothing else about the columns changes. The step mode and its end screen do not change. No string changes.
+
+F2. The fix proposed with that finding in build-report.md is approved: the Rung_Band gets scroll-margin-top equal to the existing --readout-offset in dead-circuit-check/src/styles/index.css, so that scrolling or focusing to the band never puts its top under the Readout. Give the Trail_Panel heading the same margin.
+
+F3. The Meter reading stays on one line in the row layout from 1104 to 1920 CSS pixels. Do it only in dead-circuit-check's own stylesheet or by how the app composes the band, with no sideways scroll and no contact pushed out of its rung. If it cannot be done without changing packages/trail-rung, change nothing for F3 and list it under Blocked.
+
+F4. Acceptance, measured in a real browser on the built dist, with the first Preset loaded:
+  - At 1280 wide by 800 tall: for box fill (Index Keyword Lookup), conduit fill, and motor (Index Keyword Lookup), the whole Rung_Band, top edge to bottom edge, lies within the first 800 px of the page.
+  - At 390 wide: the Preset buttons come before the Rung_Band and the band's top edge is less than 900 px from the top of the page.
+  - At 320, 390, 1000, 1104, 1180, 1280, and 1920: no sideways scroll; every contact inside its rung; after scrollIntoView on the Rung_Band the Readout overlaps it by 0 px; the Readout stays in view; a focused control is never under the Readout.
+
+Scope of this round, as given with the decisions: the fence of N3 rule 11 holds (no file under packages/trail-rung, midnight-code-hunt, packages/skeleton-core, or packages/checked-facts-mcp; no dependency added; no npm install; npm ci is allowed). No on-screen wording and no code-book text is added. If an F4 number is not met, the measured value is recorded and the number is not adjusted. The existing tests that assert the old order are edited under "Gated Edit 13 (page order), approved" (design section 10.2); only assertions about the order or position of the Preset buttons, the Trail_Panel, and the Rung_Band may change under it.
+
 ## Glossary
 
 - **Dead_Circuit_Check**: App 2, the static app in `dead-circuit-check/`.
