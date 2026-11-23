@@ -488,7 +488,7 @@ These tasks carry out N4 of `requirements.md` (the founder decisions F1 to F4 of
   - Gate: In `dead-circuit-check` run `npm run typecheck`, `npm run check:static`, and `npm run test`. All three must exit 0 before the commit.
   - Check off this task in this file in the same commit.
 
-- [ ] **27. Fix round 1 checkpoint**
+- [x] **27. Fix round 1 checkpoint**
   - Commit message: `instrument-panel: task 27, fix round 1 checkpoint`
   - Depends on: task 26 committed and its gate passed.
   - Files: `.kiro/specs/instrument-panel/proofs.md`; `.kiro/specs/instrument-panel/tasks.md` (check-offs)

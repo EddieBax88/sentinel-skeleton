@@ -419,3 +419,21 @@ Widening the light cell by 37.2 px (the Meter needs 187.2 + 18 + 24 = 229.2 px a
 ```
 
 Result: every value is as design section 5.5 says. F3 is Blocked: it cannot be done by a rule on a `.tr-` class (Requirement 4 criterion 13 and the guard G05 forbid it, and no room is left at 1180 for a rung of 5 contacts), nor by composing the band (inheriting `white-space: nowrap` would stop every pick and badge from wrapping, against Requirement 6 criterion 4, and the Meter text would still overflow its cell). Nothing is changed for F3. Task 29 measures the real Meter width and cell width at 1104 to 1920 to confirm.
+
+## Fix round 1 checkpoint (task 27)
+
+A fresh `npm ci` at the repository root (exit 0, 356 packages), then `npm run verify` at the repository root (exit 0). The test count of each workspace:
+
+| Workspace | Exit code | Test files | Tests |
+|---|---|---|---|
+| `packages/checked-facts-mcp` | 0 | 50 | 244 |
+| `packages/skeleton-core` | 0 | 21 | 130 |
+| `packages/trail-rung` | 0 | 6 | 49 |
+| `midnight-code-hunt` | 0 | 90 | 828 |
+| `dead-circuit-check` | 0 | 156 | 1079 |
+
+`dead-circuit-check` went from 1066 tests (commit 437ca27) to 1079: D33 adds 9 (3 tests for each of the 3 Calculators) and G20 adds 4. The other four workspaces are as at commit 437ca27.
+
+Package diff, run at this commit: `git diff --stat 387d5c5..HEAD -- packages/trail-rung midnight-code-hunt packages/skeleton-core packages/checked-facts-mcp`
+
+Output: no output
