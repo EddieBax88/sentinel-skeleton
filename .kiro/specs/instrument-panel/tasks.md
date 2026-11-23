@@ -472,7 +472,7 @@ These tasks carry out N4 of `requirements.md` (the founder decisions F1 to F4 of
   - Gate: In `dead-circuit-check` run `npm run typecheck`, `npm run check:static`, and `npm run test`. All three must exit 0 before the commit.
   - Check off this task in this file in the same commit.
 
-- [ ] **26. F2 and F3: the scroll margin, and the Meter line**
+- [x] **26. F2 and F3: the scroll margin, and the Meter line**
   - Commit message: `instrument-panel: task 26, scroll margin`
   - Depends on: task 25 committed and its gate passed.
   - Files: `dead-circuit-check/src/styles/index.css`; `dead-circuit-check/test/guards/bandMargin.guard.test.ts` (new); `.kiro/specs/instrument-panel/proofs.md`

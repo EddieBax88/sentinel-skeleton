@@ -390,3 +390,32 @@ exit=1 (the test failed on the old order)
 ```
 
 With the new order: `src/ui/LiveCalculator.order.test.tsx` 9 passed (3 tests for each of the 3 Calculators, read at run time), and `LiveCalculator.desktop.test.tsx` 5 passed with E77 applied.
+
+
+## G20 band scroll margin guard (task 26)
+
+Planted case, real file: the new rule (`[data-band="rung"], #trail-panel-heading` with `scroll-margin-top: var(--readout-offset)`) deleted from `dead-circuit-check/src/styles/index.css`, unstaged. After the run the file was restored with `git checkout -- dead-circuit-check/src/styles/index.css`, and `git status --short` showed only the staged files of the task. The two planted stylesheets of the paired test (a stylesheet with the rule left out, and one with `scroll-margin-top: 0` on the band) also make the guard name the offender.
+
+```
+ FAIL  test/guards/bandMargin.guard.test.ts > G20 band scroll margin guard > holds in the real index.css
+AssertionError: expected [ Array(1) ] to deeply equal []
++   "no one rule lists [data-band=\"rung\"] and #trail-panel-heading",
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+exit=1 (the guard failed)
+```
+
+## F3 arithmetic (task 26)
+
+Read from `packages/trail-rung/src/rung.css` with `grep` and `sed`, nothing changed: `.tr-end` in the row layout is `flex: 0 0 12rem` with `padding: 0.5rem 0.75rem` (the same rule for 0 to 4 contacts and for 5 contacts, at 62rem and 73rem); `.tr-meter` has `padding: 0.25rem 0.5rem`, a 1px border, `letter-spacing: 0.05em`, `text-transform: uppercase`, `overflow-wrap: break-word`; `.tr-meter::first-line` has `font-size: 1.5rem` in the number font; the file holds 0 occurrences of `white-space`. The widths worked out from those values (arithmetic, not a measurement; the advance of the number font is 0.6 em, as design section 5.3 computed it from the font file):
+
+```
+.tr-end in the row layout: flex 0 0 12rem = 192 px, box-sizing border-box, padding 0.5rem 0.75rem, so 168 px of content.
+.tr-meter: padding 0.25rem 0.5rem and a 1px border, so its text area is at most 168 - 18 = 150 px.
+First line: 1.5rem = 24 px, number font (advance 0.6 em = 14.4 px), letter-spacing 0.05em = 1.2 px, so 15.6 px for each character; 9 characters fit in 150 px.
+"29.25 CU IN." is 12 characters = 187.2 px. It does not fit in 150 px. The line breaks at the space.
+Room for the box fill rung of 5 contacts at 1180: rung = 1180 - 32 = 1148 px; 5 contacts at 11rem = 880 px; light cell 192 px; left for the two rails: 76 px.
+Widening the light cell by 37.2 px (the Meter needs 187.2 + 18 + 24 = 229.2 px against 192 px) takes 37.2 px from the contacts. The narrowest contact measured in task 23 at 1180 was 177 px, 1 px over the 11rem minimum (176 px), so the 5 contacts have about 5 px to give. A contact would fall under 11rem.
+```
+
+Result: every value is as design section 5.5 says. F3 is Blocked: it cannot be done by a rule on a `.tr-` class (Requirement 4 criterion 13 and the guard G05 forbid it, and no room is left at 1180 for a rung of 5 contacts), nor by composing the band (inheriting `white-space: nowrap` would stop every pick and badge from wrapping, against Requirement 6 criterion 4, and the Meter text would still overflow its cell). Nothing is changed for F3. Task 29 measures the real Meter width and cell width at 1104 to 1920 to confirm.

@@ -20,6 +20,11 @@
   scroll-margin-top: var(--readout-offset);
 }
 
+[data-band="rung"],
+#trail-panel-heading {
+  scroll-margin-top: var(--readout-offset);
+}
+
 html {
   background-color: var(--color-bg);
   color: var(--color-ink);
