@@ -437,3 +437,29 @@ A fresh `npm ci` at the repository root (exit 0, 356 packages), then `npm run ve
 Package diff, run at this commit: `git diff --stat 387d5c5..HEAD -- packages/trail-rung midnight-code-hunt packages/skeleton-core packages/checked-facts-mcp`
 
 Output: no output
+
+## Fix round 1 edit-list gate B04 (task 28)
+
+`python3 .kiro/specs/instrument-panel/check_edits.py`, run at the repository root with E77 applied:
+
+```
+77 edits checked
+RESULT: OK
+```
+
+The two-way check of design Appendix A (copied out of the appendix to a file outside the repository, run as `python3 check_map.py .`):
+
+```
+criteria in requirements.md: 140; tests in the plan: 66 {'build-report': 4, 'deterministic': 28, 'guard': 18, 'property': 16}
+criteria covered: 140 of 140; tests with at least one criterion: 66 of 66
+guards with a Planted_Case: 18 of 18
+RESULT: OK both ways
+```
+
+The check of the Appendix of `tasks.md` (`python3 check_tasks.py .`):
+
+```
+tasks: 30; edits in design 10.2: 77, placed once: 77
+tests in design 11.1 to 11.3: 62 (P 16, D 28, G 18), placed once: 62
+RESULT: OK
+```

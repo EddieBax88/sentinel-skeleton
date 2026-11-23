@@ -502,7 +502,7 @@ These tasks carry out N4 of `requirements.md` (the founder decisions F1 to F4 of
   - Gate: No separate gate: the checkpoint is the gate.
   - Check off this task in this file in the same commit.
 
-- [ ] **28. The edit-list gate**
+- [x] **28. The edit-list gate**
   - Commit message: `instrument-panel: task 28, edit-list gate`
   - Depends on: task 27 committed and its gate passed.
   - Files: `.kiro/specs/instrument-panel/proofs.md`
