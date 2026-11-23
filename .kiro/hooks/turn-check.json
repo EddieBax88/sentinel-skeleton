@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "turn check",
+      "description": "When the agent finishes a turn, runs the checks for the files that changed and reports any failure back to the agent.",
+      "trigger": "Stop",
+      "action": {
+        "type": "command",
+        "command": "node .kiro/scripts/turn-check.mjs"
+      },
+      "timeout": 900
+    }
+  ]
+}
