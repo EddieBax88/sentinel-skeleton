@@ -6,6 +6,7 @@ import { fictionalMotor } from "../../test/fixtures/fictionalMotor";
 import { buildMotor } from "../logic/calc/motor";
 import { createCalcRegistry } from "../logic/registry";
 import { LiveCalculator } from "./LiveCalculator";
+import { clearInputs } from "../../test/support/clearInputs";
 
 afterEach(cleanup);
 
@@ -34,6 +35,7 @@ const breaker = fictionalMotor.breakerExplanation!;
 describe("Live motor view notes and nameplate panel", () => {
   it("shows the standing note and breaker explanation line with no nameplate", () => {
     renderMotor();
+    clearInputs();
     expect(screen.getByTestId("standing-note").textContent).toContain(standing.text);
     expect(screen.getByTestId("breaker-explanation").textContent).toContain(breaker.text);
     expect(screen.queryByTestId("nameplate-panel")).toBeNull();
@@ -41,6 +43,7 @@ describe("Live motor view notes and nameplate panel", () => {
 
   it("keeps both notes after a nameplate is typed and shows the side-by-side panel only then", () => {
     renderMotor();
+    clearInputs();
     pickMotorB();
     expect(screen.queryByTestId("nameplate-panel")).toBeNull();
 

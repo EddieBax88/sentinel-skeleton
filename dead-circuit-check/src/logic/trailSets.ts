@@ -44,6 +44,17 @@ export function trailRows(trail: CodeTrail): readonly TrailRow[] {
   return rows;
 }
 
+const KEYWORD_NAME = "Keyword";
+
+function levelName(level: string): string {
+  return level.charAt(0).toUpperCase() + level.slice(1);
+}
+
+/** The name a row shows: "Keyword" for the keyword row, else the capitalized level. */
+export function rowLabel(row: TrailRow): string {
+  return row.kind === "keyword" ? KEYWORD_NAME : levelName(row.level);
+}
+
 /** Rows for the selected method of a set. */
 export function rowsFor(set: TrailSet, method: Method): readonly TrailRow[] {
   return trailRows(trailFor(set, method));

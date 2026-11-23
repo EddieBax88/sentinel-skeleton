@@ -15,7 +15,7 @@ const shipped = [
   { name: "motor.data.ts", ds: motorData },
 ];
 
-const PRESET_LABELS = ["4-inch square box", "#12 in 1/2-inch EMT", "5 HP motor"];
+const PRESET_LABELS = ["4-inch square box", "Overfilled box", "#12 in 1/2-inch EMT", "5 HP motor", "Undersized conductor"];
 
 const all = [boxFillData, conduitFillData, motorData] as never;
 
@@ -42,8 +42,8 @@ describe("shipped Data_Sets", () => {
     expect(trailIssues).toEqual([]);
   });
 
-  it.each(shipped)("$name holds entered data and one Preset", ({ ds }) => {
-    expect(Object.keys(ds.presets)).toHaveLength(1);
+  it.each(shipped)("$name holds entered data and at least one Preset", ({ ds }) => {
+    expect(Object.keys(ds.presets).length).toBeGreaterThanOrEqual(1);
   });
 
   it.each(shipped)("$name is founder-checked and not Draft", ({ ds }) => {
@@ -59,7 +59,7 @@ describe("shipped Data_Sets", () => {
     }
   });
 
-  it("Preset labels, when present, are exactly the three allowed labels", () => {
+  it("Preset labels, when present, are exactly the five allowed labels", () => {
     for (const { ds } of shipped) {
       for (const p of Object.values(ds.presets) as { label?: string }[]) {
         if (p.label !== undefined) expect(PRESET_LABELS).toContain(p.label);

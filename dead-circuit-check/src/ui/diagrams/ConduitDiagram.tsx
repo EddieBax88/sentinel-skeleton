@@ -113,10 +113,10 @@ export function ConduitDiagram({ vm, conductors, allowedArea }: ConduitDiagramPr
   const total = conductorTotal(conductors);
 
   const wallClass = over ? "stroke-over" : "stroke-ink";
-  const ringClass = over ? "stroke-over" : "stroke-primary";
-  const dotClass = over ? "fill-over-tint stroke-over" : "fill-surface stroke-ink";
+  const ringClass = over ? "stroke-over" : "stroke-live";
+  const dotClass = over ? "fill-over-tint stroke-over" : "fill-panel stroke-ink";
   const stateWord = over ? STATUS_WORDS.limit.over : within ? STATUS_WORDS.limit.within : LABELS.nothingToJudge;
-  const stateClass = over ? "fill-over" : within ? "fill-ok" : "fill-muted";
+  const stateClass = over ? "fill-over" : within ? "fill-live" : "fill-muted";
 
   return (
     <svg
@@ -178,7 +178,7 @@ export function ConduitDiagram({ vm, conductors, allowedArea }: ConduitDiagramPr
             fill="none"
             strokeWidth={2.5}
             strokeLinecap="round"
-            className="stroke-ok"
+            className="stroke-live"
             data-testid="icon-within"
           />
         ) : null}

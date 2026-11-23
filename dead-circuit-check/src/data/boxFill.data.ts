@@ -3,6 +3,7 @@
 // The hint and the preset "why" lines are founder wording, entered as written.
 
 import { makeTableValue } from "@sentinel/skeleton-core";
+import { FIXED } from "../copy/strings";
 import type { BoxFillDataSet } from "./types";
 
 const BOX_SRC = "Table 314.16(A) Metal Boxes";
@@ -97,7 +98,7 @@ export const boxFillData: BoxFillDataSet = {
   },
   presets: {
     "four-inch-square-box": {
-      label: "4-inch square box",
+      label: FIXED.presetFourInchSquareBox,
       box: "sq-4-2-1-8",
       clamps: "none",
       conductors: { "12-awg": 13 },
@@ -111,6 +112,15 @@ export const boxFillData: BoxFillDataSet = {
         doMath: "Each conductor counts once at its own size, so 13 times 2.25 cu in. is 29.25 cu in.",
         pickSize: "The 4 x 2-1/8 in. box is the smallest one listed with at least 29.25 cu in.",
       },
+    },
+    "overfilled-box": {
+      label: FIXED.presetOverfilledBox,
+      liveOnly: true,
+      box: "sq-4-1-1-2",
+      clamps: "none",
+      conductors: { "12-awg": 13 },
+      devices: {},
+      grounds: {},
     },
   },
 };

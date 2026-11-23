@@ -9,7 +9,7 @@ The app has two modes, in this order:
 - **Live calculator** (the main screen, shown first). The user changes inputs or taps a preset. A live SVG diagram updates right away, turns red when the result is over the limit, and says so in words as well as color. The screen shows the result, the code trail ("where this rule lives in the book"), and a link to sentinellearning.com.
 - **Work it step by step** (the second mode). The user works one preset problem the way it is worked by hand: find the rule, look up the value, do the math, then pick the size that passes. The diagram fills in as each stage is accepted. There is no timer and no best time; Midnight Code Hunt owns the clock.
 
-The three presets are labeled "4-inch square box", "#12 in 1/2-inch EMT", and "5 HP motor".
+The five presets are labeled "4-inch square box", "Overfilled box", "#12 in 1/2-inch EMT", "5 HP motor", and "Undersized conductor".
 
 The app is built on `@sentinel/skeleton-core` and does not change it. Calculator logic, data files, and presets live in `dead-circuit-check/`, never in Core. Grading of the "where the rule lives" pick uses the Core `gradeTrail`, and the app grades the keyword itself, as Midnight Code Hunt does. Every trail is checked with `validateCodeTrail`. Every table value, and every limit or factor taken from a rule rather than a table, is built with `makeTableValue`.
 
@@ -23,13 +23,13 @@ The app is built on `@sentinel/skeleton-core` and does not change it. Calculator
 
 Each id keeps its earlier number. The founder's answers are the outcome.
 
-- **C1. Preset names and count.** Three presets, labeled "4-inch square box", "#12 in 1/2-inch EMT", and "5 HP motor". `product.md` now lists all three. (Q2)
-- **C2. Halloween styling on both themes.** Halloween motifs on the dark default theme and on the light theme, plus a red token for each theme distinct from the primary color. The requirements demand a distinct red token and a motif treatment that meets contrast in both themes. The specific motifs, the token values, and a dark-mode over-limit red are proposed in design (Q9, Q21).
+- **C1. Preset names and count.** Five presets, labeled "4-inch square box", "Overfilled box", "#12 in 1/2-inch EMT", "5 HP motor", and "Undersized conductor". The "Overfilled box" and "Undersized conductor" presets are shown on the Live calculator only. (Q2)
+- **C2. Red token, no Halloween art.** Dead Circuit Check draws no moon, bat, cobweb, or pumpkin art. Each theme has a red token distinct from the primary color. The red token takes the fault value of the instrument-panel spec.
 - **C3. Sentinel link timing.** The link stays visible on the Live calculator screen with the result, and also shows on the end screen of Work it step by step. (Q10)
 - **C4. Table current versus nameplate current.** The motor view shows a standing note with no warning state. See Requirement 8 and Requirement 11. (Q5)
 - **C5. Step counts and a mode built from stages.** "Work it step by step" is the accepted mode name. Stages are named by what the user does and show no ordinal, no total, and no "n of m" text. (Q1)
 - **C6. Rule-sourced values and gating.** A limit or factor from a rule rather than a table is stored the same way as a table value, with its source naming the section. Each Calculator also carries a `founder_checked` flag for its trail, hint, and copy. (Q4, Q6)
-- **C7. Reuse across apps.** Copy the reusable pieces into `dead-circuit-check/`. No cross-app import, no fourth workspace package, no change to Midnight Code Hunt. The one deliberate exception is `packages/checked-facts-mcp`, which is allowed as an added workspace package and may import from `dead-circuit-check`. (Q8)
+- **C7. Reuse across apps.** Copy the reusable pieces into `dead-circuit-check/`. No cross-app import, no change to Midnight Code Hunt. The deliberate exceptions are `packages/checked-facts-mcp`, which is allowed as an added workspace package and may import from `dead-circuit-check`, and `packages/trail-rung`, the shared rung view, which `dead-circuit-check` imports through its exported view, sweep, and types. (Q8)
 - **C8. Root workspaces list.** The root `package.json` adds `dead-circuit-check` to `workspaces`, so the root `verify` includes the new app.
 - **C9. `runInvariants` not in the Core public entry.** Tests use app-owned fast-check properties that read `plugin.invariants` directly. No import of the `test-utils` subpath. (Q7)
 - **C10. Core API facts that shape design.** `CalcPluginDef` has no table-value list, no checked flag, and no draft flag, so the app carries them in its own data. `TableValue` holds one number, so a table row is several entries in an app-owned structure. `CalcInput.type` is `number`, `string`, or `select`; `CalcOutput.type` is `number` or `string`; there is no boolean, list, unit, range, or default, and `defineCalcPlugin` validates nothing at run time. `RegistryEntry` is `CalcPlugin | CodeTrailDef`, so a typed Calculator may need a narrowing step on `lookup` and `list`. `validateCodeTrail` accepts a `CodeTrail` or an object with `trails`. The trail grammar has no `row` level. `gradeTrail` does not grade the keyword.
@@ -96,11 +96,11 @@ Unresolved. Each item says what the requirements assume until the founder answer
 - **Draft_Badge**: A visible "Draft" label shown on a Draft Calculator in development and test builds.
 - **Production_Build**: A build made with the Vite production mode.
 - **Build_Mode**: One of production, development, or test.
-- **Live_Calculator**: The main screen and first mode, named "Live calculator" in the interface. Inputs, presets, live Diagram, result, Trail_Panel, and Sentinel link on one screen.
+- **Live_Calculator**: The main screen and first mode, named "Live calculator" in the interface. Inputs, presets, Readout, live Diagram, result, Trail_Panel with its rung, and Sentinel link on one screen.
 - **Step_By_Step**: The second mode, named "Work it step by step" in the interface. It runs one Preset through Stages.
 - **Stage**: One part of Step_By_Step, named by what the user does: Find the rule, Look up the value, Do the math, Pick the size. A Stage has a name and no number.
 - **Stage_Precision**: The rounding precision the Data_Set sets for the Do the math Stage of one Calculator, with its plain-words description.
-- **Preset**: A saved set of inputs for one Calculator: Box_Preset ("4-inch square box"), Conduit_Preset ("#12 in 1/2-inch EMT"), or Motor_Preset ("5 HP motor").
+- **Preset**: A saved set of inputs for one Calculator: Box_Preset ("4-inch square box", or "Overfilled box" on the Live_Calculator only), Conduit_Preset ("#12 in 1/2-inch EMT"), or Motor_Preset ("5 HP motor", or "Undersized conductor" on the Live_Calculator only).
 - **Box_Category**: One kind of box contents that counts toward box fill: conductors, clamps, devices, or equipment grounds.
 - **Allowance**: A volume the Data_Set assigns to one item at one conductor size.
 - **Diagram**: The live SVG for a Calculator: a box with its contents (Box_Diagram), a conduit cross-section with wires and the fill limit (Conduit_Diagram), or the three-block drawing of motor, conductors, and breaker (Motor_Diagram).
@@ -109,7 +109,7 @@ Unresolved. Each item says what the requirements assume until the founder answer
 - **Table_Nameplate_Panel**: The part of the Motor_Calculator view that shows table current and nameplate current side by side with the Standing_Note.
 - **Standing_Note**: The founder-written note, with its citations, stating that table current sizes the wire and the breaker and that nameplate current is used for overload protection. The motor view shows it at all times.
 - **Breaker_Explanation_Line**: The founder-written line, with its citations, that explains why a small conductor can pass on a larger motor breaker.
-- **Trail_Panel**: The part of a screen that shows a Calculator's code trail under the heading "where this rule lives in the book".
+- **Trail_Panel**: The part of a screen that shows a Calculator's code trail under the heading "where this rule lives in the book", as the Trail_Contacts of one rung.
 - **Code_Trail**: A Core `CodeTrail` returned by a Calculator's `trails(input)`.
 - **Index_Route**: A trail for Index Keyword Lookup that a Calculator's Data_Set holds.
 - **Trail_Method**: Index Keyword Lookup (the main method, listed first and selected by default) or Table of Contents Lookup (the second method).
@@ -137,7 +137,7 @@ Unresolved. Each item says what the requirements assume until the founder answer
 
 1. THE Dead_Circuit_Check package SHALL live in the `dead-circuit-check/` folder at the repository root as a standalone Vite + React + Tailwind + TypeScript workspace package named `dead-circuit-check`.
 2. THE repository root `package.json` SHALL list `dead-circuit-check` in its `workspaces` array alongside `packages/*` and `midnight-code-hunt`.
-3. THE Dead_Circuit_Check `package.json` SHALL declare `@sentinel/skeleton-core` as a dependency, SHALL declare `vitest` and `fast-check` in `devDependencies` only, and SHALL use the same pinned versions of React, Vite, Tailwind, TypeScript, Vitest, and fast-check as `midnight-code-hunt`.
+3. THE Dead_Circuit_Check `package.json` SHALL declare `@sentinel/skeleton-core`, `@sentinel/trail-rung`, `@fontsource/barlow-condensed` 5.3.0, and `@fontsource/ibm-plex-mono` 5.3.0 as dependencies, SHALL declare `vitest` and `fast-check` in `devDependencies` only, and SHALL use the same pinned versions of React, Vite, Tailwind, TypeScript, Vitest, and fast-check as `midnight-code-hunt`.
 4. THE Dead_Circuit_Check source SHALL import Core only through the Core_Public_Entry, with zero imports that use a deep path into `packages/skeleton-core/` and zero imports of the `test-utils` subpath.
 5. THE work for this spec SHALL make zero changes to any file under `packages/skeleton-core/` or `midnight-code-hunt/`.
 6. THE Dead_Circuit_Check package SHALL hold all Calculators, Data_Set files, Presets, and trail definitions, and SHALL add zero table data or app code to Core.
@@ -314,7 +314,7 @@ Unresolved. Each item says what the requirements assume until the founder answer
 2. FOR ALL valid inputs of each Calculator, EVERY trail returned by `trails(input)` SHALL pass `validateCodeTrail` with `ok` equal to `true` (verified with fast-check).
 3. THE data test SHALL run `validateCodeTrail` on every trail of every Calculator whatever its Draft state, and SHALL fail with the Calculator `id` and the Core failure `field` for each failing trail.
 4. THE data test SHALL call `gradeTrail` with picks built from each declared trail and SHALL fail with the Calculator `id` and the trail index when `matched` is not `true`.
-5. THE Trail_Panel SHALL show each Code_Trail under the heading "where this rule lives in the book", showing only the steps the trail holds, in trail order, each with its level name and value, and SHALL show the keyword first.
+5. THE Trail_Panel SHALL show the Code_Trail of the selected Method under the heading "where this rule lives in the book" as the first Contacts of one rung (instrument-panel spec, Requirement 2): one Trail_Contact for each step the trail holds, in trail order, keyword first, each with its level name as its label and its value as its pick, drawn Closed. THE Trail_Panel SHALL show only the steps the trail holds.
 6. WHERE a trail has no part-level step, THE Trail_Panel SHALL show no part row, and THE Dead_Circuit_Check SHALL offer no `NO_PARTS` pick anywhere.
 7. THE Trail_Panel SHALL show a trail value as the founder supplied it, SHALL show no NEC text quotation, and SHALL show a paraphrased hint where the Data_Set holds one.
 8. WHERE a Calculator's Data_Set holds an Index_Route, THE Trail_Panel SHALL show both Trail_Methods, SHALL list Index Keyword Lookup first, SHALL list Table of Contents Lookup second, and SHALL select Index Keyword Lookup by default.
@@ -336,10 +336,10 @@ Unresolved. Each item says what the requirements assume until the founder answer
 2. THE Live_Calculator SHALL show a Calculator choice listing every Calculator the Calculator_Filter returns, in Registry order.
 3. THE Live_Calculator SHALL show, for the chosen Calculator, one control for each input descriptor and a visible label for each control.
 4. WHEN the user changes an input value, THE Dead_Circuit_Check SHALL recompute the result and update the Diagram, the Status_Label, and the Trail_Panel within 100 milliseconds.
-5. WHEN the user activates a Preset, THE Dead_Circuit_Check SHALL fill every input of that Calculator with the Preset values and update the result, the Diagram, and the Trail_Panel within 100 milliseconds.
-6. THE Live_Calculator SHALL show, on one screen, the inputs, the Presets, the Diagram, the result, the Status_Label, the Trail_Panel, and the Sentinel_Link.
+5. WHEN the user activates a Preset, THE Dead_Circuit_Check SHALL fill every input of that Calculator with the Preset values and update the result, the Diagram, the Readout, and the text of the Trail_Panel within 100 milliseconds. THE sweep of the rung then plays as the instrument-panel spec says, and the drawing of the rung follows the sweep.
+6. THE Live_Calculator SHALL show, on one screen, the inputs, the Presets, the Readout, the Diagram, the result, the Status_Label, the Trail_Panel with its rung, and the Sentinel_Link. From the desktop width of the instrument-panel spec, the controls sit on one side and the Readout, the Diagram, and the result on the other.
 7. IF an input is invalid, THEN THE Live_Calculator SHALL show a plain-language message next to that input, SHALL keep the last valid result off the screen, and SHALL keep the other inputs unchanged.
-8. THE Live_Calculator SHALL show the Sentinel_Link without the user scrolling past the result on a 320 CSS pixel wide screen.
+8. THE Live_Calculator SHALL show the Sentinel_Link without the user scrolling past the result on a 320 CSS pixel wide screen. THE pinned Readout is not part of the result for this rule.
 9. THE Dead_Circuit_Check SHALL accept the Preset choice and the inputs as state only, and SHALL save nothing to `localStorage` or any other store.
 10. THE Live_Calculator SHALL state in one line of at most 120 characters that the result is a study aid and that the user checks the code book.
 11. THE Live_Calculator SHALL NOT state or imply that the result guarantees a pass of an inspection or an exam.
@@ -366,8 +366,8 @@ Unresolved. Each item says what the requirements assume until the founder answer
 12. THE Diagram SHALL have an accessible text name and a text description that states the Calculator, the key numbers, and each Status_Label, and THE decorative shapes SHALL be hidden from assistive technology.
 13. WHEN the result changes between within the limit and over the limit, THE Dead_Circuit_Check SHALL announce the new state through a polite live region, using the status words of the rule that was checked (criterion 19), and SHALL NOT announce on a change that leaves the state the same.
 14. THE Diagram SHALL be an inline SVG with zero external image requests.
-15. FOR ALL Calculator outputs, THE Diagram red state SHALL be on if and only if the Calculator status is over the limit, and for the Motor_Calculator the conductors block SHALL be red if and only if the conductor status is over the limit and the breaker block SHALL be red if and only if the breaker status is over the limit (verified with fast-check).
-16. THE Red_Token SHALL be defined once for each theme as a theme token and SHALL differ from the primary color of that theme by hue.
+15. FOR ALL Calculator outputs, THE Diagram red state SHALL be on if and only if the Calculator status is over the limit, and for the Motor_Calculator the conductors block SHALL be red if and only if the conductor status is over the limit and the breaker block SHALL be red if and only if the breaker status is over the limit (verified with fast-check). THE rung of the instrument-panel spec is not a Diagram: its breaker contact reads "No power" after a conductor fault, and this criterion does not apply to the rung. THE words and the Diagram state the conductor result and the breaker result each on its own.
+16. THE Red_Token SHALL be the fault token, defined once for each theme as a theme token, and SHALL differ from the primary color of that theme by hue. THE token `over` SHALL stay as an alias of the fault value, written once.
 17. WHEN a nameplate current is typed, THE Motor_Calculator view SHALL show the Table_Nameplate_Panel with the table current and the nameplate current side by side.
 18. WHILE the motor view is shown, THE Motor_Calculator view SHALL show the Breaker_Explanation_Line from the Data_Set, with its citations.
 19. THE Dead_Circuit_Check SHALL pick status words by the rule that was checked, all from `copy/strings.ts`: the main box and conduit fill result uses "Within the limit" and "Over the limit"; a conductor checked against a minimum ampacity (motor) uses "Meets the minimum" and "Too small"; a breaker checked against a maximum uses "Within the maximum" and "Over the maximum"; a box or conduit size chip uses "Fits" and "Too small". These words apply to the result line, the size chips, the Motor_Diagram blocks, and the announcement. The icon, text, hatch, and dashed outline stay as in criterion 10.
@@ -390,12 +390,13 @@ Unresolved. Each item says what the requirements assume until the founder answer
 
 #### Acceptance Criteria
 
-1. THE Dead_Circuit_Check SHALL provide one Box_Preset labeled "4-inch square box", one Conduit_Preset labeled "#12 in 1/2-inch EMT", and one Motor_Preset labeled "5 HP motor", each defined in its Data_Set by key references to Data_Set entries and not by literal NEC values.
+1. THE Dead_Circuit_Check SHALL provide one Box_Preset labeled "4-inch square box", one Box_Preset labeled "Overfilled box" that is shown on the Live_Calculator only, one Conduit_Preset labeled "#12 in 1/2-inch EMT", one Motor_Preset labeled "5 HP motor", and one Motor_Preset labeled "Undersized conductor" that is shown on the Live_Calculator only, each defined in its Data_Set by key references to Data_Set entries and not by literal NEC values.
 2. THE Dead_Circuit_Check SHALL show the Presets for the chosen Calculator as buttons with visible labels.
 3. WHEN the user activates a Preset, THE Dead_Circuit_Check SHALL mark that Preset as the active choice with a non-color indicator, and SHALL clear that mark when the user changes any input afterward.
 4. IF a Preset refers to a Data_Set entry that does not exist, THEN THE Dead_Circuit_Check SHALL show no button for that Preset and the data test SHALL fail and name the Preset key.
-5. THE Preset definitions SHALL hold no NEC table value and SHALL hold no value the founder did not supply.
-6. THE Step_By_Step mode SHALL accept only a Preset as the problem it works.
+5. THE Preset definitions SHALL hold no NEC table value and SHALL hold no value the founder did not supply. THE "Overfilled box" and "Undersized conductor" Presets hold the values the founder gave on November 22, 2026.
+6. THE Step_By_Step mode SHALL accept only a Preset as the problem it works, and SHALL NOT offer a Preset that its Data_Set marks as shown on the Live_Calculator only.
+7. WHEN a Calculator is first shown, or is shown again with no user edits, THE Dead_Circuit_Check SHALL load its first Preset that has a button, fill every input with its values, mark it as the active choice, and show its result. WHEN an input is invalid, THE Live_Calculator SHALL show the no-result state.
 
 ---
 
@@ -418,7 +419,7 @@ Unresolved. Each item says what the requirements assume until the founder answer
 11. WHEN a pick is correct, THE Dead_Circuit_Check SHALL state that it is correct, SHALL fill in that part of the Diagram, and SHALL open the next Stage.
 12. WHERE the Preset has a Why_Sentence for the accepted Stage, THE Dead_Circuit_Check SHALL show it after the correct pick, and SHALL show nothing generated by the app in its place when none exists.
 13. THE Dead_Circuit_Check SHALL show no timer, no countdown, and no best time in Step_By_Step, and SHALL write no best time to any store.
-14. THE Dead_Circuit_Check SHALL name each Stage by what the user does, SHALL show no Stage number, no count of Stages, and no "n of m" progress text in the interface, data, or docs, and SHALL show progress only by Stage name and a non-color marker of which Stages are accepted.
+14. THE Dead_Circuit_Check SHALL name each Stage by what the user does, SHALL show no Stage number, no count of Stages, and no "n of m" progress text in the interface, data, or docs, and SHALL show progress only by Stage name and a non-color marker of which Stages are accepted. A Position number on a rung Contact, shown with no total, is not a Stage number or a progress count.
 15. WHEN the last Stage is accepted, THE Dead_Circuit_Check SHALL show an end screen with the full path and each Why_Sentence that exists, the answer, the citation, the hint, the Sentinel_Link, and a button that returns to the Live_Calculator with the same Preset.
 16. THE Dead_Circuit_Check SHALL draw the wrong options of every Stage, including Find the rule, only from other entries in the Data_Set (including the founder-written `extraOptions` entries), SHALL show at most three wrong options for a pick, and SHALL invent no option or value.
 17. IF the Data_Set holds no other entry that can serve as a wrong option for a pick, THEN THE data test SHALL fail and SHALL name the Calculator `id` and the Stage.
@@ -473,12 +474,12 @@ Unresolved. Each item says what the requirements assume until the founder answer
 1. THE Dead_Circuit_Check SHALL render every screen without horizontal scrolling at every viewport width from 320 CSS pixels to 1920 CSS pixels, and SHALL reflow its layout to use the additional width above 320 CSS pixels.
 2. THE Dead_Circuit_Check SHALL size every tappable control to at least 44 by 44 CSS pixels with at least 8 CSS pixels of spacing between adjacent tappable controls.
 3. THE Dead_Circuit_Check SHALL include a viewport meta tag that sets the layout width to the device width and an initial scale of 1, and SHALL NOT disable user zoom.
-4. THE Dead_Circuit_Check SHALL define the colors of each theme (Sentinel_Dark_Theme and Sentinel_Light_Theme) in exactly one place as Tailwind theme tokens and SHALL reference them by token name everywhere else, with the exact token values proposed in design. [pending O5]
-5. THE Dead_Circuit_Check SHALL show Halloween styling on the Live_Calculator, the Step_By_Step screens, and the end screen in both themes, drawn with inline SVG or CSS, using motifs that meet the contrast ratios of criteria 8 and 9 on the background of the Active_Theme.
-6. THE Dead_Circuit_Check SHALL make zero external image requests and zero external font requests at runtime.
+4. THE Dead_Circuit_Check SHALL define the colors of each theme (Sentinel_Dark_Theme and Sentinel_Light_Theme) in exactly one place, `src/styles/theme.css`, as Tailwind theme tokens, and SHALL reference them by token name everywhere else. THE `--rung-*` names that the shared trail rung package reads SHALL be set under each theme in `src/styles/index.css` as references to those tokens, and SHALL hold no color value. THE dark values are the founder's values of November 22, 2026. THE light values are proposed in design.
+5. THE Dead_Circuit_Check SHALL draw no moon, bat, cobweb, or pumpkin art on any screen. The moon and sun icons inside the Theme_Changer stay. The app name and the midnight wording stay.
+6. THE Dead_Circuit_Check SHALL make zero external image requests and no request to another host for a font at runtime. THE two fonts SHALL ship inside the build from `@fontsource/barlow-condensed` 5.3.0 and `@fontsource/ibm-plex-mono` 5.3.0. After the build, no file under `dist` SHALL hold a font address that starts with `http`, and the font files SHALL be present under `dist`.
 7. WHERE the user's system setting asks for reduced motion, THE Dead_Circuit_Check SHALL stop all decorative animation within 100 milliseconds of page load, and SHALL keep the Diagram updates and the Status_Label.
 8. THE Dead_Circuit_Check SHALL keep a contrast ratio of at least 4.5:1 for body text and at least 3:1 for large text and interface boundaries against the Active_Theme background and surfaces, in both themes.
-9. IF a decorative motif overlaps text or a tappable control, THEN THE Dead_Circuit_Check SHALL keep the motif behind the content, SHALL NOT let it intercept taps, and SHALL NOT lower contrast below the ratios in criterion 8.
+9. THE Dead_Circuit_Check SHALL draw no decorative art behind or over text or a tappable control.
 10. THE Red_Token of the Over_Limit_State SHALL differ from the primary color by hue and by a text label, so that the over-limit state is not confused with the primary color.
 
 ---

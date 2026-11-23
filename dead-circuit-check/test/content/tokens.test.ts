@@ -1,7 +1,7 @@
 /**
  * Token test (task 14.7).
  * Color values live only in src/styles/theme.css; every other file refers to
- * tokens by name. The Red_Token (--color-over) is defined once per theme.
+ * tokens by name. The Red_Token (--color-fault) is defined once per theme.
  *
  * Validates: Requirements 11.16, 16.4
  */
@@ -88,15 +88,16 @@ describe("color tokens", () => {
     expect(light).toBeGreaterThan(-1);
     const dark = css.slice(0, light);
     const lightBlock = css.slice(light);
-    const decl = /--color-over\s*:/g;
+    const decl = /--color-fault\s*:/g;
     expect(dark.match(decl) ?? []).toHaveLength(1);
     expect(lightBlock.match(decl) ?? []).toHaveLength(1);
+    expect(stripComments(readFileSync(THEME, "utf8")).match(/--color-over\s*:/g) ?? []).toHaveLength(1);
   });
 
   it("does not define the Red_Token outside theme.css", () => {
     for (const file of sourceFiles()) {
       const src = stripComments(readFileSync(file, "utf8"));
-      expect(src, relative(ROOT, file)).not.toMatch(/--color-over\s*:/);
+      expect(src, relative(ROOT, file)).not.toMatch(/--color-(?:over|fault)\s*:/);
     }
   });
 });

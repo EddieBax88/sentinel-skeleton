@@ -183,7 +183,7 @@ export function StepStage({ state, ctx, pools, dispatch, lookUpLabel }: StepStag
                 data-status={status}
                 aria-current={status === "open" ? "step" : undefined}
                 className={`flex items-center gap-1 rounded-md border-2 px-2 py-1 text-ink ${
-                  status === "open" ? "border-primary" : "border-muted"
+                  status === "open" ? "border-ink" : "border-muted"
                 }`}
               >
                 <span aria-hidden="true" data-testid="stage-marker">
@@ -230,7 +230,7 @@ export function StepStage({ state, ctx, pools, dispatch, lookUpLabel }: StepStag
             aria-invalid={rejected ? true : undefined}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            className={`${TARGET_CLASS} rounded-md border-2 border-muted bg-surface px-3 text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary`}
+            className={`${TARGET_CLASS} rounded-md border-2 border-muted bg-panel px-3 text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary`}
           />
           {rejected ? (
             <p id={errorId} data-testid="number-error" className="font-semibold text-ink">
@@ -239,7 +239,7 @@ export function StepStage({ state, ctx, pools, dispatch, lookUpLabel }: StepStag
           ) : null}
           <button
             type="submit"
-            className={`${TARGET_CLASS} self-start rounded-md border-2 border-primary bg-surface px-4 font-semibold text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary`}
+            className={`${TARGET_CLASS} self-start rounded-md border-2 border-primary bg-panel px-4 font-semibold text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary`}
           >
             {COPY.check}
           </button>
@@ -258,7 +258,7 @@ export function StepStage({ state, ctx, pools, dispatch, lookUpLabel }: StepStag
                   <button
                     type="button"
                     onClick={() => dispatch({ type: "pick", pickId: pick.pickId, value })}
-                    className={`${TARGET_CLASS} w-full rounded-md border-2 border-muted bg-surface px-4 py-2 text-left font-semibold text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary`}
+                    className={`${TARGET_CLASS} w-full rounded-md border-2 border-muted bg-panel px-4 py-2 text-left font-semibold text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary`}
                   >
                     {pick.labelOf(value)}
                   </button>

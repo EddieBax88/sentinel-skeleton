@@ -2,6 +2,7 @@ import { useId } from "react";
 import type { ChangeEvent } from "react";
 import type { CalcInput } from "@sentinel/skeleton-core";
 import type { FieldMeta, Fields } from "../logic/fields";
+import { CountGrid, type CountGridSpec } from "./CountGrid";
 import { TARGET_CLASS } from "./layout";
 
 export interface InputFormProps {
@@ -14,10 +15,12 @@ export interface InputFormProps {
   optionLabels?: Readonly<Record<string, Readonly<Record<string, string>>>>;
   /** Invalid-input message to show next to the named input. */
   error?: { field: string; message: string } | null;
+  /** When set, the inputs it names are drawn as one Count_Grid where the first of them would be. */
+  grid?: CountGridSpec;
   onChange: (name: string, value: string) => void;
 }
 
-const CONTROL_CLASS = `${TARGET_CLASS} rounded-md border-2 border-muted bg-surface px-3 py-2 text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary`;
+const CONTROL_CLASS = `${TARGET_CLASS} rounded-md border-2 border-muted bg-panel px-3 py-2 text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary`;
 
 /**
  * One control per input descriptor. Each control has a visible label, unit text,
@@ -29,9 +32,12 @@ export function InputForm({
   fields,
   optionLabels,
   error,
+  grid,
   onChange,
 }: InputFormProps) {
   const base = useId();
+  const cellNames = new Set(grid ? grid.groups.flatMap((g) => grid.sizes.map((s) => grid.fieldName(g.id, s.key))) : []);
+  const firstCell = inputs.findIndex((input) => cellNames.has(input.name));
 
   return (
     <form
@@ -40,6 +46,11 @@ export function InputForm({
       noValidate
     >
       {inputs.map((input, i) => {
+        if (grid && cellNames.has(input.name)) {
+          return i === firstCell ? (
+            <CountGrid key="count-grid" spec={grid} meta={meta} fields={fields} error={error ?? null} onChange={onChange} />
+          ) : null;
+        }
         const m = meta[input.name];
         const label = m?.label ?? input.name;
         const unit = m?.unit ?? "";
@@ -104,7 +115,7 @@ export function InputForm({
             {message ? (
               <p
                 id={errId}
-                className="rounded-md border-2 border-primary px-3 py-1 text-ink"
+                className="rounded-md border-2 border-ink px-3 py-1 text-ink"
               >
                 <span aria-hidden="true">{"\u26A0 "}</span>
                 {message}

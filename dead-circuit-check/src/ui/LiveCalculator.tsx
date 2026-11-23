@@ -16,16 +16,21 @@ import type { BuildMode } from "../logic/filterCalculators";
 import type { FieldMeta, Fields } from "../logic/fields";
 import { sizeMarks } from "../logic/liveView";
 import { resultRows, roundUpLine } from "../logic/resultRows";
+import { firstPreset } from "../logic/presets";
+import { summarize } from "../logic/rungModel";
 import { ruleForPart, ruleForSet, statusWord } from "../logic/statusWords";
 import { dataSetFor, listCalculators, type AnyDataSet, type CalcPluginFor } from "../logic/registry";
 import { BoxDiagram } from "./diagrams/BoxDiagram";
 import { ConduitDiagram } from "./diagrams/ConduitDiagram";
 import { MotorDiagram } from "./diagrams/MotorDiagram";
+import type { CountGridSpec } from "./CountGrid";
 import { InputForm } from "./InputForm";
 import { MotorNotes } from "./MotorNotes";
 import { NameplatePanel } from "./NameplatePanel";
+import { PageColumn } from "./PageColumn";
 import { PresetButtons, type PresetItem } from "./PresetButtons";
 import { useAnnouncer } from "./providers";
+import { Readout } from "./Readout";
 import { TrailPanel } from "./TrailPanel";
 
 export interface LiveCalculatorProps {
@@ -69,6 +74,15 @@ function boxMeta(ds: BoxFillDataSet): Record<string, FieldMeta> {
     }
   }
   return meta;
+}
+
+/** The Count_Grid of box fill, built from the Data_Set: one row for each group, one column for each size. */
+function boxGrid(ds: BoxFillDataSet): CountGridSpec {
+  return {
+    groups: BOX_GROUPS.map(({ group, label }) => ({ id: group, label, unit: ds.fieldUnits?.[group] ?? "" })),
+    sizes: Object.entries(ds.conductorSizes).map(([key, size]) => ({ key, label: size.label })),
+    fieldName: (groupId, sizeKey) => `${groupId}.${sizeKey}`,
+  };
 }
 
 function metaFor(ds: AnyDataSet): Record<string, FieldMeta> {
@@ -121,23 +135,23 @@ export function presetItems(ds: AnyDataSet): PresetItem[] {
         allKeysIn(Object.keys(p.conductors), b.conductorSizes) &&
         allKeysIn(Object.keys(p.devices), b.conductorSizes) &&
         allKeysIn(Object.keys(p.grounds), b.conductorSizes);
-      if (!ok) return { id, label: p.label, fields: null };
+      if (!ok) return { id, label: p.label, fields: null, liveOnly: p.liveOnly };
       const fields: Record<string, string | number> = { box: p.box, clamps: p.clamps };
       for (const { group } of BOX_GROUPS) {
         for (const key of Object.keys(b.conductorSizes)) fields[`${group}.${key}`] = p[group][key] ?? 0;
       }
-      return { id, label: p.label, fields };
+      return { id, label: p.label, fields, liveOnly: p.liveOnly };
     });
   }
   if (kind === "conduit") {
     const c = ds as ConduitFillDataSet;
     return Object.entries(c.presets).map(([id, p]) => {
       if (!(p.conduit in c.conduits) || !allKeysIn(Object.keys(p.conductors), c.conductors)) {
-        return { id, label: p.label, fields: null };
+        return { id, label: p.label, fields: null, liveOnly: p.liveOnly };
       }
       const fields: Record<string, string | number> = { conduit: p.conduit };
       for (const key of Object.keys(c.conductors)) fields[`conductors.${key}`] = p.conductors[key] ?? 0;
-      return { id, label: p.label, fields };
+      return { id, label: p.label, fields, liveOnly: p.liveOnly };
     });
   }
   const m = ds as MotorDataSet;
@@ -148,10 +162,11 @@ export function presetItems(ds: AnyDataSet): PresetItem[] {
       p.phase in m.phases &&
       (p.chosenConductor === undefined || p.chosenConductor in m.conductors) &&
       (p.chosenBreaker === undefined || p.chosenBreaker in m.breakerSizes);
-    if (!ok) return { id, label: p.label, fields: null };
+    if (!ok) return { id, label: p.label, fields: null, liveOnly: p.liveOnly };
     return {
       id,
       label: p.label,
+      liveOnly: p.liveOnly,
       fields: {
         motor: p.motor,
         voltage: p.voltage,
@@ -213,13 +228,19 @@ function LiveBody({
   buildMode: BuildMode;
 }) {
   const announce = useAnnouncer();
-  const [fields, setFields] = useState<Fields>({});
+  const presets = useMemo(() => presetItems(dataSet), [dataSet]);
+  // The first Preset that has a button loads each time the Calculator is shown.
+  const first = firstPreset(presets);
+  const [fields, setFields] = useState<Fields>(() => first?.fields ?? {});
+  const [activeId, setActiveId] = useState<string | null>(() => first?.id ?? null);
+  const counter = useRef(first ? 1 : 0);
+  // Held for the sweep: null shows the final state at once, a number is one Preset activation.
+  const [sweepId, setSweepId] = useState<number | null>(() => (first ? 1 : null));
   const [touched, setTouched] = useState(false);
 
   const kind = kindOf(dataSet);
   const meta = useMemo(() => metaFor(dataSet), [dataSet]);
   const optionLabels = useMemo(() => optionLabelsFor(dataSet), [dataSet]);
-  const presets = useMemo(() => presetItems(dataSet), [dataSet]);
 
   // Recomputed on every render, so it follows an input change in the same event turn.
   const result: CalcResult = plugin.calculate(fields);
@@ -251,10 +272,15 @@ function LiveBody({
   const setField = (name: string, value: string) => {
     setTouched(true);
     setFields((f) => ({ ...f, [name]: value }));
+    setActiveId(null);
+    setSweepId(null);
   };
-  const applyPreset = (next: Fields) => {
+  const applyPreset = (next: Fields, id: string) => {
     setTouched(true);
     setFields(next);
+    setActiveId(id);
+    counter.current += 1;
+    setSweepId(counter.current);
   };
 
   const inputNames = new Set(plugin.inputs.map((i) => i.name));
@@ -302,11 +328,22 @@ function LiveBody({
   const notes = kind === "motor" ? motorNotes(dataSet as MotorDataSet, nameplate) : null;
   const tableCurrent = ok?.numbers.tableCurrent;
 
+  const readout = summarize(kind, result).meter;
+
   return (
-    <div className="flex flex-col gap-6">
-      <section aria-label="Inputs" className="flex flex-col gap-4">
-        <PresetButtons presets={presets} current={fields} onApply={applyPreset} />
-        {!touched ? <p className="text-muted">{PROSE.choosePreset}</p> : null}
+    <div className="live flex w-full flex-col" data-live>
+      <div className="pointer-events-none sticky top-0 z-10" data-readout-bar>
+        <div className="mx-auto grid w-full max-w-6xl grid-cols-1 lg:grid-cols-2 lg:gap-6 lg:px-4">
+          <Readout reading={readout.reading} {...(readout.stateWord !== undefined ? { stateWord: readout.stateWord } : {})} />
+        </div>
+      </div>
+      <PageColumn>
+        <PresetButtons presets={presets} current={fields} onApply={applyPreset} activeId={activeId} />
+        {!touched && activeId === null ? <p className="text-muted">{PROSE.choosePreset}</p> : null}
+      </PageColumn>
+      <TrailPanel dataSet={dataSet} buildMode={buildMode} calc={{ kind, result, sweepId, onMethodChange: () => setSweepId(null) }} />
+      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-6 px-4 py-4 lg:grid-cols-2" data-columns>
+      <section aria-label="Inputs" className="flex flex-col gap-4 lg:col-start-1">
         <InputForm
           inputs={plugin.inputs}
           meta={meta}
@@ -314,16 +351,17 @@ function LiveBody({
           optionLabels={optionLabels}
           error={fieldError}
           onChange={setField}
+          {...(kind === "box" ? { grid: boxGrid(dataSet as BoxFillDataSet) } : {})}
         />
       </section>
 
-      <section aria-labelledby="live-result-heading" className="flex flex-col gap-4">
+      <section aria-labelledby="live-result-heading" className="flex flex-col gap-4 lg:col-start-2">
         <h2 id="live-result-heading" className="text-lg font-semibold text-ink">
           Result
         </h2>
 
         {generalMessage ? (
-          <p data-testid="live-invalid-message" className="rounded-md border-2 border-primary px-3 py-2 text-ink">
+          <p data-testid="live-invalid-message" className="rounded-md border-2 border-ink px-3 py-2 text-ink">
             <span aria-hidden="true">{"\u26A0 "}</span>
             {generalMessage}
           </p>
@@ -419,10 +457,8 @@ function LiveBody({
           <MotorNotes standingNote={notes.standingNote} breakerExplanation={notes.breakerExplanation} />
         ) : null}
       </section>
-
-      <TrailPanel dataSet={dataSet} buildMode={buildMode} />
-
-      <p data-testid="study-aid-line" className="text-muted">
+      </div>
+      <p data-testid="study-aid-line" className="mx-auto w-full max-w-6xl px-4 pb-4 text-muted">
         {PROSE.studyAidLine}
       </p>
     </div>

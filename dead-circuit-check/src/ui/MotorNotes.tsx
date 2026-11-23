@@ -28,7 +28,7 @@ export function MotorNotes({ standingNote, breakerExplanation }: MotorNotesProps
     <section
       aria-labelledby="motor-notes-heading"
       data-testid="motor-notes"
-      className="flex flex-col gap-2 rounded-md border-2 border-primary bg-surface p-4"
+      className="flex flex-col gap-2 rounded-md border-2 border-ink bg-panel p-4"
     >
       <h3 id="motor-notes-heading" className="text-base font-semibold text-ink">
         {LABELS.motorNotesHeading}

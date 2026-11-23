@@ -73,7 +73,7 @@ export function BoxDiagram({ result, calcLabel, hatchId }: BoxDiagramProps) {
             y={b.y}
             width={BOX_W}
             height={b.h}
-            className="fill-primary"
+            className="fill-ink"
             fillOpacity={b.opacity}
           />
         ) : null,
@@ -138,7 +138,7 @@ export function BoxDiagram({ result, calcLabel, hatchId }: BoxDiagramProps) {
               y={y}
               width={16}
               height={16}
-              className="fill-primary stroke-ink"
+              className="fill-ink stroke-ink"
               fillOpacity={b.opacity}
               strokeWidth={1}
             />

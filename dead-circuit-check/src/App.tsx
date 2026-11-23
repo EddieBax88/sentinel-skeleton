@@ -13,10 +13,12 @@ import {
   type BuildMode,
   type CalculatorEntry,
 } from "./logic/filterCalculators";
+import { stepPresets } from "./logic/presets";
 import { createCalcRegistry } from "./logic/registry";
 import { CalculatorPicker } from "./ui/CalculatorPicker";
 import { LiveCalculator, presetItems } from "./ui/LiveCalculator";
 import { ModeControl, type CalcMode } from "./ui/ModeControl";
+import { PageColumn } from "./ui/PageColumn";
 import { RadioChoice } from "./ui/RadioChoice";
 import { Shell } from "./ui/Shell";
 import { StepByStep } from "./ui/StepByStep";
@@ -54,7 +56,7 @@ export function App({ entries, buildMode }: AppProps = {}) {
     () => (selected ? presetItems(selected.entry.dataSet) : []),
     [selected],
   );
-  const usable = choices.filter((c) => c.fields !== null && c.fields !== undefined);
+  const usable = stepPresets(choices);
   const chosen = usable.find((c) => c.id === presetId) ?? null;
 
   const pickCalc = (id: string) => {
@@ -69,27 +71,33 @@ export function App({ entries, buildMode }: AppProps = {}) {
   let body;
   if (visible.length === 0) {
     body = (
-      <p data-testid="empty-production" className="text-ink">
-        {PROSE.emptyProduction}
-      </p>
+      <PageColumn>
+        <p data-testid="empty-production" className="text-ink">
+          {PROSE.emptyProduction}
+        </p>
+      </PageColumn>
     );
   } else if (waiting) {
     body = (
-      <p data-testid="waiting-message" className="text-ink">
-        {PROSE.waitingForFounderData}
-      </p>
+      <PageColumn>
+        <p data-testid="waiting-message" className="text-ink">
+          {PROSE.waitingForFounderData}
+        </p>
+      </PageColumn>
     );
   } else if (calcMode === "live") {
     body = <LiveCalculator registry={registry} calcId={calcId} buildMode={mode} />;
   } else {
     body = (
       <>
-        <RadioChoice<string>
-          label="Preset"
-          options={usable.map((c) => ({ value: c.id, label: c.label }))}
-          value={chosen?.id ?? ""}
-          onChange={setPresetId}
-        />
+        <PageColumn>
+          <RadioChoice<string>
+            label="Preset"
+            options={usable.map((c) => ({ value: c.id, label: c.label }))}
+            value={chosen?.id ?? ""}
+            onChange={setPresetId}
+          />
+        </PageColumn>
         <StepByStep
           registry={registry}
           calcId={calcId}

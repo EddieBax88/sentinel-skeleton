@@ -1,6 +1,11 @@
 import { useState } from "react";
 import { FIXED } from "../copy/strings";
+import type { CalcResult } from "../logic/calc/result";
+import type { DiagramKind } from "../logic/diagramModel";
+import { buildRungModel } from "../logic/rungModel";
 import { RadioChoice } from "./RadioChoice";
+import { RungBand } from "./RungBand";
+import { RungPanel } from "./RungPanel";
 import {
   METHOD_LABELS,
   availableMethods,
@@ -10,20 +15,25 @@ import {
 } from "../logic/trailSets";
 import { isDraft, type AnyDataSet, type BuildMode } from "../logic/filterCalculators";
 
+/** What the rung needs from the Live screen. */
+export interface TrailCalc {
+  readonly kind: DiagramKind;
+  readonly result: CalcResult;
+  /** null: draw the final state at once. A number: play the sweep. */
+  readonly sweepId: number | null;
+  /** Called when the Method changes. */
+  readonly onMethodChange?: () => void;
+}
+
 export interface TrailPanelProps {
   dataSet: AnyDataSet;
   /** Build mode. The unconfirmed label shows for a Draft Calculator outside production. */
   buildMode: BuildMode;
-}
-
-const KEYWORD_NAME = "Keyword";
-
-function levelName(level: string): string {
-  return level.charAt(0).toUpperCase() + level.slice(1);
+  calc: TrailCalc;
 }
 
 /** Shows where a rule lives in the code book, for the selected Method. */
-export function TrailPanel({ dataSet, buildMode }: TrailPanelProps) {
+export function TrailPanel({ dataSet, buildMode, calc }: TrailPanelProps) {
   const set = dataSet.trails;
   const methods = availableMethods(set);
   const [chosen, setChosen] = useState<Method>(defaultMethod(set));
@@ -32,34 +42,33 @@ export function TrailPanel({ dataSet, buildMode }: TrailPanelProps) {
   const showUnconfirmed = buildMode !== "production" && isDraft(dataSet);
 
   return (
-    <section aria-labelledby="trail-panel-heading" className="flex flex-col gap-3">
-      <h2 id="trail-panel-heading" className="text-lg font-semibold text-ink">
-        {FIXED.trailPanelHeading}
-      </h2>
-      {showUnconfirmed ? (
-        <p data-testid="unconfirmed-trail" className="font-semibold text-ink">
-          {FIXED.unconfirmedTrail}
-        </p>
-      ) : null}
-      <RadioChoice<Method>
-        label={FIXED.methodGroupLabel}
-        options={methods.map((m) => ({ value: m, label: METHOD_LABELS[m] }))}
-        value={method}
-        onChange={setChosen}
-      />
-      <ol className="flex flex-col gap-1">
-        {rows.map((row, i) => (
-          <li key={`${row.kind === "keyword" ? "keyword" : row.level}-${i}`} data-testid="trail-row">
-            <span className="font-semibold">
-              {row.kind === "keyword" ? KEYWORD_NAME : levelName(row.level)}
-            </span>
-            {": "}
-            <span>{row.answer}</span>
-          </li>
-        ))}
-      </ol>
-      <p data-testid="trail-hint">{dataSet.hint}</p>
-      <p data-testid="trail-citation">{dataSet.citation}</p>
+    <section aria-labelledby="trail-panel-heading" className="flex w-full flex-col gap-3 pb-4" data-trail-panel>
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4">
+        <h2 id="trail-panel-heading" className="text-lg font-semibold text-ink">
+          {FIXED.trailPanelHeading}
+        </h2>
+        {showUnconfirmed ? (
+          <p data-testid="unconfirmed-trail" className="font-semibold text-ink">
+            {FIXED.unconfirmedTrail}
+          </p>
+        ) : null}
+        <RadioChoice<Method>
+          label={FIXED.methodGroupLabel}
+          options={methods.map((m) => ({ value: m, label: METHOD_LABELS[m] }))}
+          value={method}
+          onChange={(next) => {
+            setChosen(next);
+            calc.onMethodChange?.();
+          }}
+        />
+      </div>
+      <RungBand>
+        <RungPanel model={buildRungModel({ kind: calc.kind, rows, result: calc.result })} sweepId={calc.sweepId} />
+      </RungBand>
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-1 px-4">
+        <p data-testid="trail-hint">{dataSet.hint}</p>
+        <p data-testid="trail-citation">{dataSet.citation}</p>
+      </div>
     </section>
   );
 }

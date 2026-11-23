@@ -19,6 +19,7 @@ import { buildConduitFill } from "../logic/calc/conduitFill";
 import { buildMotor } from "../logic/calc/motor";
 import { createCalcRegistry, type CalculatorEntry } from "../logic/registry";
 import { LiveCalculator } from "./LiveCalculator";
+import { clearInputs } from "../../test/support/clearInputs";
 
 afterEach(cleanup);
 
@@ -92,6 +93,7 @@ describe("numbers", () => {
 
   it("shows whole numbers and short decimals unchanged, with cu in. for the box", () => {
     const { container } = box();
+    clearInputs();
     pickBox("fixture-box-b");
     set(/^Conductors, Fixture wire 2/, "3");
     expect(rows()[LABELS.volumeNeeded]).toBe("6 cu in.");
@@ -143,6 +145,7 @@ describe("numbers", () => {
 
   it("leaves a row out when nothing applies, and never prints a rank", () => {
     const { container } = box();
+    clearInputs();
     pickBox("fixture-box-b");
     // No conductors entered: nothing is the largest conductor.
     expect(rows()[LABELS.largestConductor]).toBeUndefined();
@@ -191,6 +194,7 @@ describe("status words by rule", () => {
 
   it("puts Fits and Too small on box and conduit chips, and keeps the main limit words", () => {
     box();
+    clearInputs();
     pickBox("fixture-box-a");
     set(/^Conductors, Fixture wire 2/, "4");
     for (const chip of screen.getAllByTestId("live-size-mark")) {
@@ -234,6 +238,7 @@ describe("Room left, Used, and Over by", () => {
 
   it("shows Over by and no Room left when the box is over", () => {
     box();
+    clearInputs();
     pickBox("fixture-box-a");
     set(/^Conductors, Fixture wire 2/, "6");
     expect(rows()[LABELS.overBy]).toBe("2 cu in.");
@@ -311,6 +316,7 @@ describe("round-up line with the shipped founder note", () => {
     }
     expect(found).not.toBeNull();
     conduit(conduitFillData);
+    clearInputs();
     set(/^Conduit/, found!.conduit);
     set(new RegExp(`^${conduitFillData.conductors[found!.wire].label}`), String(found!.count));
     const { citation, note } = conduitFillData.rules!.roundUp;
