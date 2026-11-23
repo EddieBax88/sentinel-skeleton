@@ -452,3 +452,175 @@ Differences from `design.md` and from the plain reading of the tasks, in the ord
 11. **Browser measurement (task 23).** The bare `/usr/local/bin/chrome` did not start. The measurement was made with the Playwright power, with the build served through `page.route` and a 17 pixel scrollbar stood in for by padding on `<html>`; both are stated under B01. A first run with the fonts not loaded was discarded.
 12. **Open finding (task 23).** When the band is scrolled to the top of the viewport, the Readout covers its first 44.6 to 65.4 px in 24 of 35 cases. No code was changed, because task 23 allows none. See B01.
 13. **Style of tests.** Where a test needed a count (the number of rows, sizes, contacts), it reads the count from the Data_Set or the fixture at run time; the 60 tests of design section 11 are all present (G13 and G17 do not exist in the design's list).
+
+
+## Fix round 1
+
+Fix round 1 answers the three defects the founder side measured on commit 437ca27 (N4 in `requirements.md`): the Rung_Band far below the first screen, the Readout covering the first 45 px of the band, and the Meter reading on two lines in the row layout. It carries out F1 to F4 of N4 on the branch `instrument-panel`. Nothing is merged and no pull request is open.
+
+### Commit hashes of the round
+
+| Step | Hash | Subject |
+|---|---|---|
+| A0 | `1b3e83a` | instrument-panel: record fix round 1 |
+| A | `e90ab0c` | instrument-panel: fix round 1, documents |
+| A (correction) | `69c2897` | instrument-panel: fix round 1, design task numbers |
+| B | `58a4452` | instrument-panel: fix round 1, tasks |
+| 25 | `06161b6` | instrument-panel: task 25, page order |
+| 26 | `0fcd43a` | instrument-panel: task 26, scroll margin |
+| 27 | `968c19d` | instrument-panel: task 27, fix round 1 checkpoint |
+| 28 | `99b6c65` | instrument-panel: task 28, edit-list gate |
+| 29 | `fa41db1` | instrument-panel: task 29, browser measurement |
+| 30 | this commit (see `git log`) | instrument-panel: task 30, fix round 1 report |
+
+The branch is pushed once, after the commit of task 30.
+
+### Test counts
+
+At the checkpoint of task 27 (a fresh `npm ci` at the repository root, then `npm run verify`, exit code 0):
+
+| Workspace | Exit code | Test files | Tests |
+|---|---|---|---|
+| `packages/checked-facts-mcp` | 0 | 50 | 244 |
+| `packages/skeleton-core` | 0 | 21 | 130 |
+| `packages/trail-rung` | 0 | 6 | 49 |
+| `midnight-code-hunt` | 0 | 90 | 828 |
+| `dead-circuit-check` | 0 | 156 | 1079 |
+
+`dead-circuit-check` had 1066 tests at commit 437ca27. D33 adds 9 (3 tests for each of the 3 Calculators) and G20 adds 4. Tasks 28 to 30 changed no code and no test.
+
+### Package diff
+
+Run at the repository root at task 30:
+
+```
+git diff --stat 387d5c5..HEAD -- packages/trail-rung midnight-code-hunt packages/skeleton-core packages/checked-facts-mcp
+```
+
+Output: no output
+
+### Edit-list gate B04
+
+`python3 .kiro/specs/instrument-panel/check_edits.py` at task 28, with the one new edit E77 (Gated Edit 13, `LiveCalculator.desktop.test.tsx`: `DOCUMENT_POSITION_FOLLOWING` became `DOCUMENT_POSITION_PRECEDING` on the line that tests the band against the columns). It was the only existing test assertion that needed a change: the whole suite was run before the change in a scratch copy and after it in the repository.
+
+```
+77 edits checked
+RESULT: OK
+```
+
+The two-way check of design Appendix A printed `RESULT: OK both ways` (140 criteria, 66 tests in the plan) and the check of the Appendix of `tasks.md` printed `RESULT: OK` (30 tasks, 77 edits and 62 tests each placed once).
+
+### Proofs of the new test and guard
+
+- **D33** (task 25): shown to fail on the old order. The committed file of 437ca27 put back over `LiveCalculator.tsx` made all 9 tests fail (`controls section follows citation: expected +0 to be truthy`, the Preset group inside the controls section, and the tab order of the Preset buttons after the Method choice). The file was restored with `git checkout` and `git status` showed only the staged files of the task.
+- **G20** (task 26): the real-file proof deleted the new rule from `index.css`. The guard failed with `no one rule lists [data-band="rung"] and #trail-panel-heading` (1 failed, 3 passed). The file was restored with `git checkout` and `git status` showed only the staged files of the task.
+
+The full failing output of both is in `proofs.md`.
+
+### Browser measurement B05 (F4 and F3)
+
+A browser started through the Playwright power; the bare `/usr/local/bin/chrome` dumped core again, as in task 23. The method is the one of task 23 (the built `dist`, served from its files through `page.route`, `body { overflow-x: visible !important }`, a 17 px stand-in for the scrollbar), with the first Preset loaded; the sizes are 320 and 390 wide by 700 high, 1000, 1104, 1180, and 1920 wide by 900 high, and 1280 wide by 800 high. All numbers below are measurements in one browser (headless Chromium of the Playwright power), copied from `proofs.md`.
+
+#### F4 at 1280 wide by 800 tall: the Rung_Band against the first 800 px
+
+| Calculator | Method | Layout | Band top | Band bottom | Bottom within 800 px |
+|---|---|---|---|---|---|
+| Box fill | Index Keyword Lookup | row | 494 | 684 | yes |
+| Conduit fill | Table of Contents Lookup | row | 494 | 684 | yes |
+| Motor branch circuit | Index Keyword Lookup | row | 494 | 670 | yes |
+
+#### F4 at 390 wide (700 tall): the Preset buttons and the band
+
+| Calculator | Method | Preset buttons top | Preset buttons bottom | Band top | Preset buttons before the band (DOM and page) | Band top under 900 px |
+|---|---|---|---|---|---|---|
+| Box fill | Index Keyword Lookup | 561 | 657 | 845 | yes | yes |
+| Box fill | Table of Contents Lookup | 561 | 657 | 845 | yes | yes |
+| Conduit fill | Table of Contents Lookup | 561 | 605 | 741 | yes | yes |
+| Motor branch circuit | Index Keyword Lookup | 561 | 657 | 845 | yes | yes |
+| Motor branch circuit | Table of Contents Lookup | 561 | 657 | 845 | yes | yes |
+
+#### F4 at all seven widths: every case
+
+Columns: sideways = document `scrollWidth` minus `clientWidth`; outside = contacts not inside the rung box, of the contacts counted; rung in viewport; band top and Trail_Panel heading top in the viewport after `scrollIntoView` (the margin the rule gives); overlap of the Readout with the band, and with the heading; Readout in view after the scroll; focus = controls under the Readout or outside the viewport, of the controls tried; Readout height.
+
+| Width | Calculator | Method | Layout | Rung width | Sideways | Outside | Rung in viewport | Band top after scroll | Heading top after scroll | Overlap band | Overlap heading | Readout in view | Focus bad/tried | Readout height |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 320 | Box fill | Index Keyword Lookup | column | 303 | 0 | 0 of 6 | yes | 72 | 72 | 0 | 0 | yes | 0/16 | 45 |
+| 320 | Box fill | Table of Contents Lookup | column | 303 | 0 | 0 of 7 | yes | 72 | 72 | 0 | 0 | yes | 0/16 | 45 |
+| 320 | Conduit fill | Table of Contents Lookup | column | 303 | 0 | 0 of 5 | yes | 72 | 72 | 0 | 0 | yes | 0/7 | 65 |
+| 320 | Motor branch circuit | Index Keyword Lookup | column | 303 | 0 | 0 of 6 | yes | 72 | 72 | 0 | 0 | yes | 0/11 | 45 |
+| 320 | Motor branch circuit | Table of Contents Lookup | column | 303 | 0 | 0 of 8 | yes | 72 | 72 | 0 | 0 | yes | 0/11 | 45 |
+| 390 | Box fill | Index Keyword Lookup | column | 373 | 0 | 0 of 6 | yes | 72 | 72 | 0 | 0 | yes | 0/16 | 45 |
+| 390 | Box fill | Table of Contents Lookup | column | 373 | 0 | 0 of 7 | yes | 72 | 72 | 0 | 0 | yes | 0/16 | 45 |
+| 390 | Conduit fill | Table of Contents Lookup | column | 373 | 0 | 0 of 5 | yes | 72 | 72 | 0 | 0 | yes | 0/7 | 45 |
+| 390 | Motor branch circuit | Index Keyword Lookup | column | 373 | 0 | 0 of 6 | yes | 72 | 72 | 0 | 0 | yes | 0/11 | 45 |
+| 390 | Motor branch circuit | Table of Contents Lookup | column | 373 | 0 | 0 of 8 | yes | 72 | 72 | 0 | 0 | yes | 0/11 | 45 |
+| 1000 | Box fill | Index Keyword Lookup | column | 983 | 0 | 0 of 6 | yes | 72 | 72 | 0 | 0 | yes | 0/16 | 45 |
+| 1000 | Box fill | Table of Contents Lookup | column | 983 | 0 | 0 of 7 | yes | 72 | 72 | 0 | 0 | yes | 0/16 | 45 |
+| 1000 | Conduit fill | Table of Contents Lookup | row | 968 | 0 | 0 of 5 | yes | 72 | 72 | 0 | 0 | yes | 0/7 | 45 |
+| 1000 | Motor branch circuit | Index Keyword Lookup | column | 983 | 0 | 0 of 6 | yes | 72 | 72 | 0 | 0 | yes | 0/11 | 45 |
+| 1000 | Motor branch circuit | Table of Contents Lookup | column | 983 | 0 | 0 of 8 | yes | 72 | 72 | 0 | 0 | yes | 0/11 | 45 |
+| 1104 | Box fill | Index Keyword Lookup | column | 1087 | 0 | 0 of 6 | yes | 72 | 72 | 0 | 0 | yes | 0/16 | 46 |
+| 1104 | Box fill | Table of Contents Lookup | column | 1087 | 0 | 0 of 7 | yes | 72 | 72 | 0 | 0 | yes | 0/16 | 46 |
+| 1104 | Conduit fill | Table of Contents Lookup | row | 1072 | 0 | 0 of 5 | yes | 72 | 72 | 0 | 0 | yes | 0/7 | 46 |
+| 1104 | Motor branch circuit | Index Keyword Lookup | column | 1087 | 0 | 0 of 6 | yes | 72 | 72 | 0 | 0 | yes | 0/11 | 46 |
+| 1104 | Motor branch circuit | Table of Contents Lookup | column | 1087 | 0 | 0 of 8 | yes | 72 | 72 | 0 | 0 | yes | 0/11 | 46 |
+| 1180 | Box fill | Index Keyword Lookup | row | 1148 | 0 | 0 of 6 | yes | 72 | 72 | 0 | 0 | yes | 0/16 | 46 |
+| 1180 | Box fill | Table of Contents Lookup | column | 1163 | 0 | 0 of 7 | yes | 72 | 72 | 0 | 0 | yes | 0/16 | 46 |
+| 1180 | Conduit fill | Table of Contents Lookup | row | 1148 | 0 | 0 of 5 | yes | 72 | 72 | 0 | 0 | yes | 0/7 | 46 |
+| 1180 | Motor branch circuit | Index Keyword Lookup | row | 1148 | 0 | 0 of 6 | yes | 72 | 72 | 0 | 0 | yes | 0/11 | 46 |
+| 1180 | Motor branch circuit | Table of Contents Lookup | column | 1163 | 0 | 0 of 8 | yes | 72 | 72 | 0 | 0 | yes | 0/11 | 46 |
+| 1280 | Box fill | Index Keyword Lookup | row | 1248 | 0 | 0 of 6 | yes | 72 | 72 | 0 | 0 | yes | 0/16 | 46 |
+| 1280 | Box fill | Table of Contents Lookup | column | 1263 | 0 | 0 of 7 | yes | 72 | 72 | 0 | 0 | yes | 0/16 | 46 |
+| 1280 | Conduit fill | Table of Contents Lookup | row | 1248 | 0 | 0 of 5 | yes | 72 | 72 | 0 | 0 | yes | 0/7 | 46 |
+| 1280 | Motor branch circuit | Index Keyword Lookup | row | 1248 | 0 | 0 of 6 | yes | 72 | 72 | 0 | 0 | yes | 0/11 | 46 |
+| 1280 | Motor branch circuit | Table of Contents Lookup | column | 1263 | 0 | 0 of 8 | yes | 72 | 72 | 0 | 0 | yes | 0/11 | 46 |
+| 1920 | Box fill | Index Keyword Lookup | row | 1248 | 0 | 0 of 6 | yes | 72 | 72 | 0 | 0 | yes | 0/16 | 46 |
+| 1920 | Box fill | Table of Contents Lookup | column | 1903 | 0 | 0 of 7 | yes | 72 | 72 | 0 | 0 | yes | 0/16 | 46 |
+| 1920 | Conduit fill | Table of Contents Lookup | row | 1248 | 0 | 0 of 5 | yes | 72 | 72 | 0 | 0 | yes | 0/7 | 46 |
+| 1920 | Motor branch circuit | Index Keyword Lookup | row | 1248 | 0 | 0 of 6 | yes | 72 | 72 | 0 | 0 | yes | 0/11 | 46 |
+| 1920 | Motor branch circuit | Table of Contents Lookup | column | 1903 | 0 | 0 of 8 | yes | 72 | 72 | 0 | 0 | yes | 0/11 | 46 |
+
+#### F3: the Meter reading in the Row_Layout, 1104 to 1920
+
+Only the cases that drew the Row_Layout are listed. Lines = distinct line tops of the Meter reading (the first text of the Meter). Text area = the Meter width less its padding. Needs = the width of the reading with `white-space: nowrap` set for the measurement, then removed. Narrowest contact = the narrowest `.tr-step`.
+
+| Width | Calculator | Method | Reading | Lines | Meter text area | Reading needs | Light cell width | Narrowest contact |
+|---|---|---|---|---|---|---|---|---|
+| 1104 | Conduit fill | Table of Contents Lookup | 0.1197 sq in. | 2 | 150 | 197.6 | 192 | 203 |
+| 1180 | Box fill | Index Keyword Lookup | 29.25 cu in. | 2 | 150 | 182.4 | 192 | 177.6 |
+| 1180 | Conduit fill | Table of Contents Lookup | 0.1197 sq in. | 2 | 150 | 197.6 | 192 | 222 |
+| 1180 | Motor branch circuit | Index Keyword Lookup | 15.2 A | 1 | 91 | 91.2 | 192 | 177.6 |
+| 1280 | Box fill | Index Keyword Lookup | 29.25 cu in. | 2 | 150 | 182.4 | 192 | 197.6 |
+| 1280 | Conduit fill | Table of Contents Lookup | 0.1197 sq in. | 2 | 150 | 197.6 | 192 | 247 |
+| 1280 | Motor branch circuit | Index Keyword Lookup | 15.2 A | 1 | 91 | 91.2 | 192 | 197.6 |
+| 1920 | Box fill | Index Keyword Lookup | 29.25 cu in. | 2 | 150 | 182.4 | 192 | 197.6 |
+| 1920 | Conduit fill | Table of Contents Lookup | 0.1197 sq in. | 2 | 150 | 197.6 | 192 | 247 |
+| 1920 | Motor branch circuit | Index Keyword Lookup | 15.2 A | 1 | 91 | 91.2 | 192 | 197.6 |
+
+#### Summary
+
+- Sideways scroll: the largest `scrollWidth - clientWidth` of the 35 cases was 0.
+- Contacts outside their rung box: 0 in 224 counted; rung box outside the viewport content width: 0 cases of 35.
+- After `scrollIntoView` on the Rung_Band: the largest overlap of the Readout with the band was 0 px; with the Trail_Panel heading 0 px; the Readout was out of view in 0 cases of 35; the band top stood at ['72'] px from the top of the viewport.
+- A focused control under the Readout or outside the viewport: 0 of 427 focus operations.
+- F4 at 1280 by 800: bottom edge of the band 684 px (Box fill), 684 px (Conduit fill), 670 px (Motor branch circuit); the first 800 px hold the whole band in all three.
+- F4 at 390: Preset buttons before the band in 5 of 5 cases; band top 741, 845 px, all under 900 px.
+- F3: of 10 Row_Layout cases from 1104 to 1920, the Meter reading was on two lines in 7 (0.1197 sq in. at 150 px against 197.6 px; 29.25 cu in. at 150 px against 182.4 px). The text area never exceeded 150 px: the light cell is a fixed 12rem (192 px) in every case, and a short reading such as "15.2 A" makes the Meter box shrink to its content. The arithmetic of task 26 gave 187.2 px for "29.25 CU IN."; the browser measured 182.4 px. Both are over the 150 px text area, so the conclusion is the same. F3 is Blocked as design section 5.5 says, and nothing was changed for it: the arithmetic of task 26 holds, and the narrowest contact of the 5-contact cases at 1180 was 177.6 px against the 176 px minimum, so the light cell has no room to grow.
+
+These are measurements in one browser (headless Chromium of the Playwright power), with the scrollbar stood in for as stated. No estimate is written as a measurement.
+
+Against the founder side's numbers on commit 437ca27 (Rung_Band top edge from the top of the page, first Preset loaded): at 1280 wide box fill was 1132 px and motor 1798 px; they are now 494 px and 494 px. At 390 wide box fill was 2064 px and motor 3150 px; they are now 845 px and 845 px. (The 437ca27 numbers are the founder side's, not measured in this session.) The open finding of task 23 (the Readout covering the first 45 px or so of the band) is closed: the overlap after `scrollIntoView` is 0 px in all 35 cases, with the band top at 72 px from the top of the viewport.
+
+### F3: Blocked
+
+The Meter reading is on two lines in the row layout from 1104 to 1920 for box fill ("29.25 cu in.") and conduit fill ("0.1197 sq in."), in 7 of the 10 row cases. The motor reading ("15.2 A") is on one line. Nothing was changed for F3. The reason, from `rung.css` and the measurement above: the light cell is a fixed `flex: 0 0 12rem` (192 px) with a 150 px text area for the Meter, and the readings need 182.4 and 197.6 px. A rule on a `.tr-` class is forbidden by Requirement 4 criterion 13 and the guard G05, composing the band cannot reach the Meter without stopping every pick from wrapping, and for the 5-contact rung at 1180 the narrowest contact is 177.6 px against 176 px, so the cell cannot grow. Changing it takes a change to `packages/trail-rung`, which the fence of this round forbids. The question for the founder is in design section "New questions for the founder".
+
+### Deviations
+
+1. **A fourth documents commit.** After step A, design section 5.5 named the browser measurement "task 28" and "task 31". The tasks were then written with the measurement as task 29. Commit `69c2897` changed those three references in `design.md` before the tasks file was written. It is the only change in it.
+2. **The study-aid line.** F1 does not name it. It stays the last child of the Live screen, so it now follows the two columns (design section 2.12).
+3. **The Preset row.** F1 says "in the page column". The Preset buttons and the line `PROSE.choosePreset` sit in the existing `PageColumn` component, after the Readout bar. `PresetButtons`, `TrailPanel`, `RungBand`, and `PageColumn` changed no interface.
+4. **The measurement setup.** The Playwright code cannot read files and may read only under its allowed roots, so a copy of `dist` was put under `/projects/sandbox/.kiro/artifacts/screenshots/r1-work/` for the run and removed after it. The 1280 wide cases are 800 high (F4), where task 23 used 900. The results were saved from the page with `browser_evaluate` and formatted into `proofs.md` by a script.
+5. **F3 arithmetic against the measurement.** The arithmetic of task 26 gave 187.2 px for "29.25 CU IN."; the browser measured 182.4 px. Both are over the 150 px text area.
+6. **Push.** Tasks 25 to 29 pushed nothing, as the founder ordered; the branch is pushed once, after this commit.

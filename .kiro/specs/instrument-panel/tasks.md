@@ -529,7 +529,7 @@ These tasks carry out N4 of `requirements.md` (the founder decisions F1 to F4 of
   - Gate: No code changes in this task. `git status` shows only `proofs.md` and this file.
   - Check off this task in this file in the same commit.
 
-- [ ] **30. The fix round 1 section of the build report**
+- [x] **30. The fix round 1 section of the build report**
   - Commit message: `instrument-panel: task 30, fix round 1 report` (then push)
   - Depends on: task 29 committed and its gate passed.
   - Files: `.kiro/specs/instrument-panel/build-report.md`
