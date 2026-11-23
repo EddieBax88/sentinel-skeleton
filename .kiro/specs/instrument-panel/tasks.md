@@ -515,7 +515,7 @@ These tasks carry out N4 of `requirements.md` (the founder decisions F1 to F4 of
   - Gate: `check_edits.py` prints `RESULT: OK`.
   - Check off this task in this file in the same commit.
 
-- [ ] **29. The browser measurement**
+- [x] **29. The browser measurement**
   - Commit message: `instrument-panel: task 29, browser measurement`
   - Depends on: task 28 committed and its gate passed.
   - Files: `.kiro/specs/instrument-panel/proofs.md`

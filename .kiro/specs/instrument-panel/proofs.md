@@ -463,3 +463,111 @@ tasks: 30; edits in design 10.2: 77, placed once: 77
 tests in design 11.1 to 11.3: 62 (P 16, D 28, G 18), placed once: 62
 RESULT: OK
 ```
+
+## Fix round 1 browser measurement B05 (task 29)
+
+**A browser started, through the Playwright power of this session.** The bare binary `/usr/local/bin/chrome` did not start. The command and its error output:
+
+```
+/usr/local/bin/chrome --headless=new --no-sandbox --disable-gpu --disable-dev-shm-usage --user-data-dir=<scratch dir> --dump-dom about:blank
+chrome_crashpad_handler: --database is required
+Try 'chrome_crashpad_handler --help' for more information.
+[174:174:1123/012500.116673:ERROR:third_party/crashpad/crashpad/util/linux/socket.cc:120] recvmsg: Connection reset by peer (104)
+timeout: the monitored command dumped core
+```
+
+**How it was measured** (the method of task 23, `Browser measurement B01` in `build-report.md`):
+
+- The page is the production build of `dead-circuit-check` (`npm run build` at the commit of task 28, then `dist`). The Playwright browser (HeadlessChrome 151) cannot reach the local network, so every request of `http://dcc.test/` was answered from the files of `dist` through `page.route` and `route.fulfill` by file path. The Playwright code cannot read files and may read only under its allowed roots, so a copy of `dist` was put under `/projects/sandbox/.kiro/artifacts/screenshots/r1-work/` (outside the repository) for the run and removed after it. `document.fonts` reported all three fonts `loaded` and `document.fonts.check` was true for both families at all 7 widths.
+- Headless Chrome draws no scrollbar. A classic scrollbar of 17 CSS pixels was stood in for by `padding-right: 17px` on `<html>`, and `body { overflow-x: visible !important }` was injected, as design section 5.1 says. This is a stand-in for the scrollbar, not a real one.
+- Viewport sizes: 320 and 390 wide by 700 high, 1000, 1104, 1180, and 1920 wide by 900 high, and 1280 wide by 800 high (the size of F4). The page was in its first-screen state (the First_Preset active). For every Calculator and every Method it offers (35 cases), the Calculator and the Method were chosen with the real controls.
+- All lengths are CSS pixels. Positions from the top of the page are `getBoundingClientRect().top + scrollY` at scroll position 0. "Overlap" is the height of the intersection of the Readout box with the band box (or the Trail_Panel heading box) after `scrollIntoView({block: "start"})` on it, 0 when the boxes do not meet. "Focus" counts the controls under `.live` that, after `focus()` from the bottom of the page, lay under the Readout box or outside the viewport. A contact is a `.tr-step` or the light cell `.tr-end`.
+
+### F4 at 1280 wide by 800 tall: the Rung_Band against the first 800 px
+
+| Calculator | Method | Layout | Band top | Band bottom | Bottom within 800 px |
+|---|---|---|---|---|---|
+| Box fill | Index Keyword Lookup | row | 494 | 684 | yes |
+| Conduit fill | Table of Contents Lookup | row | 494 | 684 | yes |
+| Motor branch circuit | Index Keyword Lookup | row | 494 | 670 | yes |
+
+### F4 at 390 wide (700 tall): the Preset buttons and the band
+
+| Calculator | Method | Preset buttons top | Preset buttons bottom | Band top | Preset buttons before the band (DOM and page) | Band top under 900 px |
+|---|---|---|---|---|---|---|
+| Box fill | Index Keyword Lookup | 561 | 657 | 845 | yes | yes |
+| Box fill | Table of Contents Lookup | 561 | 657 | 845 | yes | yes |
+| Conduit fill | Table of Contents Lookup | 561 | 605 | 741 | yes | yes |
+| Motor branch circuit | Index Keyword Lookup | 561 | 657 | 845 | yes | yes |
+| Motor branch circuit | Table of Contents Lookup | 561 | 657 | 845 | yes | yes |
+
+### F4 at all seven widths: every case
+
+Columns: sideways = document `scrollWidth` minus `clientWidth`; outside = contacts not inside the rung box, of the contacts counted; rung in viewport; band top and Trail_Panel heading top in the viewport after `scrollIntoView` (the margin the rule gives); overlap of the Readout with the band, and with the heading; Readout in view after the scroll; focus = controls under the Readout or outside the viewport, of the controls tried; Readout height.
+
+| Width | Calculator | Method | Layout | Rung width | Sideways | Outside | Rung in viewport | Band top after scroll | Heading top after scroll | Overlap band | Overlap heading | Readout in view | Focus bad/tried | Readout height |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 320 | Box fill | Index Keyword Lookup | column | 303 | 0 | 0 of 6 | yes | 72 | 72 | 0 | 0 | yes | 0/16 | 45 |
+| 320 | Box fill | Table of Contents Lookup | column | 303 | 0 | 0 of 7 | yes | 72 | 72 | 0 | 0 | yes | 0/16 | 45 |
+| 320 | Conduit fill | Table of Contents Lookup | column | 303 | 0 | 0 of 5 | yes | 72 | 72 | 0 | 0 | yes | 0/7 | 65 |
+| 320 | Motor branch circuit | Index Keyword Lookup | column | 303 | 0 | 0 of 6 | yes | 72 | 72 | 0 | 0 | yes | 0/11 | 45 |
+| 320 | Motor branch circuit | Table of Contents Lookup | column | 303 | 0 | 0 of 8 | yes | 72 | 72 | 0 | 0 | yes | 0/11 | 45 |
+| 390 | Box fill | Index Keyword Lookup | column | 373 | 0 | 0 of 6 | yes | 72 | 72 | 0 | 0 | yes | 0/16 | 45 |
+| 390 | Box fill | Table of Contents Lookup | column | 373 | 0 | 0 of 7 | yes | 72 | 72 | 0 | 0 | yes | 0/16 | 45 |
+| 390 | Conduit fill | Table of Contents Lookup | column | 373 | 0 | 0 of 5 | yes | 72 | 72 | 0 | 0 | yes | 0/7 | 45 |
+| 390 | Motor branch circuit | Index Keyword Lookup | column | 373 | 0 | 0 of 6 | yes | 72 | 72 | 0 | 0 | yes | 0/11 | 45 |
+| 390 | Motor branch circuit | Table of Contents Lookup | column | 373 | 0 | 0 of 8 | yes | 72 | 72 | 0 | 0 | yes | 0/11 | 45 |
+| 1000 | Box fill | Index Keyword Lookup | column | 983 | 0 | 0 of 6 | yes | 72 | 72 | 0 | 0 | yes | 0/16 | 45 |
+| 1000 | Box fill | Table of Contents Lookup | column | 983 | 0 | 0 of 7 | yes | 72 | 72 | 0 | 0 | yes | 0/16 | 45 |
+| 1000 | Conduit fill | Table of Contents Lookup | row | 968 | 0 | 0 of 5 | yes | 72 | 72 | 0 | 0 | yes | 0/7 | 45 |
+| 1000 | Motor branch circuit | Index Keyword Lookup | column | 983 | 0 | 0 of 6 | yes | 72 | 72 | 0 | 0 | yes | 0/11 | 45 |
+| 1000 | Motor branch circuit | Table of Contents Lookup | column | 983 | 0 | 0 of 8 | yes | 72 | 72 | 0 | 0 | yes | 0/11 | 45 |
+| 1104 | Box fill | Index Keyword Lookup | column | 1087 | 0 | 0 of 6 | yes | 72 | 72 | 0 | 0 | yes | 0/16 | 46 |
+| 1104 | Box fill | Table of Contents Lookup | column | 1087 | 0 | 0 of 7 | yes | 72 | 72 | 0 | 0 | yes | 0/16 | 46 |
+| 1104 | Conduit fill | Table of Contents Lookup | row | 1072 | 0 | 0 of 5 | yes | 72 | 72 | 0 | 0 | yes | 0/7 | 46 |
+| 1104 | Motor branch circuit | Index Keyword Lookup | column | 1087 | 0 | 0 of 6 | yes | 72 | 72 | 0 | 0 | yes | 0/11 | 46 |
+| 1104 | Motor branch circuit | Table of Contents Lookup | column | 1087 | 0 | 0 of 8 | yes | 72 | 72 | 0 | 0 | yes | 0/11 | 46 |
+| 1180 | Box fill | Index Keyword Lookup | row | 1148 | 0 | 0 of 6 | yes | 72 | 72 | 0 | 0 | yes | 0/16 | 46 |
+| 1180 | Box fill | Table of Contents Lookup | column | 1163 | 0 | 0 of 7 | yes | 72 | 72 | 0 | 0 | yes | 0/16 | 46 |
+| 1180 | Conduit fill | Table of Contents Lookup | row | 1148 | 0 | 0 of 5 | yes | 72 | 72 | 0 | 0 | yes | 0/7 | 46 |
+| 1180 | Motor branch circuit | Index Keyword Lookup | row | 1148 | 0 | 0 of 6 | yes | 72 | 72 | 0 | 0 | yes | 0/11 | 46 |
+| 1180 | Motor branch circuit | Table of Contents Lookup | column | 1163 | 0 | 0 of 8 | yes | 72 | 72 | 0 | 0 | yes | 0/11 | 46 |
+| 1280 | Box fill | Index Keyword Lookup | row | 1248 | 0 | 0 of 6 | yes | 72 | 72 | 0 | 0 | yes | 0/16 | 46 |
+| 1280 | Box fill | Table of Contents Lookup | column | 1263 | 0 | 0 of 7 | yes | 72 | 72 | 0 | 0 | yes | 0/16 | 46 |
+| 1280 | Conduit fill | Table of Contents Lookup | row | 1248 | 0 | 0 of 5 | yes | 72 | 72 | 0 | 0 | yes | 0/7 | 46 |
+| 1280 | Motor branch circuit | Index Keyword Lookup | row | 1248 | 0 | 0 of 6 | yes | 72 | 72 | 0 | 0 | yes | 0/11 | 46 |
+| 1280 | Motor branch circuit | Table of Contents Lookup | column | 1263 | 0 | 0 of 8 | yes | 72 | 72 | 0 | 0 | yes | 0/11 | 46 |
+| 1920 | Box fill | Index Keyword Lookup | row | 1248 | 0 | 0 of 6 | yes | 72 | 72 | 0 | 0 | yes | 0/16 | 46 |
+| 1920 | Box fill | Table of Contents Lookup | column | 1903 | 0 | 0 of 7 | yes | 72 | 72 | 0 | 0 | yes | 0/16 | 46 |
+| 1920 | Conduit fill | Table of Contents Lookup | row | 1248 | 0 | 0 of 5 | yes | 72 | 72 | 0 | 0 | yes | 0/7 | 46 |
+| 1920 | Motor branch circuit | Index Keyword Lookup | row | 1248 | 0 | 0 of 6 | yes | 72 | 72 | 0 | 0 | yes | 0/11 | 46 |
+| 1920 | Motor branch circuit | Table of Contents Lookup | column | 1903 | 0 | 0 of 8 | yes | 72 | 72 | 0 | 0 | yes | 0/11 | 46 |
+
+### F3: the Meter reading in the Row_Layout, 1104 to 1920
+
+Only the cases that drew the Row_Layout are listed. Lines = distinct line tops of the Meter reading (the first text of the Meter). Text area = the Meter width less its padding. Needs = the width of the reading with `white-space: nowrap` set for the measurement, then removed. Narrowest contact = the narrowest `.tr-step`.
+
+| Width | Calculator | Method | Reading | Lines | Meter text area | Reading needs | Light cell width | Narrowest contact |
+|---|---|---|---|---|---|---|---|---|
+| 1104 | Conduit fill | Table of Contents Lookup | 0.1197 sq in. | 2 | 150 | 197.6 | 192 | 203 |
+| 1180 | Box fill | Index Keyword Lookup | 29.25 cu in. | 2 | 150 | 182.4 | 192 | 177.6 |
+| 1180 | Conduit fill | Table of Contents Lookup | 0.1197 sq in. | 2 | 150 | 197.6 | 192 | 222 |
+| 1180 | Motor branch circuit | Index Keyword Lookup | 15.2 A | 1 | 91 | 91.2 | 192 | 177.6 |
+| 1280 | Box fill | Index Keyword Lookup | 29.25 cu in. | 2 | 150 | 182.4 | 192 | 197.6 |
+| 1280 | Conduit fill | Table of Contents Lookup | 0.1197 sq in. | 2 | 150 | 197.6 | 192 | 247 |
+| 1280 | Motor branch circuit | Index Keyword Lookup | 15.2 A | 1 | 91 | 91.2 | 192 | 197.6 |
+| 1920 | Box fill | Index Keyword Lookup | 29.25 cu in. | 2 | 150 | 182.4 | 192 | 197.6 |
+| 1920 | Conduit fill | Table of Contents Lookup | 0.1197 sq in. | 2 | 150 | 197.6 | 192 | 247 |
+| 1920 | Motor branch circuit | Index Keyword Lookup | 15.2 A | 1 | 91 | 91.2 | 192 | 197.6 |
+
+### Summary
+
+- Sideways scroll: the largest `scrollWidth - clientWidth` of the 35 cases was 0.
+- Contacts outside their rung box: 0 in 224 counted; rung box outside the viewport content width: 0 cases of 35.
+- After `scrollIntoView` on the Rung_Band: the largest overlap of the Readout with the band was 0 px; with the Trail_Panel heading 0 px; the Readout was out of view in 0 cases of 35; the band top stood at ['72'] px from the top of the viewport.
+- A focused control under the Readout or outside the viewport: 0 of 427 focus operations.
+- F4 at 1280 by 800: bottom edge of the band 684 px (Box fill), 684 px (Conduit fill), 670 px (Motor branch circuit); the first 800 px hold the whole band in all three.
+- F4 at 390: Preset buttons before the band in 5 of 5 cases; band top 741, 845 px, all under 900 px.
+- F3: of 10 Row_Layout cases from 1104 to 1920, the Meter reading was on two lines in 7 (0.1197 sq in. at 150 px against 197.6 px; 29.25 cu in. at 150 px against 182.4 px). The text area never exceeded 150 px: the light cell is a fixed 12rem (192 px) in every case, and a short reading such as "15.2 A" makes the Meter box shrink to its content. The arithmetic of task 26 gave 187.2 px for "29.25 CU IN."; the browser measured 182.4 px. Both are over the 150 px text area, so the conclusion is the same. F3 is Blocked as design section 5.5 says, and nothing was changed for it: the arithmetic of task 26 holds, and the narrowest contact of the 5-contact cases at 1180 was 177.6 px against the 176 px minimum, so the light cell has no room to grow.
+
+These are measurements in one browser (headless Chromium of the Playwright power), with the scrollbar stood in for as stated. No estimate is written as a measurement.
