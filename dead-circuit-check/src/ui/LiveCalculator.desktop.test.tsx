@@ -58,7 +58,7 @@ describe("desktop columns", () => {
     const live = document.querySelector("[data-live]") as HTMLElement;
     expect(live.contains(band)).toBe(true);
     expect(live.contains(columns)).toBe(true);
-    expect(columns.compareDocumentPosition(band) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(columns.compareDocumentPosition(band) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
     let el: Element | null = band.parentElement;
     while (el && el !== live) {
       expect(el).not.toBe(columns);

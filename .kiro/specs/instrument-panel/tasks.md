@@ -457,7 +457,7 @@ These rules restate rules 5 to 16 of `requirements.md` (N3) for the builder. The
 
 These tasks carry out N4 of `requirements.md` (the founder decisions F1 to F4 of Nov 22, 2026) on the branch `instrument-panel`, starting from commit 437ca27. The Build rules above apply to them unchanged: one commit for each task with the message `instrument-panel: task N, ` and a few words, tasks one at a time and in order, each new guard shown to fail on a Planted_Case (rule 8), no optional task, no file under `packages/trail-rung`, `midnight-code-hunt`, `packages/skeleton-core`, or `packages/checked-facts-mcp`, no new dependency, no `npm install` (`npm ci` is allowed), no on-screen wording, no code-book text. Two points differ from the rules above, both by the founder's order for this round: tasks 25 to 29 push nothing, and the one push (`git push origin instrument-panel`) comes after the commit of task 30; and rule 13 is met by task 30, which adds a section to the existing `build-report.md`. Plain 7-bit ASCII in `design.md`, `tasks.md`, `proofs.md`, and `build-report.md`. If a number of F4 is not met, record the measured value and report it: never adjust the number.
 
-- [ ] **25. F1: the page order of the Live calculator**
+- [x] **25. F1: the page order of the Live calculator**
   - Commit message: `instrument-panel: task 25, page order`
   - Depends on: task 24 committed.
   - Files: `dead-circuit-check/src/ui/LiveCalculator.tsx`; `dead-circuit-check/src/ui/LiveCalculator.desktop.test.tsx` (edit E77); `dead-circuit-check/src/ui/LiveCalculator.order.test.tsx` (new); `.kiro/specs/instrument-panel/proofs.md`

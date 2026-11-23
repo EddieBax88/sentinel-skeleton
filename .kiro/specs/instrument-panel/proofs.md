@@ -371,3 +371,22 @@ The same crash came with `--headless=old`, `--disable-crash-reporter --disable-b
 **Finding, not a pass: the band's top edge sits under the Readout when the band is scrolled to the top of the viewport.** With `scrollIntoView({block: "start"})` the top of the band is at the top of the viewport, so the Readout box covers the first 44.6 to 65.4 px of the band in 24 of 35 cases (the full-width bar below 1024 px, and the right half at wider widths when the rung is a column). The stylesheet has a scroll margin for controls under `.live` (Requirement 3 criterion 4) but none for the band itself. Whether this breaks Requirement 6 criterion 8 depends on how "scrolled to the band" is read. Task 23 allows no code change, so nothing was changed. A rule of the form `[data-band="rung"] { scroll-margin-top: var(--readout-offset); }` in `index.css` would leave the band clear of the Readout. This is open for the founder.
 
 Everything above is a measurement in one browser (headless Chromium of the Playwright power), with the scrollbar stood in for as stated.
+
+## D33 page order test (task 25)
+
+D33 is a test and not a guard. It was shown to fail on the old order all the same. Planted case: the committed file of commit 437ca27, `dead-circuit-check/src/ui/LiveCalculator.tsx`, put back over the new one (the Preset buttons inside the controls section, the Trail_Panel after the columns), unstaged. After the run the file was restored with `git checkout -- dead-circuit-check/src/ui/LiveCalculator.tsx`, and `git status --short` showed only the staged files of the task.
+
+```
+ FAIL  src/ui/LiveCalculator.order.test.tsx > Live screen of Calculator 0 > keeps the DOM order of N4 F1
+ FAIL  src/ui/LiveCalculator.order.test.tsx > Live screen of Calculator 0 > keeps the Preset buttons out of the columns and out of the controls section
+ FAIL  src/ui/LiveCalculator.order.test.tsx > Live screen of Calculator 0 > has a tab order equal to the DOM order
+ (the same three tests fail for Calculator 1 and Calculator 2)
+AssertionError: controls section follows citation: expected +0 to be truthy
+AssertionError: expected true to be false // Object.is equality
+AssertionError: expected 14 to be less than 8   (and 18 and 23 for the other Calculators)
+ Test Files  1 failed (1)
+      Tests  9 failed (9)
+exit=1 (the test failed on the old order)
+```
+
+With the new order: `src/ui/LiveCalculator.order.test.tsx` 9 passed (3 tests for each of the 3 Calculators, read at run time), and `LiveCalculator.desktop.test.tsx` 5 passed with E77 applied.

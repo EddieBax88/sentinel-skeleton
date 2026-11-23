@@ -27,6 +27,7 @@ import type { CountGridSpec } from "./CountGrid";
 import { InputForm } from "./InputForm";
 import { MotorNotes } from "./MotorNotes";
 import { NameplatePanel } from "./NameplatePanel";
+import { PageColumn } from "./PageColumn";
 import { PresetButtons, type PresetItem } from "./PresetButtons";
 import { useAnnouncer } from "./providers";
 import { Readout } from "./Readout";
@@ -336,10 +337,13 @@ function LiveBody({
           <Readout reading={readout.reading} {...(readout.stateWord !== undefined ? { stateWord: readout.stateWord } : {})} />
         </div>
       </div>
-      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-6 px-4 py-4 lg:grid-cols-2" data-columns>
-      <section aria-label="Inputs" className="flex flex-col gap-4 lg:col-start-1">
+      <PageColumn>
         <PresetButtons presets={presets} current={fields} onApply={applyPreset} activeId={activeId} />
         {!touched && activeId === null ? <p className="text-muted">{PROSE.choosePreset}</p> : null}
+      </PageColumn>
+      <TrailPanel dataSet={dataSet} buildMode={buildMode} calc={{ kind, result, sweepId, onMethodChange: () => setSweepId(null) }} />
+      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-6 px-4 py-4 lg:grid-cols-2" data-columns>
+      <section aria-label="Inputs" className="flex flex-col gap-4 lg:col-start-1">
         <InputForm
           inputs={plugin.inputs}
           meta={meta}
@@ -454,7 +458,6 @@ function LiveBody({
         ) : null}
       </section>
       </div>
-    <TrailPanel dataSet={dataSet} buildMode={buildMode} calc={{ kind, result, sweepId, onMethodChange: () => setSweepId(null) }} />
       <p data-testid="study-aid-line" className="mx-auto w-full max-w-6xl px-4 pb-4 text-muted">
         {PROSE.studyAidLine}
       </p>
