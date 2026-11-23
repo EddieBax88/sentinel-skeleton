@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "trail-rung tests on save",
+      "description": "Runs the trail-rung checks whenever a .ts, .tsx, or .css file under packages/trail-rung/ is saved.",
+      "trigger": "PostFileSave",
+      "matcher": "packages/trail-rung/.*\\.(ts|tsx|css)$",
+      "action": {
+        "type": "command",
+        "command": "npm run verify --workspace @sentinel/trail-rung"
+      },
+      "timeout": 120
+    }
+  ]
+}

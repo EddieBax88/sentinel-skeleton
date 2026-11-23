@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "commit gate",
+      "description": "Before any git commit or git push, runs the copy-rule and data checks and blocks the command if one fails.",
+      "trigger": "PreToolUse",
+      "matcher": "shell",
+      "action": {
+        "type": "command",
+        "command": "node .kiro/scripts/commit-gate.mjs"
+      },
+      "timeout": 180
+    }
+  ]
+}
