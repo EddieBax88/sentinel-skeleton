@@ -10,6 +10,8 @@ export default defineConfig({
     },
   },
   test: {
+    // Measured Nov 24, 2026: files in parallel failed in 154.71 s (server starts missed 10 s); one at a time passed 244 tests in 276.46 s.
+    fileParallelism: false,
     environment: "node",
     include: ["src/**/*.test.ts", "test/**/*.test.ts"],
     testTimeout: 30000,
