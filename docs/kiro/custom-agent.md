@@ -58,4 +58,16 @@ Workspace agents load only when the workspace is trusted. Kiro Web can use proje
 
 ## Proof run
 
-(to be filled by the proof session)
+Date: 2026-11-23. Surface: Kiro CLI V3 (kiro-cli 3.4.0) on the founder's Chromebook, branch `kiro-custom-agent` at commit 89660ea.
+
+- The `/agent` picker listed `checked-facts-reviewer`. Selecting it showed the agent's own welcome message ("Checked-facts reviewer ready").
+- On "run your review" the agent made its own tool calls, including the checked-facts MCP server, and wrote `docs/kiro/qa-report.md`. The CLI reported about 1.02 credits and 14m 42s for that turn. `docs/kiro/qa-report.md` is the agent's report, committed unedited.
+- After the run, `git status` showed only that one new file. The agent changed zero tracked files, so its write permission (allow only `docs/kiro/qa-report.md`, deny everything else) held in practice.
+- Verdict: FAIL, for two reasons the agent recorded in the report:
+  1. On this machine `npm run verify` exited 1 twice, with 16 tests failing by timeout (one in checked-facts-mcp, "MCP error -32001: Request timed out", and 15 in midnight-code-hunt, "Test timed out in 5000ms"), not by wrong results.
+  2. The checked-facts server's `validate_data_set` reported one issue for box-fill: entry `trails.index.legs[0][1]`, a step-mode pick with no wrong option. That issue is already known and tracked in `dead-circuit-check/test/data/shipped.test.ts`. It waits on a founder-checked extra option.
+- Founder-supplied context: the same commit 89660ea passed `npm run verify` (exit 0) in its Kiro Web build session, so finding 1 is a slow-machine timeout, not a code failure.
+
+This is the outer QA loop working as designed: a separate, least-privilege agent that reports problems it can prove and changes nothing.
+
+A re-run after the fixes will be recorded below.
