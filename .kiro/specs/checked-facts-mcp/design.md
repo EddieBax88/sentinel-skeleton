@@ -266,6 +266,8 @@ The compiler options copy the apps' options (`strict`, `module ESNext`, `moduleR
 
 Environment `node`, an alias for `@sentinel/skeleton-core` built from `import.meta.url` as in the apps, `include` of `src/**/*.test.ts` and `test/**/*.test.ts`, and a 30 second `testTimeout` for tests that spawn the server. Tests never run in watch mode (`vitest --run`).
 
+`fileParallelism` is `false`, so test files run one at a time, whatever `maxWorkers` says. The reason is a measurement on the founder's Chromebook on Nov 24, 2026. With files in parallel, server starts in two test files missed the 10 second start limit (Requirements 1.3, 2.3, 14.8, 14.10), although a start alone, or 8 at once, answered in under 2.4 seconds. With one file at a time, all 244 tests passed. The 10 second limit is a requirement and stays as it is.
+
 ### Source loading (`sources.ts`)
 
 `sources.ts` holds a table of six entries. Each entry has a path (a `URL` built from `paths.ts`), an export name, and for calculator entries the existing builder (`buildBoxFill`, `buildConduitFill`, `buildMotor`). It imports each file with a dynamic `import()` inside its own `try`/`catch`, so a failure names the file: `checked-facts-mcp: cannot load <path>: <cause>`, then exit 1 (Requirement 2.5). Each entry's `registryKey` is its export name (a code identifier such as the data object's variable name), not a data value. It is used only for the placeholder entry of Requirement 7.8. A guard test asserts that no `registryKey` equals any data string, because the Source_Scan would flag it.
