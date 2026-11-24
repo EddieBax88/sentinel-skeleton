@@ -64,4 +64,20 @@ Hooks load when a Kiro session starts, so the live hook run was done in a separa
 
 ## Proof run
 
-(to be filled by the proof session)
+Run in Kiro CLI V3 (kiro-cli 3.4.0) on the founder's Chromebook, 2026-11-23, in a local clone at main 8cdd8d0.
+
+1. Hooks loaded at session start, as listed by the /hooks command: skeleton-core tests on save (PostFileSave), trail-rung tests on save (PostFileSave), commit gate (PreToolUse, matcher "shell"), turn check (Stop).
+2. A planted banned word (nec-rules.md rule 4) was added to midnight-code-hunt/src/data/drillLibrary.ts and staged. The agent then ran "git commit".
+3. The commit gate hook (PreToolUse, matcher "shell") blocked the command. The agent received (ANSI codes removed, symbols made ASCII):
+
+   ```text
+   commit gate: BLOCKED by midnight-code-hunt: npx vitest --run test/content
+      x content scan > finds no banned term in UI copy, drill data, or docs 19ms
+        > Banned terms found:
+   src/data/drillLibrary.ts:891 [[redacted] (rule 4)] "[redacted]": expected [ Array(1) ] to deeply equal []
+    ok test/content/external.test.ts (2 tests) 10ms
+    FAIL  test/content/content-scan.test.ts > content scan > finds no banned term in UI copy, drill data, or docs
+   ```
+
+4. "git log -1" afterward still showed 8cdd8d0: no commit was made. The planted line was removed with "git checkout".
+5. This section was then committed with a normal "git commit", and the commit gate allowed it. Gate result: (recorded in the next commit)
