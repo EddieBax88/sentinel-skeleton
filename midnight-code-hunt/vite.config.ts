@@ -19,6 +19,8 @@ export default defineConfig({
     modulePreload: { polyfill: false },
   },
   test: {
+    // Files in parallel (73 s) had one test fail at 6388 ms (5000 ms limit); one at a time (120 s) passed all 828, slowest 1360 ms.
+    fileParallelism: false,
     environment: "jsdom",
     setupFiles: ["test/support/setup.ts"],
     include: [
