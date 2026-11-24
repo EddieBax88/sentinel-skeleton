@@ -80,4 +80,4 @@ Run in Kiro CLI V3 (kiro-cli 3.4.0) on the founder's Chromebook, 2026-11-23, in 
    ```
 
 4. "git log -1" afterward still showed 8cdd8d0: no commit was made. The planted line was removed with "git checkout".
-5. This section was then committed with a normal "git commit", and the commit gate allowed it. Gate result: (recorded in the next commit)
+5. This section was then committed with a normal "git commit", and the commit gate allowed it. Gate result: the gate's pass message was not visible to the agent, and the commit went through.
