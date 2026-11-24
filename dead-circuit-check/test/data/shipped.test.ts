@@ -28,13 +28,8 @@ describe("shipped Data_Sets", () => {
     expect(validateDataSet(motorData, all)).toEqual([]);
   });
 
-  it("boxFill.data.ts reports only the one known short pick that needs a founder extraOptions entry", () => {
-    // Requirement 21.17: a pick with no other Data_Set entry to serve as a wrong option fails the data test.
-    // The Index Section step ("314.16") of the box fill trail has no wrong option yet. The founder supplies
-    // it as an extraOptions entry; until then exactly this one is reported and nothing else.
-    const issues = validateDataSet(boxFillData, all);
-    expect(issues.map((i) => i.entry)).toEqual(["trails.index.legs[0][1]"]);
-    for (const i of issues) expect(i.message).toContain("short pick");
+  it("boxFill.data.ts passes validateDataSet with zero issues", () => {
+    expect(validateDataSet(boxFillData, all)).toEqual([]);
   });
 
   it.each(shipped)("$name has no trail failure", ({ ds }) => {

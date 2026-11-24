@@ -42,6 +42,8 @@ export const boxFillData: BoxFillDataSet = {
       ],
     },
   },
+  // Wrong options for the Index Section step: founder-approved numbers from the box fill drill in App 1.
+  extraOptions: { section: ["314.17", "314.20"] },
   hint:
     "Count every item at its volume allowance, add them up, and compare the total to the box volume in Table 314.16(A). Box fill always rounds down.",
   citation: "314.16(B)",
