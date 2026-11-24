@@ -48,6 +48,8 @@ Why each rule:
 5. These are the only commands the review needs. The patterns that take arguments end in `*` so they cover those arguments. A bare command such as `npm run verify` matches only as written.
 6. The pattern `checked-facts/*` covers every tool of that one server and no other server.
 
+The first live run wrote the report with a shell heredoc, so the `fs_write` rule was never exercised. The agent is now told to write the report only with its write tool, and its shell deny list adds `cat *` and `tee *` as a second guard. The next live run will show which tool wrote the report.
+
 ## How to run it
 
 1. Start Kiro CLI from the repo root.
