@@ -66,7 +66,7 @@ Any measured pixel number goes in `build-report.md` only. The Vercel preview is 
   - Covers: R1.11.
   - Commit: "book-map: task 3, token rules for the Book Map".
 
-- [ ] 4. The Marker_Model_Function in both apps
+- [x] 4. The Marker_Model_Function in both apps
   - Depends on: task 3, committed.
   - Files: `midnight-code-hunt/src/logic/bookMarkers.ts` (new); `dead-circuit-check/src/logic/bookMarkers.ts` (new); and the test files below.
   - Write `bookMarkers` in each app exactly as design sections 3.1 and 3.2 give the signature and the algorithm. Import only types.
