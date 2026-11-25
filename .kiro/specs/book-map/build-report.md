@@ -380,3 +380,37 @@ The first run of the gate printed `RESULT: FAILED` on three lines of B02, B28, a
  packages/trail-rung/src/rung.css             |  3 +-
  2 files changed, 57 insertions(+), 1 deletion(-)
 ```
+
+## Checkpoint 3: end of the build (task 16, check B-7)
+
+A fresh `npm ci` at the repository root removed `node_modules` first, then exited 0 with "added 357 packages". Then, from the repository root, the build ran one command for each workspace, one after another, in the order of Build rule 7: `timeout -k 10 1800 npm run verify -w <name>`. Each output is in `/projects/sandbox/.bm-build/logs/cp3/seq-<n>-<name>.log`.
+
+| Workspace | Log | Exit | Tests | Founder count on main | Difference from main |
+|---|---|---|---|---|---|
+| `@sentinel/book-map` | `seq-1-book-map.log` | 0 | 37 passed (37) | (new) | +37 |
+| `@sentinel/checked-facts-mcp` | `seq-2-checked-facts-mcp.log` | 0 | 244 passed (244) | 244 | 0 |
+| `@sentinel/skeleton-core` | `seq-3-skeleton-core.log` | 0 | 130 passed (130) | 130 | 0 |
+| `@sentinel/trail-rung` | `seq-4-trail-rung.log` | 0 | 53 passed (53) | 49 | +4 |
+| `midnight-code-hunt` | `seq-5-midnight-code-hunt.log` | 0 | 950 passed (950) | 828 | +122 |
+| `dead-circuit-check` | `seq-6-dead-circuit-check.log` | 0 | 1202 passed (1202) | 1079 | +123 |
+
+Tasks 14 and 15 added no test. The per-file test counts of the trail-rung, Midnight Code Hunt, and Dead Circuit Check logs equal those of checkpoint 2, file by file. So the differences from main are the sum of the two earlier sections:
+
+**`@sentinel/book-map`, +37.** All 37 cases are in the 4 new files of the package (checkpoint 1).
+
+**`@sentinel/trail-rung`, +4.** All 4 are in `src/meter.layout.test.ts`.
+
+**`midnight-code-hunt`, +122.**
+
+- 116 cases are in the 25 new test files: 97 listed in checkpoint 1, and 19 in checkpoint 2.
+- 1 case is new in `test/content/readingLevel.test.ts` (26 to 27).
+- 5 cases are new in `test/content/bookMap.gates.test.ts` (28 to 33).
+
+**`dead-circuit-check`, +123.**
+
+- 115 cases are in the 26 new test files: 98 listed in checkpoint 1, and 17 in checkpoint 2.
+- 2 cases are new in `test/content/readingLevel.test.ts` (38 to 40).
+- 2 cases are new in `test/guards/rungTokens.guard.test.ts` (3 to 5, edit B13).
+- 4 cases are new in `test/guards/bookMapGates.guard.test.ts` (25 to 29).
+
+The checkpoint passed: all six exit 0.

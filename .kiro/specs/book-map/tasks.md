@@ -271,7 +271,7 @@ Any measured pixel number goes in `build-report.md` only. The Vercel preview is 
   - Covers: R2.3, R5.8, R5.9, R7.4, R9.15, R10.3.
   - Commit: "book-map: task 15, edit-list gate and fence diffs".
 
-- [ ] 16. Checkpoint: end of the build
+- [x] 16. Checkpoint: end of the build
   - Depends on: task 15, committed.
   - Files: `.kiro/specs/book-map/build-report.md`.
   - Run the checkpoint of Build rule 7 (the procedure of check B-7): a fresh `npm ci` at the repository root; then, from the repository root, `timeout -k 10 1800 npm run verify -w <name> > <log outside the repository folder> 2>&1` for `@sentinel/book-map`, `@sentinel/checked-facts-mcp`, `@sentinel/skeleton-core`, `@sentinel/trail-rung`, `midnight-code-hunt`, and `dead-circuit-check`, one command each, in that order. Read each exit code and test count from its own log and record them in `.kiro/specs/book-map/build-report.md` under a heading for this checkpoint, with the log file names. All six must exit 0. If a command is cut off or gives no exit code, run that one workspace again once; if that happens again, stop and report. Explain every difference from the founder side's counts on main (244, 130, 49, 828, 1079) by naming the new test files and cases. If any workspace fails, stop and report, and do not start the next task. Commit `build-report.md` only, then push the branch (`git push origin book-map`). This checkpoint is check B-7.
