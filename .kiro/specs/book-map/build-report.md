@@ -313,3 +313,70 @@ Each app was loaded once at 1280 by 800, in a new browser context with nothing c
 - Each page holds `<link rel="icon" type="image/svg+xml" href="/icon.svg">`.
 - No request failed, and none went to another host, in either app.
 - The 200 is the answer of the route from the file in `dist`. Every path the browser asked for was found there.
+
+## Task 15: two-way check, edit-list gate (B-4), and fence diffs
+
+The helpers were recreated outside the repository folder (Build rule 12):
+
+- `/projects/sandbox/.bm-build/t15/check_map.py` was copied from the code block of design Appendix A.
+- `/projects/sandbox/.bm-build/t15/b4_gate.py` is the gate of B-4. It reads the edit list of design section 10.3 through `/projects/sandbox/.bm-build/edits.py` (sections 10.1 and 10.3).
+
+The gate checks five things against `git diff 1caa07d..HEAD`:
+
+1. Every new text of B01 to B29 is in place.
+2. Every changed existing file outside `.kiro/specs/book-map/` is a file of the edit list or a build-code file named in design sections 2 to 8 (section 10.1).
+3. The existing test files changed are exactly those of B02, B13, B15, and B26 to B29, and every removed or added line in them belongs to one of their edits.
+4. The Spanish Book Terms test files and the external, content-scan, and token tests are unchanged.
+5. No added line outside `.kiro/specs/book-map/` holds the banned word more often than the line it replaces (per line, new against old), and no added file name holds it. The pattern is read at run time from the rule "16.5" of `dead-circuit-check/test/support/bannedTerms.ts`. That pattern matches whole words, so "table" and `tableCurrents` do not match.
+
+**Two-way check** (`python3 check_map.py .kiro/specs/book-map`, exit 0, log `/projects/sandbox/.bm-build/logs/t15-check-map.log`):
+
+```
+criteria in requirements.md: 103; tests in the plan: 72 {'build-report': 7, 'deterministic': 32, 'guard': 21, 'property': 12}
+criteria with no test: 0 []
+tests with no criterion or no Planted_Case: 0 []
+unknown criterion refs: 0 []; duplicate IDs: 0 []
+RESULT: OK both ways
+```
+
+**Edit-list gate B-4** (`python3 b4_gate.py . 1caa07d`, exit 0, log `/projects/sandbox/.bm-build/logs/t15-b4-gate.log`):
+
+```
+1. edits in place: 29 of 29
+2. changed existing files outside .kiro/specs/book-map/: 36 (17 of the edit list, 19 build code)
+3. dead-circuit-check/scripts/check-fonts.test.ts: -1 +1 lines, edits B29
+3. dead-circuit-check/scripts/packageDeps.test.ts: -0 +3 lines, edits B26, B27
+3. dead-circuit-check/test/guards/rungTokens.guard.test.ts: -0 +18 lines, edits B13
+3. midnight-code-hunt/scripts/check-fonts.test.ts: -1 +1 lines, edits B28
+3. midnight-code-hunt/src/ui/DrillPicker.test.tsx: -1 +1 lines, edits B02
+3. midnight-code-hunt/test/content/trailRung.look.test.ts: -1 +1 lines, edits B15
+3. existing test files changed: 6; expected (B02, B13, B15, B26 to B29): 6
+4. Spanish Book Terms, external, content-scan, and token test files unchanged: 11 of 11
+   dead-circuit-check/test/content/content-scan.test.ts
+   dead-circuit-check/test/content/external.test.ts
+   dead-circuit-check/test/content/tokens.test.ts
+   midnight-code-hunt/src/logic/spanishTerms.property.test.ts
+   midnight-code-hunt/src/ui/SpanishTerms.property.test.tsx
+   midnight-code-hunt/src/ui/SpanishTerms.shipped.test.tsx
+   midnight-code-hunt/src/ui/SpanishTerms.test.tsx
+   midnight-code-hunt/test/content/content-scan.test.ts
+   midnight-code-hunt/test/content/external.test.ts
+   midnight-code-hunt/test/content/spanishTerms.gates.test.ts
+   midnight-code-hunt/test/content/tokens.test.ts
+5. new occurrences of the banned word outside .kiro/specs/book-map/: 0 (files read: 117)
+RESULT: OK
+```
+
+The first run of the gate printed `RESULT: FAILED` on three lines of B02, B28, and B29. Each new text there is one part of a longer added line, and the first version of the check compared whole lines only. The check now also accepts an added line that contains a whole line of a new text. It was run again with no other change, and that run is the one recorded above.
+
+**Fence diffs** (design section 13, step 11):
+
+`git diff --stat 1caa07d..HEAD -- packages/skeleton-core packages/checked-facts-mcp` printed nothing (log `t15-fence-core-mcp.log`).
+
+`git diff --stat 1caa07d..HEAD -- packages/trail-rung` (log `t15-fence-trail-rung.log`):
+
+```
+ packages/trail-rung/src/meter.layout.test.ts | 55 ++++++++++++++++++++++++++++
+ packages/trail-rung/src/rung.css             |  3 +-
+ 2 files changed, 57 insertions(+), 1 deletion(-)
+```

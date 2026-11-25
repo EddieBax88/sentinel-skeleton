@@ -258,7 +258,7 @@ Any measured pixel number goes in `build-report.md` only. The Vercel preview is 
   - Covers: R1.17, R1.18, R3.4, R3.5, R3.6, R3.13, R4.6, R4.7, R4.8, R4.9, R4.10, R4.11, R4.13, R6.1, R6.4, R6.5, R6.6, R7.3.
   - Commit: "book-map: task 14, real-browser checks".
 
-- [ ] 15. Edit-list gate, two-way check, and fence diffs
+- [x] 15. Edit-list gate, two-way check, and fence diffs
   - Depends on: task 14, committed.
   - Files: `.kiro/specs/book-map/build-report.md`.
   - Recreate outside the repository folder, from design.md, the two-way check (Appendix A) and the edit-list gate of B-4 (sections 10.1 and 10.3), if they are missing (Build rule 12).
