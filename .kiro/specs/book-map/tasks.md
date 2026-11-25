@@ -91,7 +91,7 @@ Any measured pixel number goes in `build-report.md` only. The Vercel preview is 
   - Covers: R1.8, R2.1, R2.2, R2.3, R2.4, R2.5, R2.6, R2.7, R2.8, R2.9, R2.10, R3.7, R8.2, R8.3, R8.4, R8.5, R8.7, R8.8.
   - Commit: "book-map: task 4, marker model in both apps".
 
-- [ ] 5. The copy (Requirement 5) and Gated Edit 1
+- [x] 5. The copy (Requirement 5) and Gated Edit 1
   - Depends on: task 4, committed.
   - Files: `midnight-code-hunt/src/copy/strings.ts`; `dead-circuit-check/src/copy/strings.ts`; `.kiro/specs/midnight-code-hunt/requirements.md`; `midnight-code-hunt/src/ui/DrillPicker.test.tsx`; and the test files below.
   - Store the strings of requirements Requirement 5 criteria 1 and 4 exactly as written, in the groups named there: in Midnight Code Hunt `PROSE.pickerNecNote` (new text, key unchanged), `PROSE.bookMapNote`, `FIXED.bookMapLabel`, `FIXED.tryGuidedButton`; in Dead Circuit Check `PROSE.appLead`, `PROSE.bookMapNote`, `FIXED.bookMapLabel`. Add no other words.

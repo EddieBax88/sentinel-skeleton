@@ -18,7 +18,9 @@ export const FOOTER_DISCLAIMER =
 export const PROSE = {
   // Picker
   pickerBenefit: "Drills that help you find answers in your own code book in less time.",
-  pickerNecNote: "You need a printed or digital copy of the 2026 NEC to use these drills.",
+  pickerNecNote: "Guided needs no book. Timed is practice with your own book.",
+  // Book map (founder copy, word for word)
+  bookMapNote: "Each marker lights when you find that place in the book.",
   pickerComingSoon: "New drills are coming soon.",
   pickerNoDrillsDev: "No drills available.",
 
@@ -137,6 +139,10 @@ export const FIXED = {
   tableWalkValue: "Value",
   noPickText: "No pick",
   timerLabel: "Time left",
+
+  // Book map label and the picker entry (founder copy, word for word)
+  bookMapLabel: "Book map",
+  tryGuidedButton: "Try a Guided drill",
 
   // Guided mode. These are modes, never Method names.
   modeGuided: "Guided",

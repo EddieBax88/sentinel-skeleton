@@ -54,7 +54,7 @@ describe("DrillPicker", () => {
     expect(screen.queryByText(draftDrill.def.label)).not.toBeInTheDocument();
     expect(screen.getByText(PROSE.pickerBenefit)).toBeInTheDocument();
     expect(PROSE.pickerBenefit.length).toBeLessThanOrEqual(120);
-    expect(screen.getByText(PROSE.pickerNecNote)).toHaveTextContent("2026 NEC");
+    expect(screen.getByText(PROSE.pickerNecNote)).toHaveTextContent("Guided needs no book.");
   });
 
   it("shows a best time per method only for methods that have one", () => {

@@ -162,7 +162,7 @@ The grading semantics below come from the built core (`packages/skeleton-core/sr
 4. WHEN a drill has no saved best time for a Method, THE Drill_Picker SHALL show no best time for that Method on that drill.
 5. WHEN the user activates the Timed button of a drill in the Drill_Picker (Requirement 18 criterion 1) by pointer click, touch tap, or the Enter or Space key while the button is focused, THE Midnight_Code_Hunt SHALL open the Drill_Screen for that drill. The Guided button is covered by Requirement 18 criterion 3.
 6. THE Drill_Picker SHALL show one line of copy, no longer than 120 characters, stating that the drills help the user find answers in the user's own code book in less time. The picker may also show the Spanish Book Terms control and its three founder prose lines (spanish-book-terms spec), placed after this line and the NEC note and before the list of drills. Those lines are not counted against this criterion.
-7. THE Drill_Picker SHALL state that the user needs a printed or digital copy of the 2026 NEC to use the drills.
+7. THE Drill_Picker SHALL show one string of two sentences, word for word: "Guided needs no book. Timed is practice with your own book."
 8. WHERE a drill has `movedFrom`, THE Drill_Picker SHALL mark that drill with a visible label stating that the article moved between the 2023 and 2026 editions, and SHALL show no such label on drills without `movedFrom`.
 9. WHILE the build mode is development or test and a returned entry has `draft` set to `true`, THE Drill_Picker SHALL show the Draft_Badge with the visible text "Draft" on that drill, and the badge SHALL be readable as text and not as color alone.
 10. WHILE the build mode is production, THE Drill_Picker SHALL show zero Draft_Badge elements.
