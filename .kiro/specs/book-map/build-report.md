@@ -108,3 +108,208 @@ The differences from main up to checkpoint 1 are those of the checkpoint 1 secti
 **dead-circuit-check, +21.** New test files, 17 cases: `src/logic/meterReading.property.test.ts` 3 (DL-P6), `test/guards/meterFits.guard.test.ts` 4 (DU-G8), `test/content/pageIcon.test.ts` 6 (DU-D12), `test/guards/pageIconLink.guard.test.ts` 4 (DU-G7). Four more cases in `test/guards/bookMapGates.guard.test.ts` (DU-G9), 25 to 29, for the same reason: one case for each listed file that exists, and those four now exist. No other file changed its count.
 
 The checkpoint passed: all six exit 0.
+
+## Task 14: real-browser checks (B-1, B-2, B-3, B-5)
+
+**How it was measured.**
+
+- A real browser did start: headless Chrome 151 (`HeadlessChrome/151.0.0.0`) of the sandbox Playwright tool. Every number below is a measurement in that one browser.
+- The pages are the production builds of both apps (`timeout -k 10 1800 npm run build -w midnight-code-hunt` and `-w dead-circuit-check`, both exit 0, from commit `80911d0`, the task 13 commit). The browser cannot reach the network of the build session, and no server outlives a shell command there. So each script (kept outside the repository, in `/projects/sandbox/.bm-build/browser/`, and copied to `/projects/sandbox/.kiro/artifacts/screenshots/`, the one folder the browser tool reads scripts from) answered every request to `http://mch.test/` or `http://dcc.test/` with the matching file of `dist`, through `route.fulfill({ path })`. A request to any other host would be logged and aborted.
+- `document.fonts` reported Barlow Condensed 600 and 700 and IBM Plex Mono 500 `loaded` in every run that measured text in those fonts. (The Drill_Picker run reports Plex Mono `unloaded`, because the picker shows no text in that font.)
+- Headless Chrome draws no scrollbar. As in the instrument-panel build report, a classic 17 px scrollbar was stood in for by `html { padding-right: 17px }`, with `body { overflow-x: visible }` so a real overflow would show. This is a stand-in, not a real scrollbar.
+- Reduced motion was emulated, so the rung sweep does not run while a frame is read.
+- Viewports: 320, 390, 1000, 1104, 1180, 1280, and 1920 CSS pixels wide; 700 px tall below 1000, 1280 by 800, and 900 px tall otherwise. Storage was cleared before each load.
+- The Guided walks use the correct path of every drill the production build shows, for each Method it offers: 19 paths, 110 frames. A Vitest probe in an export of HEAD outside the repository (`/projects/sandbox/.bm-build/copy/`) wrote the paths from `DRILL_LIBRARY`, `filterDrills(..., "production")`, and the step engine.
+- Raw results: `/projects/sandbox/.bm-build/logs/t14/b1-mch.json`, `b1-dcc.json`, `b2-mch-b5.json`, `b2-dcc.json`, `b3-mch.json`, `b3-dcc.json`.
+- Discarded runs, with the reason for each:
+  - The first Midnight Code Hunt B-1 run at 1180 to 1920 compared the rung box with and without the Strip in viewport coordinates. Removing the Strip changed the page scroll, so it reported 98 px. The run was repeated in page coordinates, which gave 0 px.
+  - The first Midnight Code Hunt B-3 runs failed to choose the Method on the Timed screen. They were repeated with a click.
+  - The first-load log of the B-2 picker run came from a browser context that had already loaded the icon. B-5 was run again, each app in a new browser context.
+
+### B-1: the Strip against the rung
+
+Midnight Code Hunt measured every Guided frame of the 19 paths (110 frames) at each width. Dead Circuit Check measured the Live calculator of each Calculator and each Method it offers, with the first Preset loaded (5 cases) at each width.
+
+| Check | Midnight Code Hunt (110 frames per width) | Dead Circuit Check (5 cases per width) |
+|---|---|---|
+| Strip width minus rung width, largest | 0 px at every width | 0 px at every width |
+| Rung box with and without the Strip (1104, 1180, 1280), largest change | 0 px | 0 px |
+| Strip height at 1280 | 90 px in every frame | 90 px in every case |
+| Value lines, most | 2 | 1 |
+| Head row lines at 1280 | 1 (also 1 from 1000 up; 2 at 390; 3 at 320) | 1 (also 1 from 390 up; 2 at 320) |
+| `scrollWidth - clientWidth` | 0 at every width | 0 at every width |
+| Boxes outside the Strip, clipped boxes, boxes outside the viewport | 0, 0, 0 | 0, 0, 0 |
+| Words split across two lines | **3 frames at each of 1000, 1104, 1180, 1280, and 1920** (see below); 0 at 320 and 390 | 0 at every width |
+| Strip height below 48rem | 130 to 322 px at 320, 110 to 302 px at 390 | 110 to 238 px at 320, 90 to 154 px at 390 |
+
+The rung widths of Dead Circuit Check (px), by width:
+
+| Case | 320 | 390 | 1000 | 1104 | 1180 | 1280 | 1920 |
+|---|---|---|---|---|---|---|---|
+| Box fill, Index Keyword Lookup (4 markers) | 303 | 373 | 983 | 1087 | 1148 | 1248 | 1248 |
+| Box fill, Table of Contents Lookup (5 markers) | 303 | 373 | 983 | 1087 | 1163 | 1263 | 1903 |
+| Conduit fill, Table of Contents Lookup (3 markers) | 303 | 373 | 968 | 1072 | 1148 | 1248 | 1248 |
+| Motor branch circuit, Index Keyword Lookup (3 markers) | 303 | 373 | 983 | 1087 | 1148 | 1248 | 1248 |
+| Motor branch circuit, Table of Contents Lookup (5 markers) | 303 | 373 | 983 | 1087 | 1163 | 1263 | 1903 |
+
+**Finding, not met (Requirement 4 criterion 11, "no word SHALL break in the middle").** At 1000 px and wider, the end frame of the three 7-marker Table of Contents paths splits its last value across two lines. On that frame all seven markers have values.
+
+| Path | Split value | Lines |
+|---|---|---|
+| `gfci-kitchen-countertop`, Table of Contents | "210.8(A)(7)" | "210.8(A)" then "(7)" |
+| `afci-bedroom`, Table of Contents | "210.12(B)(8)" | split the same way |
+| `receptacle-spacing-living-room`, Table of Contents | "210.52(A)(1)" | split the same way |
+
+These Strips are 736 px wide in the column layout, so the frames are the same at every width from 1000 up. The value box of "210.8(A)(7)" is 52.3 px wide at 1280 and 1920. Its marker is 70.3 px wide, and the seven markers are 64.1, 219.8, 147, 44.7, 58.5, 58.5, and 70.3 px wide.
+
+The browser allows a line break between ")" and "(". So the narrowest width of the value is the width of "210.8(A)", and `flex: 1 1 auto` shrinks the marker to that width. The arithmetic of design section 4.3 assumed a value never shrinks below its longest space-separated word.
+
+The Strip still holds two value lines, is 90 px tall, and clips nothing. Nothing was changed, because task 14 allows no change to the package. This is open for the founder.
+
+### B-2: the first screens at 1280 by 800
+
+Distances are CSS pixels from the top of the page.
+
+**Midnight Code Hunt, Drill_Picker**
+
+| Piece | Top | Bottom |
+|---|---|---|
+| Heading | 20 | 56 |
+| "Drills that help you ..." | 76 | 100 |
+| New sentence | 108 | 132 |
+| Try_Button | 140 | 184 |
+| Spanish Book Terms switch | 192 | 236 |
+| First Spanish sentence | 244 | 268 |
+| Second Spanish sentence | 276 | 300 |
+| Third Spanish sentence | 308 | 332 |
+| Drill list | 340 | 1384 |
+
+- The order on screen is that of Requirement 4 criterion 1.
+- Every piece of criterion 6 ends by 332, inside 800.
+- The Try_Button is 127.4 by 44 px, with 8 px to its nearest neighbor.
+- These are the numbers of design section 5.1.
+
+**Midnight Code Hunt, Guided screen of the Try_Drill at its first step**
+
+The screen was opened with the Try_Button, and Index Keyword Lookup was checked.
+
+| Piece | Top | Bottom |
+|---|---|---|
+| Question | 76 | 132 |
+| Choices of the current step (the "Keyword" group) | 280 | 376 |
+| Rung | 384 | 538 |
+| Strip (90 px) | 546 | 636 |
+| Back to drills | 644 | 688 |
+
+- The lowest of the four pieces of criterion 7 ends at 636, inside 800. The highest starts at 76, which is not negative.
+- The founder measured the rung at 412 to 578 on November 24. This build measured 384 to 538. The number is recorded as measured.
+
+**Dead Circuit Check, first screen (box fill, first Preset, Index Keyword Lookup)**
+
+| Piece | Top | Bottom |
+|---|---|---|
+| App name | 22 | 58 |
+| New sentence (the next sibling of the app name) | 62 | 86 |
+| Theme | 48 | 92 |
+| Mode | 132 | 176 |
+| Calculator | 216 | 260 |
+| Presets | 314 | 358 |
+| Method | 434 | 478 |
+| Rung | 486 | 662 |
+| Meter (inside the rung) | 592.3 | 650.3 |
+| Strip | 670 | 760 |
+| Rung_Band | 486 | 760 |
+
+- The lowest edge is 760, which is 40 px inside 800.
+- Design section 5.3 expected the rung at 486 to 676 and the Strip at 684 to 774. The rung is 14 px shorter than expected, because the meter reading now takes one line.
+- **Founder answer 3 (N3):** the measured bottom edge, 760, is not over 800. So neither spare tightening was used, and `Shell.tsx` is unchanged.
+
+**Dead Circuit Check, every Calculator and Method (Requirement 4 criterion 10, instrument-panel Requirement 6 criterion 11)**
+
+Each case has its first Preset loaded.
+
+| Case | Band at 1280 by 800 (top to bottom) | Band top at 390 | Presets before the band at 390 | Readout overlap after `scrollIntoView`, 1280 and 390 |
+|---|---|---|---|---|
+| Box fill, Index Keyword Lookup | 486 to 760 | 889 | yes | 0 px, 0 px |
+| Box fill, Table of Contents Lookup | 486 to **1432** | 889 | yes | 0 px, 0 px |
+| Conduit fill, Table of Contents Lookup | 486 to 738 | 785 | yes | 0 px, 0 px |
+| Motor branch circuit, Index Keyword Lookup | 486 to 760 | 889 | yes | 0 px, 0 px |
+| Motor branch circuit, Table of Contents Lookup | 486 to **1545** | 889 | yes | 0 px, 0 px |
+
+- At 390 every band top is under 900. The design estimated about 889 for box fill.
+- After `scrollIntoView` the Readout stays in the viewport in all 10 cases.
+- **Finding, not met (Requirement 4 criterion 10, "for every Calculator and Method").** With Table of Contents Lookup, box fill (6 contacts) and the motor (7 contacts) draw the rung as a column at 1280. Their bands end at 1432 and 1545, below 800.
+- instrument-panel Requirement 6 criterion 11 names only box fill and the motor with Index Keyword Lookup, and conduit fill. Those three end at 760, 760, and 738.
+- The numbers are recorded and not adjusted (criterion 10). This is open for the founder.
+
+**The new sentences at every width (Requirement 4 criterion 11)**
+
+- `scrollWidth - clientWidth` was 0 on the Drill_Picker and on the Dead Circuit Check first screen at all seven widths.
+- The new picker sentence, the Try_Button, and the Dead Circuit Check sentence lay inside the viewport content width at all seven widths.
+- Each sentence takes 48 px (two lines) at 320 and 390, and 24 px from 1000 up.
+
+### B-3: the meter reading on one line
+
+The method is that of design section 7.3: a `Range` over the first text node of `.tr-meter`, counting the distinct `top` values of its client rects.
+
+**Dead Circuit Check**
+
+The Row_Layout cases are:
+
+| Case | Widths |
+|---|---|
+| Box fill, Index Keyword Lookup | 1180, 1280, 1920 |
+| Conduit fill, Table of Contents Lookup | 1104, 1180, 1280, 1920 |
+| Motor branch circuit, Index Keyword Lookup | 1180, 1280, 1920 |
+
+The readings were put on screen through the real inputs:
+
+- Every Preset.
+- The 15-character box fill input of design section 7.2: box `sq-4-1-1-4`, no clamps, 29 conductors of 14 AWG, 10 devices on 14 AWG, 5 grounds of 12 AWG. It reads "100.8125 CU IN.".
+- A 13-character conduit fill input: 1 EMT, 48 conductors of 10 AWG. It reads "1.0128 SQ IN.".
+- Every motor row (3 HP, 5 HP, and 7-1/2 HP at 208 V, 230 V, and 460 V).
+- "--" from an invalid input (14 AWG conductors set to -1).
+
+All 53 readings took **1 line**. Measured widths:
+
+| Reading | Width | Design arithmetic |
+|---|---|---|
+| "100.8125 CU IN." (the widest) | 144.0 px | 144.0 |
+| "1.0128 SQ IN." and "0.1197 SQ IN." | 124.8 px | 124.8 |
+| "29.25 CU IN." | 115.2 px | |
+| "24.2 A" | 57.6 px | |
+| "--" | 19.2 px | |
+
+The Meter box for "29.25 CU IN." (Requirement 6 criterion 6) measured:
+
+| Width | Before (old first-line rule) | After |
+|---|---|---|
+| 1180 | 94 px, 2 lines | 58 px, 1 line |
+| 1280 | 94 px, 2 lines | 58 px, 1 line |
+
+The "before" state was the old rule (`font-size: 1.5rem` with the inherited 0.8 px letter spacing), injected as a style in the same page. 94 px is the founder side's number.
+
+**Midnight Code Hunt**
+
+The fixture drills of design section 7.3 are not in the production build. So the check used every production drill and Method instead (19 paths), on three screens:
+
+- The Guided first frame ("0 V").
+- The Guided end screen after "Show the full path" ("120 V").
+- The Timed result after the correct picks and "Check my answer" ("120 V").
+
+It ran at 1104, 1180, 1280, and 1920, with 57 cases at each width. They draw the Row_Layout with 1, 3, 4, and 5 contacts: 35 cases at 1104 and 51 at each other width. The 7-contact paths draw a column.
+
+All 228 readings took **1 line**. "0 V" is 28.8 px and "120 V" is 48.0 px wide, the numbers of design section 7.2.
+
+### B-5: the network log of the first load
+
+Each app was loaded once at 1280 by 800, in a new browser context with nothing cached.
+
+| App | Requests, all answered 200 from `dist` |
+|---|---|
+| Midnight Code Hunt | `/`, `/assets/index-DYpAhu3P.css`, `/assets/index-Bv-x2AUF.js`, **`/icon.svg`**, the Barlow Condensed 700 and 600 `.woff2` files |
+| Dead Circuit Check | `/`, `/assets/index-CPOIXP6y.css`, `/assets/index-BVPTl-l7.js`, the Barlow Condensed 700, IBM Plex Mono 500, and Barlow Condensed 600 `.woff2` files, **`/icon.svg`** |
+
+- Each page holds `<link rel="icon" type="image/svg+xml" href="/icon.svg">`.
+- No request failed, and none went to another host, in either app.
+- The 200 is the answer of the route from the file in `dist`. Every path the browser asked for was found there.

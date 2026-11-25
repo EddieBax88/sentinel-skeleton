@@ -242,7 +242,7 @@ Any measured pixel number goes in `build-report.md` only. The Vercel preview is 
 
 ### The end
 
-- [ ] 14. Real-browser checks
+- [x] 14. Real-browser checks
   - Depends on: task 13, committed.
   - Files: `.kiro/specs/book-map/build-report.md`; `dead-circuit-check/src/ui/Shell.tsx` (only if founder answer 3 of N3 allows a tightening).
   - Build both apps (`npm run build -w midnight-code-hunt`, `npm run build -w dead-circuit-check`, each under `timeout -k 10 1800`) and measure the built `dist` in a real browser for checks B-1, B-2, B-3, and B-5 of design section 11.4, by the method of design sections 4.3, 5, 7.3, and 8.2. Record measured values only.
