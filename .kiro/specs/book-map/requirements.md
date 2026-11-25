@@ -94,6 +94,40 @@ Edward Baxter, Sentinel Learning Inc., November 24, 2026. Written in as given.
 
 **Other answers that shape the build.** Committed tests check the class and stylesheet contract and add no test dependency; every number in pixels is a real-browser measurement recorded in the build report (answer 7). The build runs one `npm install` in its first task, then `npm ci` (answer 12). The answers are listed in full under Open Questions.
 
+**N3. Design answers, Nov 24, 2026.** Edward Baxter answered the three questions of the design (commit 35187a1) and gave four founder-side notes.
+
+Answers:
+
+1. Yes. The marker values are 0.875rem.
+2. Yes. One rule. The meter number is 1rem with a first-line letter spacing of 0 in both apps and both layouts. No scoped rule is added.
+3. Yes, with limits. The build may use the two spare tightenings of design section 5.3 only when a real-browser measurement shows the bottom edge of the Dead Circuit Check first screen over 800 CSS pixels at 1280 by 800. It uses them in the order written there (the Shell header first, then the mode area) and only as many as it needs. It records the measured number before and after, and which one it used. If the edge is still over 800 after both, it records the number and changes nothing more. With no real browser, neither is used.
+
+Founder-side notes:
+
+- M1. The meter. The founder side measured in a real browser on November 24, 2026 (the live Dead Circuit Check, 1280 CSS pixels wide, a 15-character reading in the meter): at 1.0625rem with letter spacing 0 the reading takes two lines; at 1rem with today's letter spacing it takes two lines; at 1rem with letter spacing 0 it takes one line, 144 CSS pixels wide. This agrees with design section 7.2. Add it to section 7.2 as a founder-side measurement.
+- M2. The test counts. On main at commit 806b942 the founder side counts 244, 130, 49, 828, and 1079 tests (checked-facts-mcp, skeleton-core, trail-rung, midnight-code-hunt, dead-circuit-check). Design section 10.4 says 829 and 1081 "before". The outside copy is gone, so do not guess why. Add one line to section 10.4 that says the two "before" numbers differ from the founder side's and are not confirmed. Change no other number there. The build report settles it (rule 7 of N4).
+- M3. Previews. Vercel does not deploy a preview for a commit authored by Kiro Agent. In design section 13, step 12, replace the check of the deployed previews with: the founder side checks the built dist of both apps in a real browser. No task waits for a preview.
+- M4. Helper scripts. The design's tools folder is deleted. Rule 12 of N4 says how the build gets its helper scripts.
+
+**N4. Rules for tasks.md.** These sixteen rules govern `tasks.md`, word for word.
+
+1. A builder who reads only tasks.md, design.md, and requirements.md can finish the build. Nothing may point to this chat.
+2. Follow the build order of design section 13: Tier 1, Tier 2, then the end. Each task names its files, the criteria it covers, and the tests it adds or edits.
+3. Every edit of design section 10.3 (B01 to B29) appears in exactly one task. Give the count at the end of the file and say how you checked it.
+4. Every test of design section 11 (each row of 11.1, 11.2, 11.3, and 11.4) appears in exactly one task. Give that count at the end of the file too.
+5. Task 1 holds the one npm install of the build, with the lock file diff checked as design section 2 says. If the install fails, stop and report.
+6. One commit for each task, with the message "book-map: task N, " followed by a few words. Push at each checkpoint and at the end.
+7. Each tier ends with a checkpoint task, and the build ends with one. A checkpoint is: a fresh npm ci at the repository root; then the verify of each workspace as its own command, in this order: @sentinel/book-map, @sentinel/checked-facts-mcp, @sentinel/skeleton-core, @sentinel/trail-rung, midnight-code-hunt, dead-circuit-check. Each command is "npm run verify -w <name>" run from the repository root under "timeout -k 10 1800", with its output sent to a log file outside the repository folder, and its exit code and test count read from that run and recorded. All six must exit 0. This is check B-7. A pass is never written from memory. If a command is cut off or gives no exit code, run that one workspace again once; if that happens again, stop and report. The record explains every difference from the founder side's counts on main (244, 130, 49, 828, 1079) by naming the new test files and cases. If a checkpoint fails, stop and report. Do not start the next tier.
+8. A guard test counts only after it has been shown to fail: for each guard of design section 11.3, the task that adds it also runs its Planted_Case on the real file, records the failing output, restores the file, and shows git status clean.
+9. No test and no task may hold a count of the shipped data as a literal. Counts are read at run time.
+10. No optional task. No task marked with an asterisk. Every task is required.
+11. When a test, a rule, or a requirement rejects something, do not work around it and do not delete or weaken a requirement or a test. Do not change a file under packages/skeleton-core or packages/checked-facts-mcp. Under packages/trail-rung change only the two declarations of design section 7.1 in src/rung.css and add the new test file src/meter.layout.test.ts. Stop, commit nothing more, and report which task and which rule.
+12. Helper scripts (the Appendix A check, the edit-list gate of B-4, and any probe) live outside the repository folder and are never added to the repository. Each task that needs one recreates it from design.md if it is missing: Appendix A for the two-way check, sections 10.1 and 10.3 for the edit list. No task may assume that a file outside the repository survives from an earlier task.
+13. Add no on-screen wording that requirements.md does not give, and no code-book text. No added line outside .kiro/specs/book-map/ holds the banned word of D1.
+14. The last task writes .kiro/specs/book-map/build-report.md: every task's commit hash; the record of each checkpoint; checks B-1 to B-7; the edit-list gate B-4 printing RESULT: OK; the two git diff --stat outputs of design section 13, step 11; each guard's real-file proof. If no real browser can start in the build session, write that plainly under B-1, B-2, B-3, and B-5 and record no measured number there: an estimate is never written as a measurement. The founder side then measures in a real browser.
+15. The build delivers on the branch book-map only. No merge to main and no pull request. Tasks are checked off in tasks.md as they finish.
+16. Tasks run one at a time, in the order written. Write each task so that it depends on the task before it, and say in the Build rules that no two tasks run at the same time.
+
 ## Glossary
 
 - **Midnight_Code_Hunt**: App 1, the static app in `midnight-code-hunt/`.
