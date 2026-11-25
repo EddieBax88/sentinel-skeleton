@@ -28,6 +28,7 @@ The decisions are recorded in `requirements.md` (D1 to D11 with their "Amended N
 - The page icon is one SVG file in each app's `public` folder, the same mark in both apps, in each app's colors, bold at 16 by 16 (Gated Edit 6, answer 13, N2).
 - Committed tests check contracts and add no test dependency; every pixel number is a build-report measurement (answer 7).
 - One `npm install` in the first build task, then `npm ci` (answer 12).
+- The founder's answers to this design (N3 in `requirements.md`, November 24, 2026): the marker values are 0.875rem; one meter rule, 1rem with a first-line letter spacing of 0 in both apps and both layouts; the two spare tightenings of section 5.3 only after a real-browser measurement over 800 CSS pixels. The founder-side notes M1 to M4 are applied in sections 7.2, 10.4, 13, and Appendix B. The rules for `tasks.md` are N4.
 
 ## 1. The package `packages/book-map`
 
@@ -185,7 +186,7 @@ How each step resolves it:
 - **typecheck** (`tsc -p tsconfig.json --noEmit` in each app): `paths` resolves to the same source, compiled with the app's options. `*.css` modules are typed by `vite/client`, which each app lists in `types`. The package's own `typecheck` uses its `src/css.d.ts`.
 - **test** (`vitest --run`): each app's `vite.config.ts` is its test config, so the alias applies, and Vitest treats the CSS import as an empty module. The package's tests run under its own `vitest.config.ts`.
 - **build** (`vite build`): Rollup follows the alias and bundles `BookMap.tsx` and `book-map.css`. In the outside copy, each `dist/assets/index-*.css` held the `.bm-strip` rule once, and each `dist` held `icon.svg` copied from `public/`.
-- **Vercel**: the same `vite build`, with the alias path `../packages/book-map/src/index.ts`, exactly as the Core and the rung package are reached today. The Vercel project settings are outside the repository; the founder checks the deployed preview after the build, as for the earlier specs. `public/icon.svg` is served from the app root like any Vite public file.
+- **Vercel**: the same `vite build`, with the alias path `../packages/book-map/src/index.ts`, exactly as the Core and the rung package are reached today. The Vercel project settings are outside the repository. Vercel deploys no preview for a commit authored by Kiro Agent (N3, M3), so no task waits for a preview: the founder side checks the built `dist` of both apps in a real browser. `public/icon.svg` is served from the app root like any Vite public file.
 
 **Order of the root `npm run verify`.** The root script is `npm run verify --workspaces --if-present`; npm runs the workspaces in the order of the root `workspaces` list with `packages/*` expanded alphabetically. Printed from the run of section 10.3 in the outside copy (the `> <name> verify` lines of the log, in order):
 
@@ -198,7 +199,7 @@ midnight-code-hunt         verify: typecheck, check:static, test, build, check:b
 dead-circuit-check         verify: typecheck, check:static, test, build, check:bundle, check:fonts
 ```
 
-`book-map` runs first. Nothing depends on the order: the apps import the package source through the alias, not a build output. The first failing workspace stops the run.
+The build's checkpoints do not run this root script: under N4 rule 7 they run `npm run verify -w <name>` for each workspace as its own command, in this same order, each under `timeout -k 10 1800` (section 13). `book-map` runs first. Nothing depends on the order: the apps import the package source through the alias, not a build output. The first failing workspace stops the run.
 
 ## 3. The Marker_Model_Function in each app, and the host wiring
 
@@ -526,7 +527,7 @@ The chain from the rung to `<main>` is still `[data-band]` (`w-full`), `section.
 | Slot `margin-top: 0.5rem` | 676 to 684 | 8 px |
 | **Strip** (section 4.3) | 684 to **774** | new, 90 px |
 
-The app name, the sentence, the choice controls (Theme, Mode, Calculator, the Preset buttons, and Method), the whole Strip, and the whole band with its meter end by 774, which is 26 px inside 800. Only two gaps are tightened, by 4 px each, 8 px in all; no control loses its label, its accessible name, its 44 px target, or its 8 px spacing (the gap between the heading and the radio group was not a gap between two controls, and the Method radios and the band are 8 px apart). Two further tightenings are ready if the measured bottom edge exceeds 800, in this order, and are used only then: the Shell header `pt-4` to `pt-2` (-8 px, every screen) and the mode area `pt-2` to `pt-0` (-8 px); the build records which one it used.
+The app name, the sentence, the choice controls (Theme, Mode, Calculator, the Preset buttons, and Method), the whole Strip, and the whole band with its meter end by 774, which is 26 px inside 800. Only two gaps are tightened, by 4 px each, 8 px in all; no control loses its label, its accessible name, its 44 px target, or its 8 px spacing (the gap between the heading and the radio group was not a gap between two controls, and the Method radios and the band are 8 px apart). Two further tightenings are ready, in this order: the Shell header `pt-4` to `pt-2` (-8 px, every screen) and the mode area `pt-2` to `pt-0` (-8 px). Founder answer 3 (N3) sets their limits: the build may use them only when a real-browser measurement shows the bottom edge of this first screen over 800 CSS pixels at 1280 by 800; it uses them in this order and only as many as it needs; it records the measured number before and after and which one it used; if the edge is still over 800 after both, it records the number and changes nothing more. With no real browser, neither is used.
 
 At 390: the header stacks (`flex-col`): the new wrapper holds the title (`text-2xl`, 32 px line) and the sentence, which takes two lines of the 358 px column in the system font (48 px) by an estimate from average glyph widths, since the body font is not bundled and cannot be computed from a file; then the Theme group and the link. With the 4 px wrapper gap, the header grows by about 52 px, and the two tightened gaps give back 8 px: the band top moves from the measured 845 px to about 889 px, under the 900 px number of instrument-panel Requirement 6 criterion 11. If the sentence takes three lines there, the band top is about 913 px; the build records the measured value and adjusts nothing (answer 10). The rung is a column at 390, the slot takes the column rule (the band's full width), and the markers wrap below 48rem.
 
@@ -655,6 +656,8 @@ first line 1rem, letter spacing 0 px: widest reading 144.0 px of 150: one line
 
 The widest reading is **15 characters** (for example "100.8125 CU IN.", box fill with box `sq-4-1-1-4`, clamps none, 29 conductors of `14-awg`, 10 devices on `14-awg`, and 5 grounds of `12-awg`). No reading can be longer: the formatter of `src/logic/format.ts` keeps at most 4 decimals, and the volume needed cannot reach 1000 cu in. with the shipped ranges (at most 30 conductors and 10 devices of each size and 20 grounds; the largest found is 377.5), so a box reading has at most 3 integer digits, 4 decimals, and the 7 characters of " cu in."; a conduit area is at most 60 x 0.0211 = 1.266 sq in., one integer digit; a motor reading is at most "24.2 A". 15 characters need 15 x (0.6 s + l) px of 150, so 0.6 s + l is at most 10 px. With today's spacing (l = 0.8) that is s = 15.3 px, under 1rem, which answer 6 forbids. With l = 0, s can be 16.67 px; the largest step of 1/16 rem that fits is **1rem**, 144.0 px, 6 px of room. 1.0625rem with l = 0 is 153.0 px and wraps a 15-character reading, which is why the founder side's check of two readings at 1.0625rem passed while the full set does not. So the design uses 1rem and sets the first-line letter spacing to 0; nothing is Blocked.
 
+**Founder-side measurement (N3, M1).** The founder side measured in a real browser on November 24, 2026, on the live Dead Circuit Check at 1280 CSS pixels wide with a 15-character reading in the meter: at 1.0625rem with letter spacing 0 the reading takes two lines; at 1rem with today's letter spacing it takes two lines; at 1rem with letter spacing 0 it takes one line, 144 CSS pixels wide. This agrees with the arithmetic above (153.0 px, 156.0 px, and 144.0 px against the 150 px text room).
+
 ### 7.3 How the build proves it in a real browser
 
 Build-report check B-3, on the built `dist` of each app, in the browser of the earlier build reports, with the fonts loaded (`document.fonts.ready`): for every Row_Layout case of section 6 at 1104, 1180, 1280, and 1920 (Dead Circuit Check: conduit fill at all four, box fill and motor with Index Keyword Lookup at 1180, 1280, and 1920; Midnight Code Hunt: the Timed result and the Guided end screen for a fixture drill of 1 to 5 contacts), and for the readings of the table above put on screen through the real inputs (each Preset; the 15-character box fill input above; a 13-character conduit input; the motor rows; "--" from an invalid input), the check takes the first text node of `.tr-meter`, makes a `Range` over it, and counts the distinct `top` values of `range.getClientRects()`. One value is one line. It also records the Meter box height at 1180 and 1280 for "29.25 CU IN." before (94 px, the founder side's number) and after (Requirement 6 criterion 6). If any case shows two lines, the measured value is recorded and nothing is adjusted.
@@ -670,7 +673,7 @@ Build-report check B-3, on the built `dist` of each app, in the browser of the e
 | `dead-circuit-check/test/guards/rungTokens.guard.test.ts`, `src/ui/theme.rung.test.tsx` | the `--rung-*` names `rung.css` reads | no `var()` is added |
 | `packages/trail-rung/src/RungView.test.tsx` ("holds the reading and the word in one element with a line break between") and every test that reads the `.tr-meter` text in both apps | the meter markup and text | the markup and the text do not change |
 
-In the outside copy, with the change made, all of them passed (section 10.3). A search of both apps and both packages found no test that reads the meter's font size or `::first-line`. The change also makes the meter number 1rem in Midnight Code Hunt and in the column layout, because the rule is shared; answer 6 accepts a smaller reading.
+In the outside copy, with the change made, all of them passed (section 10.3). A search of both apps and both packages found no test that reads the meter's font size or `::first-line`. The change also makes the meter number 1rem in Midnight Code Hunt and in the column layout, because the rule is shared; answer 6 accepts a smaller reading, and founder answer 2 of N3 confirms one rule, 1rem with a first-line letter spacing of 0 in both apps and both layouts, with no scoped rule added.
 
 ## 8. The page icon (D10, N2)
 
@@ -963,6 +966,8 @@ In the outside copy (the repository at `c6fe93e`, copied outside the repository 
 | `midnight-code-hunt` | typecheck; check:static; test; build; check:bundle; check:fonts | 91 files, 830 tests passed (829 before, plus the alias smoke test); build, bundle, and fonts passed |
 | `dead-circuit-check` | typecheck; check:static; test; build; check:bundle; check:fonts | 157 files, 1084 tests passed (1081 before, plus the alias smoke test and the two cases of B13); build, bundle, and fonts passed |
 
+The two "before" numbers above (829 for `midnight-code-hunt` and 1081 for `dead-circuit-check`) differ from the founder side's counts on main at commit `806b942` (828 and 1079) and are not confirmed; the build report settles them (N3, M2; N4 rule 7).
+
 So every edit of the list, together with the stand-in build, leaves every existing test passing, the three Spanish Book Terms test files with no assertion changed, and the commit gate's five steps passing. The outside copy is deleted after the design commit.
 
 ## 11. Test plan
@@ -1061,11 +1066,11 @@ Each guard is a function that takes its input (a text, an element, a list of pat
 | B-4 | build-report | build report | The edit-list gate: the files changed since `1caa07d` against section 10; the existing test files changed are exactly B02, B13, B15, B26 to B29; the Spanish Book Terms test files and every external, content, and token test are not changed; no added line outside `.kiro/specs/book-map/` holds the banned word; every new text of the list is in place. Prints `RESULT: OK`. | R2.3, R5.8, R5.9, R7.4, R9.15, R10.3 | - |
 | B-5 | build-report | build report | The network log of the first load of each first screen: `/icon.svg` answered with status 200, no failed request, none to another host. | R7.3 | - |
 | B-6 | build-report | build report | One real-file proof for each guard of 11.3: the one-line change, the failing output, the restore, and a clean `git status`. | R10.1, R10.2 | - |
-| B-7 | build-report | build report | A fresh `npm ci` and the root `npm run verify` at the end of each tier, with the test count of each workspace. | R1.3 | - |
+| B-7 | build-report | build report | The checkpoint at the end of each tier and at the end of the build: a fresh `npm ci` at the repository root, then `npm run verify -w <name>` for each workspace as its own command, in the order `@sentinel/book-map`, `@sentinel/checked-facts-mcp`, `@sentinel/skeleton-core`, `@sentinel/trail-rung`, `midnight-code-hunt`, `dead-circuit-check`, each under `timeout -k 10 1800` with its output in a log file outside the repository folder, and its exit code and test count read from that run (N4 rule 7); all six exit 0; the record explains every difference from the founder side's counts on main (244, 130, 49, 828, 1079) by naming the new test files and cases. | R1.3 | - |
 
 ### 11.5 The two-way check
 
-`check_map.py` (Appendix A) reads the criteria out of `requirements.md` (every numbered line under a "### Requirement n" heading, up to "## Conflicts": 103) and the rows of the four tables of this section. It fails when a criterion is in no row, a row names a criterion that does not exist, a row names none, a guard row has no Planted_Case, or two rows share an ID. Its output, run on this branch with this file:
+`check_map.py` (Appendix A) reads the criteria out of `requirements.md` (every numbered line under a "### Requirement n" heading, up to "## Conflicts": 103) and the rows of the four tables of this section. It fails when a criterion is in no row, a row names a criterion that does not exist, a row names none, a guard row has no Planted_Case, or two rows share an ID. Its output, run again on November 24, 2026 after the founder answers (N3), from a copy recreated outside the repository folder from the text of Appendix A, on this branch with this file:
 
 ```
 criteria in requirements.md: 103; tests in the plan: 72 {'build-report': 7, 'deterministic': 32, 'guard': 21, 'property': 12}
@@ -1177,7 +1182,7 @@ The Readout and the Meter already read the same reading twice; that is the instr
 
 ## 13. Build order by tier
 
-Tasks run one at a time, in this order. Each tier ends with a fresh `npm ci` and the root `npm run verify` passing (B-7). Tests ride with the code they test. No step changes a file of `packages/skeleton-core` or `packages/checked-facts-mcp`; `packages/trail-rung` changes only in Tier 2, step 6.
+Tasks run one at a time, in this order. Each tier ends with a checkpoint, and so does the build (B-7): a fresh `npm ci` at the repository root, then `npm run verify -w <name>` for each workspace as its own command, in the order `@sentinel/book-map`, `@sentinel/checked-facts-mcp`, `@sentinel/skeleton-core`, `@sentinel/trail-rung`, `midnight-code-hunt`, `dead-circuit-check`, each under `timeout -k 10 1800` with its output in a log file outside the repository folder, and its exit code and test count read from that run (N4 rule 7). All six must exit 0, and no pass is written from memory. Tests ride with the code they test. No step changes a file of `packages/skeleton-core` or `packages/checked-facts-mcp`; `packages/trail-rung` changes only in Tier 2, step 6.
 
 ### Tier 1: Requirements 1 to 5
 
@@ -1185,7 +1190,7 @@ Tasks run one at a time, in this order. Each tier ends with a fresh `npm ci` and
 2. **Tokens.** Gated Edit 5 (B11 to B13). G04 now also reads `book-map.css`.
 3. **The marker model.** `bookMarkers.ts` in both apps; ML-P1 to ML-P5, DL-P1 to DL-P5, ML-D2, DL-D2; guards MU-G5 and DU-G4.
 4. **The hosts and the copy.** The strings of Requirement 5 in both `strings.ts` files; the `bookMap` prop of both `RungPanel` files; `GuidedScreen.tsx` and `TrailPanel.tsx` pass it; the slot rules in both `index.css` files; the two `gap-2` tokens of `TrailPanel.tsx`; the sentence in the Dead Circuit Check `Shell.tsx`; the Try_Button in `DrillPicker.tsx` with its fixture drill in a new fixture file. Gated Edits 1 (B01, B02), 2 (B03 to B06), 3 (B07, B08), and 7 (B17). Tests MU-D1 to MU-D8, MU-D11, DU-D2 to DU-D10, DU-D13, DU-D14; guards MU-G1 to MU-G3, MU-G6 to MU-G9, MU-G11, DU-G1 to DU-G3, DU-G5, DU-G6, DU-G9.
-5. **Tier 1 gate.** `npm ci`, root `npm run verify`; the real-file proofs of the Tier 1 guards (B-6 so far); `check_map.py` and the edit-list gate (B-4) for the edits made so far.
+5. **Tier 1 gate.** The checkpoint above; the real-file proofs of the Tier 1 guards (B-6 so far); `check_map.py` and the edit-list gate (B-4) for the edits made so far.
 
 At the end of Tier 1 both apps show the Strip, the first screens have their new words and the Try_Button, and every guard of Tier 1 has been seen to fail. The meter still wraps and the apps have no icon.
 
@@ -1193,14 +1198,14 @@ At the end of Tier 1 both apps show the Strip, the first screens have their new 
 
 6. **The meter.** Gated Edit 4 (B09, B10): the two declarations of section 7.1 in `rung.css`. TR-D8, DL-P6, MU-D9, DU-G8. The `trail-rung-tests-on-save` hook runs the package's `verify` on save.
 7. **The page icons.** `public/icon.svg` in both apps and the `<link>` in both `index.html` files; Gated Edit 6 (c) (B14 to B16), which names the icon file, so it waits until the file exists. MU-D10, DU-D12; guards MU-G4, MU-G10, DU-G7.
-8. **Tier 2 gate.** `npm ci`, root `npm run verify`, the real-file proofs of the Tier 2 guards.
+8. **Tier 2 gate.** The checkpoint above, the real-file proofs of the Tier 2 guards.
 
 ### The end
 
 9. The real-browser checks B-1, B-2, B-3, and B-5 on the built `dist` of both apps, by the method of the earlier build reports, with the measured values recorded and no number adjusted.
 10. `check_map.py` prints `RESULT: OK both ways`; the edit-list gate B-4 prints `RESULT: OK`; every guard's real-file proof (B-6) is in the build report.
 11. `git diff --stat 1caa07d..HEAD -- packages/skeleton-core packages/checked-facts-mcp` prints nothing, and `git diff --stat 1caa07d..HEAD -- packages/trail-rung` shows only `src/rung.css` and the new `src/meter.layout.test.ts`.
-12. A fresh `npm ci` and the root `npm run verify` pass. The founder checks the deployed previews.
+12. The final checkpoint passes. The founder side checks the built `dist` of both apps in a real browser (N3, M3); Vercel deploys no preview for a commit authored by Kiro Agent, so no task waits for a preview.
 
 ## Blocked
 
@@ -1210,13 +1215,15 @@ What the design could not check, and where the build checks it:
 
 1. **A real browser.** No browser was run for this design. The Strip heights are arithmetic from fixed line heights, the value lines and the head row from the font files, the meter widths from the monospace advance, and the first-screen budgets from the founder's measured numbers plus class arithmetic. The build measures them (B-1, B-2, B-3, B-5; answer 7).
 2. **The width of the sentence at 390 CSS pixels.** It is set in the system font, which is not bundled, so its line count (two by estimate) cannot be computed from a file. The 390 band top (about 889 px against 900) depends on it; the build records the measured value and adjusts nothing (answer 10).
-3. **The Vercel project settings.** They are outside the repository, as for the earlier specs; the alias path to `../packages/book-map/src` is the same pattern the live apps use for the Core and the rung.
+3. **The Vercel project settings.** They are outside the repository, as for the earlier specs; the alias path to `../packages/book-map/src` is the same pattern the live apps use for the Core and the rung. Vercel deploys no preview for a commit authored by Kiro Agent (N3, M3); the founder side checks the built `dist` instead.
 
-## New questions for the founder
+## Founder answers to the design questions
 
-1. **Marker value size.** The marker values are 0.875rem (14 px, the size of Tailwind `text-sm`, which the Spanish wording already uses), not the 1rem body size. At 14 px the longest shipped values need two lines at 1280 and stay at two lines even if a browser sets the text 18 percent wider than the arithmetic; at 1rem they also need two lines today, but a third line (a 114 px Strip, over the ceiling) appears at 11 percent wider text. Is 0.875rem for the values acceptable?
-2. **Where the smaller meter number applies.** The one rule `.tr-meter::first-line` serves both apps and both layouts, so the meter number becomes 1rem everywhere, including the column layout and Midnight Code Hunt, where 1.5rem fit ("120 V", "0 V"). Keeping 1.5rem there would take two scoped rules inside the two row-layout media blocks of `rung.css` instead of changing one line. The design follows "that one line". Is that the founder's choice?
-3. **Spare tightening on the Dead Circuit Check first screen.** The budget of section 5.3 ends at 774 of 800 with two 4 px gaps tightened. If the measured bottom edge is over 800, the design names two more tightenings that touch the header of every screen (`pt-4` to `pt-2`, and the mode area `pt-2` to `pt-0`). May the build use them if needed, or should it record the number and stop?
+Edward Baxter answered the three questions of this design on November 24, 2026 (N3 in `requirements.md`). No question is open.
+
+1. **Marker value size.** Yes. The marker values are 0.875rem (section 1.4). Nothing changes.
+2. **Where the smaller meter number applies.** Yes. One rule: the meter number is 1rem with a first-line letter spacing of 0 in both apps and both layouts. No scoped rule is added (section 7.1).
+3. **Spare tightening on the Dead Circuit Check first screen.** Yes, with limits. The two spare tightenings of section 5.3 are used only when a real-browser measurement shows the bottom edge of the first screen over 800 CSS pixels at 1280 by 800, in the order written there (the Shell header first, then the mode area), and only as many as needed. The build records the measured number before and after and which one it used. If the edge is still over 800 after both, it records the number and changes nothing more. With no real browser, neither is used (section 5.3).
 
 ## Appendix A: the two-way check script
 
@@ -1281,7 +1288,7 @@ sys.exit(0 if ok else 1)
 
 ## Appendix B: the other scripts
 
-All ran outside the repository folder; none is added to the repository.
+All ran outside the repository folder; none is added to the repository. The design's tools folder is deleted (N3, M4). Under N4 rule 12 each build task that needs a helper recreates it outside the repository folder from this file if it is missing: Appendix A for the two-way check, sections 10.1 and 10.3 for the edit list and its gate, and the descriptions below for any probe. No task assumes that a file outside the repository survives from an earlier task.
 
 - **The two probes** (Vitest files run once in the outside copy, then deleted). `midnight-code-hunt/test/probe/markers.probe.test.ts` builds the names index from `checkedNames2023` and `checkedNames2026`, and for every drill of `DRILL_LIBRARY` and every Method of `availableMethods` walks the correct option at each click with `optionsAt`, recording at each step the contacts of `pendingContacts(viewFlow(...), "guided", (c) => labelOfLevel(c.level), (c) => c.options.find((o) => o.selected)?.text)`. `dead-circuit-check/test/probe/dcc.probe.test.ts` and `box.probe.test.ts` take `shippedEntries()`, build the rung of every Method with `rowsFor` and `buildRungModel` on the first Preset, and collect the meter readings of `summarize(kind, plugin.calculate(fields)).meter.reading` over the input sets named in section 7.2.
 - **`strip.mjs`** (section 4.3). It loads `barlow-condensed-latin-600-normal.woff` with opentype.js, measures each marker label (12 px, upper case, 0.6 px tracking) and value (14 px, word by word, with kerning), gives each marker the flex basis of its widest text plus the 18 px ribbon, shrinks the markers in proportion to their basis down to their longest word as CSS flex does, wraps each value at its marker's width, and adds 20 + 4 + 3 + 2 + 16 + (at least 2 value lines) x 20 + 2 + 3 px. The Strip width is the rung width at that viewport: `min(1248, vw - 32)` when the contact count meets its `rung.css` threshold, else 736 px (Midnight Code Hunt) or `vw - 17` px (Dead Circuit Check).
