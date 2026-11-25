@@ -128,7 +128,7 @@ Any measured pixel number goes in `build-report.md` only. The Vercel preview is 
   - Covers: R1.14, R1.16, R2.3, R2.5, R2.6, R2.7, R2.8, R3.1, R3.3, R3.4, R3.5, R3.7, R3.8, R3.9, R3.10, R3.11, R4.11, R4.12, R5.5, R9.1, R9.2, R9.3, R9.6, R9.8, R9.9, R9.10, R9.14.
   - Commit: "book-map: task 6, Strip on the Guided screen".
 
-- [ ] 7. The Strip in the Dead Circuit Check Rung_Band (Gated Edit 3)
+- [x] 7. The Strip in the Dead Circuit Check Rung_Band (Gated Edit 3)
   - Depends on: task 6, committed.
   - Files: `dead-circuit-check/src/ui/RungPanel.tsx`; `dead-circuit-check/src/ui/TrailPanel.tsx`; `dead-circuit-check/src/styles/index.css`; `.kiro/specs/instrument-panel/requirements.md`; and the test files below.
   - Give `RungPanel` the `bookMap` prop of design section 3.4, passed through `SweptRung` to `DrawnRung`, which renders the rung and the slot with `bookMarkers(model.contacts, frame)` from its `frame` parameter (section 3.3).

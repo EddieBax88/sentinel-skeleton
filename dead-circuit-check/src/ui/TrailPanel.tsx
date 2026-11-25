@@ -42,8 +42,8 @@ export function TrailPanel({ dataSet, buildMode, calc }: TrailPanelProps) {
   const showUnconfirmed = buildMode !== "production" && isDraft(dataSet);
 
   return (
-    <section aria-labelledby="trail-panel-heading" className="flex w-full flex-col gap-3 pb-4" data-trail-panel>
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4">
+    <section aria-labelledby="trail-panel-heading" className="flex w-full flex-col gap-2 pb-4" data-trail-panel>
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4">
         <h2 id="trail-panel-heading" className="text-lg font-semibold text-ink">
           {FIXED.trailPanelHeading}
         </h2>
@@ -63,7 +63,7 @@ export function TrailPanel({ dataSet, buildMode, calc }: TrailPanelProps) {
         />
       </div>
       <RungBand>
-        <RungPanel model={buildRungModel({ kind: calc.kind, rows, result: calc.result })} sweepId={calc.sweepId} />
+        <RungPanel model={buildRungModel({ kind: calc.kind, rows, result: calc.result })} sweepId={calc.sweepId} bookMap />
       </RungBand>
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-1 px-4">
         <p data-testid="trail-hint">{dataSet.hint}</p>
