@@ -1,0 +1,99 @@
+/*
+ * Book map styles. Plain CSS. Every color and font comes from the --rung-* tokens that the host sets.
+ * The markers share one line from 48rem up and wrap onto more lines below it.
+ */
+
+.bm-strip {
+  box-sizing: border-box;
+  min-width: 0;
+  color: var(--rung-ink);
+  font-family: var(--rung-font-label);
+  font-weight: 600;
+}
+
+.bm-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.75rem;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  overflow-wrap: break-word;
+}
+
+.bm-label {
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--rung-muted);
+}
+
+.bm-note {
+  color: var(--rung-ink);
+}
+
+.bm-book {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  margin-top: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  border: 3px solid var(--rung-dead);
+  border-left-width: 6px;
+  background: var(--rung-plate);
+}
+
+.bm-marker {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 0.375rem;
+  align-items: flex-start;
+}
+
+.bm-ribbon {
+  flex: 0 0 auto;
+  width: 0.75rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: var(--rung-dead);
+  stroke-width: 1.5;
+}
+
+.bm-ribbon[data-lit="true"] {
+  fill: var(--rung-live);
+  stroke: var(--rung-live);
+  stroke-width: 3;
+}
+
+.bm-text {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(1rem + 2 * 1.25rem);
+  overflow-wrap: break-word;
+}
+
+.bm-marker-label {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--rung-muted);
+}
+
+.bm-marker[data-lit="true"] .bm-marker-label {
+  color: var(--rung-live);
+  font-weight: 700;
+}
+
+.bm-marker-value {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--rung-ink);
+}
+
+@media (min-width: 48rem) {
+  .bm-book {
+    flex-wrap: nowrap;
+  }
+}
