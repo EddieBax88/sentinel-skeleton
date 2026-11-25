@@ -28,6 +28,30 @@ body {
   overflow-x: hidden;
 }
 
+/*
+ * Book map slot, directly below the rung. It takes the width rule of the rung above it: the same
+ * thresholds, the same contact-count scope, and the same width and centering as rung.css. The test
+ * bookMapSlot.css.test.ts reads both files and checks that they agree.
+ */
+.book-map-slot {
+  display: block;
+  min-width: 0;
+}
+
+@media (min-width: 62rem) {
+  .book-map-slot:is([data-steps="0"], [data-steps="1"], [data-steps="2"], [data-steps="3"], [data-steps="4"]) {
+    width: min(78rem, calc(100vw - 2rem));
+    margin-inline: calc((100% - min(78rem, 100vw - 2rem)) / 2);
+  }
+}
+
+@media (min-width: 73rem) {
+  .book-map-slot[data-steps="5"] {
+    width: min(78rem, calc(100vw - 2rem));
+    margin-inline: calc((100% - min(78rem, 100vw - 2rem)) / 2);
+  }
+}
+
 :focus-visible {
   outline: 3px solid var(--color-primary);
   outline-offset: 2px;

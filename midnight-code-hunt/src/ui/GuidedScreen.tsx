@@ -176,6 +176,7 @@ function ActiveGuided({
         )}
         lit={false}
         mode="pending"
+        bookMap
       />
       {view.pathEnded ? (
         <button

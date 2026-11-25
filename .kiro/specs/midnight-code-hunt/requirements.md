@@ -441,7 +441,7 @@ The grading semantics below come from the built core (`packages/skeleton-core/sr
 
 #### Acceptance Criteria
 
-1. THE Guided_Screen SHALL show the drill `question`, the Method_Selector, the Guided step flow, and the rung of the trail-rung spec. It SHALL show no Timer, no countdown, no elapsed time, no timer announcement, and no "Check my answer" button.
+1. THE Guided_Screen SHALL show the drill `question`, the Method_Selector, the Guided step flow, the rung of the trail-rung spec, and the Book Map of the book-map spec. It SHALL show no Timer, no countdown, no elapsed time, no timer announcement, and no "Check my answer" button.
 2. THE Guided_Screen SHALL use the same Method_Selector as the Drill_Screen, so Requirement 6 criteria 1, 2, 3, 5, 8, and 9 and Requirement 14 criterion 4 hold for it unchanged.
 3. THE Guided step flow SHALL present the same steps, in the same order, with the same labels and the same Options as Requirement 8 criteria 1 to 5 and 11 to 13 (Index Keyword Lookup) and Requirement 9 criteria 1 to 3, 7, 8, and 10 (Table of Contents Lookup). In particular: the Keyword step comes first; the Index step is one labeled step with two clicks; the Chapter step always shows the nine fixed Chapter Options; the Row line is plain text and never an Option; and the app never offers a `NO_PARTS` pick.
 4. WHEN the user makes a pick, THE Guided_Screen SHALL show the Guided_Verdict for that pick within 300 milliseconds, as visible text ("correct" or "incorrect") with a non-color marker in addition to any color, and SHALL announce it through the polite live region. Only the newest pick has a Guided_Verdict line on screen. Every accepted pick also shows its Contact as "Closed" on the rung.

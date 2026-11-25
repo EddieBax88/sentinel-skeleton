@@ -104,7 +104,7 @@ Any measured pixel number goes in `build-report.md` only. The Vercel preview is 
   - Covers: R5.1, R5.2, R5.3, R5.4, R5.6, R5.7, R5.9, R9.11.
   - Commit: "book-map: task 5, Book Map and first-screen copy".
 
-- [ ] 6. The Strip on the Midnight Code Hunt Guided screen (Gated Edit 7)
+- [x] 6. The Strip on the Midnight Code Hunt Guided screen (Gated Edit 7)
   - Depends on: task 5, committed.
   - Files: `midnight-code-hunt/src/ui/RungPanel.tsx`; `midnight-code-hunt/src/ui/GuidedScreen.tsx`; `midnight-code-hunt/src/styles/index.css`; `.kiro/specs/midnight-code-hunt/requirements.md`; and the test files below.
   - Give `RungPanel` the optional `bookMap` prop of design section 3.4: when false, the output is exactly today's; when true, a fragment of the rung and the slot `<div className="book-map-slot" data-steps={steps.length}>` holding `<BookMap label={FIXED.bookMapLabel} note={PROSE.bookMapNote} markers={bookMarkers(contacts, frame)} />`, from the same `frame` variable the rung draws (section 3.3).
