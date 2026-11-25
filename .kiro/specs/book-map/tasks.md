@@ -153,7 +153,7 @@ Any measured pixel number goes in `build-report.md` only. The Vercel preview is 
   - Covers: R1.11, R1.14, R2.5, R2.6, R2.9, R3.2, R3.3, R3.4, R3.5, R3.7, R3.8, R3.9, R3.10, R3.11, R4.11, R5.5, R9.1, R9.2, R9.3, R9.4, R9.5, R9.8, R9.9, R9.10, R9.14.
   - Commit: "book-map: task 7, Strip in the rung band".
 
-- [ ] 8. The first screens (Gated Edit 2)
+- [x] 8. The first screens (Gated Edit 2)
   - Depends on: task 7, committed.
   - Files: `midnight-code-hunt/src/ui/DrillPicker.tsx`; `midnight-code-hunt/test/fixtures/tryDrill.ts` (new fixture file); `dead-circuit-check/src/ui/Shell.tsx`; `.kiro/specs/midnight-code-hunt/requirements.md`; `.kiro/specs/spanish-book-terms/requirements.md`; and the test files below.
   - In `DrillPicker.tsx` add the Try_Button of design section 5.1 after `PROSE.pickerNecNote` and before the Spanish control, shown only when the entries hold the id "box-fill-4-square", calling `onOpen("box-fill-4-square", "guided")`.

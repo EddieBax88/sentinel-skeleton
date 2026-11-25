@@ -8,6 +8,9 @@ import { SpanishTermsControl } from "./SpanishTerms";
 
 export type DrillMode = "guided" | "timed";
 
+/** The founder's pick for the "Try a Guided drill" button (book-map requirements, decision D6). */
+export const TRY_DRILL_ID = "box-fill-4-square";
+
 export interface DrillPickerProps {
   entries: readonly DrillEntry[];
   buildMode: BuildMode;
@@ -36,6 +39,15 @@ export function DrillPicker({ entries, buildMode, onOpen }: DrillPickerProps) {
     <section className={STACK_CLASS} aria-label={FIXED.pickerHeading}>
       <p>{PROSE.pickerBenefit}</p>
       <p>{PROSE.pickerNecNote}</p>
+      {entries.some((e) => e.drill.def.id === TRY_DRILL_ID) ? (
+        <button
+          type="button"
+          onClick={() => onOpen(TRY_DRILL_ID, "guided")}
+          className={`${TARGET_CLASS} self-start rounded bg-primary px-4 py-2 font-label font-semibold text-night`}
+        >
+          {FIXED.tryGuidedButton}
+        </button>
+      ) : null}
       <SpanishTermsControl />
       {entries.length === 0 ? (
         <p role="status">{emptyMessage}</p>

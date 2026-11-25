@@ -167,7 +167,7 @@ This spec does not touch `packages/skeleton-core`, `packages/checked-facts-mcp`,
 
 1. THE buttons, controls, instructions, headings, status indicators, and messages of every screen SHALL stay in English, in Feature_On and in Feature_Off.
 2. WHILE Feature_Off, EVERY screen SHALL render exactly as it does before this spec, apart from the Feature_Control and its three prose lines on the Drill_Picker.
-3. THE three prose lines and the Feature_Control SHALL be the only change to the Drill_Picker, and SHALL show in both Feature_On and Feature_Off, so that a learner can read the note before turning the feature on.
+3. THE three prose lines and the Feature_Control SHALL be the only change that this spec makes to the Drill_Picker, and SHALL show in both Feature_On and Feature_Off, so that a learner can read the note before turning the feature on.
 4. WHILE Feature_Off, THE Midnight_Code_Hunt SHALL NOT call the Lookup_Function and SHALL render no Wording_Element, no Label_Element, and no Feature_Indicator.
 
 ### Requirement 10: Display Only
