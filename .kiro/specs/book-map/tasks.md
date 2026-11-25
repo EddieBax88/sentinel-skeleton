@@ -199,7 +199,7 @@ Any measured pixel number goes in `build-report.md` only. The Vercel preview is 
 
 ### Tier 2
 
-- [ ] 11. The meter reading on one line (Gated Edit 4)
+- [x] 11. The meter reading on one line (Gated Edit 4)
   - Depends on: task 10, committed.
   - Files: `packages/trail-rung/src/rung.css`; `packages/trail-rung/src/meter.layout.test.ts` (new); `.kiro/specs/instrument-panel/requirements.md`; and the test files below.
   - Make edits B09 and B10 of design section 10.3: in `rung.css` only the two declarations of design section 7.1 (`font-size: 1rem;` in place of `font-size: 1.5rem;`, and `letter-spacing: 0;`). No other line of `packages/trail-rung` changes except the new test file (Build rule 11).
