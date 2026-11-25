@@ -214,7 +214,7 @@ Any measured pixel number goes in `build-report.md` only. The Vercel preview is 
   - Covers: R6.1, R6.2, R6.3, R6.4, R6.5, R6.7, R9.12.
   - Commit: "book-map: task 11, meter reading on one line".
 
-- [ ] 12. The page icons (Gated Edit 6)
+- [x] 12. The page icons (Gated Edit 6)
   - Depends on: task 11, committed.
   - Files: `midnight-code-hunt/public/icon.svg` (new); `dead-circuit-check/public/icon.svg` (new); `midnight-code-hunt/index.html`; `dead-circuit-check/index.html`; `midnight-code-hunt/src/styles/theme.css`; `midnight-code-hunt/test/content/trailRung.look.test.ts`; `dead-circuit-check/src/styles/theme.css`; and the test files below.
   - Write each `public/icon.svg` with the one line of design section 8.2 and add the `<link rel="icon" type="image/svg+xml" href="/icon.svg" />` line after the viewport meta of each `index.html`.
