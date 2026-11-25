@@ -170,7 +170,7 @@ Any measured pixel number goes in `build-report.md` only. The Vercel preview is 
   - Covers: R3.12, R4.1, R4.2, R4.3, R4.4, R4.5, R4.8, R4.9, R5.4, R9.7.
   - Commit: "book-map: task 8, first screens".
 
-- [ ] 9. Vocabulary, banned-word, outside-request, and test-list guards
+- [x] 9. Vocabulary, banned-word, outside-request, and test-list guards
   - Depends on: task 8, committed.
   - Files: `the` test files below; `dead-circuit-check/test/support/bookMapSpecFiles.ts` (new).
   - Add the guards below as design section 11.3 gives them. G-A reads every list at test time from the apps' own sources and `test/support/bannedTerms.ts`, and holds no name and no number as a literal (answer 3 under Open Questions and Requirement 1 criterion 6 of `requirements.md`). G-B takes the banned word from the rule's own pattern at test time.

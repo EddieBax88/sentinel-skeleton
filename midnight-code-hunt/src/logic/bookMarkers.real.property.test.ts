@@ -34,7 +34,7 @@ describe("ML-P5: the real Guided models", () => {
         });
         expect(markers.length - done).toBeLessThanOrEqual(1);
       }),
-      { numRuns: Math.max(100, steps.length) },
+      { numRuns: 300 },
     );
   });
 });

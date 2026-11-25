@@ -55,7 +55,7 @@ describe("MU-D1: the Strip on the Guided screen", () => {
     const last = markers().at(-1)!;
     expect(last.closed).toBe(false);
     expect(last.value).toBeUndefined();
-    expect(markers().filter((m) => !m.closed)).toHaveLength(1);
+    expect(markers().filter((m) => !m.closed)).toEqual([last]);
   });
 
   it("lights each right pick's marker in the same render in which its contact closes", async () => {
