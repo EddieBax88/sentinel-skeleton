@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "book-map tests on save",
+      "description": "Runs the book-map checks whenever a .ts, .tsx, or .css file under packages/book-map/ is saved.",
+      "trigger": "PostFileSave",
+      "matcher": "packages/book-map/.*\\.(ts|tsx|css)$",
+      "action": {
+        "type": "command",
+        "command": "npm run verify --workspace @sentinel/book-map"
+      },
+      "timeout": 120
+    }
+  ]
+}

@@ -104,7 +104,7 @@ describe("repository font checks", () => {
   });
 
   it("holds no font file and no license file under any src folder", () => {
-    for (const dir of [path.join(APP, "src"), path.join(REPO, "packages", "trail-rung", "src")]) {
+    for (const dir of [path.join(APP, "src"), path.join(REPO, "packages", "trail-rung", "src"), path.join(REPO, "packages", "book-map", "src")]) {
       for (const f of walkFiles(dir)) {
         expect(f).not.toMatch(/\.(woff2?|ttf|otf|eot)$/i);
         expect(path.basename(f)).not.toMatch(/^(LICENSE|THIRD_PARTY_LICENSES|OFL)/i);

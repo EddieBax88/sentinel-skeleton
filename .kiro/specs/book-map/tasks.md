@@ -25,7 +25,7 @@ Any measured pixel number goes in `build-report.md` only. The Vercel preview is 
 
 ### Tier 1
 
-- [ ] 1. Install the package and wire it into both apps
+- [x] 1. Install the package and wire it into both apps
   - Depends on: nothing (first task).
   - Files: `packages/book-map/` (every file of design section 1.1); `midnight-code-hunt/package.json`; `midnight-code-hunt/vite.config.ts`; `midnight-code-hunt/tsconfig.json`; `midnight-code-hunt/src/alias.book-map.smoke.test.ts`; `dead-circuit-check/package.json`; `dead-circuit-check/vite.config.ts`; `dead-circuit-check/tsconfig.json`; `dead-circuit-check/src/alias.book-map.smoke.test.ts`; `package-lock.json` (by npm install only).
   - Create `packages/book-map` exactly as design sections 1.1 to 1.5 give it: `package.json` (section 1.2), `tsconfig.json`, `vitest.config.ts`, `test/setup.ts`, and `src/css.d.ts` copied from `packages/trail-rung`; `src/index.ts`, `src/types.ts` (section 1.3); `src/BookMap.tsx` with the DOM of section 4.1; `src/book-map.css` (section 1.4); `scripts/check-boundary.mjs` (section 1.5).
@@ -46,7 +46,7 @@ Any measured pixel number goes in `build-report.md` only. The Vercel preview is 
   - Covers: R1.1, R1.2, R1.3, R1.4, R1.5, R1.7, R1.8, R1.9, R1.10, R1.11, R1.12, R1.13, R1.14, R1.15, R1.16, R1.17, R1.18, R2.7, R3.6, R3.10, R4.12, R5.5, R8.6, R10.2.
   - Commit: "book-map: task 1, install and wire the Book Map package".
 
-- [ ] 2. Steering, hook, and Dead Circuit Check spec and wiring tests (Gated Edits 8 and 9)
+- [x] 2. Steering, hook, and Dead Circuit Check spec and wiring tests (Gated Edits 8 and 9)
   - Depends on: task 1, committed.
   - Files: `.kiro/steering/structure.md`; `.kiro/steering/tech.md`; `.kiro/steering/kiro-workflow.md`; `.kiro/hooks/book-map-tests-on-save.json` (new); `.kiro/specs/dead-circuit-check/requirements.md`; `dead-circuit-check/scripts/packageDeps.test.ts`; `midnight-code-hunt/scripts/check-fonts.test.ts`; `dead-circuit-check/scripts/check-fonts.test.ts`.
   - Make edits B18 to B29 of design section 10.3, exactly as listed there (old text on the named line, new text in its place). The tree line of B18 is built from the existing line 11 of `.kiro/steering/structure.md`, so its box-drawing characters are copied, not typed.

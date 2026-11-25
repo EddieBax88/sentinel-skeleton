@@ -13,7 +13,7 @@ inclusion: always
 
 ## Monorepo
 
-npm workspaces monorepo. Workspace packages: `packages/skeleton-core`, `packages/trail-rung`, `packages/checked-facts-mcp`, `midnight-code-hunt/`, `dead-circuit-check/`.
+npm workspaces monorepo. Workspace packages: `packages/skeleton-core`, `packages/trail-rung`, `packages/book-map`, `packages/checked-facts-mcp`, `midnight-code-hunt/`, `dead-circuit-check/`.
 
 The `checked-facts-mcp` server is a local, offline developer tool and not part of the deploys.
 
