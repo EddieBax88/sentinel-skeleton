@@ -15,8 +15,38 @@ The build of the book-map spec, task by task, on the branch `book-map`, from com
 | 7 | `a3e6bcbc8630625f360522ffe3aa954851d5b5a3` | book-map: task 7, Strip in the rung band |
 | 8 | `81226e3aa1bdae59eb5f2b04664e4b70a3f9a649` | book-map: task 8, first screens |
 | 9 | `7ab04562d3c8dddd74a1e1ff0b36a38c452a7e40` | book-map: task 9, vocabulary and list guards |
+| 10 | `71995412bf05a451fab5fb50e190193e2112d485` | book-map: task 10, checkpoint, end of Tier 1 |
+| 11 | `91d6da23b249e4a560f491525cd52219f04d7e66` | book-map: task 11, meter reading on one line |
+| 12 | `340b7487d64ef7df517fb03020d7ac39deabe489` | book-map: task 12, page icons |
+| 13 | `80911d010253199ea5e623305a4eaad30094131b` | book-map: task 13, checkpoint, end of Tier 2 |
+| 14 | `97c073f4414e78bd575098227e8ea7d4f6c2d90e` | book-map: task 14, real-browser checks |
+| 15 | `f1462b20de89c0084baac0b2a961f0c3c8f903a1` | book-map: task 15, edit-list gate and fence diffs |
+| 16 | `222b44b0514679a20d1851ce7312805a52faaf41` | book-map: task 16, final checkpoint |
+| 17 | the commit that holds this line | book-map: task 17, build report |
 
-Tasks 10 and later are listed in the sections that follow, with their hashes added by the last task.
+A commit cannot hold its own hash, so task 17's hash is the tip of the branch `book-map` once this file is committed. The branch was pushed at each checkpoint (tasks 10, 13, and 16) and after task 17.
+
+## Checks B-1 to B-7
+
+| Check | Result | Where |
+|---|---|---|
+| B-1 | Measured in a real browser. Strip width equals rung width (largest difference 0 px), and the rung box does not change when the Strip is removed (0 px). The Strip is 90 px tall at 1280. There are at most 2 value lines, the head row is 1 line at 1280, and there is no sideways scroll or overflow. **Not met:** in 3 Midnight Code Hunt frames (the end frames of the 7-marker Table of Contents paths) the last section value splits at a parenthesis, from 1000 px up. | Task 14, B-1 |
+| B-2 | Measured. Every first-screen target is inside 800 px. The lowest edges are 332 (Drill_Picker), 636 (Guided screen of the Try_Drill), and 760 (Dead Circuit Check). Neither spare tightening was used. At 390 every band top is under 900, and the Readout overlap after `scrollIntoView` is 0 px in all 10 cases. **Not met:** with Table of Contents Lookup, the box fill and motor bands end at 1432 and 1545 at 1280 (column rung). | Task 14, B-2 |
+| B-3 | Measured. Every meter reading takes 1 line: 53 Dead Circuit Check readings and 228 Midnight Code Hunt readings. The widest is "100.8125 CU IN." at 144.0 px. The Meter box for "29.25 CU IN." is 94 px before and 58 px after, at 1180 and at 1280. | Task 14, B-3 |
+| B-4 | `RESULT: OK` | Task 15 |
+| B-5 | Measured. `/icon.svg` returned 200 for both apps. No request failed, and none went to another host. | Task 14, B-5 |
+| B-6 | All 21 guards of design section 11.3 have a real-file proof: the change, the failing output, the restore, and 0 changes left. G04 also has one for its B13 case. | Guard proofs (B-6) |
+| B-7 | All six workspaces exit 0: 37, 244, 130, 53, 950, and 1202 tests. Each difference from main is named. | Checkpoint 3 |
+
+## Open for the founder
+
+1. **A section value splits at a parenthesis (Requirement 4 criterion 11).** "210.8(A)(7)", "210.12(B)(8)", and "210.52(A)(1)" break after their second ")" on the end frame of the three 7-marker Table of Contents paths of Midnight Code Hunt, at 1000 px and wider.
+   - The cause: the browser allows a break between ")" and "(", and `.bm-marker` has `flex: 1 1 auto`. So the marker shrinks to the width of "210.8(A)".
+   - Nothing was changed. One option is a rule in `packages/book-map/src/book-map.css` that keeps a value whole, for example `.bm-marker-value { white-space: nowrap; }` or a `min-width` on the marker. Such a rule would need its own measurement, because the seven markers would then need more width.
+2. **Dead Circuit Check with Table of Contents Lookup at 1280 by 800 (Requirement 4 criterion 10).** Box fill (6 contacts) and the motor (7 contacts) draw a column rung. Their bands end at 1432 and 1545 px.
+   - The three cases of instrument-panel Requirement 6 criterion 11 end at 760, 760, and 738.
+   - The numbers are recorded and not adjusted.
+
 
 ## Task 1: the install and the lock file
 

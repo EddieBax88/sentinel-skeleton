@@ -281,7 +281,7 @@ Any measured pixel number goes in `build-report.md` only. The Vercel preview is 
   - Covers: R1.3.
   - Commit: "book-map: task 16, final checkpoint".
 
-- [ ] 17. The build report
+- [x] 17. The build report
   - Depends on: task 16, committed.
   - Files: `.kiro/specs/book-map/build-report.md`; `.kiro/specs/book-map/tasks.md` (check-offs).
   - Complete `.kiro/specs/book-map/build-report.md` (Build rule 14): every task's commit hash; the record of each of the three checkpoints; checks B-1 to B-7; the edit-list gate B-4 printing `RESULT: OK`; the two `git diff --stat` outputs of task 15; and each guard's real-file proof gathered from tasks 1, 3, 4, 6, 7, 8, 9, 11, and 12 (check B-6: the one-line change, the failing output, the restore, a clean `git status`).
