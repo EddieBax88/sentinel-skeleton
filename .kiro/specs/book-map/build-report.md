@@ -31,6 +31,8 @@ The one `npm install` of the build ran at the repository root (exit 0, "added 1 
 5. **DU-G9.** It restates the rules of `numRuns.guard.test.ts` and `noCounts.guard.test.ts` for this spec's list instead of importing those test files, so their tests do not run twice and the counts below stay explainable.
 6. **The banned word in edited spec lines.** Edits B05 and B08 rewrite whole lines of older specs that already held the banned word (as written by the founder long before this spec). They add no new occurrence. The edit-list gate (B-4) counts occurrences per changed line, new against old.
 
+7. **More support files (tasks 11 and 12).** `dead-circuit-check/test/support/meterFit.ts` (the arithmetic of design section 7.2, read by DU-G8 and DL-P6), and `midnight-code-hunt/test/support/pageIcon.ts` and `dead-circuit-check/test/support/pageIcon.ts` (the icon and link checks of MU-D10, MU-G4, MU-G10, DU-D12, and DU-G7). They are imported only by test files, like those of item 1.
+
 ## Guard proofs (B-6)
 
 Each guard was run on a planted line in a real file, then the file was restored and checked. The failing test line and the restore are from the runs.
@@ -56,6 +58,11 @@ Each guard was run on a planted line in a real file, then the file was restored 
 | MU-G11 | 9 | `const RUNS = { numRuns: 10 };` (`packages/book-map/src/BookMap.property.test.tsx`) | FAIL "set numRuns of at least 100 ...", 1 failed of 28 | `git checkout`, 0 changes |
 | DU-G9 | 9 | `const RUNS = { numRuns: 10 };` (`dead-circuit-check/src/logic/bookMarkers.property.test.ts`) | FAIL "set numRuns of at least 100 and hold no count literal", 1 failed of 25 | `git checkout`, 0 changes |
 
+| DU-G8 | 11 | `font-size: 0.9375rem;` in `.tr-meter::first-line` (`packages/trail-rung/src/rung.css`) | FAIL "fits every Preset reading and the widest reading the data can produce, with a first line of 1rem or more", 3 failed of 4 (the two planted cases read the real file too) | `git checkout`, 0 changes |
+| MU-G4 | 12 | an empty file `packages/book-map/src/x.png` | FAIL "holds in the repository", `packages/book-map/src/x.png: an image file that is not a page icon`, 1 failed of 3 | file removed, 0 changes |
+| MU-G10 | 12 | `midnight-code-hunt/public/icon.svg` renamed to `icon-moved.svg` | FAIL "holds for index.html and public", `index.html: icon href /icon.svg names no file of public`, 1 failed of 4 | renamed back, 0 changes |
+| DU-G7 | 12 | `dead-circuit-check/public/icon.svg` renamed to `icon-moved.svg` | FAIL "holds for index.html and public", `index.html: icon href /icon.svg names no file of public`, 1 failed of 4 | renamed back, 0 changes |
+
 Every guard also has its planted cases inside its own test file, which pass (they expect the failure).
 
 ## Checkpoint 1: end of Tier 1 (task 10)
@@ -76,5 +83,28 @@ The two "before" numbers of design section 10.4 (829 and 1081) were not right: t
 **midnight-code-hunt, +98.** New test files, 97 cases: `src/alias.book-map.smoke.test.ts` 1, `src/logic/bookMarkers.property.test.ts` 4, `src/logic/bookMarkers.real.property.test.ts` 2, `src/ui/DrillPicker.try.test.tsx` 8, `src/ui/GuidedScreen.bookMap.test.tsx` 7, `src/ui/SpanishTerms.bookMap.test.tsx` 1, `src/ui/bookMap.access.test.tsx` 2, `src/ui/bookMap.placement.test.tsx` 2, `src/ui/bookMap.region.test.tsx` 2, `src/ui/bookMap.screens.test.tsx` 4, `test/content/bookMap.contrast.test.ts` 5, `test/content/bookMap.copy.test.ts` 8, `test/content/bookMap.gates.test.ts` 28, `test/content/bookMap.hosts.test.ts` 2, `test/content/bookMap.outside.test.ts` 3, `test/content/bookMap.purity.test.ts` 5, `test/content/bookMap.rungSelector.test.ts` 2, `test/content/bookMap.vocabulary.test.ts` 3, `test/content/bookMap.word.test.ts` 3, `test/content/bookMapSlot.css.test.ts` 3, `test/data/bookMap.lists.test.ts` 2. One more case in an existing file: `test/content/readingLevel.test.ts` runs one case for each `PROSE` entry, and `PROSE.bookMapNote` is new (26 to 27). No other existing file changed its count.
 
 **dead-circuit-check, +102.** New test files, 98 cases: `src/alias.book-map.smoke.test.ts` 1, `src/logic/bookMarkers.property.test.ts` 4, `src/logic/bookMarkers.real.property.test.ts` 2, `src/ui/RungPanel.bookMap.reduced.test.tsx` 1, `src/ui/RungPanel.bookMap.sweep.test.tsx` 2, `src/ui/Shell.lead.test.tsx` 4, `src/ui/TrailPanel.bookMap.test.tsx` 11, `src/ui/bookMap.access.test.tsx` 2, `src/ui/bookMap.screens.test.tsx` 4, `src/ui/bookMap.targets.test.tsx` 1, `src/ui/theme.bookMap.test.tsx` 2, `test/content/bookMap.contrast.test.ts` 10, `test/content/bookMap.copy.test.ts` 7, `test/content/bookMapSlot.css.test.ts` 3, `test/data/bookMap.lists.test.ts` 2, `test/guards/bookMapGates.guard.test.ts` 25, `test/guards/bookMapHosts.guard.test.ts` 2, `test/guards/bookMapPlacement.guard.test.ts` 3, `test/guards/bookMapPurity.guard.test.ts` 5, `test/guards/bookMapRegion.guard.test.ts` 2, `test/guards/bookMapVocabulary.guard.test.ts` 3, `test/guards/bookMapWord.guard.test.ts` 2. Four more cases in existing files: `test/content/readingLevel.test.ts` 38 to 40 (`PROSE.appLead` and `PROSE.bookMapNote`), and `test/guards/rungTokens.guard.test.ts` 3 to 5 (the two cases added by edit B13).
+
+The checkpoint passed: all six exit 0.
+
+## Checkpoint 2: end of Tier 2 (task 13)
+
+A fresh `npm ci` at the repository root (it removes `node_modules` first): exit 0, "added 357 packages". Then, from the repository root, one command for each workspace, one after another, in the order of Build rule 7, each `timeout -k 10 1800 npm run verify -w <name>` with its output in `/projects/sandbox/.bm-build/logs/cp2/seq-<n>-<name>.log`:
+
+| Workspace | Log | Exit | Tests | Founder count on main | Difference from main | Difference from checkpoint 1 |
+|---|---|---|---|---|---|---|
+| `@sentinel/book-map` | `seq-1-book-map.log` | 0 | 37 passed (37) | (new) | +37 | 0 |
+| `@sentinel/checked-facts-mcp` | `seq-2-checked-facts-mcp.log` | 0 | 244 passed (244) | 244 | 0 | 0 |
+| `@sentinel/skeleton-core` | `seq-3-skeleton-core.log` | 0 | 130 passed (130) | 130 | 0 | 0 |
+| `@sentinel/trail-rung` | `seq-4-trail-rung.log` | 0 | 53 passed (53) | 49 | +4 | +4 |
+| `midnight-code-hunt` | `seq-5-midnight-code-hunt.log` | 0 | 950 passed (950) | 828 | +122 | +24 |
+| `dead-circuit-check` | `seq-6-dead-circuit-check.log` | 0 | 1202 passed (1202) | 1079 | +123 | +21 |
+
+The differences from main up to checkpoint 1 are those of the checkpoint 1 section. The changes since then, read file by file from the per-file lines of the logs of both checkpoints:
+
+**@sentinel/trail-rung, +4.** The new file `src/meter.layout.test.ts` (TR-D8), 4 cases. No existing file changed its count.
+
+**midnight-code-hunt, +24.** New test files, 19 cases: `test/content/bookMap.meter.test.ts` 1 (MU-D9), `test/content/pageIcon.test.ts` 11 (MU-D10), `test/content/bookMap.images.test.ts` 3 (MU-G4), `test/content/pageIcon.link.test.ts` 4 (MU-G10). Five more cases in `test/content/bookMap.gates.test.ts` (MU-G11), 28 to 33: it runs one "sits next to its file or in a test folder" case for each listed test file that exists, and five listed files now exist (`packages/trail-rung/src/meter.layout.test.ts` and the four above). No other file changed its count.
+
+**dead-circuit-check, +21.** New test files, 17 cases: `src/logic/meterReading.property.test.ts` 3 (DL-P6), `test/guards/meterFits.guard.test.ts` 4 (DU-G8), `test/content/pageIcon.test.ts` 6 (DU-D12), `test/guards/pageIconLink.guard.test.ts` 4 (DU-G7). Four more cases in `test/guards/bookMapGates.guard.test.ts` (DU-G9), 25 to 29, for the same reason: one case for each listed file that exists, and those four now exist. No other file changed its count.
 
 The checkpoint passed: all six exit 0.
