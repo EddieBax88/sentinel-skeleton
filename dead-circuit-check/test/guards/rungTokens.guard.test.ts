@@ -73,3 +73,21 @@ describe("G04 Rung_Tokens", () => {
     expect(rungTokenProblems(rungCss, missing, themeCss).join("\n")).toContain("--color-nothing");
   });
 });
+
+describe("G04 Rung_Tokens, Book map (book-map Gated Edit 5 (c))", () => {
+  const bookCss = read(join(APP_ROOT, "..", "packages", "book-map", "src", "book-map.css"));
+
+  it("reads only names that rung.css reads, and every one of them is set from a theme token", () => {
+    const rungNames = new Set(rungNamesRead(rungCss));
+    const bookNames = rungNamesRead(bookCss);
+    expect(bookNames.length).toBeGreaterThan(0);
+    for (const name of bookNames) expect(rungNames.has(name), name).toBe(true);
+    expect(rungTokenProblems(bookCss, indexCss, themeCss)).toEqual([]);
+  });
+
+  it("names a planted Book map stylesheet that reads a name rung.css does not read (planted case)", () => {
+    const planted = `${bookCss}\n.bm-x { fill: var(--rung-planted); }\n`;
+    const rungNames = new Set(rungNamesRead(rungCss));
+    expect(rungNamesRead(planted).filter((n) => !rungNames.has(n))).toEqual(["--rung-planted"]);
+  });
+});

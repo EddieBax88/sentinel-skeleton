@@ -56,7 +56,7 @@ Any measured pixel number goes in `build-report.md` only. The Vercel preview is 
   - Covers: R1.3.
   - Commit: "book-map: task 2, steering, hook, and wiring tests".
 
-- [ ] 3. Token rules (Gated Edit 5)
+- [x] 3. Token rules (Gated Edit 5)
   - Depends on: task 2, committed.
   - Files: `.kiro/steering/design-tokens.md`; `.kiro/specs/instrument-panel/requirements.md`; `dead-circuit-check/test/guards/rungTokens.guard.test.ts`.
   - Make edits B11 to B13 of design section 10.3.

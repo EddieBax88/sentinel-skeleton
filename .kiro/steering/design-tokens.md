@@ -13,5 +13,5 @@ fileMatchPattern: "**/*.css"
 
 - The state colors mean the same thing in both apps: live #f5c400, fault #ff4558, dead metal #5f6a7b.
 - The primary color is only for the focus ring, links, and the one primary action button.
-- packages/trail-rung holds no color or font value. Each app sets the tokens the rung reads.
+- packages/trail-rung and packages/book-map hold no color or font value. Each app sets the tokens they read. The Book Map reads only the eleven --rung-* names the rung reads.
 - Neither app draws moon, bat, cobweb, or pumpkin art.
