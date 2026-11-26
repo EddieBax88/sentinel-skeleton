@@ -292,11 +292,56 @@ Any measured pixel number goes in `build-report.md` only. The Vercel preview is 
   - Covers: R10.1, R10.2.
   - Commit: "book-map: task 17, build report".
 
+### After the build
+
+- [ ] 18. Founder decisions after the build (N5), documents only
+  - Depends on: task 17, committed.
+  - Files: `.kiro/specs/book-map/requirements.md`; `.kiro/specs/book-map/design.md`; `.kiro/specs/book-map/tasks.md`.
+  - Record N5 in `requirements.md`: both founder decisions of November 26, 2026, with the exact rule of Decision 1. Amend Requirement 4 criterion 11 (a Marker value under that rule is never broken across lines) and criterion 10 (the 800 CSS pixel number names the three cases of instrument-panel Requirement 6 criterion 11; the column rung of box fill and the motor under Table of Contents Lookup is recorded as measured and accepted). Change no other criterion and delete none.
+  - Update design sections 1.3, 1.4, 4.1, 4.3, 11, and 13 so they state the value markup and the stylesheet of task 19, and add BM-P6, BM-D5, BM-D6, BM-G6, and B-8 to section 11. Add tasks 18 to 20 here and make the Counts true.
+  - Recreate the Appendix A two-way check outside the repository folder if it is missing (Build rule 12) and run it on `.kiro/specs/book-map`. It must print `RESULT: OK both ways`; if it does not, fix the documents, not the script.
+  - Check that the four files of `.kiro/specs/book-map/` (`requirements.md`, `design.md`, `tasks.md`, `build-report.md`) are 7-bit ASCII and that `git status --porcelain --untracked-files=all` lists only files under `.kiro/specs/book-map/`.
+  - Edits: none.
+  - Tests: none added.
+  - Covers: R4.10, R4.11.
+  - Commit: "book-map: task 18, founder decisions after the build".
+
+- [ ] 19. Marker values kept whole (N5, Decision 1)
+  - Depends on: task 18, committed.
+  - Files: `packages/book-map/src/BookMap.tsx`; `packages/book-map/src/book-map.css`; and the test files below. No other file changes: not `index.ts`, `types.ts`, `package.json`, or anything outside `packages/book-map/src/`.
+  - Make the change of design sections 1.3, 1.4, and 4.1: the view marks a value it keeps whole with `data-whole="true"`, decided from the value string alone; the stylesheet adds the one rule `.bm-marker-value[data-whole="true"]` before the media block. The media block stays last with its one rule; no dependency and no animation is added.
+  - Add the tests and the guard below, with generated strings only and no shipped value as a literal. Guard BM-G6: run its Planted_Case on the real file (add `white-space: nowrap;` to the `.bm-marker-value` rule of `book-map.css`), record the failing output, restore, and show `git status` clean (Build rule 8).
+  - Run `npm run verify -w @sentinel/book-map` under `timeout -k 10 1800`; it must exit 0.
+  - Browser gate B-8: build both apps (each under `timeout -k 10 1800`), build the same two apps from an export of commit c52ed35 outside the repository folder, and measure both builds in a real browser by the B-1 method of task 14 (scripts recreated outside the repository folder if they are gone). Record the worst frame and its number for each of G1 to G5.
+  - If any of G1 to G5 fails on any frame, or no real browser can start: restore `packages/book-map` to its state at the end of task 18 (`git checkout -- packages/book-map`, then `git clean -fd packages/book-map/src`), show `git status` clean, commit nothing for this task, do not start task 20, push the branch with task 18 only, and report the gate, the frame, the width, and the numbers. Do not change the rule, the 10, the font, or the spacing to make a gate pass.
+  - Check before the commit: `git status --porcelain --untracked-files=all` lists only files under `packages/book-map/src/`; `git diff --stat 806b942 HEAD -- packages/skeleton-core packages/checked-facts-mcp` prints nothing.
+  - Edits: none.
+  - Tests: BM-P6, BM-D5, BM-D6, BM-G6, B-8.
+    - BM-P6 (property, `packages/book-map/src/BookMap.whole.property.test.tsx`)
+    - BM-D5 (deterministic, `packages/book-map/src/BookMap.whole.test.tsx`)
+    - BM-D6 (deterministic, `packages/book-map/src/bookMapWhole.css.test.tsx`)
+    - BM-G6 (guard, `packages/book-map/src/bookMapWhole.guard.test.ts`)
+    - B-8 (build-report, build report)
+  - Covers: R3.6, R4.11.
+  - Commit: "book-map: task 19, marker values kept whole".
+
+- [ ] 20. Checkpoint 4 and the report
+  - Depends on: task 19, committed.
+  - Files: `.kiro/specs/book-map/build-report.md`; `.kiro/specs/book-map/tasks.md` (check-offs).
+  - Run the checkpoint of Build rule 7 (the procedure of check B-7): a fresh `npm ci` at the repository root, which must not change `package-lock.json`; then each workspace's verify as its own command under `timeout -k 10 1800`, in the usual order, each with a log outside the repository folder and its real exit code. Compare every test count with checkpoint 3 (book-map 37, checked-facts-mcp 244, skeleton-core 130, trail-rung 53, midnight-code-hunt 950, dead-circuit-check 1202) and name the new test cases behind each difference. If any exit code is not 0: stop, change no test and no timeout, commit nothing more, and report the failing lines.
+  - Run the edit-list gate B-4 again (it must print `RESULT: OK`) and the two-way check again (`RESULT: OK both ways`).
+  - In `build-report.md`: add the commits of tasks 18 to 20; add "Checkpoint 4"; add the G1 to G5 results with the worst frame of each; add the real-file proof of BM-G6; and replace the two entries under "Open for the founder" with a record of the two founder decisions (N5) and what was done for each. Keep every earlier measured number as it is.
+  - Check off tasks 18 to 20. Commit both files, then push the branch (`git push origin book-map`) as its own command. Do not merge and open no pull request.
+  - Edits: none.
+  - Tests: none added.
+  - Covers: R1.3, R10.1.
+  - Commit: "book-map: task 20, checkpoint 4 and report".
+
 ## Counts
 
 - Edits of design section 10.3: 29 of 29 appear in exactly one task (B01, B02, B03, B04, B05, B06, B07, B08, B09, B10, B11, B12, B13, B14, B15, B16, B17, B18, B19, B20, B21, B22, B23, B24, B25, B26, B27, B28, B29); edits in no task or in more than one: 0.
-- Tests of design section 11 (11.1 to 11.4): 72 of 72 appear in exactly one task; tests in no task or in more than one: 0.
+- Tests of design section 11 (11.1 to 11.4): 77 of 77 appear in exactly one task; tests in no task or in more than one: 0.
 - Criteria of `requirements.md` covered by at least one task: 103 of 103.
-- Tasks: 10 in Tier 1 (tasks 1 to 10), 3 in Tier 2 (tasks 11 to 13), 4 at the end (tasks 14 to 17).
+- Tasks: 10 in Tier 1 (tasks 1 to 10), 3 in Tier 2 (tasks 11 to 13), 4 at the end (tasks 14 to 17), 3 after the build (tasks 18 to 20).
 
 How this was checked: a script kept outside the repository read the edit IDs of design section 10.3 (every line "- Bnn. Gated Edit ...") and the test IDs of design section 11 (the first cell of every row of tables 11.1 to 11.4), and counted how often each appears in the "Edits" and "Tests" lines of the tasks above; every count was exactly 1. It also took the union of the "Covers" lines and compared it with the criteria of `requirements.md` (every numbered line under a "### Requirement n" heading).

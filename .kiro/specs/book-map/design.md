@@ -29,6 +29,7 @@ The decisions are recorded in `requirements.md` (D1 to D11 with their "Amended N
 - Committed tests check contracts and add no test dependency; every pixel number is a build-report measurement (answer 7).
 - One `npm install` in the first build task, then `npm ci` (answer 12).
 - The founder's answers to this design (N3 in `requirements.md`, November 24, 2026): the marker values are 0.875rem; one meter rule, 1rem with a first-line letter spacing of 0 in both apps and both layouts; the two spare tightenings of section 5.3 only after a real-browser measurement over 800 CSS pixels. The founder-side notes M1 to M4 are applied in sections 7.2, 10.4, 13, and Appendix B. The rules for `tasks.md` are N4.
+- The founder's decisions after the build (N5 in `requirements.md`, November 26, 2026): a marker value that has no whitespace character, or that is 10 characters long or shorter, is never broken across lines (sections 1.3, 1.4, and 4.1); the column rung that box fill and the motor draw with Table of Contents Lookup at 1280 by 800 is accepted as measured, and the 800 CSS pixel number applies to the three cases of instrument-panel Requirement 6 criterion 11.
 
 ## 1. The package `packages/book-map`
 
@@ -119,6 +120,8 @@ export interface BookMapProps {
 
 `src/BookMap.tsx` exports one function, `BookMap(props: BookMapProps): ReactElement`. It uses no hook (no `useState`, `useRef`, `useEffect`, `useMemo`), so it holds no state: the output is a function of the three props. It renders the DOM of section 4.1. The value is `string`, not a React node, so a host cannot pass the Spanish `TermText` node by mistake (answer 1). The exported names are `BookMap`, `BookMapProps`, and `BookMarker`; none holds a forbidden word of the boundary scan.
 
+**Values kept whole (N5, Decision 1).** `BookMap.tsx` also holds one function of its own module, `keepsWhole(value: string): boolean`, which `index.ts` does not export. It is true when the value has no whitespace character, or when the value is 10 characters long or shorter; it is false only for a value of 11 characters or more that has whitespace. A character is one Unicode code point (`[...value].length`), and a whitespace character is one that the JavaScript pattern `/\s/u` matches. The function reads the value string only: the package holds no list of values and no section number, drill name, Calculator name, or app name. A value it keeps whole is drawn as `<span class="bm-marker-value" data-whole="true">`; any other value is drawn with no `data-whole` attribute; a marker with no value has no value span, as before. `index.ts`, `types.ts`, and the props do not change.
+
 ### 1.4 `src/book-map.css`
 
 Plain CSS, class prefix `bm-`, every color and font a `var(--rung-*)` with no fallback, and only names that `rung.css` already reads (Gated Edit 5). Every size value is one that `rung.css` already uses or a Tailwind scale value the apps already use (`0.875rem` with `1.25rem` is Tailwind `text-sm`, `0.75rem` with `1rem` is `text-xs`, `48rem` is the Tailwind `md` breakpoint), so the design adds no new size value under `.kiro/steering/design-tokens.md`.
@@ -138,12 +141,14 @@ Plain CSS, class prefix `bm-`, every color and font a `var(--rung-*)` with no fa
 .bm-marker-label { font-size: 0.75rem; line-height: 1rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--rung-muted); }
 .bm-marker[data-lit="true"] .bm-marker-label { color: var(--rung-live); font-weight: 700; }
 .bm-marker-value { font-size: 0.875rem; line-height: 1.25rem; color: var(--rung-ink); }
+.bm-marker-value[data-whole="true"] { white-space: nowrap; }
 @media (min-width: 48rem) { .bm-book { flex-wrap: nowrap; } }
 ```
 
 Why each choice:
 
-- `flex: 1 1 auto` gives each marker its text width as its basis and shrinks the markers in proportion to it, so a long value gets more room than a short one. The `min-width` of a flex item stays `auto` (its longest word), so no word breaks in the middle and the row overflows nowhere (section 4.3 shows the arithmetic). From `48rem` the markers stay on one line; below it they wrap onto further lines, which is the narrow-screen stacking of D8.
+- `flex: 1 1 auto` gives each marker its text width as its basis and shrinks the markers in proportion to it, so a long value gets more room than a short one. The `min-width` of a flex item stays `auto` (its longest word, or the whole width of a value kept whole), so no word breaks in the middle and the row overflows nowhere (section 4.3 shows the arithmetic). From `48rem` the markers stay on one line; below it they wrap onto further lines, which is the narrow-screen stacking of D8.
+- `.bm-marker-value[data-whole="true"] { white-space: nowrap; }` keeps a value that the view marks (section 1.3) on one line: the browser uses no break opportunity inside it, so such a value is never split at a punctuation mark or at a space (N5). The rule sits before the media block, which stays the last thing in the file with its one rule. A value without the mark keeps `white-space: normal` and may still wrap, onto at most two lines at 1280 (section 4.3). Keeping every value on one line was tried on the founder side and ran the markers of one drill 56 CSS pixels past the book (N5), so no rule keeps an unmarked value on one line.
 - `.bm-text` reserves the label line and two value lines, so the strip has one fixed height from 48rem up (90 CSS pixels, section 4.3) and does not jump when a marker gains its value.
 - Font weight 600 and 700: the apps bundle Barlow Condensed 600 and 700 only (`src/main.tsx` of each app), so the strip never asks for a face that is not in `dist`.
 - No `@keyframes`, `animation`, `transition`, `perspective`, 3D transform, shadow, or filter (Requirement 1 criteria 10 and 13).
@@ -297,7 +302,7 @@ Shown inside the host slot, with a lit marker (an accepted pick), an unlit marke
         </svg>
         <span class="bm-text">
           <span class="bm-marker-label">Keyword</span>                             live color, weight 700
-          <span class="bm-marker-value">{pick text}</span>
+          <span class="bm-marker-value" data-whole="true">{pick text}</span>      data-whole only on a value kept whole (section 1.3, N5)
         </span>
       </span>
       <span class="bm-marker" data-lit="false">                                     an unlit marker
@@ -306,7 +311,7 @@ Shown inside the host slot, with a lit marker (an accepted pick), an unlit marke
         </svg>
         <span class="bm-text">
           <span class="bm-marker-label">{marker label}</span>                       muted color, weight 600
-          <span class="bm-marker-value">{pick text}</span>
+          <span class="bm-marker-value">{pick text}</span>                         11 characters or more with whitespace: no data-whole
         </span>
       </span>
       <span class="bm-marker" data-lit="false">                                     a marker with no value
@@ -371,6 +376,8 @@ text widths x 1.25: most value lines at 1280 = 3 (gfci-kitchen-countertop/toc n7
 Every Strip is 90 px from 48rem up (the first frame named is only the first of many at 90). The longest values need two lines at 1280, and stay at two even if a browser sets the text 18 percent wider than this arithmetic; a third line would need 25 percent. Two alternatives were run and rejected: values at 1rem (16 px) also need two lines, but a third line appears at 11 percent wider text, and a 94 px Strip leaves 2 px; equal-width markers (`flex: 1 1 0`) need four value lines for the 7-marker Guided paths (130 px). If the build measures a third value line anywhere at 1280, that is a failed number under Requirement 3 criterion 6, recorded and not adjusted.
 
 Below 48rem the markers wrap onto more lines (the narrow stacking of D8), and the Strip is as tall as its lines need; no ceiling applies there (answer 4). No word can overflow: the longest single word of any shipped value is 66.8 px at 14 px (12 characters) and the longest marker label is 45.2 px, while one marker alone on its line at 320 CSS pixels wide has 228 px of text room (320 less a 17 px scrollbar, the 32 px page padding, the 9 px of edges, the 16 px of padding, and the 18 px ribbon). So no word breaks in the middle and nothing runs outside the Strip.
+
+The browser may also break a value at a punctuation mark (for example between ")" and "("), which the arithmetic above did not count. The build measured three such splits in a real browser (`build-report.md`, task 14). The rule of section 1.3 (N5) keeps every value with no whitespace character, and every value of 10 characters or fewer, on one line; build-report check B-8 measures it.
 
 ### 4.4 The host slot: as wide as the rung, with no width taken from it
 
@@ -979,6 +986,7 @@ Every test below is new, except the existing tests that section 9 shows still pa
 | ID | Kind | File | What it checks | Covers | Planted_Case |
 |---|---|---|---|---|---|
 | BM-P5 | property | `packages/book-map/src/BookMap.property.test.tsx` | For any list of 0 to 8 markers (unique generated keys, any labels including long, accented, and markup-like text, optional values, lit flags) and any label and sentence: no error; one marker per entry in order; each label and value shown exactly; a value span if and only if a value is given; `data-lit` exactly on the lit entries; the text is the supplied words only; no focusable element, role, live region, or heading. Also lists of 9 to 20 render with no error. | R1.7, R1.8, R1.14, R8.6 | - |
+| BM-P6 | property | `packages/book-map/src/BookMap.whole.property.test.tsx` | For any generated value of 1 to 24 characters (letters, punctuation, characters outside the Basic Multilingual Plane, and whitespace characters such as space, tab, no-break space, and em space), the value span carries `data-whole="true"` exactly when the value has no whitespace character or is at most 10 characters long, by the rule of section 1.3 written again in the test; its text is the value. | R4.11 | - |
 | ML-P1 | property | `midnight-code-hunt/src/logic/bookMarkers.property.test.ts` | For any generated contacts (any states, labels, positions, with and without `pickText`) and any frame: the markers equal the contacts in number and order; each key is `c<position>`, each label the `stepLabel`, each value the `pickText` and absent when it is absent. | R2.2, R8.2 | - |
 | ML-P2 | property | same file | A marker is lit if and only if `frame.drawn[i] ?? state` is "closed", for `sweepFrame` at every tick from 0 to the last, for `staticFrame` powered and unpowered, and for a frame whose `drawn` list is shorter than the contacts. | R2.4, R8.3 | - |
 | ML-P3 | property | same file | Along a sweep of any generated states, the set of lit markers never loses a member from one tick to the next, and the last tick shows the final state. | R2.6, R8.7 | - |
@@ -999,6 +1007,8 @@ Every test below is new, except the existing tests that section 9 shows still pa
 | BM-D2 | deterministic | `packages/book-map/scripts/packageFacts.test.ts` | `package.json`: name, version 0.1.0, `private`, `type`, `exports` "./src/index.ts", `peerDependencies.react` "19.3.1", no `dependencies`, every dev package also in `packages/trail-rung/package.json` at the same version, the four scripts with `verify` running the other three. | R1.1, R1.2, R1.3 | - |
 | BM-D3 | deterministic | `packages/book-map/src/BookMap.test.tsx` | The public surface: `index.ts` exports `BookMap` and the types only; the props are `label`, `note`, `markers`; a marker is `key`, `label`, `value?`, `lit`; `BookMap.tsx` calls no React hook (`use[A-Z]` absent) and imports only `react` and `./types`. | R1.5, R1.7, R2.7 | - |
 | BM-D4 | deterministic | `packages/book-map/src/BookMap.test.tsx` | Changing the `--rung-*` values on the root changes no markup (as `check-boundary.test.ts` of the rung package does). | R1.11 | - |
+| BM-D5 | deterministic | `packages/book-map/src/BookMap.whole.test.tsx` | The rule of section 1.3 at its edges, with generated strings: a value with no whitespace is kept whole at every length tried (1, 10, 11, and 40 characters); a value of exactly 10 characters with whitespace is kept whole; a value of 11 characters with whitespace is not; length counts code points, not UTF-16 units; a marker with no value renders no value element. | R4.11 | - |
+| BM-D6 | deterministic | `packages/book-map/src/bookMapWhole.css.test.tsx` | `book-map.css`: the rule `.bm-marker-value[data-whole="true"]` sets `white-space: nowrap`; no other rule sets `white-space`; with the stylesheet in the document, a marked value computes `white-space: nowrap` and an unmarked one `normal`; the one media block (48rem) is still the last thing in the file and holds only `.bm-book { flex-wrap: nowrap; }`. | R3.6, R4.11 | - |
 | TR-D8 | deterministic | `packages/trail-rung/src/meter.layout.test.ts` | `.tr-meter::first-line` has `font-size` of at least 1rem (read and converted), `letter-spacing: 0`, and the number token for `font-family`; `.tr-meter` keeps `letter-spacing: 0.05em`, `overflow-wrap: break-word`, its padding and border; `.tr-end` keeps `flex: 0 0 12rem` in both media blocks; the `RungView` meter markup is the reading, a space, `<br>`, and the state word. | R6.3, R6.4, R6.7, R9.12 | - |
 | ML-D2 | deterministic | `midnight-code-hunt/test/data/bookMap.lists.test.ts` | Reads `DRILL_LIBRARY` at run time, walks every Guided path, and fails if any lookup list is longer than 8; exports the longest list for MU-D5. | R1.8, R3.7 | - |
 | MU-D1 | deterministic | `midnight-code-hunt/src/ui/GuidedScreen.bookMap.test.tsx` | On the Guided screen of fixture drills: `.book-map-slot` is the next element sibling of `.tr-rung`; its `data-steps` equals the rung's; the markers equal the rung contacts in label and value; a right pick lights its marker in the same render in which its contact shows Closed; a wrong pick changes no marker; the awaiting contact gives an unlit marker with no value; no marker for a click not reached; the head row holds `FIXED.bookMapLabel` and `PROSE.bookMapNote`; the dark tokens are the ones of `index.css`. | R2.8, R3.3, R5.5, R9.1, R9.2, R9.6 | - |
@@ -1035,6 +1045,7 @@ Each guard is a function that takes its input (a text, an element, a list of pat
 | ID | Kind | File | What it checks | Covers | Planted_Case |
 |---|---|---|---|---|---|
 | BM-G5 | guard | `packages/book-map/scripts/check-boundary.test.ts` | G-E and G-K: the boundary scan of section 1.5 on the real package and on temporary folders. | R1.4, R1.5, R1.9, R1.10, R1.13, R1.15, R1.16, R10.2 | One temporary file for each rule: `fill: #f5c400`; `font-family: Barlow`; `var(--rung-live, red)`; an import of `@sentinel/trail-rung` and of `../../midnight-code-hunt/src/x`; `fetch('/x')`; `localStorage`; `export const drillMarker`; `perspective(40px) rotateX(10deg)`; `box-shadow`; `transition: fill 1s`; `<img />`; `@font-face`; `"https://example.invalid"`; `.tr-step { padding: 0; }`; `window.innerWidth`; `aria-live="polite"`. |
+| BM-G6 | guard | `packages/book-map/src/bookMapWhole.guard.test.ts` | Only a value kept whole is held on one line (N5): no rule of `book-map.css` whose selector does not require `[data-whole="true"]` sets `white-space` to `nowrap` or `pre`, `text-wrap` or `text-wrap-mode` to `nowrap`, or `word-break` to `keep-all`; and `BookMap.tsx` writes `data-whole` in one place only. | R4.11 | A stylesheet text with `.bm-marker-value { white-space: nowrap; }`; a view text that writes `data-whole` a second time. Real-file proof: add `white-space: nowrap;` to the `.bm-marker-value` rule of `book-map.css`. |
 | MU-G1 | guard | `midnight-code-hunt/test/content/bookMap.vocabulary.test.ts` | G-A with this app's lists, read at test time: the level names (`FIXED.step*`), the Method names (`FIXED.methodIndex`, `FIXED.methodToc`), the app names (`FIXED.appTitle`, `FIXED.switcherLinkText`), the rules of `bannedTerms.ts`, and the code-book numbers (every token of the form two or three digits, a point, and digits, with any parenthesized parts, in the citations, answers, and trail values of `DRILL_LIBRARY`, and every decimal table value outside a CSS size or an SVG geometry attribute), against every non-test file of `packages/book-map/src`, comments included. | R1.6 | A temporary folder with a file whose comment holds `FIXED.stepChapter` and the first citation number of `DRILL_LIBRARY`, both read at test time. |
 | DU-G1 | guard | `dead-circuit-check/test/guards/bookMapVocabulary.guard.test.ts` | G-A with this app's lists: the level names (`rowLabel` of each `ALLOWED_LEVELS` entry of the Core and "Keyword"), `METHOD_LABELS`, the calculator names (`calcLabel` of `shippedEntries()`), `FIXED.appTitle`, `FIXED.switcherLinkText`, the rules of `bannedTerms.ts`, and the numbers of the citations, trails, rule sources, and decimal table values of the Data_Sets. | R1.6 | A temporary folder with a file holding the first `calcLabel` and the box fill citation number, read at test time. |
 | MU-G2 | guard | `midnight-code-hunt/test/content/bookMap.word.test.ts` | G-B: the banned word of the Banned_Word_Rule (taken from the rule's own pattern at test time, so this file does not hold it) is in no text file of the app (the folders of the content scan), of `packages/book-map`, or of this spec's new test files, and in no file name there. | R5.8, R7.6 | A temporary file whose text holds the word, and one whose name holds it, both built at test time from the rule's sample string. |
@@ -1067,13 +1078,14 @@ Each guard is a function that takes its input (a text, an element, a list of pat
 | B-5 | build-report | build report | The network log of the first load of each first screen: `/icon.svg` answered with status 200, no failed request, none to another host. | R7.3 | - |
 | B-6 | build-report | build report | One real-file proof for each guard of 11.3: the one-line change, the failing output, the restore, and a clean `git status`. | R10.1, R10.2 | - |
 | B-7 | build-report | build report | The checkpoint at the end of each tier and at the end of the build: a fresh `npm ci` at the repository root, then `npm run verify -w <name>` for each workspace as its own command, in the order `@sentinel/book-map`, `@sentinel/checked-facts-mcp`, `@sentinel/skeleton-core`, `@sentinel/trail-rung`, `midnight-code-hunt`, `dead-circuit-check`, each under `timeout -k 10 1800` with its output in a log file outside the repository folder, and its exit code and test count read from that run (N4 rule 7); all six exit 0; the record explains every difference from the founder side's counts on main (244, 130, 49, 828, 1079) by naming the new test files and cases. | R1.3 | - |
+| B-8 | build-report | build report | The browser gate of task 19 (N5): in a real browser on the built `dist` of both apps, with a 17 px scrollbar stand-in, at 320, 390, 768, 1000, 1104, 1180, 1280, and 1920 wide, for every Guided frame of every shipped drill and Method of Midnight Code Hunt and every Calculator and Method of Dead Circuit Check (Live calculator, first Preset): G1, no value kept whole takes more than one line; G2, no marker's right edge is past the book's right edge, and no value's right edge is past its marker's; G3, `scrollWidth - clientWidth` is 0; G4, at 1280 the Strip is at most 96 px tall; G5, at 1280 no value takes more than two lines, and at every other width no value takes more lines than in the same frame of the build of commit c52ed35. The worst frame of each is recorded. | R3.6, R4.11 | - |
 
 ### 11.5 The two-way check
 
-`check_map.py` (Appendix A) reads the criteria out of `requirements.md` (every numbered line under a "### Requirement n" heading, up to "## Conflicts": 103) and the rows of the four tables of this section. It fails when a criterion is in no row, a row names a criterion that does not exist, a row names none, a guard row has no Planted_Case, or two rows share an ID. Its output, run again on November 24, 2026 after the founder answers (N3), from a copy recreated outside the repository folder from the text of Appendix A, on this branch with this file:
+`check_map.py` (Appendix A) reads the criteria out of `requirements.md` (every numbered line under a "### Requirement n" heading, up to "## Conflicts": 103) and the rows of the four tables of this section. It fails when a criterion is in no row, a row names a criterion that does not exist, a row names none, a guard row has no Planted_Case, or two rows share an ID. Its output, run again on November 26, 2026 after the founder decisions after the build (N5), from a copy recreated outside the repository folder from the text of Appendix A, on this branch with this file:
 
 ```
-criteria in requirements.md: 103; tests in the plan: 72 {'build-report': 7, 'deterministic': 32, 'guard': 21, 'property': 12}
+criteria in requirements.md: 103; tests in the plan: 77 {'build-report': 8, 'deterministic': 34, 'guard': 22, 'property': 13}
 criteria with no test: 0 []
 tests with no criterion or no Planted_Case: 0 []
 unknown criterion refs: 0 []; duplicate IDs: 0 []
@@ -1206,6 +1218,12 @@ At the end of Tier 1 both apps show the Strip, the first screens have their new 
 10. `check_map.py` prints `RESULT: OK both ways`; the edit-list gate B-4 prints `RESULT: OK`; every guard's real-file proof (B-6) is in the build report.
 11. `git diff --stat 1caa07d..HEAD -- packages/skeleton-core packages/checked-facts-mcp` prints nothing, and `git diff --stat 1caa07d..HEAD -- packages/trail-rung` shows only `src/rung.css` and the new `src/meter.layout.test.ts`.
 12. The final checkpoint passes. The founder side checks the built `dist` of both apps in a real browser (N3, M3); Vercel deploys no preview for a commit authored by Kiro Agent, so no task waits for a preview.
+
+### After the build (N5)
+
+13. **The founder decisions.** N5 in `requirements.md`, with Requirement 4 criteria 10 and 11 amended; this design (sections 1.3, 1.4, 4.1, 4.3, 11, and this one) and the tasks. `check_map.py` prints `RESULT: OK both ways`.
+14. **Values kept whole.** The view and the stylesheet of sections 1.3 and 1.4; BM-P6, BM-D5, BM-D6, and guard BM-G6 with its real-file proof; the package `verify`; the browser gate B-8 on the built `dist` of both apps. If a gate of B-8 fails on any frame, or no real browser starts, the package goes back to its state before this step and nothing of this step is committed.
+15. **Checkpoint 4.** The checkpoint of Build rule 7, the edit-list gate B-4, `check_map.py`, and the build report.
 
 ## Blocked
 
