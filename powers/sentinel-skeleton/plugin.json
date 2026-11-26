@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "sentinel-skeleton",
+  "version": "0.1.0",
+  "description": "Guard rails for building a lookup pack for another book on the Sentinel Skeleton kit: the checked-facts server and three skills.",
+  "author": {
+    "name": "Sentinel Learning Inc.",
+    "url": "https://www.sentinellearning.com"
+  },
+  "homepage": "https://www.sentinellearning.com",
+  "repository": "https://github.com/EddieBax88/sentinel-skeleton",
+  "license": "MIT",
+  "keywords": [
+    "checked facts",
+    "domain pack",
+    "lookup pack",
+    "code trail",
+    "term pack",
+    "drill library",
+    "index keyword lookup",
+    "table of contents lookup"
+  ]
+}
