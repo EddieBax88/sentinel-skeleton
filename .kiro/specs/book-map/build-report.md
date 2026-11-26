@@ -22,31 +22,37 @@ The build of the book-map spec, task by task, on the branch `book-map`, from com
 | 14 | `97c073f4414e78bd575098227e8ea7d4f6c2d90e` | book-map: task 14, real-browser checks |
 | 15 | `f1462b20de89c0084baac0b2a961f0c3c8f903a1` | book-map: task 15, edit-list gate and fence diffs |
 | 16 | `222b44b0514679a20d1851ce7312805a52faaf41` | book-map: task 16, final checkpoint |
-| 17 | the commit that holds this line | book-map: task 17, build report |
+| 17 | `c52ed35044661f2d96492b34a5bd75984b692a04` | book-map: task 17, build report |
+| 18 | `0f7e32998e0382033dfef660824fe986f203c8bb` | book-map: task 18, founder decisions after the build |
+| 19 | `99a53a58a5e6c4c435a16c4b1c8ff6bd99d104c4` | book-map: task 19, marker values kept whole |
+| 20 | the commit that holds this line | book-map: task 20, checkpoint 4 and report |
 
-A commit cannot hold its own hash, so task 17's hash is the tip of the branch `book-map` once this file is committed. The branch was pushed at each checkpoint (tasks 10, 13, and 16) and after task 17.
+A commit cannot hold its own hash, so task 20's hash is the tip of the branch `book-map` once this file is committed. The branch was pushed at each checkpoint (tasks 10, 13, and 16), after task 17, and after task 20.
 
-## Checks B-1 to B-7
+## Checks B-1 to B-8
 
 | Check | Result | Where |
 |---|---|---|
-| B-1 | Measured in a real browser. Strip width equals rung width (largest difference 0 px), and the rung box does not change when the Strip is removed (0 px). The Strip is 90 px tall at 1280. There are at most 2 value lines, the head row is 1 line at 1280, and there is no sideways scroll or overflow. **Not met:** in 3 Midnight Code Hunt frames (the end frames of the 7-marker Table of Contents paths) the last section value splits at a parenthesis, from 1000 px up. | Task 14, B-1 |
+| B-1 | Measured in a real browser. Strip width equals rung width (largest difference 0 px), and the rung box does not change when the Strip is removed (0 px). The Strip is 90 px tall at 1280. There are at most 2 value lines, the head row is 1 line at 1280, and there is no sideways scroll or overflow. **Not met:** in 3 Midnight Code Hunt frames (the end frames of the 7-marker Table of Contents paths) the last section value splits at a parenthesis, from 1000 px up. Fixed in task 19 (N5); measured again under B-8. | Task 14, B-1 |
 | B-2 | Measured. Every first-screen target is inside 800 px. The lowest edges are 332 (Drill_Picker), 636 (Guided screen of the Try_Drill), and 760 (Dead Circuit Check). Neither spare tightening was used. At 390 every band top is under 900, and the Readout overlap after `scrollIntoView` is 0 px in all 10 cases. **Not met:** with Table of Contents Lookup, the box fill and motor bands end at 1432 and 1545 at 1280 (column rung). | Task 14, B-2 |
 | B-3 | Measured. Every meter reading takes 1 line: 53 Dead Circuit Check readings and 228 Midnight Code Hunt readings. The widest is "100.8125 CU IN." at 144.0 px. The Meter box for "29.25 CU IN." is 94 px before and 58 px after, at 1180 and at 1280. | Task 14, B-3 |
 | B-4 | `RESULT: OK` | Task 15 |
 | B-5 | Measured. `/icon.svg` returned 200 for both apps. No request failed, and none went to another host. | Task 14, B-5 |
-| B-6 | All 21 guards of design section 11.3 have a real-file proof: the change, the failing output, the restore, and 0 changes left. G04 also has one for its B13 case. | Guard proofs (B-6) |
+| B-6 | All 21 guards of design section 11.3 have a real-file proof: the change, the failing output, the restore, and 0 changes left. G04 also has one for its B13 case. Task 19 added guard BM-G6, with its proof in the same table: 22 of 22. | Guard proofs (B-6) |
 | B-7 | All six workspaces exit 0: 37, 244, 130, 53, 950, and 1202 tests. Each difference from main is named. | Checkpoint 3 |
+| B-8 | Measured in task 19 on 920 frames. G1 to G5 pass on every frame. | Task 19, B-8 |
 
-## Open for the founder
+## Founder decisions after the build (N5)
 
-1. **A section value splits at a parenthesis (Requirement 4 criterion 11).** "210.8(A)(7)", "210.12(B)(8)", and "210.52(A)(1)" break after their second ")" on the end frame of the three 7-marker Table of Contents paths of Midnight Code Hunt, at 1000 px and wider.
-   - The cause: the browser allows a break between ")" and "(", and `.bm-marker` has `flex: 1 1 auto`. So the marker shrinks to the width of "210.8(A)".
-   - Nothing was changed. One option is a rule in `packages/book-map/src/book-map.css` that keeps a value whole, for example `.bm-marker-value { white-space: nowrap; }` or a `min-width` on the marker. Such a rule would need its own measurement, because the seven markers would then need more width.
-2. **Dead Circuit Check with Table of Contents Lookup at 1280 by 800 (Requirement 4 criterion 10).** Box fill (6 contacts) and the motor (7 contacts) draw a column rung. Their bands end at 1432 and 1545 px.
-   - The three cases of instrument-panel Requirement 6 criterion 11 end at 760, 760, and 738.
-   - The numbers are recorded and not adjusted.
+Edward Baxter answered both findings that this report left open at commit c52ed35, on November 26, 2026, with "yes on both". `requirements.md` records them as N5.
 
+1. **The section value split at a parenthesis (Requirement 4 criterion 11).** Decision 1: fix it inside `packages/book-map`. A Marker value that has no whitespace character, or that is 10 characters long or shorter, is never broken across lines. A value of 11 characters or more with whitespace may still wrap.
+   - What was done: task 18 recorded N5, amended criterion 11, and updated design sections 1.3, 1.4, 4.1, 4.3, 11, and 13. Task 19 made the change in `BookMap.tsx` and `book-map.css`, added BM-D5, BM-D6, BM-P6, and guard BM-G6, and passed the browser gate B-8 on every frame.
+   - The three values that split at commit c52ed35 ("210.8(A)(7)", "210.12(B)(8)", and "210.52(A)(1)") now take one line at every width.
+2. **Two Dead Circuit Check bands past 800 px (Requirement 4 criterion 10).** Decision 2: accepted as measured. With Table of Contents Lookup, box fill and the motor draw the column rung; their band bottoms of 1432 and 1545 px at 1280 by 800 (task 14, B-2) stay on record.
+   - What was done: task 18 amended criterion 10 so the 800 px number names the three cases of instrument-panel Requirement 6 criterion 11. No code changed for it.
+
+Nothing is open for the founder.
 
 ## Task 1: the install and the lock file
 
@@ -62,6 +68,9 @@ The one `npm install` of the build ran at the repository root (exit 0, "added 1 
 6. **The banned word in edited spec lines.** Edits B05 and B08 rewrite whole lines of older specs that already held the banned word (as written by the founder long before this spec). They add no new occurrence. The edit-list gate (B-4) counts occurrences per changed line, new against old.
 
 7. **More support files (tasks 11 and 12).** `dead-circuit-check/test/support/meterFit.ts` (the arithmetic of design section 7.2, read by DU-G8 and DL-P6), and `midnight-code-hunt/test/support/pageIcon.ts` and `dead-circuit-check/test/support/pageIcon.ts` (the icon and link checks of MU-D10, MU-G4, MU-G10, DU-D12, and DU-G7). They are imported only by test files, like those of item 1.
+8. **The apps' lists of this spec's test files (task 19).** The four new test files of task 19 are in `packages/book-map/src/`, and they are not in the literal lists `midnight-code-hunt/test/support/bookMapSpecFiles.ts` and `dead-circuit-check/test/support/bookMapSpecFiles.ts` that MU-G2, MU-G11, and DU-G9 read. The scope of tasks 18 to 20 allows no edit in either app. MU-G2 scans every file of `packages/book-map` in any case. MU-G11's other rules were checked by hand on the four files: BM-P6 uses `numRuns: 100`, and no file holds a count of shipped data.
+9. **The browser tool (task 19).** The sandbox Playwright tool of task 14 was no longer connected. The Playwright power drove the same browser, `HeadlessChrome/151.0.0.0`, with the same method.
+10. **The first run of checkpoint 4 (task 20) was not valid.** It ran the six verify commands as parallel calls while `npm ci` was still reinstalling `node_modules`, against Build rule 7, which asks for one command after another. In that run `@sentinel/book-map` exited 2 with `error TS2688: Cannot find type definition file for 'node'`, because its typecheck started before `@types/node` was in place. Its logs are kept in `/projects/sandbox/.bm-build/logs/cp4-invalid-parallel/`. The checkpoint was run again from a fresh `npm ci`, one command after another in one script; that is the run of record below. No test, timeout, or file was changed between the two runs.
 
 ## Guard proofs (B-6)
 
@@ -92,6 +101,7 @@ Each guard was run on a planted line in a real file, then the file was restored 
 | MU-G4 | 12 | an empty file `packages/book-map/src/x.png` | FAIL "holds in the repository", `packages/book-map/src/x.png: an image file that is not a page icon`, 1 failed of 3 | file removed, 0 changes |
 | MU-G10 | 12 | `midnight-code-hunt/public/icon.svg` renamed to `icon-moved.svg` | FAIL "holds for index.html and public", `index.html: icon href /icon.svg names no file of public`, 1 failed of 4 | renamed back, 0 changes |
 | DU-G7 | 12 | `dead-circuit-check/public/icon.svg` renamed to `icon-moved.svg` | FAIL "holds for index.html and public", `index.html: icon href /icon.svg names no file of public`, 1 failed of 4 | renamed back, 0 changes |
+| BM-G6 | 19 | `white-space: nowrap;` added to the `.bm-marker-value` rule (`packages/book-map/src/book-map.css`) | FAIL "holds for book-map.css and BookMap.tsx", `expected [ '.bm-marker-value' ] to deeply equal []`, 1 failed of 5 | `git checkout`, 0 changes |
 
 Every guard also has its planted cases inside its own test file, which pass (they expect the failure).
 
@@ -442,5 +452,80 @@ Tasks 14 and 15 added no test. The per-file test counts of the trail-rung, Midni
 - 2 cases are new in `test/content/readingLevel.test.ts` (38 to 40).
 - 2 cases are new in `test/guards/rungTokens.guard.test.ts` (3 to 5, edit B13).
 - 4 cases are new in `test/guards/bookMapGates.guard.test.ts` (25 to 29).
+
+The checkpoint passed: all six exit 0.
+
+## Task 19: values kept whole, and the browser gate B-8
+
+**The change.** In `packages/book-map/src/BookMap.tsx`, the module function `keepsWhole(value)` returns `!/\s/u.test(value) || [...value].length <= WHOLE_MAX`, with `WHOLE_MAX = 10`. The value span gets `data-whole="true"` when it is true and no `data-whole` attribute otherwise. `book-map.css` gains one rule, placed before the media block:
+
+```css
+.bm-marker-value[data-whole="true"] {
+  white-space: nowrap;
+}
+```
+
+`index.ts`, `types.ts`, `package.json`, and the media block did not change.
+
+**Tests.**
+
+- BM-D5 `src/BookMap.whole.test.tsx`: 7 cases.
+- BM-P6 `src/BookMap.whole.property.test.tsx`: 1 case, `numRuns: 100`.
+- BM-D6 `src/bookMapWhole.css.test.tsx`: 3 cases.
+- BM-G6 `src/bookMapWhole.guard.test.ts`: 5 cases.
+
+`timeout -k 10 1800 npm run verify -w @sentinel/book-map` exited 0 with 53 tests (log `/projects/sandbox/.bm-build/logs/t19/verify-book-map.log`). The app tests that read the package were also run, and all passed:
+
+- Midnight Code Hunt: MU-G1, MU-G2, MU-G3, MU-G4, MU-G9, MU-G11, MU-D1, and MU-D3, 55 cases.
+- Dead Circuit Check: DU-G1, DU-G2, G04, and DU-D13, 12 cases.
+
+**How B-8 was measured.**
+
+- Both apps were built at HEAD (task 19's tree) with `timeout -k 10 1800 npm run build -w <app>`, exit 0. The same two apps were built from an export of commit c52ed35 in `/projects/sandbox/.bm-build/old-c52ed35/` after `npm ci`, also exit 0.
+- One script per run opened both builds side by side in headless Chrome 151. The method is that of task 14: `dist` served through `route.fulfill`, a 17 px scrollbar stand-in, reduced motion, storage cleared, and all three fonts `loaded`.
+- At each width it walked every Guided frame of the 19 production paths of Midnight Code Hunt (110 frames), with real clicks on both builds. It also measured the Live calculator of each of the 5 Calculator and Method cases of Dead Circuit Check, first Preset.
+- Widths: 320, 390, 768, 1000, 1104, 1180, 1280, and 1920; 700 px tall below 1000, 800 at 1280, and 900 otherwise.
+- That makes 920 frames: 880 for Midnight Code Hunt and 40 for Dead Circuit Check. Results: `/projects/sandbox/.bm-build/logs/t19/gate-mch.json` and `gate-dcc.json`. No request went to another host.
+- Line counts come from the client rects of a `Range` over each value's text node, counting distinct `top` values more than 8 px apart.
+
+| Gate | Result | Worst frame and number |
+|---|---|---|
+| G1, a value kept whole takes one line | pass, 0 failures (104 kept-whole values per Midnight Code Hunt width, 64 in Dead Circuit Check in all) | 1 line at every frame; for example "110.26" on `panel-working-space`, Index Keyword Lookup, frame 3 |
+| G2, no marker past the book, no value past its marker | pass, 0 failures | Marker: its right edge is 11 px inside the book's border edge and 0 px past the book's content edge (`panel-working-space`, Index Keyword Lookup, frame 0, at every width; Dead Circuit Check box fill, Index Keyword Lookup). Value: 0 px past its marker, at most ("Part II" on `box-fill-4-square`, Table of Contents Lookup, frame 4, at 768 to 1104; "Part I" on `gfci-kitchen-countertop`, Table of Contents Lookup, frame 7, at 1180 to 1920) |
+| G3, `scrollWidth - clientWidth` is 0 | pass, 0 failures | 0 at every frame |
+| G4, the Strip at 1280 is at most 96 px | pass, 0 failures | 90 px at every frame |
+| G5, at 1280 no value over two lines; elsewhere no value over its line count at c52ed35 | pass, 0 failures | At 1280, 2 lines: "Ch 2 Plan: circuits, protection, grounding" on `gfci-kitchen-countertop`, Table of Contents Lookup, frame 7. At the other widths, no value took more lines than at c52ed35 |
+
+Also measured, outside G1 to G5:
+
+- The smallest gap between two markers on one line was 8 px.
+- The Strip height did not change from c52ed35 in any frame (largest change 0 px).
+- No word split across lines in any frame of the new build.
+- In the c52ed35 build, "210.8(A)(7)", "210.12(B)(8)", and "210.52(A)(1)" split at 768, 1000, 1104, 1180, 1280, and 1920. Task 14 measured the same splits at 1000 and wider; 768 was not measured then. They did not split at 320 or 390.
+- In every frame, the mark in the DOM agreed with the rule computed again in the page.
+
+## Checkpoint 4: after the build (task 20)
+
+The checkpoint started with a fresh `npm ci` at the repository root, which removed `node_modules` first. It exited 0 with "added 357 packages", and `package-lock.json` was byte-equal before and after (`sha1sum -c`: OK). Then, from the repository root, the build ran one command for each workspace, one after another in one script, in the order of Build rule 7: `timeout -k 10 1800 npm run verify -w <name>`. Each output is in `/projects/sandbox/.bm-build/logs/cp4/seq-<n>-<name>.log`. See deviation 10 for the first attempt, which was not valid.
+
+| Workspace | Log | Exit | Tests | Checkpoint 3 | Difference |
+|---|---|---|---|---|---|
+| `@sentinel/book-map` | `seq-1-book-map.log` | 0 | 53 passed (53) | 37 | +16 |
+| `@sentinel/checked-facts-mcp` | `seq-2-checked-facts-mcp.log` | 0 | 244 passed (244) | 244 | 0 |
+| `@sentinel/skeleton-core` | `seq-3-skeleton-core.log` | 0 | 130 passed (130) | 130 | 0 |
+| `@sentinel/trail-rung` | `seq-4-trail-rung.log` | 0 | 53 passed (53) | 53 | 0 |
+| `midnight-code-hunt` | `seq-5-midnight-code-hunt.log` | 0 | 950 passed (950) | 950 | 0 |
+| `dead-circuit-check` | `seq-6-dead-circuit-check.log` | 0 | 1202 passed (1202) | 1202 | 0 |
+
+**`@sentinel/book-map`, +16.** All 16 cases are in the 4 new files of task 19:
+
+- `src/BookMap.whole.test.tsx` 7 (BM-D5)
+- `src/BookMap.whole.property.test.tsx` 1 (BM-P6)
+- `src/bookMapWhole.css.test.tsx` 3 (BM-D6)
+- `src/bookMapWhole.guard.test.ts` 5 (BM-G6)
+
+The per-file counts of the other five workspaces equal those of checkpoint 3, file by file.
+
+The edit-list gate B-4 was run again (`python3 b4_gate.py . 1caa07d`, exit 0, log `/projects/sandbox/.bm-build/logs/t20-b4-gate.log`): 29 of 29 edits in place, 6 existing test files changed as expected, 11 of 11 frozen test files unchanged, 0 new occurrences of the banned word, `RESULT: OK`. The two-way check was run again (exit 0, log `t20-check-map.log`): 103 criteria, 77 tests, `RESULT: OK both ways`.
 
 The checkpoint passed: all six exit 0.

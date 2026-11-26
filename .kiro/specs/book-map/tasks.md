@@ -294,7 +294,7 @@ Any measured pixel number goes in `build-report.md` only. The Vercel preview is 
 
 ### After the build
 
-- [ ] 18. Founder decisions after the build (N5), documents only
+- [x] 18. Founder decisions after the build (N5), documents only
   - Depends on: task 17, committed.
   - Files: `.kiro/specs/book-map/requirements.md`; `.kiro/specs/book-map/design.md`; `.kiro/specs/book-map/tasks.md`.
   - Record N5 in `requirements.md`: both founder decisions of November 26, 2026, with the exact rule of Decision 1. Amend Requirement 4 criterion 11 (a Marker value under that rule is never broken across lines) and criterion 10 (the 800 CSS pixel number names the three cases of instrument-panel Requirement 6 criterion 11; the column rung of box fill and the motor under Table of Contents Lookup is recorded as measured and accepted). Change no other criterion and delete none.
@@ -306,7 +306,7 @@ Any measured pixel number goes in `build-report.md` only. The Vercel preview is 
   - Covers: R4.10, R4.11.
   - Commit: "book-map: task 18, founder decisions after the build".
 
-- [ ] 19. Marker values kept whole (N5, Decision 1)
+- [x] 19. Marker values kept whole (N5, Decision 1)
   - Depends on: task 18, committed.
   - Files: `packages/book-map/src/BookMap.tsx`; `packages/book-map/src/book-map.css`; and the test files below. No other file changes: not `index.ts`, `types.ts`, `package.json`, or anything outside `packages/book-map/src/`.
   - Make the change of design sections 1.3, 1.4, and 4.1: the view marks a value it keeps whole with `data-whole="true"`, decided from the value string alone; the stylesheet adds the one rule `.bm-marker-value[data-whole="true"]` before the media block. The media block stays last with its one rule; no dependency and no animation is added.
@@ -325,7 +325,7 @@ Any measured pixel number goes in `build-report.md` only. The Vercel preview is 
   - Covers: R3.6, R4.11.
   - Commit: "book-map: task 19, marker values kept whole".
 
-- [ ] 20. Checkpoint 4 and the report
+- [x] 20. Checkpoint 4 and the report
   - Depends on: task 19, committed.
   - Files: `.kiro/specs/book-map/build-report.md`; `.kiro/specs/book-map/tasks.md` (check-offs).
   - Run the checkpoint of Build rule 7 (the procedure of check B-7): a fresh `npm ci` at the repository root, which must not change `package-lock.json`; then each workspace's verify as its own command under `timeout -k 10 1800`, in the usual order, each with a log outside the repository folder and its real exit code. Compare every test count with checkpoint 3 (book-map 37, checked-facts-mcp 244, skeleton-core 130, trail-rung 53, midnight-code-hunt 950, dead-circuit-check 1202) and name the new test cases behind each difference. If any exit code is not 0: stop, change no test and no timeout, commit nothing more, and report the failing lines.
