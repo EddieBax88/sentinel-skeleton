@@ -92,6 +92,10 @@
   color: var(--rung-ink);
 }
 
+.bm-marker-value[data-whole="true"] {
+  white-space: nowrap;
+}
+
 @media (min-width: 48rem) {
   .bm-book {
     flex-wrap: nowrap;

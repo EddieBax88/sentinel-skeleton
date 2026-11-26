@@ -16,13 +16,28 @@ function Ribbon({ lit }: { lit: boolean }): ReactElement {
   );
 }
 
+/** The longest value, in characters, that is kept on one line even when it holds whitespace. */
+const WHOLE_MAX = 10;
+
+/**
+ * True when a marker value is never broken across lines: it has no whitespace character, or it is
+ * WHOLE_MAX characters long or shorter. Decided from the value string alone. A character is one code point.
+ */
+function keepsWhole(value: string): boolean {
+  return !/\s/u.test(value) || [...value].length <= WHOLE_MAX;
+}
+
 function Marker({ marker }: { marker: BookMarker }): ReactElement {
   return (
     <span className="bm-marker" data-lit={marker.lit}>
       <Ribbon lit={marker.lit} />
       <span className="bm-text">
         <span className="bm-marker-label">{marker.label}</span>
-        {marker.value !== undefined ? <span className="bm-marker-value">{marker.value}</span> : null}
+        {marker.value !== undefined ? (
+          <span className="bm-marker-value" data-whole={keepsWhole(marker.value) ? "true" : undefined}>
+            {marker.value}
+          </span>
+        ) : null}
       </span>
     </span>
   );
