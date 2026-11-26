@@ -1,6 +1,7 @@
 import { useCallback, useState, type ReactNode } from "react";
 import { SWITCHER_URL } from "../config";
 import { Footer } from "./Footer";
+import { PROSE } from "../copy/strings";
 import { GAP_CLASS } from "./layout";
 import { AnnouncerContext, type Announce } from "./providers";
 import { SwitcherLink } from "./SwitcherLink";
@@ -29,7 +30,10 @@ export function Shell({ title, modeArea, children }: ShellProps) {
         <header
           className={`mx-auto flex w-full max-w-6xl flex-col px-4 pt-4 md:flex-row md:items-center md:justify-between ${GAP_CLASS}`}
         >
-          <h1 className="text-2xl font-bold text-ink md:text-3xl">{title}</h1>
+          <div className="flex flex-col gap-1">
+            <h1 className="text-2xl font-bold text-ink md:text-3xl">{title}</h1>
+            <p className="text-ink">{PROSE.appLead}</p>
+          </div>
           <div className={`flex flex-wrap items-center ${GAP_CLASS}`}>
             <ThemeChanger />
             <SwitcherLink href={SWITCHER_URL} />

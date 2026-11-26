@@ -51,7 +51,7 @@ describe("MU-D8: theme tokens", () => {
 
   it("starts with the comment of Gated Edit 6", () => {
     expect(theme.split("\n")[0]).toBe(
-      "/* Sentinel dark theme tokens. This is the only file in this app that defines color values. The shared trail rung package defines none and reads these tokens. */",
+      "/* Sentinel dark theme tokens. This is the only file under src that defines color values. The shared trail rung and Book Map packages define none and read these tokens. The page icon file in public holds copies of values from this file. */",
     );
   });
 

@@ -13,6 +13,9 @@ export default defineConfig({
       "@sentinel/trail-rung": fileURLToPath(
         new URL("../packages/trail-rung/src/index.ts", import.meta.url),
       ),
+      "@sentinel/book-map": fileURLToPath(
+        new URL("../packages/book-map/src/index.ts", import.meta.url),
+      ),
     },
     dedupe: ["react", "react-dom"],
   },

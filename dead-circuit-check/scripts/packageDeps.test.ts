@@ -15,6 +15,7 @@ const pkg = JSON.parse(read("../package.json")) as {
 describe("dead-circuit-check dependencies and wiring", () => {
   it("lists the rung package and the two fonts at exact versions", () => {
     expect(pkg.dependencies["@sentinel/trail-rung"]).toBe("0.1.0");
+    expect(pkg.dependencies["@sentinel/book-map"]).toBe("0.1.0");
     expect(pkg.dependencies["@fontsource/barlow-condensed"]).toBe("5.3.0");
     expect(pkg.dependencies["@fontsource/ibm-plex-mono"]).toBe("5.3.0");
   });
@@ -31,5 +32,7 @@ describe("dead-circuit-check dependencies and wiring", () => {
     expect(vite).toMatch(/dedupe:\s*\[\s*"react",\s*"react-dom"\s*\]/);
     const ts = read("../tsconfig.json");
     expect(ts).toContain('"@sentinel/trail-rung": ["../packages/trail-rung/src/index.ts"]');
+    expect(vite).toContain("../packages/book-map/src/index.ts");
+    expect(ts).toContain('"@sentinel/book-map": ["../packages/book-map/src/index.ts"]');
   });
 });

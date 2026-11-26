@@ -12,6 +12,10 @@ export const FOOTER_DISCLAIMER =
   "Sentinel Learning is an independent study aid, not affiliated with the NFPA or any licensing board. NEC\u00AE is a registered trademark of the NFPA.";
 
 export const PROSE = {
+  /** Under the app name on every screen (founder copy, word for word). */
+  appLead: "Work a code calculation and see where its rule lives in the book.",
+  /** Book map sentence (founder copy, word for word). */
+  bookMapNote: "Each marker lights when you find that place in the book.",
   /** Study-aid line, 120 characters or fewer. */
   studyAidLine: "A study aid for checking your own work against your code book.",
   /** Production empty message, 120 characters or fewer. */
@@ -27,6 +31,7 @@ export const PROSE = {
 
 export const FIXED = {
   appTitle: "Dead Circuit Check",
+  bookMapLabel: "Book map",
 
   // Modes, in this order
   modeLive: "Live calculator",

@@ -1,0 +1,44 @@
+// @vitest-environment node
+import { join, relative } from "node:path";
+import { describe, expect, it } from "vitest";
+import { APP_ROOT, read, sourceFiles } from "../support/files";
+
+// Guard MU-G9 (G-L). Validates: Requirement 3.1
+// Only RungPanel.tsx imports @sentinel/book-map, and only GuidedScreen.tsx passes bookMap to it.
+// Planted case: a copy of ResultScreen.tsx that passes bookMap.
+
+type Src = { name: string; text: string };
+
+/** True when a <RungPanel ... /> element of the text passes the bookMap prop. */
+const passesBookMap = (text: string): boolean =>
+  [...text.matchAll(/<RungPanel\b/g)].some((m) => /\bbookMap\b/.test(text.slice(m.index!, text.indexOf("/>", m.index!))));
+
+export function hostProblems(files: readonly Src[]): string[] {
+  const out: string[] = [];
+  for (const { name, text } of files) {
+    if (/from\s+["']@sentinel\/book-map["']/.test(text) && !name.endsWith("ui/RungPanel.tsx") && !name.endsWith("logic/bookMarkers.ts")) {
+      out.push(`${name}: imports @sentinel/book-map`);
+    }
+    if (passesBookMap(text) && !name.endsWith("ui/GuidedScreen.tsx")) out.push(`${name}: passes bookMap`);
+  }
+  return out;
+}
+
+const files = (): Src[] =>
+  sourceFiles()
+    .filter((f) => /\.tsx?$/.test(f))
+    .map((f) => ({ name: relative(APP_ROOT, f).split("\\").join("/"), text: read(f) }));
+
+describe("MU-G9: only the Guided screen shows the Book map", () => {
+  it("holds in the app source", () => {
+    expect(hostProblems(files())).toEqual([]);
+    expect(files().some((f) => f.name.endsWith("ui/GuidedScreen.tsx") && passesBookMap(f.text))).toBe(true);
+  });
+
+  it("names a planted ResultScreen.tsx that passes bookMap (planted case)", () => {
+    const real = read(join(APP_ROOT, "src", "ui", "ResultScreen.tsx"));
+    const planted = real.replace(/<RungPanel\b/, "<RungPanel bookMap");
+    expect(planted).not.toBe(real);
+    expect(hostProblems([{ name: "src/ui/ResultScreen.tsx", text: planted }])).toEqual(["src/ui/ResultScreen.tsx: passes bookMap"]);
+  });
+});

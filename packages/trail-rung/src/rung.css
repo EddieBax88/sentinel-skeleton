@@ -285,7 +285,8 @@
 .tr-meter::first-line {
   font-family: var(--rung-font-number);
   font-weight: 500;
-  font-size: 1.5rem;
+  font-size: 1rem;
+  letter-spacing: 0;
 }
 
 @media (min-width: 62rem) {

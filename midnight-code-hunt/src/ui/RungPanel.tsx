@@ -6,8 +6,10 @@ import {
   type StepState,
   type SweepCue,
 } from "@sentinel/trail-rung";
+import { BookMap } from "@sentinel/book-map";
 import { useCallback, useMemo, type ReactNode } from "react";
-import { FIXED } from "../copy/strings";
+import { FIXED, PROSE } from "../copy/strings";
+import { bookMarkers } from "../logic/bookMarkers";
 import type { RungContact } from "../logic/rung";
 import { useClock } from "./providers";
 import { useSound } from "./SoundProvider";
@@ -23,6 +25,8 @@ export interface RungPanelProps {
   readonly fault?: { readonly position: number };
   /** One display-only list item after the last contact. */
   readonly trailing?: ReactNode;
+  /** Draw the Book map directly below the rung, from the same frame. */
+  readonly bookMap?: boolean;
 }
 
 const STATE_WORDS: Readonly<Record<StepState, string>> = {
@@ -35,7 +39,7 @@ const STATE_WORDS: Readonly<Record<StepState, string>> = {
 const CUE_SOUND = { close: "relay", energize: "tone", halt: "drop" } as const;
 
 /** Adapter: the rung model and the copy become the props of the shared view. */
-export function RungPanel({ contacts, lit, mode, fault, trailing }: RungPanelProps) {
+export function RungPanel({ contacts, lit, mode, fault, trailing, bookMap = false }: RungPanelProps) {
   const clock = useClock();
   const reducedMotion = useReducedMotion();
   const { play } = useSound();
@@ -77,7 +81,7 @@ export function RungPanel({ contacts, lit, mode, fault, trailing }: RungPanelPro
             ...(fault !== undefined ? { stateWord: fill(FIXED.meterOpenWord, { n: fault.position }) } : {}),
           };
 
-  return (
+  const rung = (
     <RungView
       steps={steps}
       railTags={[FIXED.railOneTag, FIXED.railTwoTag]}
@@ -87,5 +91,15 @@ export function RungPanel({ contacts, lit, mode, fault, trailing }: RungPanelPro
       frame={frame}
       trailing={trailing}
     />
+  );
+  if (!bookMap) return rung;
+  // The markers come from the same frame the rung draws; no second sweep and no state.
+  return (
+    <>
+      {rung}
+      <div className="book-map-slot" data-steps={steps.length}>
+        <BookMap label={FIXED.bookMapLabel} note={PROSE.bookMapNote} markers={bookMarkers(contacts, frame)} />
+      </div>
+    </>
   );
 }

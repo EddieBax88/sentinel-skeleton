@@ -1,5 +1,5 @@
 /*
-  Sentinel theme tokens. This is the only file in this app that defines color values. The shared trail rung package defines none and reads --rung-* names that src/styles/index.css sets from these tokens.
+  Sentinel theme tokens. This is the only file under src that defines color values. The shared trail rung and Book Map packages define none and read --rung-* names that src/styles/index.css sets from these tokens. The page icon file in public holds copies of values from this file.
   All values are proposals the founder checks against brand values (open items
   O5 and O9). test/content/contrast.test.ts is the authority; if it disagrees,
   the token changes, not the test.
