@@ -23,6 +23,8 @@ export default defineConfig({
     modulePreload: { polyfill: false },
   },
   test: {
+    // Measured Nov 26, 2026 on the Chromebook: files in parallel failed twice (1201 of 1202, one a 5000 ms timeout); one at a time passed all 1202 in 154 s, none over 5000 ms.
+    fileParallelism: false,
     environment: "jsdom",
     setupFiles: ["test/support/setup.ts"],
     include: [
