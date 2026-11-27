@@ -8,7 +8,7 @@ export interface FirstScreenProps {
 export function FirstScreen({ onOpen }: FirstScreenProps) {
   return (
     <main className="clc-page">
-      <h1 className="clc-title">{FIXED.pageTitle}</h1>
+      <h1 className="font-label text-2xl font-bold text-ink md:text-3xl">{FIXED.pageTitle}</h1>
       <p>{FIXED.firstSentence}</p>
       <p className="clc-method">{FIXED.methodName}</p>
       <div className="clc-row" role="group" aria-label={READER.drillList}>

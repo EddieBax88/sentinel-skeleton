@@ -85,6 +85,25 @@ body {
   color: var(--color-fault);
 }
 
+.clc-result {
+  background-color: var(--color-plate);
+  border: 1px solid var(--color-hairline);
+  border-radius: 0.25rem;
+  padding: 1rem;
+  margin-block: 0.5rem;
+}
+
+.clc-result dt {
+  font-family: var(--font-label);
+  font-weight: 600;
+  color: var(--color-muted);
+  margin-top: 0.5rem;
+}
+
+.clc-result dd {
+  margin: 0;
+}
+
 .clc-result a {
   color: var(--color-primary);
 }
