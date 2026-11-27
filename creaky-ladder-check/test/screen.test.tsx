@@ -2,6 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
+import { DrillScreen } from "../src/ui/DrillScreen";
 import { LADDER_DRILLS } from "../src/data/ladderDrills";
 
 function reduceMotion(reduced: boolean) {
@@ -35,12 +36,12 @@ describe("the first screen", () => {
 });
 
 describe("a drill", () => {
-  it("shows the draft line, rejects a wrong pick, then lights the rung after five right picks", async () => {
+  it("shows no draft line on a checked drill, rejects a wrong pick, then lights the rung after five right picks", async () => {
     const user = userEvent.setup();
     render(<App />);
     await pickButton(user, "Who checks the ladder");
     expect(screen.getByRole("heading", { level: 1, name: "Who checks the ladder" })).toBeInTheDocument();
-    expect(screen.getByText("Draft. The pack owner has not checked this drill yet.")).toBeInTheDocument();
+    expect(screen.queryByText("Draft. The pack owner has not checked this drill yet.")).toBeNull();
     expect(document.querySelector(".tr-rung")).not.toBeNull();
     expect(document.querySelector(".bm-strip")).not.toBeNull();
     expect(document.querySelector(".book-map-slot")?.getAttribute("data-steps")).toBe("5");
@@ -123,5 +124,12 @@ describe("a drill", () => {
     }
     expect(document.querySelector(".tr-rung")?.getAttribute("data-lit")).toBe("true");
     expect(screen.getByText(/120 V/)).toBeInTheDocument();
+  });
+});
+
+describe("a drill the owner has not checked", () => {
+  it("still shows the draft line", () => {
+    render(<DrillScreen drill={{ ...LADDER_DRILLS[0], owner_checked: false }} onBack={() => {}} />);
+    expect(screen.getByText("Draft. The pack owner has not checked this drill yet.")).toBeInTheDocument();
   });
 });
