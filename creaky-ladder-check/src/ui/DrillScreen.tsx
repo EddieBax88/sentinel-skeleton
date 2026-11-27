@@ -3,6 +3,7 @@ import { BookMap } from "@sentinel/book-map";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FIXED, READER } from "../copy/strings";
 import type { LadderDrill } from "../data/ladderDrills";
+import { wrongPickLine } from "../logic/wrongPickLine";
 import { CONTACT_COUNT, bookMarkers, contactsFor, isMatched, isRightPick, optionsAt } from "../logic/pack";
 import { systemTicker } from "./ticker";
 import { useReducedMotion } from "./useReducedMotion";
@@ -22,7 +23,7 @@ const STATE_WORDS: Readonly<Record<StepState, string>> = {
 
 export function DrillScreen({ drill, onBack, ticker = systemTicker }: DrillScreenProps) {
   const [picks, setPicks] = useState<readonly string[]>([]);
-  const [wrong, setWrong] = useState(false);
+  const [wrong, setWrong] = useState<string | null>(null);
   const reducedMotion = useReducedMotion();
   const resultRef = useRef<HTMLElement>(null);
 
@@ -54,9 +55,9 @@ export function DrillScreen({ drill, onBack, ticker = systemTicker }: DrillScree
   function pick(value: string) {
     if (isRightPick(drill, picks, value)) {
       setPicks([...picks, value]);
-      setWrong(false);
+      setWrong(null);
     } else {
-      setWrong(true);
+      setWrong(wrongPickLine({}));
     }
   }
 
@@ -103,7 +104,8 @@ export function DrillScreen({ drill, onBack, ticker = systemTicker }: DrillScree
             ))}
           </div>
           <p role="status" className="clc-wrong">
-            {wrong ? FIXED.wrongPick : ""}
+            {wrong !== null ? `${FIXED.wrongPick} ` : ""}
+            <span className="clc-wrong-extra">{wrong ?? ""}</span>
           </p>
         </div>
       )}

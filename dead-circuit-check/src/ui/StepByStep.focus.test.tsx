@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fictionalConduit } from "../../test/fixtures/fictionalConduit";
 import { buildConduitFill, toFields } from "../logic/calc/conduitFill";
 import { createCalcRegistry } from "../logic/registry";
+import { resetWrongPickLines } from "../logic/wrongPickLine";
 import { Shell } from "./Shell";
 import { StepByStep } from "./StepByStep";
 import { ThemeProvider } from "./ThemeProvider";
@@ -12,6 +13,7 @@ import { ThemeProvider } from "./ThemeProvider";
 vi.mock("../config", () => ({ SWITCHER_URL: "https://example.com/midnight-code-hunt" }));
 
 beforeEach(() => {
+  resetWrongPickLines();
   Object.defineProperty(window, "matchMedia", {
     configurable: true,
     writable: true,
@@ -106,7 +108,7 @@ describe("Verdict announcements", () => {
   it("announces a wrong pick within 1 second", async () => {
     setup();
     click("Fixture pipes");
-    await waitFor(() => expect(liveRegion().textContent).toBe("That is not it. Try again."), {
+    await waitFor(() => expect(liveRegion().textContent).toBe("That is not it. Try again. Still dead. The meter did not twitch."), {
       timeout: 1000,
     });
   });

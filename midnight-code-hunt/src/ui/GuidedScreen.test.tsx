@@ -1,11 +1,12 @@
 // Uses fictional fixtures only. Not real NEC content.
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { FIXED, PROSE } from "../copy/strings";
 import { CHAPTER_LABELS } from "../logic/chapters";
 import type { BestTimesStore } from "../logic/bestTimes";
 import { buildNamesIndex } from "../logic/displayName";
+import { resetWrongPickLines } from "../logic/wrongPickLine";
 import type { DrillRecord } from "../model/types";
 import { movedArticleDrill } from "../../test/fixtures/fixtureDrills";
 import {
@@ -17,6 +18,8 @@ import {
 import { GuidedScreen } from "./GuidedScreen";
 import { BestTimesContext, NamesContext } from "./providers";
 import { Shell } from "./Shell";
+
+beforeEach(() => resetWrongPickLines());
 
 const names = buildNamesIndex({
   y2023: { edition: 2023, entries: [] },
@@ -207,10 +210,21 @@ describe("GuidedScreen moved article", () => {
     const verdict = within(screen.getByRole("main")).getByRole("status");
     expect(verdict).toHaveTextContent(FIXED.verdictIncorrect);
     expect(verdict).toHaveTextContent(PROSE.guidedPickAgain);
+    const incorrectLine = `\u2717 ${FIXED.verdictIncorrect}. ${PROSE.guidedPickAgain}`;
+    expect(verdict.textContent).toBe(`${incorrectLine} ${PROSE.wrongPickLine1}`);
+    expect(within(verdict).getByTestId("wrong-pick-extra").textContent).toBe(PROSE.wrongPickLine1);
     expect(screen.queryByText(PROSE.movedArticle)).toBeNull();
     expect(screen.queryByText(PROSE.verdictsAgainst2023)).toBeNull();
     expect(screen.queryByText(FIXED.movedLabel)).toBeNull();
     expect(screen.queryByText(movedArticleDrill.def.editionNote!)).toBeNull();
+
+    // The same wrong option once more gives line 2. Its button name now ends with the incorrect mark.
+    const g = screen.getAllByRole("group", { name: "Chapter" }).at(-1)!;
+    const again = CHAPTER_LABELS[4]!.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    await user.click(within(g).getByRole("button", { name: new RegExp(`^\\s*${again}`) }));
+    const verdict2 = within(screen.getByRole("main")).getByRole("status");
+    expect(verdict2.textContent).toBe(`${incorrectLine} ${PROSE.wrongPickLine2}`);
+    expect(within(verdict2).getByTestId("wrong-pick-extra").textContent).toBe(PROSE.wrongPickLine2);
 
     // The current route still works at the same step.
     await pick(user, "Chapter", CHAPTER_LABELS[5]!);

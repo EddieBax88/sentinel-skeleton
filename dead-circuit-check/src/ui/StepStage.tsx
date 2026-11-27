@@ -6,6 +6,7 @@ import { minimumAnswer } from "../logic/minimumAnswer";
 import { STAGE_NAMES, STAGE_ORDER, stageSize } from "../logic/stageEngine";
 import type { Feedback, StageId, StepContext, StepEvent, StepState } from "../logic/stageEngine";
 import { trailFor, trailRows } from "../logic/trailSets";
+import { wrongPickLine } from "../logic/wrongPickLine";
 import { useAnnouncer } from "./providers";
 import { GAP_CLASS, TARGET_CLASS } from "./layout";
 
@@ -139,8 +140,11 @@ export function StepStage({ state, ctx, pools, dispatch, lookUpLabel }: StepStag
 
   // Announce each judged pick through the app's one polite live region.
   const message = feedbackText(state.feedback);
+  // Only a wrong pick gets the short playful line. The same feedback object keeps the same line.
+  const extra = state.feedback.kind === "wrong" ? wrongPickLine(state.feedback) : "";
+  const spoken = message !== null && extra !== "" ? `${message} ${extra}` : message;
   useEffect(() => {
-    if (message !== null) announce(message);
+    if (spoken !== null) announce(spoken);
     // Feedback is a new object per judged pick, so a repeated message announces again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.feedback]);
@@ -210,6 +214,10 @@ export function StepStage({ state, ctx, pools, dispatch, lookUpLabel }: StepStag
       {message !== null ? (
         <p data-testid="stage-verdict" data-kind={state.feedback.kind} className={verdictClass}>
           {message}
+          {extra !== "" ? " " : null}
+          <span data-testid="wrong-pick-extra" className="block min-h-5 text-sm leading-5 font-normal text-muted">
+            {extra}
+          </span>
         </p>
       ) : null}
 
