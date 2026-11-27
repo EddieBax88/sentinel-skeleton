@@ -77,7 +77,7 @@ export interface LadderDrill {
   readonly indexOptions: readonly IndexOption[];
   /** The option lists for the three Section contacts, in order. */
   readonly sectionOptions: readonly [readonly SectionOption[], readonly SectionOption[], readonly SectionOption[]];
-  /** False until the pack owner reads the rule at the source. Never set it to true in this file. */
+  /** True only after the pack owner reads the rule at the source. The owner checked all four drills on Nov 26, 2026. */
   readonly owner_checked: boolean;
 }
 
@@ -109,7 +109,7 @@ export const LADDER_DRILLS: readonly LadderDrill[] = [
     keywordOptions: KEYWORD_OPTIONS,
     indexOptions: INDEX_OPTIONS,
     sectionOptions: [FIRST_SECTION_OPTIONS, SECOND_SECTION_OPTIONS, THIRD_B],
-    owner_checked: false,
+    owner_checked: true,
   },
   {
     def: defineCodeTrail({
@@ -138,7 +138,7 @@ export const LADDER_DRILLS: readonly LadderDrill[] = [
     keywordOptions: KEYWORD_OPTIONS,
     indexOptions: INDEX_OPTIONS,
     sectionOptions: [FIRST_SECTION_OPTIONS, SECOND_SECTION_OPTIONS, THIRD_B],
-    owner_checked: false,
+    owner_checked: true,
   },
   {
     def: defineCodeTrail({
@@ -167,7 +167,7 @@ export const LADDER_DRILLS: readonly LadderDrill[] = [
     keywordOptions: KEYWORD_OPTIONS,
     indexOptions: INDEX_OPTIONS,
     sectionOptions: [FIRST_SECTION_OPTIONS, SECOND_SECTION_OPTIONS, THIRD_B],
-    owner_checked: false,
+    owner_checked: true,
   },
   {
     def: defineCodeTrail({
@@ -196,6 +196,6 @@ export const LADDER_DRILLS: readonly LadderDrill[] = [
     keywordOptions: KEYWORD_OPTIONS,
     indexOptions: INDEX_OPTIONS,
     sectionOptions: [FIRST_SECTION_OPTIONS, SECOND_SECTION_OPTIONS, THIRD_A],
-    owner_checked: false,
+    owner_checked: true,
   },
 ];

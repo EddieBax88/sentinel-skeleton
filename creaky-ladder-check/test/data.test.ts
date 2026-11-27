@@ -35,7 +35,7 @@ describe("ladder drill data", () => {
     ]);
     expect(d.citation).toBe(e.citation);
     expect(validateCodeTrail(d.def).ok).toBe(true);
-    expect(d.owner_checked).toBe(false);
+    expect(d.owner_checked).toBe(true);
     expect(d.def.editionNote).toBe(NOTE);
     expect(d.sources).toEqual(SOURCES);
   });

@@ -36,12 +36,6 @@ body {
   overflow-wrap: anywhere;
 }
 
-.clc-title {
-  font-family: var(--font-label);
-  font-weight: 700;
-  margin: 0 0 0.5rem;
-}
-
 .clc-method {
   font-family: var(--font-mono);
   color: var(--color-muted);
