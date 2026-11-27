@@ -49,6 +49,10 @@ export const PROSE = {
   guidedCorrectLine: "That pick is correct. Go on to the next step.",
   guidedIncorrectLine: "That pick is not right.",
   guidedPickAgain: "That pick is not right. Pick again at this step.",
+  // The short lines that rotate under the plain sentence after a wrong pick in Guided mode.
+  wrongPickLine1: "Nothing but dust on that page.",
+  wrongPickLine2: "Wrong page. The night is young.",
+  wrongPickLine3: "The flashlight found nothing there.",
   guidedPathComplete: "You found the answer. The path is complete.",
   guidedEndIntro: "Here is the full path you followed, with the answer and its citation.",
 

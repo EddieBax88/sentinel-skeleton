@@ -75,8 +75,16 @@ body {
 }
 
 .clc-wrong {
-  min-height: 1.5rem;
+  min-height: 2.75rem;
   color: var(--color-fault);
+}
+
+.clc-wrong-extra {
+  display: block;
+  min-height: 1.25rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--color-muted);
 }
 
 .clc-result {

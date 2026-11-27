@@ -1,6 +1,7 @@
 import { useId, useLayoutEffect, useRef } from "react";
 import { FIXED, PROSE } from "../copy/strings";
 import type { GuidedView } from "../logic/guided";
+import { wrongPickLine } from "../logic/wrongPickLine";
 import type { ClickView, StepLabel, StepView } from "../logic/stepEngine";
 import { TermText } from "./SpanishTerms";
 
@@ -181,6 +182,8 @@ export function GuidedStepFlow({ view, onPick }: GuidedStepFlowProps) {
         ? `\u2713 ${FIXED.verdictCorrect}. ${PROSE.guidedCorrectLine}`
         : `\u2717 ${FIXED.verdictIncorrect}. ${PROSE.guidedPickAgain}`;
 
+  const extra = fb !== undefined && fb.kind === "incorrect" ? wrongPickLine(fb) : "";
+
   return (
     <div className="flex flex-col gap-4">
       {flow.steps.map(renderStep)}
@@ -195,6 +198,10 @@ export function GuidedStepFlow({ view, onPick }: GuidedStepFlowProps) {
       {verdictLine !== null ? (
         <p role="status" className="text-ink">
           {verdictLine}
+          {extra !== "" ? " " : null}
+          <span data-testid="wrong-pick-extra" className="block min-h-5 text-sm leading-5 text-muted">
+            {extra}
+          </span>
         </p>
       ) : null}
     </div>

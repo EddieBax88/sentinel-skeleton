@@ -6,10 +6,11 @@
 
 import { fireEvent, render, screen } from "@testing-library/react";
 import { useReducer } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fictionalConduit } from "../../test/fixtures/fictionalConduit";
 import { fictionalMotor } from "../../test/fixtures/fictionalMotor";
 import { PROSE } from "../copy/strings";
+import { resetWrongPickLines } from "../logic/wrongPickLine";
 import { buildConduitFill } from "../logic/calc/conduitFill";
 import { buildMotor } from "../logic/calc/motor";
 import type { Candidate } from "../logic/calc/result";
@@ -23,6 +24,8 @@ import { AnnouncerContext } from "./providers";
 import { StepStage } from "./StepStage";
 
 const WRONG = "That is not it. Try again.";
+
+beforeEach(() => resetWrongPickLines());
 
 function okResult(r: ReturnType<ReturnType<typeof buildConduitFill>["calculate"]>): CalcOk {
   if (r.kind !== "ok") throw new Error("expected ok");
@@ -110,10 +113,15 @@ describe("Pick the size: conduit (smallest passing size)", () => {
     const announce = mount(ctx, ds);
     expect(optionLabels()).toContain(labelOf("fixture-tube-2"));
     click(labelOf("fixture-tube-2"));
-    expect(verdict()?.textContent).toBe(WRONG);
+    expect(verdict()?.textContent).toBe(`${WRONG} ${PROSE.wrongPickLine1}`);
     expect(verdict()?.getAttribute("data-kind")).toBe("wrong");
-    expect(announce).toHaveBeenCalledWith(WRONG);
+    expect(screen.getByTestId("wrong-pick-extra").textContent).toBe(PROSE.wrongPickLine1);
+    expect(announce).toHaveBeenCalledWith(`${WRONG} ${PROSE.wrongPickLine1}`);
     expect(probe().getAttribute("data-stage")).toBe("pickSize");
+    click(labelOf("fixture-tube-2"));
+    expect(verdict()?.textContent).toBe(`${WRONG} ${PROSE.wrongPickLine2}`);
+    expect(screen.getByTestId("wrong-pick-extra").textContent).toBe(PROSE.wrongPickLine2);
+    expect(announce).toHaveBeenCalledWith(`${WRONG} ${PROSE.wrongPickLine2}`);
   });
 });
 
@@ -172,7 +180,7 @@ describe("Pick the size: motor (smallest conductor, largest breaker)", () => {
     expect(over).toBeDefined();
     expect(optionLabels()).toContain(over.label);
     click(over.label);
-    expect(verdict()?.textContent).toBe(WRONG);
+    expect(verdict()?.textContent).toBe(`${WRONG} ${PROSE.wrongPickLine1}`);
     expect(probe().getAttribute("data-stage")).toBe("pickSize");
   });
 });

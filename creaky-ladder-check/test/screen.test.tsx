@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import { DrillScreen } from "../src/ui/DrillScreen";
 import { LADDER_DRILLS } from "../src/data/ladderDrills";
+import { resetWrongPickLines } from "../src/logic/wrongPickLine";
 
 function reduceMotion(reduced: boolean) {
   vi.stubGlobal("matchMedia", (query: string) => ({
@@ -19,6 +20,7 @@ function reduceMotion(reduced: boolean) {
 }
 
 beforeEach(() => reduceMotion(true));
+beforeEach(() => resetWrongPickLines());
 afterEach(() => vi.unstubAllGlobals());
 
 async function pickButton(user: ReturnType<typeof userEvent.setup>, name: string | RegExp) {
@@ -80,6 +82,31 @@ describe("a drill", () => {
 
     await pickButton(user, "Back to drills");
     expect(screen.getByRole("heading", { level: 1, name: "Creaky Ladder Check" })).toBeInTheDocument();
+  });
+
+  it("shows one playful line under the plain sentence, in a fixed rotation that runs across drills", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await pickButton(user, "Who checks the ladder");
+    const status = screen.getByRole("status");
+    expect(status.textContent).toBe("");
+
+    await pickButton(user, "Scaffolds");
+    expect(status.textContent).toBe("That is not it. Try again. The ladder creaked. It does that.");
+    expect(status.querySelector(".clc-wrong-extra")?.textContent).toBe("The ladder creaked. It does that.");
+
+    await pickButton(user, "Ladders");
+    expect(status.textContent).toBe("");
+    expect(status.querySelector(".clc-wrong-extra")?.textContent).toBe("");
+
+    await pickButton(user, "Back to drills");
+    await pickButton(user, "A ladder with a defect");
+    await pickButton(user, "Scaffolds");
+    expect(screen.getByRole("status").textContent).toBe("That is not it. Try again. Loose rung. Tag it and pick another.");
+    await pickButton(user, "Scaffolds");
+    expect(screen.getByRole("status").textContent).toBe("That is not it. Try again. Creak. That rung is not the one.");
+    await pickButton(user, "Scaffolds");
+    expect(screen.getByRole("status").textContent).toBe("That is not it. Try again. The ladder creaked. It does that.");
   });
 
   it("can be clicked through for every drill", async () => {

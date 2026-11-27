@@ -27,6 +27,10 @@ export const PROSE = {
   // Pick the size helpful lines (generic, no NEC content)
   pickSizeSmallest: "Pick the smallest size that still passes.",
   pickSizeLargest: "Pick the largest size that still passes.",
+  // The short lines that rotate under the plain sentence after a wrong pick.
+  wrongPickLine1: "Still dead. The meter did not twitch.",
+  wrongPickLine2: "No continuity. Check the book, not the breaker.",
+  wrongPickLine3: "Open circuit. The night shift goes on.",
 } as const;
 
 export const FIXED = {
