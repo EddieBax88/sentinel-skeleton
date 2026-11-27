@@ -61,6 +61,10 @@ describe("a drill", () => {
     await pickButton(user, "1926.1053(b)(15)");
 
     const result = screen.getByRole("region", { name: "Result" });
+    for (const label of ["Answer", "Rule", "Hint", "Edition"]) {
+      const term = within(result).getByText(label);
+      expect(term.tagName).toBe("DT");
+    }
     expect(within(result).getByText(/^A competent person\./)).toBeInTheDocument();
     expect(within(result).getByText("1926.1053(b)(15)")).toBeInTheDocument();
     expect(within(result).getByText("Think about who looks the ladder over before the crew trusts it.")).toBeInTheDocument();

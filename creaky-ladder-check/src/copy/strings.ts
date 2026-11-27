@@ -23,6 +23,10 @@ export const FIXED = {
   meterLitWord: "Energized",
   bookMapLabel: "Book map",
   bookMapNote: "Each marker lights when you find that place in the book.",
+  resultAnswerLabel: "Answer",
+  resultRuleLabel: "Rule",
+  resultHintLabel: "Hint",
+  resultEditionLabel: "Edition",
 } as const;
 
 /** Words for a screen reader only. */

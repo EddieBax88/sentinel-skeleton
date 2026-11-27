@@ -64,16 +64,22 @@ export function DrillScreen({ drill, onBack, ticker = systemTicker }: DrillScree
 
   return (
     <main className="clc-page">
-      <h1 className="clc-title">{drill.def.label}</h1>
+      <h1 className="font-label text-2xl font-bold text-ink md:text-3xl">{drill.def.label}</h1>
       <p>{drill.question}</p>
       {drill.owner_checked ? null : <p className="clc-draft">{FIXED.draftLine}</p>}
 
       {done ? (
         <section className="clc-result" aria-label={READER.result} tabIndex={-1} ref={resultRef}>
-          <p>{drill.answer}</p>
-          <p>{drill.citation}</p>
-          <p>{drill.def.hint}</p>
-          <p>{drill.def.editionNote}</p>
+          <dl>
+            <dt>{FIXED.resultAnswerLabel}</dt>
+            <dd>{drill.answer}</dd>
+            <dt>{FIXED.resultRuleLabel}</dt>
+            <dd>{drill.citation}</dd>
+            <dt>{FIXED.resultHintLabel}</dt>
+            <dd>{drill.def.hint}</dd>
+            <dt>{FIXED.resultEditionLabel}</dt>
+            <dd>{drill.def.editionNote}</dd>
+          </dl>
           <p>
             <a href={drill.sources.ruleText} target="_blank" rel="noopener noreferrer">
               {FIXED.ruleLinkText}
