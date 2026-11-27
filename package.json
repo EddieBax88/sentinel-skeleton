@@ -4,7 +4,8 @@
   "workspaces": [
     "packages/*",
     "midnight-code-hunt",
-    "dead-circuit-check"
+    "dead-circuit-check",
+    "creaky-ladder-check"
   ],
   "scripts": {
     "verify": "npm run verify --workspaces --if-present"
