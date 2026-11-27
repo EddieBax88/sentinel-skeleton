@@ -1,0 +1,123 @@
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import App from "../src/App";
+import { LADDER_DRILLS } from "../src/data/ladderDrills";
+
+function reduceMotion(reduced: boolean) {
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: reduced,
+    media: query,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    addListener: () => {},
+    removeListener: () => {},
+    onchange: null,
+    dispatchEvent: () => false,
+  }));
+}
+
+beforeEach(() => reduceMotion(true));
+afterEach(() => vi.unstubAllGlobals());
+
+async function pickButton(user: ReturnType<typeof userEvent.setup>, name: string | RegExp) {
+  await user.click(screen.getByRole("button", { name }));
+}
+
+describe("the first screen", () => {
+  it("shows the heading, the sentence, the method name and one button for each drill", () => {
+    render(<App />);
+    expect(screen.getByRole("heading", { level: 1, name: "Creaky Ladder Check" })).toBeInTheDocument();
+    expect(screen.getByText("Index Keyword Lookup")).toBeInTheDocument();
+    const buttons = screen.getAllByRole("button");
+    expect(buttons.map((b) => b.textContent)).toEqual(LADDER_DRILLS.map((d) => d.def.label));
+  });
+});
+
+describe("a drill", () => {
+  it("shows the draft line, rejects a wrong pick, then lights the rung after five right picks", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await pickButton(user, "Who checks the ladder");
+    expect(screen.getByRole("heading", { level: 1, name: "Who checks the ladder" })).toBeInTheDocument();
+    expect(screen.getByText("Draft. The pack owner has not checked this drill yet.")).toBeInTheDocument();
+    expect(document.querySelector(".tr-rung")).not.toBeNull();
+    expect(document.querySelector(".bm-strip")).not.toBeNull();
+    expect(document.querySelector(".book-map-slot")?.getAttribute("data-steps")).toBe("5");
+    expect(screen.getByText("0 V")).toBeInTheDocument();
+
+    // One wrong pick at the first contact changes nothing.
+    await pickButton(user, "Scaffolds");
+    expect(screen.getByRole("status")).toHaveTextContent("That is not it. Try again.");
+    expect(document.querySelectorAll('[data-state="closed"]')).toHaveLength(0);
+
+    await pickButton(user, "Ladders");
+    expect(screen.getByRole("status")).toHaveTextContent("");
+    expect(document.querySelectorAll('[data-state="closed"]')).toHaveLength(1);
+    await pickButton(user, /^Inspection/);
+    await pickButton(user, /^1926\.1053 Ladders/);
+    await pickButton(user, "1926.1053(b)");
+    expect(screen.queryByText("120 V")).toBeNull();
+    await pickButton(user, "1926.1053(b)(15)");
+
+    const result = screen.getByRole("region", { name: "Result" });
+    expect(within(result).getByText(/^A competent person\./)).toBeInTheDocument();
+    expect(within(result).getByText("1926.1053(b)(15)")).toBeInTheDocument();
+    expect(within(result).getByText("Think about who looks the ladder over before the crew trusts it.")).toBeInTheDocument();
+    expect(within(result).getByText(/^Index words: Subject Index to Part 1926/)).toBeInTheDocument();
+    const link = within(result).getByRole("link", { name: "Read the rule at osha.gov." });
+    expect(link).toHaveAttribute("href", "https://www.osha.gov/laws-regs/regulations/standardnumber/1926/1926.1053");
+    expect(screen.getByText(/120 V/)).toBeInTheDocument();
+    expect(screen.getByText(/Energized/)).toBeInTheDocument();
+    expect(document.querySelector(".tr-rung")?.getAttribute("data-lit")).toBe("true");
+    expect(document.querySelectorAll(".bm-marker[data-lit='true']")).toHaveLength(5);
+    expect(document.querySelector(".bm-strip")).not.toBeNull();
+
+    await pickButton(user, "Back to drills");
+    expect(screen.getByRole("heading", { level: 1, name: "Creaky Ladder Check" })).toBeInTheDocument();
+  });
+
+  it("can be clicked through for every drill", async () => {
+    for (const drill of LADDER_DRILLS) {
+      const user = userEvent.setup();
+      const { unmount } = render(<App />);
+      await pickButton(user, drill.def.label);
+      const leg = drill.def.trails[0].legs[0]!;
+      await pickButton(user, drill.def.trails[0].keyword);
+      await pickButton(user, new RegExp(`^${leg[0]!.value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
+      for (const step of leg.slice(1)) {
+        await pickButton(user, new RegExp(`^${step.value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?! \\()`));
+      }
+      expect(screen.getByRole("region", { name: "Result" })).toHaveTextContent(drill.answer);
+      expect(document.body.textContent).not.toMatch(/undefined|null|NaN/);
+      unmount();
+    }
+  });
+
+  it("draws the sweep from the ticker when motion is allowed", async () => {
+    reduceMotion(false);
+    const callbacks: Array<() => void> = [];
+    const ticker = {
+      setInterval: (cb: () => void) => {
+        callbacks.push(cb);
+        return () => {};
+      },
+    };
+    const user = userEvent.setup();
+    render(<App ticker={ticker} />);
+    await pickButton(user, "A ladder with a defect");
+    await pickButton(user, "Ladders");
+    await pickButton(user, /^Defects and repairs/);
+    await pickButton(user, /^1926\.1053 Ladders/);
+    await pickButton(user, "1926.1053(b)");
+    await pickButton(user, "1926.1053(b)(16)");
+    expect(document.querySelector(".tr-rung")?.getAttribute("data-lit")).toBe("false");
+    expect(screen.queryByText(/120 V/)).toBeNull();
+    const { act } = await import("@testing-library/react");
+    for (let i = 0; i < 20; i++) {
+      act(() => callbacks.forEach((cb) => cb()));
+    }
+    expect(document.querySelector(".tr-rung")?.getAttribute("data-lit")).toBe("true");
+    expect(screen.getByText(/120 V/)).toBeInTheDocument();
+  });
+});

@@ -12,10 +12,13 @@ sentinel-skeleton/
 │   ├── book-map/              # Shared Book Map view (React), used by both apps
 │   └── checked-facts-mcp/     # Local developer tool (MCP server), NOT an app
 ├── midnight-code-hunt/    # App 1 — timed NEC navigation drills
-└── dead-circuit-check/    # App 2 — field calculators
+├── dead-circuit-check/    # App 2 — field calculators
+└── creaky-ladder-check/   # Example pack on the kit (OSHA ladders), not an app
 ```
 
 The repository is still **one shared core** (`packages/skeleton-core`), **one shared rung view** (`packages/trail-rung`), **one shared Book Map view** (`packages/book-map`), **two separate apps in two separate folders** (`midnight-code-hunt` and `dead-circuit-check`), and **one local developer tool that is not an app** (`packages/checked-facts-mcp`). The tool imports app data and logic and holds none of its own.
+
+`creaky-ladder-check` is an example pack built on the kit. It is not one of the two apps.
 
 The server is a local, offline developer tool and not part of the deploys.
 
