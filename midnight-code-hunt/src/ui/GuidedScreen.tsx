@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useReducer, useRef } from "react";
 import { ANNOUNCE, FIXED, PROSE } from "../copy/strings";
 import { createGuidedReducer, viewGuided } from "../logic/guided";
+import { wrongPickLine } from "../logic/wrongPickLine";
 import { pendingContacts } from "../logic/rung";
 import type { GuidedState } from "../logic/guided";
 import type { BuildMode, DrillEntry } from "../logic/filterDrills";
@@ -14,7 +15,8 @@ import { useAnnouncer, useNames } from "./providers";
 import { RungPanel } from "./RungPanel";
 import { useSound } from "./SoundProvider";
 import { SpanishTermsIndicator } from "./SpanishTerms";
-import { labelOfLevel } from "./stepLabels";
+import { labelOfLevel, openGroup } from "./stepLabels";
+import { useVoice } from "./VoiceProvider";
 
 export interface GuidedScreenProps {
   /** Id of the drill to run. */
@@ -93,6 +95,7 @@ function ActiveGuided({
   const names = useNames();
   const announce = useAnnouncer();
   const { play } = useSound();
+  const voice = useVoice();
 
   const reducer = useMemo(() => createGuidedReducer(), []);
   const [state, dispatch] = useReducer(
@@ -111,14 +114,35 @@ function ActiveGuided({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.phase]);
 
+  // Read the question and the first group aloud once, when Voice is On.
+  useEffect(() => {
+    if (state.phase !== "guiding") return;
+    const open = openGroup(viewGuided(state, names).flow);
+    voice.say(open === undefined ? [drill.question] : [drill.question, open.label]);
+    // Runs once on mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Post the verdict of the newest pick. Each pick makes a new feedback object.
   useEffect(() => {
-    if (feedback === undefined) return;
+    if (feedback === undefined || state.phase !== "guiding") return;
     announce(
       ANNOUNCE.guided(feedback.kind, feedback.kind === "correct" ? feedback.why : undefined),
     );
     // A right pick closes its contact with a relay click; a wrong pick gets the drop.
     play(feedback.kind === "correct" ? "relay" : "drop");
+    if (feedback.kind === "correct") {
+      const next = viewGuided(state, names);
+      const open = openGroup(next.flow);
+      const after = next.pathEnded ? PROSE.guidedPathComplete : open?.label;
+      voice.say(
+        after === undefined
+          ? [ANNOUNCE.guided("correct", feedback.why)]
+          : [ANNOUNCE.guided("correct", feedback.why), after],
+      );
+    } else {
+      voice.say([ANNOUNCE.guided("incorrect"), wrongPickLine(feedback)]);
+    }
     // Announce once per feedback object.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [feedback]);

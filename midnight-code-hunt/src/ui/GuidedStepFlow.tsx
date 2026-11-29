@@ -3,6 +3,7 @@ import { FIXED, PROSE } from "../copy/strings";
 import type { GuidedView } from "../logic/guided";
 import { wrongPickLine } from "../logic/wrongPickLine";
 import type { ClickView, StepLabel, StepView } from "../logic/stepEngine";
+import { GhostSays } from "./GhostSays";
 import { TermText } from "./SpanishTerms";
 
 export interface GuidedStepFlowProps {
@@ -175,6 +176,13 @@ export function GuidedStepFlow({ view, onPick }: GuidedStepFlowProps) {
   }
 
   const fb = view.feedback;
+  // Counts the feedback objects, so Ghost Voltage bobs once for each new pick.
+  const feedbackCount = useRef(0);
+  const lastFeedback = useRef<object | undefined>(undefined);
+  if (fb !== undefined && fb !== lastFeedback.current) {
+    lastFeedback.current = fb;
+    feedbackCount.current += 1;
+  }
   const verdictLine =
     fb === undefined
       ? null
@@ -196,13 +204,15 @@ export function GuidedStepFlow({ view, onPick }: GuidedStepFlowProps) {
         </section>
       ) : null}
       {verdictLine !== null ? (
-        <p role="status" className="text-ink">
-          {verdictLine}
-          {extra !== "" ? " " : null}
-          <span data-testid="wrong-pick-extra" className="block min-h-5 text-sm leading-5 text-muted">
-            {extra}
-          </span>
-        </p>
+        <GhostSays mood={fb !== undefined && fb.kind === "incorrect" ? "sass" : "happy"} line={feedbackCount.current}>
+          <p role="status" className="mch-bubble text-ink">
+            {verdictLine}
+            {extra !== "" ? " " : null}
+            <span data-testid="wrong-pick-extra" className="mch-quip block min-h-5 text-sm leading-5 text-muted">
+              {extra}
+            </span>
+          </p>
+        </GhostSays>
       ) : null}
     </div>
   );

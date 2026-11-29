@@ -14,7 +14,9 @@ import {
   toCorrectResult,
   toGuidedEnd,
 } from "../support/appHarness";
+import { articleWithPartsDrill } from "../fixtures/fixtureDrills";
 import { guidedKeywordSectionWhyDrill } from "../fixtures/guidedDrills";
+import { tryDrill } from "../fixtures/tryDrill";
 import { APP_ROOT, read, sourceFiles, walkFiles } from "../support/files";
 
 const theme = read(join(APP_ROOT, "src", "styles", "theme.css"));
@@ -178,9 +180,15 @@ describe("MU-D11: no moon, bat, or cobweb art", () => {
     }
   });
 
-  it("draws no svg in the Shell on the picker", () => {
-    renderApp();
-    expect(document.querySelectorAll("svg")).toHaveLength(0);
+  it("draws only Ghost Voltage and the demo rung as svg, and none in the header", () => {
+    renderApp({ drills: [tryDrill, articleWithPartsDrill] });
+    const svgs = [...document.querySelectorAll("svg")];
+    expect(svgs.length).toBeGreaterThan(0);
+    for (const svg of svgs) {
+      const ok = svg.classList.contains("mch-ghost") || svg.closest(".mch-replay") !== null;
+      expect(ok, svg.outerHTML.slice(0, 80)).toBe(true);
+    }
+    expect(document.querySelector("header")!.querySelectorAll("svg")).toHaveLength(0);
   });
 
   it("keeps the app name in the copy file and the page title", () => {

@@ -12,8 +12,13 @@
   --color-hairline: #272d38;
   --color-ink: #eef0f2;
   --color-muted: #a6afbb;
+  --color-deep: #060b16;
+  --color-glass: #0e1626;
+  --color-edge: #22324f;
+  --color-grid: #4d8fff;
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-display: "Big Shoulders Stencil Display", "Barlow Condensed", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
   --font-label: "Barlow Condensed", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
 }

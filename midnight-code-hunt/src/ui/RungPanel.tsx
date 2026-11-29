@@ -7,7 +7,7 @@ import {
   type SweepCue,
 } from "@sentinel/trail-rung";
 import { BookMap } from "@sentinel/book-map";
-import { useCallback, useMemo, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { FIXED, PROSE } from "../copy/strings";
 import { bookMarkers } from "../logic/bookMarkers";
 import type { RungContact } from "../logic/rung";
@@ -27,6 +27,8 @@ export interface RungPanelProps {
   readonly trailing?: ReactNode;
   /** Draw the Book map directly below the rung, from the same frame. */
   readonly bookMap?: boolean;
+  /** Called when the light comes on: after the energize cue, or at once under reduced motion. */
+  readonly onEnergize?: () => void;
 }
 
 const STATE_WORDS: Readonly<Record<StepState, string>> = {
@@ -39,7 +41,7 @@ const STATE_WORDS: Readonly<Record<StepState, string>> = {
 const CUE_SOUND = { close: "relay", energize: "tone", halt: "drop" } as const;
 
 /** Adapter: the rung model and the copy become the props of the shared view. */
-export function RungPanel({ contacts, lit, mode, fault, trailing, bookMap = false }: RungPanelProps) {
+export function RungPanel({ contacts, lit, mode, fault, trailing, bookMap = false, onEnergize }: RungPanelProps) {
   const clock = useClock();
   const reducedMotion = useReducedMotion();
   const { play } = useSound();
@@ -67,9 +69,22 @@ export function RungPanel({ contacts, lit, mode, fault, trailing, bookMap = fals
   );
 
   const input = useMemo(() => ({ states: contacts.map((c) => c.state), lit }), [contacts, lit]);
-  const onCue = useCallback((cue: SweepCue) => play(CUE_SOUND[cue]), [play]);
+  const energizeRef = useRef(onEnergize);
+  energizeRef.current = onEnergize;
+  const onCue = useCallback(
+    (cue: SweepCue) => {
+      play(CUE_SOUND[cue]);
+      if (cue === "energize") energizeRef.current?.();
+    },
+    [play],
+  );
   const swept = useRungSweep(mode === "pending" ? null : input, { ticker: clock, reducedMotion, onCue });
   const frame = mode === "pending" ? staticFrame(input, false) : swept;
+
+  // Under reduced motion the sweep is skipped, so the lights come on from here.
+  useEffect(() => {
+    if (mode !== "pending" && lit && reducedMotion) energizeRef.current?.();
+  }, [mode, lit, reducedMotion]);
 
   const meter =
     mode === "pending"

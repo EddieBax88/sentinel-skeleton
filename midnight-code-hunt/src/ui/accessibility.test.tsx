@@ -241,7 +241,7 @@ describe("accessibility: keyboard operation and disabled state", () => {
     await user.tab();
     expect(document.activeElement).toBe(screen.getByRole("button", { name: FIXED.backButton }));
     await user.keyboard(" ");
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(FIXED.pickerHeading);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(FIXED.heroHeading);
   });
 });
 
@@ -481,16 +481,17 @@ describe("accessibility: Guided end screen", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
   });
 
-  it("tabs link, Run Timed, then Back, with only native controls (Req 21.9, 14.2)", async () => {
+  it("tabs Sound, Replay full path, link, Run Timed, then Back, with only native controls (Req 21.9, 14.2)", async () => {
     const { user } = setup(guidedEntries);
     await toEndScreen(user);
     expect(document.querySelectorAll('[aria-disabled="true"]')).toHaveLength(0);
     const stops = await tabStops(user);
-    expect(stops).toHaveLength(4);
+    expect(stops).toHaveLength(5);
     expect(stops[0]).toBe(screen.getByRole("switch", { name: "Sound" }));
-    expect(stops[1]!.tagName).toBe("A");
-    expect(stops[2]).toBe(screen.getByRole("button", { name: FIXED.runTimedButton }));
-    expect(stops[3]).toBe(screen.getByRole("button", { name: FIXED.backButton }));
+    expect(stops[1]).toBe(screen.getByRole("button", { name: FIXED.replayPathButton }));
+    expect(stops[2]!.tagName).toBe("A");
+    expect(stops[3]).toBe(screen.getByRole("button", { name: FIXED.runTimedButton }));
+    expect(stops[4]).toBe(screen.getByRole("button", { name: FIXED.backButton }));
     expectDocumentOrder(stops);
     for (const el of stops) expect(el).not.toBeDisabled();
   });
@@ -509,7 +510,7 @@ describe("accessibility: Guided end screen", () => {
     await toEndScreen(user);
     screen.getByRole("button", { name: FIXED.backButton }).focus();
     await user.keyboard(" ");
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(FIXED.pickerHeading);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(FIXED.heroHeading);
   });
 });
 

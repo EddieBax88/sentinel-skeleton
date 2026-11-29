@@ -1,10 +1,17 @@
+import { useMemo, useState } from "react";
 import { FIXED, PROSE } from "../copy/strings";
 import type { BuildMode, DrillEntry } from "../logic/filterDrills";
+import { guidedPathRows } from "../logic/guided";
+import { rightPicks } from "../logic/rightPicks";
+import { pathContacts } from "../logic/rung";
 import { formatTime } from "../logic/timer";
 import { METHOD_LABELS, METHOD_ORDER } from "../model/methods";
+import { GhostSays } from "./GhostSays";
 import { GAP_CLASS, STACK_CLASS, TARGET_CLASS } from "./layout";
-import { useBestTimes } from "./providers";
+import { useBestTimes, useNames } from "./providers";
+import { RungReplay } from "./RungReplay";
 import { SpanishTermsControl } from "./SpanishTerms";
+import { labelOfPathRow } from "./stepLabels";
 
 export type DrillMode = "guided" | "timed";
 
@@ -34,68 +41,96 @@ export function DrillPicker({ entries, buildMode, onOpen }: DrillPickerProps) {
   const store = useBestTimes();
   const isProduction = buildMode === "production";
   const emptyMessage = isProduction ? PROSE.pickerComingSoon : PROSE.pickerNoDrillsDev;
+  const names = useNames();
+  const [demoLit, setDemoLit] = useState(false);
+
+  // The demo plays the Try_Drill's own right path, taken from the drill library.
+  const tryEntry = entries.find((e) => e.drill.def.id === TRY_DRILL_ID);
+  const demoContacts = useMemo(() => {
+    if (tryEntry === undefined) return [];
+    const found = rightPicks(tryEntry.drill);
+    if (found === null) return [];
+    return pathContacts(guidedPathRows(tryEntry.drill, found.method, found.picks, names), labelOfPathRow);
+  }, [tryEntry, names]);
 
   return (
     <section className={STACK_CLASS} aria-label={FIXED.pickerHeading}>
-      <p>{PROSE.pickerBenefit}</p>
-      <p>{PROSE.pickerNecNote}</p>
-      {entries.some((e) => e.drill.def.id === TRY_DRILL_ID) ? (
-        <button
-          type="button"
-          onClick={() => onOpen(TRY_DRILL_ID, "guided")}
-          className={`${TARGET_CLASS} self-start rounded bg-primary px-4 py-2 font-label font-semibold text-night`}
-        >
-          {FIXED.tryGuidedButton}
-        </button>
+      <div className="mch-hero">
+        <div className={`mch-hero-copy ${STACK_CLASS}`}>
+          <p className="mch-lead">{PROSE.pickerBenefit}</p>
+          <p className="mch-note">{PROSE.pickerNecNote}</p>
+          {tryEntry !== undefined ? (
+            <button
+              type="button"
+              onClick={() => onOpen(TRY_DRILL_ID, "guided")}
+              className={`mch-try ${TARGET_CLASS} self-start rounded bg-primary px-4 py-2 font-label font-semibold text-night`}
+            >
+              {FIXED.tryGuidedButton}
+            </button>
+          ) : null}
+        </div>
+        <GhostSays mood={demoLit ? "proud" : "idle"} line={demoLit ? 1 : 0} className="mch-hero-say">
+          <p className="mch-bubble">{PROSE.heroBubble}</p>
+        </GhostSays>
+      </div>
+      {demoContacts.length > 0 ? (
+        <RungReplay autoplay replayLabel={FIXED.replayDemoButton} onLit={setDemoLit} contacts={demoContacts} />
       ) : null}
+      <p className="mch-stat">
+        {PROSE.heroStat} <span className="mch-stat-source">{FIXED.heroStatSource}</span>
+      </p>
       <SpanishTermsControl />
       {entries.length === 0 ? (
         <p role="status">{emptyMessage}</p>
       ) : (
-        <ul className={STACK_CLASS}>
-          {entries.map(({ drill, draft }) => {
-            const { id, label, movedFrom } = drill.def;
-            const times = METHOD_ORDER.flatMap((method) => {
-              const best = store.get(id, method);
-              return best === undefined ? [] : [{ method, best }];
-            });
-            return (
-              <li key={id} className={`${STACK_CLASS} rounded border border-current px-3 py-2`}>
-                <span id={labelId(id)} className="font-semibold">
-                  {label}
-                </span>
-                {!isProduction && draft ? <span>{FIXED.draftBadge}</span> : null}
-                {movedFrom !== undefined ? <span>{FIXED.movedLabel}</span> : null}
-                {times.length > 0 ? (
-                  <ul className="flex flex-col gap-1">
-                    {times.map(({ method, best }) => (
-                      <li key={method}>
-                        {METHOD_LABELS[method]}: {FIXED.bestTimeLabel} {formatTime(best)}
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-                <div className={`flex flex-row ${GAP_CLASS}`}>
-                  {MODES.map(({ mode, text }) => {
-                    const buttonId = `drill-${mode}-${id}`;
-                    return (
-                      <button
-                        key={mode}
-                        id={buttonId}
-                        type="button"
-                        aria-labelledby={`${buttonId} ${labelId(id)}`}
-                        onClick={() => onOpen(id, mode)}
-                        className={`${TARGET_CLASS} rounded border border-current px-3 py-2`}
-                      >
-                        {text}
-                      </button>
-                    );
-                  })}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+        <>
+          <h2 className="mch-list-heading font-label text-ink">{FIXED.pickerHeading}</h2>
+          <ul className={`mch-cards ${STACK_CLASS}`}>
+            {entries.map(({ drill, draft }) => {
+              const { id, label, movedFrom } = drill.def;
+              const times = METHOD_ORDER.flatMap((method) => {
+                const best = store.get(id, method);
+                return best === undefined ? [] : [{ method, best }];
+              });
+              return (
+                <li key={id} className={`mch-card ${STACK_CLASS} rounded border border-current px-3 py-2`}>
+                  <span id={labelId(id)} className="mch-card-label font-semibold">
+                    {label}
+                  </span>
+                  {!isProduction && draft ? <span>{FIXED.draftBadge}</span> : null}
+                  {movedFrom !== undefined ? <span>{FIXED.movedLabel}</span> : null}
+                  {times.length > 0 ? (
+                    <ul className="flex flex-col gap-1">
+                      {times.map(({ method, best }) => (
+                        <li key={method}>
+                          {METHOD_LABELS[method]}: {FIXED.bestTimeLabel} {formatTime(best)}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                  <div className={`mch-modes flex flex-row ${GAP_CLASS}`}>
+                    {MODES.map(({ mode, text }) => {
+                      const buttonId = `drill-${mode}-${id}`;
+                      return (
+                        <button
+                          key={mode}
+                          id={buttonId}
+                          type="button"
+                          aria-labelledby={`${buttonId} ${labelId(id)}`}
+                          data-mode={mode}
+                          onClick={() => onOpen(id, mode)}
+                          className={`mch-mode ${TARGET_CLASS} rounded border border-current px-3 py-2`}
+                        >
+                          {text}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </>
       )}
     </section>
   );

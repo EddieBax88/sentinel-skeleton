@@ -210,9 +210,10 @@ describe("D1: the off state renders as before this spec", () => {
         const rest = [...pickerSection().children].filter(
           (c) => c.tagName !== "LABEL" && !threeLines.includes(c.textContent ?? ""),
         );
-        expect(rest.map((c) => c.tagName)).toEqual(["P", "P", "UL"]);
-        expect(rest[0]!.textContent).toBe(PROSE.pickerBenefit);
-        expect(rest[1]!.textContent).toBe(PROSE.pickerNecNote);
+        expect(rest.map((c) => c.tagName)).toEqual(["DIV", "P", "H2", "UL"]);
+        const copy = rest[0]!.querySelector(".mch-hero-copy")!;
+        expect(copy.children[0]!.textContent).toBe(PROSE.pickerBenefit);
+        expect(copy.children[1]!.textContent).toBe(PROSE.pickerNecNote);
       }
       if (stage === "timed-drill") {
         // View-model oracle: the keyword options are exactly what the step engine returns.
@@ -516,7 +517,8 @@ describe("D8: the copy", () => {
     expect(within(section).getByText(FIXED.spanishBookTerms)).toBe(checkbox().closest("label"));
     const lines = [PROSE.spanishWordingNote, PROSE.spanishEditionNote, PROSE.spanishScopeNote];
     const texts = [...section.querySelectorAll(":scope > p")].map((p) => p.textContent);
-    expect(texts.slice(2, 5)).toEqual(lines);
+    // Position 0 is the number line.
+    expect(texts.slice(1, 4)).toEqual(lines);
   });
 
   it("puts the three lines in PROSE, which the existing reading-level test scans", () => {
@@ -610,7 +612,8 @@ describe("D11: the control adds no button, list, list item, or heading to the pi
     expect(screen.getAllByRole("button")).toHaveLength(entries.length * 2);
     expect(screen.getAllByRole("list")).toHaveLength(1);
     expect(screen.getAllByRole("listitem")).toHaveLength(entries.length);
-    expect(screen.getAllByRole("heading")).toHaveLength(1);
+    // The page heading and the list heading. The control adds none.
+    expect(screen.getAllByRole("heading")).toHaveLength(2);
     expect(screen.getAllByRole("checkbox")).toHaveLength(1);
     expect(checkbox().closest("ul")).toBeNull();
     expect(checkbox().closest("li")).toBeNull();
@@ -710,8 +713,11 @@ describe("D17: the control sits above the drill list", () => {
   it("comes after the two existing lines and before the list, and is the first tab stop", async () => {
     const { user } = renderApp();
     const children = [...pickerSection().children];
-    expect(children[0]!.textContent).toBe(PROSE.pickerBenefit);
-    expect(children[1]!.textContent).toBe(PROSE.pickerNecNote);
+    // The hero copy, then the number line, then the control and its three lines, the heading, the list.
+    const copy = children[0]!.querySelector(".mch-hero-copy")!;
+    expect(copy.children[0]!.textContent).toBe(PROSE.pickerBenefit);
+    expect(copy.children[1]!.textContent).toBe(PROSE.pickerNecNote);
+    expect(children[1]!.textContent).toBe(`${PROSE.heroStat} ${FIXED.heroStatSource}`);
     expect(children[2]!.tagName).toBe("LABEL");
     expect(children[2]!.contains(checkbox())).toBe(true);
     expect(children.slice(3, 6).map((c) => c.textContent)).toEqual([
@@ -719,8 +725,9 @@ describe("D17: the control sits above the drill list", () => {
       PROSE.spanishEditionNote,
       PROSE.spanishScopeNote,
     ]);
-    expect(children[6]!.tagName).toBe("UL");
-    expect(children[6]!.contains(checkbox())).toBe(false);
+    expect(children[6]!.tagName).toBe("H2");
+    expect(children[7]!.tagName).toBe("UL");
+    expect(children[7]!.contains(checkbox())).toBe(false);
     const focusable = pickerSection().querySelectorAll(
       "a[href], button, input, select, textarea, [tabindex]:not([tabindex='-1'])",
     );

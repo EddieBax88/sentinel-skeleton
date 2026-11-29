@@ -75,7 +75,7 @@ const modeButton = (mode: string) =>
 const radio = (re: RegExp) => screen.getByRole("radio", { name: re });
 const TOC = /Table of Contents Lookup/;
 const onPicker = () =>
-  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(FIXED.pickerHeading);
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(FIXED.heroHeading);
 const backToPicker = async (user: User) => {
   await user.click(screen.getByRole("button", { name: FIXED.backButton }));
   onPicker();

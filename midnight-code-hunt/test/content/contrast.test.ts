@@ -13,7 +13,7 @@ const token = (name: string): string => {
   return ref ? token(ref[1]) : value;
 };
 
-const backgrounds = ["night", "panel", "plate"];
+const backgrounds = ["night", "panel", "plate", "deep", "glass"];
 const textTokens = ["ink", "muted", "danger", "primary", "live", "fault", "dead-text"];
 
 describe("text contrast (>= 4.5:1)", () => {
