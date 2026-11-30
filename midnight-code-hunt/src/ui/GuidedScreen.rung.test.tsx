@@ -87,15 +87,27 @@ describe("MU-D5b: the rung on the Guided drill screen", () => {
     expect(items()[1]!.children[1]!.classList.contains("tr-badge")).toBe(true);
   });
 
-  it("closes one contact for each accepted pick and keeps the rung dim until the end screen", async () => {
+  // Founder change of Nov 30, 2026: the last Guided pick lights the rung in place, as a still picture.
+  it("keeps the rung dim and the page dark while the path is still open", async () => {
+    const { user } = renderApp({ drills: [guidedKeywordSectionWhyDrill] });
+    await openGuidedToc(user);
+    await pick(user, "Keyword", "Fictional gadgets");
+    expect(document.querySelector(".tr-light")!.getAttribute("data-lit")).toBe("false");
+    expect(screen.getByText(FIXED.lightUnlitWord)).toBeInTheDocument();
+    expect(meter()).toBe("0 V");
+    expect(document.querySelector(".mch-app")!.getAttribute("data-energized")).toBe("false");
+  });
+
+  it("closes one contact for each accepted pick and lights the rung when the last pick closes the path", async () => {
     const { user } = renderApp({ drills: [guidedKeywordSectionWhyDrill] });
     await openGuidedToc(user);
     await walkGuidedToc(user);
     expect(badges()).toEqual([...Array(6).fill("Closed")]);
     expect(items()).toHaveLength(6);
-    expect(document.querySelector(".tr-light")!.getAttribute("data-lit")).toBe("false");
-    expect(screen.getByText(FIXED.lightUnlitWord)).toBeInTheDocument();
-    expect(meter()).toBe("0 V");
+    expect(document.querySelector(".tr-light")!.getAttribute("data-lit")).toBe("true");
+    expect(screen.queryByText(FIXED.lightUnlitWord)).toBeNull();
+    expect(meter()).toContain(FIXED.meterLitReading);
+    expect(document.querySelector(".mch-app")!.getAttribute("data-energized")).toBe("true");
     const text = document.querySelector(".tr-rung")!.textContent ?? "";
     expect(text).not.toMatch(/\d+\s+of\s+\d+/i);
   });

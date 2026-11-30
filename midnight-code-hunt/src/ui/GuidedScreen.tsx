@@ -10,6 +10,7 @@ import type { MethodId } from "../model/types";
 import { GuidedEndScreen } from "./GuidedEndScreen";
 import { GuidedStepFlow } from "./GuidedStepFlow";
 import { STACK_CLASS, TARGET_CLASS } from "./layout";
+import { useLights } from "./lights";
 import { MethodSelector } from "./MethodSelector";
 import { useAnnouncer, useNames } from "./providers";
 import { RungPanel } from "./RungPanel";
@@ -96,6 +97,7 @@ function ActiveGuided({
   const announce = useAnnouncer();
   const { play } = useSound();
   const voice = useVoice();
+  const lights = useLights();
 
   const reducer = useMemo(() => createGuidedReducer(), []);
   const [state, dispatch] = useReducer(
@@ -123,25 +125,37 @@ function ActiveGuided({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // The page is dark while a path is open, and dark again when Back leaves. "Show the full path"
+  // keeps this screen mounted, so the page stays lit into the end screen.
+  useEffect(() => {
+    if (state.phase === "guiding" && !pathEnded) lights.set(false);
+  }, [state.phase, pathEnded, lights]);
+  useEffect(() => () => lights.set(false), [lights]);
+
   // Post the verdict of the newest pick. Each pick makes a new feedback object.
   useEffect(() => {
     if (feedback === undefined || state.phase !== "guiding") return;
+    const next = viewGuided(state, names);
+    const correct = feedback.kind === "correct";
+    const last = correct && next.pathEnded;
     announce(
-      ANNOUNCE.guided(feedback.kind, feedback.kind === "correct" ? feedback.why : undefined),
+      last
+        ? ANNOUNCE.guidedLast(feedback.why)
+        : ANNOUNCE.guided(feedback.kind, correct ? feedback.why : undefined),
     );
     // A right pick closes its contact with a relay click; a wrong pick gets the drop.
-    play(feedback.kind === "correct" ? "relay" : "drop");
-    if (feedback.kind === "correct") {
-      const next = viewGuided(state, names);
+    // The tone comes after the last relay click, so it is played here and not by the rung.
+    play(correct ? "relay" : "drop");
+    if (last) play("tone");
+    if (correct) {
       const open = openGroup(next.flow);
-      const after = next.pathEnded ? PROSE.guidedPathComplete : open?.label;
-      voice.say(
-        after === undefined
-          ? [ANNOUNCE.guided("correct", feedback.why)]
-          : [ANNOUNCE.guided("correct", feedback.why), after],
-      );
+      voice.say([
+        PROSE.spokenRight,
+        feedback.why ?? "",
+        next.pathEnded ? PROSE.guidedPathComplete : (open?.label ?? ""),
+      ]);
     } else {
-      voice.say([ANNOUNCE.guided("incorrect"), wrongPickLine(feedback)]);
+      voice.say([PROSE.spokenWrong, wrongPickLine(feedback)]);
     }
     // Announce once per feedback object.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -198,9 +212,10 @@ function ActiveGuided({
           (click) => labelOfLevel(click.level),
           (click) => click.options.find((o) => o.selected)?.text,
         )}
-        lit={false}
+        lit={view.pathEnded}
         mode="pending"
         bookMap
+        onEnergize={() => lights.set(true)}
       />
       {view.pathEnded ? (
         <button

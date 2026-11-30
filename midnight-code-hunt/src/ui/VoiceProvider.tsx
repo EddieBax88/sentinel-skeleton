@@ -27,6 +27,9 @@ export function useVoice(): VoiceValue {
   return useContext(VoiceContext);
 }
 
+/** A little faster than the default, so Ghost Voltage sounds like a guide. Section numbers stay clear. */
+export const VOICE_RATE = 1.08;
+
 /** The browser's own speech, only when it also has the utterance constructor. Else null. */
 function browserSpeech(): SpeechLike | null {
   if (typeof window === "undefined") return null;
@@ -72,6 +75,7 @@ export function VoiceProvider({ children, speech }: { children: ReactNode; speec
           const utterance = new SpeechSynthesisUtterance(speakable(line));
           if (voice !== undefined) utterance.voice = voice;
           utterance.lang = voice !== undefined ? voice.lang : "en-US";
+          utterance.rate = VOICE_RATE;
           active.speak(utterance);
         }
       } catch {

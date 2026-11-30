@@ -58,6 +58,11 @@ export const PROSE = {
   wrongPickLine2: "Wrong page. The night is young.",
   wrongPickLine3: "The flashlight found nothing there.",
   guidedPathComplete: "You found the answer. The path is complete.",
+  // Timed: shown at any path end, right or dead end, so it never gives the answer away.
+  timedPathEnd: "No more picks on this path. Check your answer, or change a pick.",
+  // The short lines Ghost Voltage speaks after a pick. The screen keeps the full sentences.
+  spokenRight: "Right.",
+  spokenWrong: "Not that one.",
   guidedEndIntro: "Here is the full path you followed, with the answer and its citation.",
 
   // Spanish Book Terms (founder copy, word for word)
@@ -197,4 +202,8 @@ export const ANNOUNCE = {
   },
   /** Announced when the last step of the path is picked. */
   guidedDone: PROSE.guidedPathComplete,
+  /** Announced when the last pick closes the path: the complete line, then the pick's reason when there is one. */
+  guidedLast(why?: string): string {
+    return why ? `${PROSE.guidedPathComplete} ${why}` : PROSE.guidedPathComplete;
+  },
 } as const;

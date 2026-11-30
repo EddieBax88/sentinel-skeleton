@@ -17,13 +17,14 @@ import { ANNOUNCE, FIXED, PROSE } from "../copy/strings";
 import { speakable } from "../logic/speakable";
 import { treeFor } from "../logic/stepEngine";
 import { resetWrongPickLines } from "../logic/wrongPickLine";
-import { VoiceProvider, type SpeechLike } from "./VoiceProvider";
+import { VOICE_RATE, VoiceProvider, type SpeechLike } from "./VoiceProvider";
 
 interface FakeSpeech {
   speech: SpeechLike;
   log: string[];
   voicesUsed: Array<{ name: string; lang: string } | null>;
   langsUsed: string[];
+  ratesUsed: number[];
 }
 
 function voice(name: string, lang: string, localService: boolean): SpeechSynthesisVoice {
@@ -37,12 +38,13 @@ const VOICES = [
 ];
 
 function fakeSpeech(voices: SpeechSynthesisVoice[] = VOICES): FakeSpeech {
-  const fake: FakeSpeech = { log: [], voicesUsed: [], langsUsed: [], speech: undefined as unknown as SpeechLike };
+  const fake: FakeSpeech = { log: [], voicesUsed: [], langsUsed: [], ratesUsed: [], speech: undefined as unknown as SpeechLike };
   fake.speech = {
     speak(u) {
       fake.log.push(`speak:${u.text}`);
       fake.voicesUsed.push(u.voice === null ? null : { name: u.voice.name, lang: u.voice.lang });
       fake.langsUsed.push(u.lang);
+      fake.ratesUsed.push(u.rate);
     },
     cancel() {
       fake.log.push("cancel");
@@ -68,6 +70,7 @@ beforeEach(() => {
       text: string;
       voice: SpeechSynthesisVoice | null = null;
       lang = "";
+      rate = 1;
       constructor(text: string) {
         this.text = text;
       }
@@ -125,18 +128,16 @@ describe("Voice On, Guided", () => {
     const tree = treeFor(tryDrill, "index");
     fake.log.length = 0;
     await pick(user, "Keyword", tree.find((o) => o.role === "wrong")!.value);
-    expect(fake.log).toEqual([
-      "cancel",
-      `speak:${ANNOUNCE.guided("incorrect")}`,
-      `speak:${PROSE.wrongPickLine1}`,
-    ]);
+    expect(fake.log).toEqual(["cancel", `speak:${PROSE.spokenWrong}`, `speak:${PROSE.wrongPickLine1}`]);
+    expect(fake.log.some((entry) => entry.includes(ANNOUNCE.guided("incorrect")))).toBe(false);
 
     fake.log.length = 0;
     await pick(user, "Keyword", tree.find((o) => o.role === "correct")!.value);
-    expect(fake.log).toHaveLength(3);
+    expect(fake.log.length).toBeLessThanOrEqual(4);
     expect(fake.log[0]).toBe("cancel");
-    expect(fake.log[1]!.startsWith(`speak:${PROSE.guidedCorrectLine}`)).toBe(true);
-    expect(fake.log[2]).toBe(`speak:${FIXED.indexEntryGroup}`);
+    expect(fake.log[1]).toBe(`speak:${PROSE.spokenRight}`);
+    expect(fake.log.at(-1)).toBe(`speak:${FIXED.indexEntryGroup}`);
+    expect(fake.log.some((entry) => entry.includes(PROSE.guidedCorrectLine))).toBe(false);
 
     fake.log.length = 0;
     await user.click(voiceSwitch());
@@ -167,10 +168,9 @@ describe("Voice On, Guided", () => {
     await user.click(voiceSwitch());
     await openGuidedToc(user);
     await walkGuidedToc(user);
-    const tail = fake.log.slice(-3);
-    expect(tail[0]).toBe("cancel");
-    expect(tail[1]!.startsWith(`speak:${PROSE.guidedCorrectLine}`)).toBe(true);
-    expect(tail[2]).toBe(`speak:${PROSE.guidedPathComplete}`);
+    const afterCancel = fake.log.slice(fake.log.lastIndexOf("cancel") + 1);
+    expect(afterCancel[0]).toBe(`speak:${PROSE.spokenRight}`);
+    expect(fake.log.at(-1)).toBe(`speak:${PROSE.guidedPathComplete}`);
   });
 });
 
@@ -194,6 +194,24 @@ describe("Voice On, Timed", () => {
     fake.log.length = 0;
     await pick(user, "Chapter", "Ch 4 Use: equipment");
     expect(fake.log).toEqual(["cancel", `speak:${FIXED.stepArticle}`]);
+
+    // A dead end leaves no pick, so the path-end line is said once.
+    fake.log.length = 0;
+    await pick(user, "Article", "Article 482");
+    expect(fake.log).toEqual(["cancel", `speak:${PROSE.timedPathEnd}`]);
+  });
+});
+
+describe("the Voice rate", () => {
+  it("stays between 1.05 and 1.1, and every spoken line uses it", async () => {
+    expect(VOICE_RATE).toBeGreaterThanOrEqual(1.05);
+    expect(VOICE_RATE).toBeLessThanOrEqual(1.1);
+    const fake = fakeSpeech();
+    const { user } = renderApp({ drills: [tryDrill], wrap: wrapWith(fake.speech) });
+    await user.click(voiceSwitch());
+    await user.click(screen.getByRole("button", { name: FIXED.tryGuidedButton }));
+    expect(fake.ratesUsed.length).toBeGreaterThan(0);
+    for (const rate of fake.ratesUsed) expect(rate).toBe(VOICE_RATE);
   });
 });
 

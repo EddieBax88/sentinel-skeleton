@@ -27,7 +27,7 @@ Includes drills covering articles that moved between the 2023 and 2026 NEC.
 
 **Spanish Book Terms** is a setting on the drill picker. It is off by default, and the choice is saved on the device. While it is on, each code term shown in English also shows, beside it, the checked wording from NFPA's 2023 Spanish edition, followed by that edition's label. Only code terms get this wording. Buttons, instructions, and messages stay in English. The setting changes no grading, option order, or timing.
 
-Theme: Sentinel dark — background `#050607`, primary `oklch(0.83 0.185 88)` for focus, links, and the one primary action button, and state colors live `#f5c400`, fault `#ff4558`, and dead metal `#5f6a7b`.
+Theme: Sentinel dark — page background `#060b16`, the deep blueprint field (token `--color-deep`); `#050607` (token `--color-night`) stays the color of the option buttons, of shadows, and of the text on yellow buttons. Primary `oklch(0.83 0.185 88)` for focus, links, and the one primary action button, and state colors live `#f5c400`, fault `#ff4558`, and dead metal `#5f6a7b`.
 
 ## App 2 — Dead Circuit Check
 

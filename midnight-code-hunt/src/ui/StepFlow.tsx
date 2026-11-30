@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef } from "react";
+import { Fragment, useId, useLayoutEffect, useRef } from "react";
 import { FIXED, PROSE } from "../copy/strings";
 import type { ClickView, FlowView, StepLabel, StepView } from "../logic/stepEngine";
 import { TermText } from "./SpanishTerms";
@@ -105,28 +105,38 @@ export function StepFlow({ view, onPick, disabled = false }: StepFlowProps) {
         >
           {HEADINGS[step.label]}
         </h2>
-        {step.clicks.map((click, c) => (
-          <OptionGroup
-            key={click.depth}
-            click={click}
-            groupLabel={
-              isIndex
-                ? c === 0
-                  ? FIXED.indexEntryGroup
-                  : FIXED.indexNumberGroup
-                : HEADINGS[step.label]
-            }
-            groupRef={
-              isIndex && c === 1
-                ? (el) => {
-                    secondIndexGroup.current = el;
-                  }
-                : undefined
-            }
-            onPick={onPick}
-            disabled={disabled}
-          />
-        ))}
+        {step.clicks.map((click, c) => {
+          const groupLabel = isIndex
+            ? c === 0
+              ? FIXED.indexEntryGroup
+              : FIXED.indexNumberGroup
+            : HEADINGS[step.label];
+          const group = (
+            <OptionGroup
+              click={click}
+              groupLabel={groupLabel}
+              groupRef={
+                isIndex && c === 1
+                  ? (el) => {
+                      secondIndexGroup.current = el;
+                    }
+                  : undefined
+              }
+              onPick={onPick}
+              disabled={disabled}
+            />
+          );
+          if (!isIndex) return <Fragment key={click.depth}>{group}</Fragment>;
+          return (
+            <Fragment key={click.depth}>
+              {/* Visible caption; hidden from assistive tech because the group's name says the same words. */}
+              <p aria-hidden="true" className="font-label text-sm font-semibold uppercase tracking-wider text-muted">
+                {groupLabel}
+              </p>
+              {group}
+            </Fragment>
+          );
+        })}
       </section>
     );
   }

@@ -541,6 +541,25 @@ The grading semantics below come from the built core (`packages/skeleton-core/sr
 
 ---
 
+### Requirement 24: Path End, Index Captions, and Short Spoken Lines
+
+**User Story:** As a learner who finds the answer in a Guided drill, I want the rung to light the moment the path is complete, the Index groups to say what they hold, the guide to speak short lines a little faster, and Timed to tell me when no pick is left, so that I always know where I stand without a screen opening by itself.
+
+#### Acceptance Criteria
+
+1. WHEN a right pick closes the path in a Guided run, THE rung on the Guided screen SHALL light in place as a still picture: the Light SHALL be lit, the Meter SHALL show `FIXED.meterLitReading` with `FIXED.overallCorrect`, and no contact SHALL be open. THE still picture SHALL play no sweep, SHALL start no timer, and SHALL start no interval. THE app SHALL NOT open the Guided_End_Screen by itself (Requirement 19 criterion 9 holds).
+2. WHEN that right pick closes the path, THE page's lights SHALL come on, and THE app SHALL play one tone after the relay click of that pick. THE tone SHALL be played by the Guided screen and not by the rung, so it never sounds before the relay click.
+3. WHILE a Guided path is open, including after a Method change that reopens it, THE page's lights SHALL be off. WHEN the user activates "Show the full path", THE page SHALL stay lit into the Guided_End_Screen. WHEN the user leaves with "Back to drills", THE lights SHALL go out.
+4. WHEN a right pick closes the path, THE bubble, THE polite live region, and THE verdict line SHALL hold `PROSE.guidedPathComplete`, followed by the reason of that pick when the founder wrote one, and SHALL NOT hold `PROSE.guidedCorrectLine`. Ghost Voltage SHALL look proud. For every other right pick the line and the mood SHALL be as before: `PROSE.guidedCorrectLine` and happy. A wrong pick SHALL still look sassy.
+5. WHEN the user asks for reduced motion, THE still lit rung SHALL light the Light and the page once, with no sweep. THE rung SHALL raise its energize cue once for each lit path, and THE result screen under reduced motion SHALL light the page once and not twice.
+6. FOR the Index step, in Guided and in Timed, THE app SHALL show a visible caption directly above each of the two option groups: `FIXED.indexEntryGroup` above the first and `FIXED.indexNumberGroup` above the second. THE caption SHALL be hidden from assistive technology, because the name of its group already says the same words, and each group SHALL keep its `aria-label`. THE captions SHALL add no heading and no click: choosing the Index entry and then the number the Index gives SHALL still be one click each.
+7. WHILE Voice is On, THE app SHALL speak, after a right pick in Guided, `PROSE.spokenRight`, then the reason when there is one, then `PROSE.guidedPathComplete` or the label of the next open group; AND after a wrong pick, `PROSE.spokenWrong` and Ghost Voltage's line. THE screen SHALL keep its full sentences. THE exported `VOICE_RATE` SHALL be at least 1.05 and at most 1.1, and every utterance SHALL use it, so section numbers stay clear.
+8. WHEN, in Timed, the attempt can be checked and no group waits for a pick, whether the path is full or ends in a dead end, THE app SHALL show `PROSE.timedPathEnd` directly above the "Check my answer" button, and the button SHALL carry a still glow (the class `mch-check-ready`, a box shadow with no motion). THE line SHALL be the same for a right path and a dead end, so it gives nothing away. WHILE Voice is On, THE app SHALL speak the line once when the path ends. WHEN a pick opens a group again, THE line and the glow SHALL go away.
+9. THE edition note `FIXED.movedLabel` on a drill card SHALL sit under the card's buttons, so the buttons of every card line up in every card width.
+10. THE copy of this requirement SHALL hold its founder lines by their keys, word for word: `PROSE.timedPathEnd`, `PROSE.spokenRight`, and `PROSE.spokenWrong`. THE app SHALL add no keyframe, animation, or transition for it.
+
+---
+
 ## Guided mode: conflicts with earlier requirements
 
 Each conflict is listed first, then the resolution used above.
@@ -617,3 +636,20 @@ The founder's call of Nov 29, 2026 (first screen, Ghost Voltage, Voice, Replay, 
 | 11 | Requirement 22 criterion 11 of this file: the only edits allowed to existing tests are the queries that open a drill, one Tab step, and the Gated Edits it names | The edits in rows 3 to 10 are not on that list, and the picker page heading and the Guided end screen Tab order also change | The founder's call of Nov 29, 2026. The heading checks in `App.guided.test.tsx` and `accessibility.test.tsx` expect `FIXED.heroHeading`, the Guided end screen Tab test expects five stops, and `contrast.test.ts` adds the two new background tokens. No assertion about Timed grading, the Timer, the change rule, the "Check my answer" rule, or best times changes. |
 
 No earlier requirement is removed.
+
+---
+
+## Founder change of Nov 30, 2026: conflicts with earlier requirements
+
+The founder's call of Nov 30, 2026 (the end of a Guided path, Index captions, short spoken lines, and the Timed path-end line) overrides the guards below. Each conflict is listed first, then the resolution used above.
+
+| # | Earlier requirement | Conflict | Resolution |
+|---|---|---|---|
+| 1 | Requirement 10 criterion 9 of the trail-rung spec, with its Open Question 9 answer (a), and MU-D5b (`GuidedScreen.rung.test.tsx`): the rung on the Guided screen stays unlit until the end screen | The last right pick now lights the rung in place | The founder's call of Nov 30, 2026. The test "closes one contact for each accepted pick and keeps the rung dim until the end screen" is split in two: the rung stays dim while the path is open, and it is lit when the last pick closes the path. |
+| 2 | Requirement 4 criterion 18 of the trail-rung spec: on the Guided screen only the relay click and the drop play (criterion 16 of the same requirement asks for one tone when the Light comes on) | The last right pick now plays one tone after its relay click | The founder's call of Nov 30, 2026. `pathEnd.test.tsx` checks that the cues end with relay and tone, with exactly one tone. |
+| 3 | Requirement 23 criterion 4 of this file: Ghost Voltage looks happy after a right pick | Ghost Voltage looks proud once the path is complete | The founder's call of Nov 30, 2026. `pathEnd.test.tsx` checks happy after the first right pick and proud at the end. |
+| 4 | Requirement 23 criterion 7 of this file: the spoken verdict is the verdict line, and Timed speaks only the question and the labels | The spoken verdicts are `PROSE.spokenRight` and `PROSE.spokenWrong`, and Timed now speaks `PROSE.timedPathEnd` | The founder's call of Nov 30, 2026. `ghostVoice.test.tsx` checks the short lines, the line at the end of the path, and the rate. |
+| 5 | Requirement 23 criterion 10 of this file: the page's lights come on only from a correct result or the Guided_End_Screen | The page's lights come on from the Guided screen and stay on into the end screen | The founder's call of Nov 30, 2026. `replay.test.tsx` expects the page lit as soon as the end screen opens, and `pathEnd.test.tsx` checks the lights at the last pick, after a Method change, and after Back. |
+| 6 | Requirement 22 criterion 11 of this file: only the edits it names are allowed to existing tests | The edits to `ghostVoice.test.tsx`, `replay.test.tsx`, and `GuidedScreen.rung.test.tsx` are not on that list | The founder's call of Nov 30, 2026. Each edit is named in rows 1, 3, 4, and 5. No assertion about Timed grading, the Timer, the change rule, the "Check my answer" rule, or best times changes. |
+
+The Guided screen still starts no interval (MU-D14 and Requirement 10 criterion 11 of the trail-rung spec hold), and the app still never opens the Guided end screen by itself (Requirement 19 criterion 9 holds). No earlier requirement is removed.

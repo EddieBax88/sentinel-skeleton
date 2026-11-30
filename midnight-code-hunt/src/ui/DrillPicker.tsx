@@ -98,7 +98,7 @@ export function DrillPicker({ entries, buildMode, onOpen }: DrillPickerProps) {
                     {label}
                   </span>
                   {!isProduction && draft ? <span>{FIXED.draftBadge}</span> : null}
-                  {movedFrom !== undefined ? <span>{FIXED.movedLabel}</span> : null}
+                  {movedFrom !== undefined ? <span className="mch-card-note">{FIXED.movedLabel}</span> : null}
                   {times.length > 0 ? (
                     <ul className="flex flex-col gap-1">
                       {times.map(({ method, best }) => (

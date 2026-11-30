@@ -128,10 +128,11 @@ describe("the demo rung on the first screen", () => {
 });
 
 describe("Replay full path and the page's lights", () => {
-  it("lights the page after the sweep, turns it off for a replay, and again after the replay", async () => {
+  it("keeps the page lit from the last Guided pick, turns it off for a replay, and lights it again after the replay", async () => {
     const r = renderApp({ drills: [guidedDrill] });
     await toGuidedEnd(r.user);
-    expect(energized()).toBe("false");
+    // Founder change of Nov 30, 2026: the last Guided pick already lit the page.
+    expect(energized()).toBe("true");
     r.advance(150 * 12);
     expect(energized()).toBe("true");
 

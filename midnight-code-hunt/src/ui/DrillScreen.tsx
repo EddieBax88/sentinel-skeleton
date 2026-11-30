@@ -130,15 +130,17 @@ function ActiveDrill({
     state.phase === "running"
       ? openGroup(viewFlow(treeFor(state.drill, state.method), state.picks, names))
       : undefined;
-  const openDepth = open?.depth;
+  // With no open group the key is -1 and the path-end line is said once.
+  const spokenKey = open === undefined ? -1 : open.depth;
   useEffect(() => {
-    if (state.phase !== "running" || open === undefined) return;
-    if (spokenDepth.current === open.depth) return;
-    voice.say(spokenDepth.current === null ? [state.drill.question, open.label] : [open.label]);
-    spokenDepth.current = open.depth;
+    if (state.phase !== "running") return;
+    if (spokenDepth.current === spokenKey) return;
+    const line = open === undefined ? PROSE.timedPathEnd : open.label;
+    voice.say(spokenDepth.current === null ? [state.drill.question, line] : [line]);
+    spokenDepth.current = spokenKey;
     // Runs when the open group's depth changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.phase, openDepth]);
+  }, [state.phase, spokenKey]);
 
   const back = () => {
     dispatch({ type: "LEAVE" });
@@ -168,6 +170,8 @@ function ActiveDrill({
   const view = viewFlow(tree, state.picks, names);
   const checkable = canCheck(tree, state.picks);
   const showDraft = buildMode !== "production" && draft;
+  // No group waits for a pick: a full path or a dead end. The line says nothing about which.
+  const pathDone = checkable && open === undefined;
 
   return (
     <section className={STACK_CLASS} aria-label={drill.def.label}>
@@ -199,11 +203,12 @@ function ActiveDrill({
         lit={false}
         mode="pending"
       />
+      {pathDone ? <p className="text-ink">{PROSE.timedPathEnd}</p> : null}
       <button
         type="button"
         disabled={!checkable}
         onClick={() => dispatch({ type: "CHECK", nowMs: clock.nowMs() })}
-        className={`${TARGET_CLASS} self-start rounded bg-primary px-4 py-2 font-label font-semibold text-night disabled:cursor-not-allowed disabled:opacity-60`}
+        className={`${TARGET_CLASS} self-start rounded bg-primary px-4 py-2 font-label font-semibold text-night disabled:cursor-not-allowed disabled:opacity-60${pathDone ? " mch-check-ready" : ""}`}
       >
         {FIXED.checkButton}
       </button>

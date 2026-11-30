@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef } from "react";
+import { Fragment, useId, useLayoutEffect, useRef } from "react";
 import { FIXED, PROSE } from "../copy/strings";
 import type { GuidedView } from "../logic/guided";
 import { wrongPickLine } from "../logic/wrongPickLine";
@@ -21,6 +21,15 @@ const HEADINGS: Readonly<Record<StepLabel, string>> = {
   section: FIXED.stepSection,
   table: FIXED.stepTable,
 };
+
+/** Visible caption above an Index group. Hidden from assistive tech: the group's name says the same words. */
+function GroupCaption({ text }: { text: string }) {
+  return (
+    <p aria-hidden="true" className="font-label text-sm font-semibold uppercase tracking-wider text-muted">
+      {text}
+    </p>
+  );
+}
 
 const FOCUS_RING =
   "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary";
@@ -133,26 +142,29 @@ export function GuidedStepFlow({ view, onPick }: GuidedStepFlowProps) {
             secondIndexGroup.current = el;
           }
         : undefined;
-    if (click.selected !== undefined) {
-      return (
+    const group =
+      click.selected !== undefined ? (
         <AnsweredClick
-          key={click.depth}
           click={click}
           why={view.whys[click.depth]}
           groupLabel={groupLabel}
           groupRef={groupRef}
         />
+      ) : (
+        <OpenClick
+          click={click}
+          groupLabel={groupLabel}
+          triedValue={view.triedValue}
+          groupRef={groupRef}
+          onPick={onPick}
+        />
       );
-    }
+    if (!isIndex) return <Fragment key={click.depth}>{group}</Fragment>;
     return (
-      <OpenClick
-        key={click.depth}
-        click={click}
-        groupLabel={groupLabel}
-        triedValue={view.triedValue}
-        groupRef={groupRef}
-        onPick={onPick}
-      />
+      <Fragment key={click.depth}>
+        <GroupCaption text={groupLabel} />
+        {group}
+      </Fragment>
     );
   }
 
@@ -187,7 +199,7 @@ export function GuidedStepFlow({ view, onPick }: GuidedStepFlowProps) {
     fb === undefined
       ? null
       : fb.kind === "correct"
-        ? `\u2713 ${FIXED.verdictCorrect}. ${PROSE.guidedCorrectLine}`
+        ? `\u2713 ${FIXED.verdictCorrect}. ${view.pathEnded ? PROSE.guidedPathComplete : PROSE.guidedCorrectLine}`
         : `\u2717 ${FIXED.verdictIncorrect}. ${PROSE.guidedPickAgain}`;
 
   const extra = fb !== undefined && fb.kind === "incorrect" ? wrongPickLine(fb) : "";
@@ -204,7 +216,7 @@ export function GuidedStepFlow({ view, onPick }: GuidedStepFlowProps) {
         </section>
       ) : null}
       {verdictLine !== null ? (
-        <GhostSays mood={fb !== undefined && fb.kind === "incorrect" ? "sass" : "happy"} line={feedbackCount.current}>
+        <GhostSays mood={fb !== undefined && fb.kind === "incorrect" ? "sass" : view.pathEnded ? "proud" : "happy"} line={feedbackCount.current}>
           <p role="status" className="mch-bubble text-ink">
             {verdictLine}
             {extra !== "" ? " " : null}
