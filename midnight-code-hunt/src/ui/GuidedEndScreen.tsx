@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ANNOUNCE, FIXED, PROSE, SENTINEL_URL } from "../copy/strings";
 import { guidedPathRows } from "../logic/guided";
 import type { PathRow } from "../logic/guided";
@@ -6,9 +6,12 @@ import { pathContacts } from "../logic/rung";
 import type { DrillRecord, MethodId } from "../model/types";
 import { GAP_CLASS, STACK_CLASS, TARGET_CLASS } from "./layout";
 import { useAnnouncer, useNames } from "./providers";
-import { RungPanel } from "./RungPanel";
+import { GhostSays } from "./GhostSays";
+import { useLights } from "./lights";
+import { RungReplay } from "./RungReplay";
 import { SpanishTermsIndicator, TermText } from "./SpanishTerms";
 import { labelOfPathRow } from "./stepLabels";
+import { useVoice } from "./VoiceProvider";
 
 export interface GuidedEndScreenProps {
   drill: DrillRecord;
@@ -60,9 +63,21 @@ function RowItem({ row }: { row: PathRow }) {
  */
 export function GuidedEndScreen({ drill, method, picks, onRunTimed, onBack }: GuidedEndScreenProps) {
   const announce = useAnnouncer();
+  const lights = useLights();
+  const voice = useVoice();
+  const [lit, setLit] = useState(false);
   const names = useNames();
   const rows = useMemo(() => guidedPathRows(drill, method, picks, names), [drill, method, picks, names]);
   const contacts = useMemo(() => pathContacts(rows, labelOfPathRow), [rows]);
+  // The whole path, one line for each contact, then the answer and the citation.
+  const narration = useMemo(
+    () => [
+      ...contacts.map((c) => `${c.stepLabel}. ${c.pickText ?? ""}`),
+      `${FIXED.answerLabel}. ${drill.answer}`,
+      `${FIXED.citationLabel}. ${drill.citation}`,
+    ],
+    [contacts, drill],
+  );
 
   useEffect(() => {
     const heading = document.querySelector("h1");
@@ -71,16 +86,46 @@ export function GuidedEndScreen({ drill, method, picks, onRunTimed, onBack }: Gu
       heading.focus();
     }
     announce(ANNOUNCE.guidedDone);
+    voice.say(PROSE.endBubble);
     // Runs once on mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // The page's lights go out when this screen goes away.
+  useEffect(() => () => lights.set(false), [lights]);
+
   return (
     <section className={STACK_CLASS} aria-label={FIXED.guidedEndHeading}>
       <SpanishTermsIndicator />
-      <p>{PROSE.guidedEndIntro}</p>
+      <GhostSays mood={lit ? "proud" : "idle"} line={lit ? 1 : 0}>
+        <div className="mch-bubble">
+          <p className="mch-bubble-line">{PROSE.endBubble}</p>
+          <p>{PROSE.guidedEndIntro}</p>
+        </div>
+      </GhostSays>
 
-      <RungPanel contacts={contacts} lit mode="end" />
+      <RungReplay
+        contacts={contacts}
+        autoplay={false}
+        replayLabel={FIXED.replayPathButton}
+        onLit={setLit}
+        onEnergize={() => lights.set(true)}
+        onReplay={() => {
+          lights.set(false);
+          voice.say(narration);
+        }}
+        actions={
+          voice.supported ? (
+            <button
+              type="button"
+              onClick={() => voice.say(narration, { force: true })}
+              className={`mch-replay-button ${TARGET_CLASS} rounded border-2 border-muted px-4 py-2`}
+            >
+              {FIXED.listenPathButton}
+            </button>
+          ) : undefined
+        }
+      />
 
       <ol className={STACK_CLASS}>
         {rows.map((row, i) => (

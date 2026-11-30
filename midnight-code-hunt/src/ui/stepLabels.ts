@@ -1,6 +1,6 @@
 import { FIXED } from "../copy/strings";
 import type { NodeLevel } from "../model/types";
-import type { StepLabel } from "../logic/stepEngine";
+import type { ClickView, FlowView, StepLabel } from "../logic/stepEngine";
 import type { GradedRow, PathPickRow } from "../logic/rung";
 import type { PathRow } from "../logic/guided";
 
@@ -40,6 +40,25 @@ export function labelOfRow(row: GradedRow): string {
 /** The step label text of a step-flow label key. */
 export function labelOfStep(label: StepLabel): string {
   return STEP_LABELS[label];
+}
+
+/**
+ * The first click of the flow that has no selected value, with its depth and the label the step
+ * flow shows for it. The two clicks of the Index step have their own group labels. Undefined when
+ * every click has a pick.
+ */
+export function openGroup(flow: FlowView): { depth: number; label: string } | undefined {
+  for (const step of flow.steps) {
+    for (let c = 0; c < step.clicks.length; c += 1) {
+      const click = step.clicks[c] as ClickView;
+      if (click.selected !== undefined) continue;
+      if (step.label === "index") {
+        return { depth: click.depth, label: c === 0 ? FIXED.indexEntryGroup : FIXED.indexNumberGroup };
+      }
+      return { depth: click.depth, label: labelOfStep(step.label) };
+    }
+  }
+  return undefined;
 }
 
 /** The step label of a Guided path row: the label the result screen shows for that level. */

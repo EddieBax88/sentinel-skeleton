@@ -15,8 +15,9 @@ import { ResultScreen } from "./ResultScreen";
 import { RungPanel } from "./RungPanel";
 import { SpanishTermsIndicator } from "./SpanishTerms";
 import { StepFlow } from "./StepFlow";
-import { labelOfLevel } from "./stepLabels";
+import { labelOfLevel, openGroup } from "./stepLabels";
 import { TimerDisplay } from "./TimerDisplay";
+import { useVoice } from "./VoiceProvider";
 
 export interface DrillScreenProps {
   /** Id of the drill to run. */
@@ -88,6 +89,7 @@ function ActiveDrill({
   const names = useNames();
   const clock = useClock();
   const store = useBestTimes();
+  const voice = useVoice();
 
   const reducer = useMemo(() => createAttemptReducer(names), [names]);
   const [state, dispatch] = useReducer(
@@ -120,6 +122,23 @@ function ActiveDrill({
     );
     setSubmitted({ state, outcome });
   }, [state, store]);
+
+  // Voice, when On: the question and the first group once, then each group as it opens. The ref
+  // keeps the depth last spoken, so an effect that runs again says nothing.
+  const spokenDepth = useRef<number | null>(null);
+  const open =
+    state.phase === "running"
+      ? openGroup(viewFlow(treeFor(state.drill, state.method), state.picks, names))
+      : undefined;
+  const openDepth = open?.depth;
+  useEffect(() => {
+    if (state.phase !== "running" || open === undefined) return;
+    if (spokenDepth.current === open.depth) return;
+    voice.say(spokenDepth.current === null ? [state.drill.question, open.label] : [open.label]);
+    spokenDepth.current = open.depth;
+    // Runs when the open group's depth changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.phase, openDepth]);
 
   const back = () => {
     dispatch({ type: "LEAVE" });

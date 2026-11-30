@@ -89,6 +89,7 @@ describe("repository font checks", () => {
   const packages = [
     { name: "barlow-condensed", title: "Barlow Condensed" },
     { name: "ibm-plex-mono", title: "IBM Plex Mono" },
+    { name: "big-shoulders-stencil-display", title: "Big Shoulders Stencil Display" },
   ];
 
   it("keeps THIRD_PARTY_LICENSES at the root with each font, its version, and its installed LICENSE text word for word", () => {
@@ -132,15 +133,22 @@ describe("repository font checks", () => {
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
 
-  it("pins the two font packages and the workspace package to exact versions and lists no other font package", () => {
+  it("pins the three font packages and the workspace package to exact versions and lists no other font package", () => {
     const pkg = JSON.parse(readFileSync(path.join(APP, "package.json"), "utf8")) as {
       dependencies: Record<string, string>;
     };
     expect(pkg.dependencies["@fontsource/barlow-condensed"]).toBe("5.3.0");
     expect(pkg.dependencies["@fontsource/ibm-plex-mono"]).toBe("5.3.0");
+    expect(pkg.dependencies["@fontsource/big-shoulders-stencil-display"]).toBe("5.3.0");
     expect(pkg.dependencies["@sentinel/trail-rung"]).toBe("0.1.0");
     for (const name of Object.keys(pkg.dependencies)) {
-      if (/font/i.test(name)) expect(["@fontsource/barlow-condensed", "@fontsource/ibm-plex-mono"]).toContain(name);
+      if (/font/i.test(name)) {
+        expect([
+          "@fontsource/barlow-condensed",
+          "@fontsource/ibm-plex-mono",
+          "@fontsource/big-shoulders-stencil-display",
+        ]).toContain(name);
+      }
     }
     for (const version of Object.values(pkg.dependencies)) expect(version).toMatch(/^\d+\.\d+\.\d+$/);
   });

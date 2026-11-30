@@ -6,9 +6,11 @@ import { buildRungModel, type RungContext } from "../logic/rung";
 import { formatTime } from "../logic/timer";
 import { GAP_CLASS, STACK_CLASS, TARGET_CLASS } from "./layout";
 import { useAnnouncer } from "./providers";
+import { useLights } from "./lights";
 import { RungPanel } from "./RungPanel";
 import { SpanishTermsIndicator, TermText } from "./SpanishTerms";
 import { fill, labelOfRow } from "./stepLabels";
+import { useVoice } from "./VoiceProvider";
 
 export interface ResultScreenProps {
   model: ResultModel;
@@ -38,6 +40,8 @@ export function ResultScreen({
   onBack,
 }: ResultScreenProps) {
   const announce = useAnnouncer();
+  const lights = useLights();
+  const voice = useVoice();
   const correct = model.overall === "correct";
   const elapsed = formatTime(model.elapsedSeconds);
 
@@ -47,10 +51,15 @@ export function ResultScreen({
       heading.tabIndex = -1;
       heading.focus();
     }
-    announce(ANNOUNCE.result(correct, model.timeUp, elapsed));
+    const line = ANNOUNCE.result(correct, model.timeUp, elapsed);
+    announce(line);
+    voice.say(line);
     // Runs once on mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // The page's lights go out when this screen goes away.
+  useEffect(() => () => lights.set(false), [lights]);
 
   const drill = context?.drill;
   const method = context?.method;
@@ -105,6 +114,7 @@ export function ResultScreen({
         lit={rung.lit}
         mode="result"
         fault={rung.fault}
+        onEnergize={() => lights.set(true)}
         trailing={
           rowLine !== undefined && rowLine.kind === "row-line" ? (
             <>

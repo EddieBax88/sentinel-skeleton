@@ -41,17 +41,33 @@ describe("MU-D20: sound", () => {
 });
 
 describe("MU-D20: the sweep is the only motion", () => {
-  it("declares no keyframes, animation, or transition in any stylesheet except the reduced-motion block", () => {
+  it("declares no keyframes, animation, or transition in any stylesheet except the reduced-motion block and the two motions the founder approved on Nov 29, 2026", () => {
     const sheets = [
       ...appFiles.filter((f) => f.endsWith(".css")),
       ...packageFiles.filter((f) => f.endsWith(".css")),
     ];
+    const appSheet = path.join(APP_ROOT, "src", "styles", "index.css");
     for (const f of sheets) {
       let text = read(f);
       // The reduced-motion block may switch both off.
       text = text.replace(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*\}\s*$/, "");
+      if (f === appSheet) {
+        // The approved motions: Ghost Voltage's one bob, and the lights-on fade.
+        text = text
+          .replace(/@keyframes mch-bob \{[\s\S]*?\n\}/, "")
+          .replace(/animation:\s*mch-bob 0\.9s ease-out 1;/, "")
+          .replace(/transition:\s*opacity 1\.4s ease-out;/, "");
+      }
       expect(text, f).not.toMatch(/@keyframes|\banimation(-[a-z]+)?\s*:|\btransition(-[a-z]+)?\s*:/);
     }
+  });
+
+  it("loops nothing", () => {
+    const sheets = [
+      ...appFiles.filter((f) => f.endsWith(".css")),
+      ...packageFiles.filter((f) => f.endsWith(".css")),
+    ];
+    for (const f of sheets) expect(read(f), f).not.toMatch(/\binfinite\b/);
   });
 
   it("uses no animation or transition utility class in any component", () => {

@@ -16,14 +16,14 @@
 }
 
 html {
-  background-color: var(--color-night);
+  background-color: var(--color-deep);
   color: var(--color-ink);
   font-family: var(--font-sans);
 }
 
 body {
   margin: 0;
-  background-color: var(--color-night);
+  background-color: var(--color-deep);
   color: var(--color-ink);
   overflow-x: hidden;
 }
@@ -50,6 +50,449 @@ body {
     width: min(78rem, calc(100vw - 2rem));
     margin-inline: calc((100% - min(78rem, 100vw - 2rem)) / 2);
   }
+}
+
+/*
+ * Night field, header, first screen, cards, and Ghost Voltage. Colors come from the theme
+ * tokens only. The ghost bobs once for each new line, and the lights-on glow fades in once.
+ * Nothing loops.
+ */
+.mch-night {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.mch-grid, .mch-beam {
+  position: absolute;
+  inset: 0;
+}
+
+.mch-grid {
+  background: radial-gradient(70rem 40rem at 12% -12%, color-mix(in srgb, var(--color-live) 12%, transparent), transparent 62%), linear-gradient(color-mix(in srgb, var(--color-grid) 4%, transparent) 1px, transparent 1px) 0 0 / 100% 2rem, linear-gradient(90deg, color-mix(in srgb, var(--color-grid) 4%, transparent) 1px, transparent 1px) 0 0 / 2rem 100%, linear-gradient(color-mix(in srgb, var(--color-grid) 9%, transparent) 1px, transparent 1px) 0 0 / 100% 10rem, linear-gradient(90deg, color-mix(in srgb, var(--color-grid) 9%, transparent) 1px, transparent 1px) 0 0 / 10rem 100%, var(--color-deep);
+}
+
+.mch-beam {
+  opacity: 0;
+  transition: opacity 1.4s ease-out;
+  background: radial-gradient(60rem 30rem at 50% 0%, color-mix(in srgb, var(--color-live) 22%, transparent), transparent 70%), linear-gradient(color-mix(in srgb, var(--color-grid) 30%, transparent) 1px, transparent 1px) 0 0 / 100% 2rem, linear-gradient(90deg, color-mix(in srgb, var(--color-grid) 30%, transparent) 1px, transparent 1px) 0 0 / 2rem 100%, linear-gradient(color-mix(in srgb, var(--color-grid) 60%, transparent) 1px, transparent 1px) 0 0 / 100% 10rem, linear-gradient(90deg, color-mix(in srgb, var(--color-grid) 60%, transparent) 1px, transparent 1px) 0 0 / 10rem 100%;
+}
+
+.mch-app[data-energized="true"] .mch-beam {
+  opacity: 1;
+}
+
+.mch-header {
+  display: grid;
+  grid-template-columns: auto auto auto minmax(0, 1fr);
+  grid-template-areas: "brand brand brand brand" "link sound voice ." "title title title title";
+  align-items: center;
+  column-gap: 1rem;
+  padding-top: 1.5rem;
+}
+
+@media (min-width:48rem) {
+  .mch-header {
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    grid-template-areas: "brand link sound voice" "title title title title";
+  }
+}
+
+.mch-header > .mch-brand {
+  grid-area: brand;
+}
+
+.mch-header > .mch-title {
+  grid-area: title;
+}
+
+.mch-header > a {
+  grid-area: link;
+}
+
+.mch-header > label {
+  grid-area: sound;
+}
+
+.mch-header > label.mch-voice {
+  grid-area: voice;
+}
+
+.mch-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-live);
+}
+
+.mch-brand::before {
+  content: "";
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--color-live);
+  box-shadow: 0 0 0.75rem 0.2rem color-mix(in srgb, var(--color-live) 70%, transparent);
+}
+
+.mch-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.9rem, 4vw, 2.6rem);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+  margin-top: 0.5rem;
+}
+
+.mch-app[data-hero="true"] .mch-title {
+  font-size: clamp(3.25rem, 9vw, 6.5rem);
+  line-height: 0.9;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  margin-top: 1rem;
+  text-shadow: 0 0 3rem color-mix(in srgb, var(--color-live) 28%, transparent);
+}
+
+.mch-lead {
+  max-width: 38rem;
+  font-size: 1.25rem;
+  line-height: 1.4;
+  color: var(--color-ink);
+}
+
+.mch-note {
+  max-width: 38rem;
+  color: var(--color-muted);
+}
+
+.mch-try {
+  font-size: 1.15rem;
+  padding: 0.85rem 1.5rem;
+  border-radius: 0.5rem;
+  letter-spacing: 0.02em;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 30%, transparent), 0 0.6rem 2rem -0.4rem color-mix(in srgb, var(--color-live) 65%, transparent);
+}
+
+.mch-card {
+  border: 1px solid var(--color-edge);
+  border-radius: 0.75rem;
+  padding: 1rem 1.1rem;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-ink) 4%, var(--color-glass)), var(--color-glass));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-ink) 8%, transparent), 0 1rem 2rem -1.4rem var(--color-night);
+}
+
+.mch-card:hover, .mch-card:focus-within {
+  border-color: color-mix(in srgb, var(--color-live) 70%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-live) 35%, transparent), 0 0 2.2rem -0.5rem color-mix(in srgb, var(--color-live) 45%, transparent);
+}
+
+.mch-card-label {
+  font-family: var(--font-label);
+  font-size: 1.3rem;
+  letter-spacing: 0.01em;
+}
+
+@media (min-width:48rem) {
+  .mch-card {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.mch-mode {
+  border: 1px solid var(--color-edge);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--color-deep) 70%, transparent);
+  padding: 0.5rem 1.1rem;
+  font-family: var(--font-label);
+  font-size: 1.05rem;
+  letter-spacing: 0.03em;
+  color: var(--color-muted);
+}
+
+.mch-mode[data-mode="guided"] {
+  border-color: color-mix(in srgb, var(--color-live) 65%, transparent);
+  color: var(--color-live);
+  box-shadow: 0 0 1.25rem -0.5rem color-mix(in srgb, var(--color-live) 60%, transparent);
+}
+
+.mch-app [role="radiogroup"] > div {
+  border-width: 1px;
+  border-radius: 0.625rem;
+  background: var(--color-glass);
+}
+
+.mch-app [role="radiogroup"] > div[aria-checked="true"] {
+  border-color: var(--color-live);
+  box-shadow: 0 0 0 1px var(--color-live), 0 0 1.6rem -0.5rem color-mix(in srgb, var(--color-live) 55%, transparent);
+}
+
+.mch-app main [role="group"] > button {
+  border-width: 1px;
+  border-radius: 0.625rem;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-ink) 5%, var(--color-glass)), var(--color-glass));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-ink) 8%, transparent), 0 0.6rem 1.1rem -0.9rem var(--color-night);
+}
+
+.mch-app main [role="group"] > button:not(:disabled):hover {
+  border-color: color-mix(in srgb, var(--color-live) 75%, transparent);
+  box-shadow: 0 0 1.75rem -0.4rem color-mix(in srgb, var(--color-live) 50%, transparent);
+}
+
+.mch-app main section > p.text-lg {
+  font-size: 1.4rem;
+  line-height: 1.3;
+  max-width: 44rem;
+  text-wrap: pretty;
+}
+
+.mch-stat ~ p {
+  margin: 0;
+  max-width: 38rem;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+.mch-app main button.border-muted {
+  border-width: 1px;
+  border-color: var(--color-edge);
+  border-radius: 0.5rem;
+  background: var(--color-glass);
+  font-family: var(--font-label);
+  font-size: 1.05rem;
+  letter-spacing: 0.03em;
+}
+
+.mch-app main button.border-muted:hover {
+  border-color: color-mix(in srgb, var(--color-live) 70%, transparent);
+}
+
+.mch-app .book-map-slot {
+  box-sizing: border-box;
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem 1rem;
+  border: 1px solid var(--color-edge);
+  border-radius: 0.625rem;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-ink) 4%, var(--color-glass)), var(--color-glass));
+  box-shadow: 0 1.5rem 3rem -1.75rem var(--color-night);
+}
+
+.mch-app main section > ol > li {
+  border: 1px solid var(--color-edge);
+  border-radius: 0.625rem;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-ink) 4%, var(--color-glass)), var(--color-glass));
+  box-shadow: inset 3px 0 0 var(--color-live), 0 1rem 2rem -1.5rem var(--color-night);
+}
+
+@media (min-width:64rem) {
+  .mch-app > header, .mch-app > main {
+    max-width: 72rem;
+  }
+}
+
+.mch-hero {
+  display: grid;
+  gap: 1.25rem;
+  align-items: center;
+}
+
+@media (min-width:64rem) {
+  .mch-hero {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+}
+
+.mch-stat {
+  max-width: 46rem;
+  margin: 0.25rem 0 0.75rem;
+  padding: 0.25rem 0 0.25rem 1rem;
+  border-left: 3px solid var(--color-live);
+  font-size: 1.05rem;
+  color: var(--color-ink);
+}
+
+.mch-stat-source {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+.mch-list-heading {
+  margin: 1.25rem 0 0.25rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 2.1rem;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+@media (min-width:64rem) {
+  .mch-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+
+  .mch-cards > .mch-card {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+}
+
+.mch-say {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.mch-ghost {
+  flex: 0 0 auto;
+  width: 5.75rem;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 0 0.8rem color-mix(in srgb, var(--color-grid) 55%, transparent));
+  animation: mch-bob 0.9s ease-out 1;
+}
+
+.mch-hero-say .mch-ghost {
+  width: 9.5rem;
+}
+
+.mch-ghost[data-mood="happy"], .mch-ghost[data-mood="proud"] {
+  filter: drop-shadow(0 0 0.9rem color-mix(in srgb, var(--color-live) 60%, transparent));
+}
+
+@keyframes mch-bob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-0.5rem);
+  }
+}
+
+.mch-ghost .gh-body {
+  fill: var(--color-ink);
+}
+
+.mch-ghost .gh-hat {
+  fill: var(--color-live);
+}
+
+.mch-ghost .gh-hat-ridge {
+  fill: color-mix(in srgb, var(--color-night) 22%, var(--color-live));
+}
+
+.mch-ghost .gh-eye {
+  fill: var(--color-night);
+}
+
+.mch-ghost .gh-shine {
+  fill: var(--color-ink);
+}
+
+.mch-ghost .gh-line {
+  fill: none;
+  stroke: var(--color-night);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.mch-ghost .gh-bolt, .mch-ghost .gh-spark {
+  fill: var(--color-live);
+}
+
+.mch-say-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.mch-name {
+  margin: 0 0 0.3rem 0.25rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-live);
+}
+
+.mch-replay-actions {
+  margin-top: 0.75rem;
+}
+
+.mch-bubble {
+  position: relative;
+  min-width: 0;
+  max-width: 30rem;
+  margin: 0 0 1.25rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--color-edge);
+  border-radius: 0.9rem;
+  background: var(--color-glass);
+  color: var(--color-ink);
+  box-shadow: 0 1rem 2rem -1.5rem var(--color-night);
+}
+
+.mch-bubble::before {
+  content: "";
+  position: absolute;
+  left: -0.48rem;
+  bottom: 1rem;
+  width: 0.85rem;
+  height: 0.85rem;
+  background: var(--color-glass);
+  border-left: 1px solid var(--color-edge);
+  border-bottom: 1px solid var(--color-edge);
+  transform: rotate(45deg);
+}
+
+.mch-hero-say .mch-bubble {
+  font-family: var(--font-label);
+  font-size: 1.45rem;
+  font-weight: 600;
+  line-height: 1.2;
+  margin-bottom: 3rem;
+}
+
+.mch-say[data-mood="sass"] .mch-bubble {
+  border-color: color-mix(in srgb, var(--color-fault) 60%, transparent);
+}
+
+.mch-say[data-mood="happy"] .mch-bubble, .mch-say[data-mood="proud"] .mch-bubble {
+  border-color: color-mix(in srgb, var(--color-live) 60%, transparent);
+}
+
+.mch-quip {
+  margin-top: 0.25rem;
+  font-family: var(--font-label);
+  font-size: 1.15rem;
+  line-height: 1.3;
+  color: var(--color-ink);
+}
+
+.mch-bubble-line {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-label);
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--color-live);
 }
 
 :focus-visible {

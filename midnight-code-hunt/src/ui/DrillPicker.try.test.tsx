@@ -24,15 +24,24 @@ describe("MU-D7: the Drill_Picker with the Try_Drill", () => {
   it("shows the parts in the founder's order", () => {
     renderApp({ drills: [tryDrill, articleWithPartsDrill] });
     const kids = [...section().children];
-    expect(kids.slice(0, 3).map((c) => [c.tagName, c.textContent])).toEqual([
+    expect(kids.map((c) => c.tagName)).toEqual(["DIV", "DIV", "P", "LABEL", "P", "P", "P", "H2", "UL"]);
+    // The hero: the copy, then Ghost Voltage with its bubble.
+    const hero = kids[0]!;
+    expect(hero.classList.contains("mch-hero")).toBe(true);
+    const copy = hero.querySelector(".mch-hero-copy")!;
+    expect([...copy.children].map((c) => [c.tagName, c.textContent])).toEqual([
       ["P", PROSE.pickerBenefit],
       ["P", PROSE.pickerNecNote],
       ["BUTTON", FIXED.tryGuidedButton],
     ]);
-    expect(kids[3]!.tagName).toBe("LABEL");
+    expect(hero.textContent).toContain(FIXED.ghostName);
+    expect(hero.textContent).toContain(PROSE.heroBubble);
+    // The demo rung, then the number line.
+    expect(kids[1]!.classList.contains("mch-replay")).toBe(true);
+    expect(kids[2]!.textContent).toBe(`${PROSE.heroStat} ${FIXED.heroStatSource}`);
     expect(kids[3]!.textContent).toContain(FIXED.spanishBookTerms);
     expect(kids.slice(4, 7).map((c) => c.textContent)).toEqual([PROSE.spanishWordingNote, PROSE.spanishEditionNote, PROSE.spanishScopeNote]);
-    expect(kids[7]!.tagName).toBe("UL");
+    expect(kids[7]!.textContent).toBe(FIXED.pickerHeading);
   });
 
   it("is one native primary button with a 44 pixel target and its text as its name", () => {
@@ -61,10 +70,16 @@ describe("MU-D7: the Drill_Picker with the Try_Drill", () => {
     expect(storage.setItem).not.toHaveBeenCalled();
   });
 
-  it("shows no Book map and no svg on the picker", () => {
+  it("shows no Book map, one Ghost Voltage, and no other svg outside the demo rung", () => {
     renderApp({ drills: [tryDrill] });
     expect(document.querySelector(".bm-strip")).toBeNull();
-    expect(section().querySelectorAll("svg")).toHaveLength(0);
+    const ghosts = section().querySelectorAll(".mch-ghost");
+    expect(ghosts).toHaveLength(1);
+    expect(ghosts[0]!.getAttribute("aria-hidden")).toBe("true");
+    for (const svg of section().querySelectorAll("svg")) {
+      if (svg === ghosts[0]) continue;
+      expect(svg.closest(".mch-replay")).not.toBeNull();
+    }
   });
 });
 
@@ -73,7 +88,8 @@ describe("MU-D7: the Drill_Picker without the Try_Drill", () => {
     renderApp({ drills: [articleWithPartsDrill] });
     expect(tryButton()).toBeNull();
     const kids = [...section().children];
-    expect(kids.slice(0, 3).map((c) => c.tagName)).toEqual(["P", "P", "LABEL"]);
+    expect(kids.slice(0, 3).map((c) => c.tagName)).toEqual(["DIV", "P", "LABEL"]);
+    expect(section().querySelector(".mch-replay")).toBeNull();
   });
 
   it("shows no button for an empty list", () => {

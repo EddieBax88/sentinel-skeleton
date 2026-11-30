@@ -15,6 +15,7 @@ import { NamesContext, useBestTimes } from "./ui/providers";
 import { Shell } from "./ui/Shell";
 import { SoundProvider } from "./ui/SoundProvider";
 import { SpanishTermsProvider } from "./ui/SpanishTerms";
+import { VoiceProvider } from "./ui/VoiceProvider";
 
 /** Shown when a drill throws while rendering (corrupt data, Req 17.9). */
 function UnavailableDrill({ onBack }: { onBack: () => void }) {
@@ -75,7 +76,7 @@ export function AppView({
   const openEntry =
     open === null ? undefined : entries.find((e) => e.drill.def.id === open.drillId);
   let title: string;
-  if (open === null) title = FIXED.pickerHeading;
+  if (open === null) title = FIXED.heroHeading;
   else if (open.mode === "guided" && guidedFinished) title = FIXED.guidedEndHeading;
   else title = openEntry?.drill.def.label ?? FIXED.drillHeadingFallback;
   const back = () => {
@@ -84,7 +85,7 @@ export function AppView({
   };
 
   return (
-    <Shell title={title}>
+    <Shell title={title} hero={open === null}>
       {open === null ? (
         <>
           <DrillPicker
@@ -134,11 +135,13 @@ export default function App() {
   );
   return (
     <SoundProvider>
-      <SpanishTermsProvider>
-        <NamesContext.Provider value={names}>
-          <AppView entries={entries} buildMode={BUILD_MODE} />
-        </NamesContext.Provider>
-      </SpanishTermsProvider>
+      <VoiceProvider>
+        <SpanishTermsProvider>
+          <NamesContext.Provider value={names}>
+            <AppView entries={entries} buildMode={BUILD_MODE} />
+          </NamesContext.Provider>
+        </SpanishTermsProvider>
+      </VoiceProvider>
     </SoundProvider>
   );
 }

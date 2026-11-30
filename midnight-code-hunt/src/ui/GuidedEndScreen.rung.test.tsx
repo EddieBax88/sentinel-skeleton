@@ -111,16 +111,22 @@ describe("MU-D4: the rung on the Guided end screen", () => {
     expect(screen.getByText(FIXED.lightLabel, { selector: ".tr-light-label" })).toBeInTheDocument();
   });
 
-  it("puts the rung right under the intro line and above the path list", () => {
+  it("puts the intro line in Ghost Voltage's bubble, then the rung, above the path list", () => {
     showEnd(guidedAllWhyPartsDrill, PARTS_PICKS);
     const intro = screen.getByText(PROSE.guidedEndIntro);
     const rung = document.querySelector(".tr-rung")!;
     const pathList = screen.getAllByRole("list").find((l) => !l.hasAttribute("data-rung"))!;
     const section = screen.getByRole("region", { name: FIXED.guidedEndHeading });
+    // The intro sits in the bubble of Ghost Voltage.
+    const say = intro.closest(".mch-say")!;
+    expect(say.querySelector(".mch-bubble")!.contains(intro)).toBe(true);
+    expect(say.textContent).toContain(FIXED.ghostName);
+    // The block after the bubble is the replay block, and its first child is the rung.
+    const replay = say.nextElementSibling!;
+    expect(replay.classList.contains("mch-replay")).toBe(true);
+    expect(replay.firstElementChild).toBe(rung);
     expect(follows(intro, rung)).toBe(true);
     expect(follows(rung, pathList)).toBe(true);
-    // Nothing sits between the intro line and the rung.
-    expect(intro.nextElementSibling).toBe(rung);
     expect(section.contains(rung)).toBe(true);
   });
 

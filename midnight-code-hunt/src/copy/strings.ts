@@ -19,6 +19,10 @@ export const PROSE = {
   // Picker
   pickerBenefit: "Drills that help you find answers in your own code book in less time.",
   pickerNecNote: "Guided needs no book. Timed is practice with your own book.",
+  // The first screen and the end screen (founder copy, word for word)
+  heroBubble: "I'm Ghost Voltage. Every answer is in the book. Watch me find one.",
+  endBubble: "Lights on. Next time, beat the clock.",
+  heroStat: "Texas, fiscal year 2025: about 1 in 4 Journeyman NEC exams passed. The test is open book.",
   // Book map (founder copy, word for word)
   bookMapNote: "Each marker lights when you find that place in the book.",
   pickerComingSoon: "New drills are coming soon.",
@@ -66,6 +70,12 @@ export const PROSE = {
 export const FIXED = {
   appTitle: "Midnight Code Hunt",
   pickerHeading: "Pick a drill",
+  heroHeading: "Find it in the book.",
+  heroStatSource: "Source: Texas Department of Licensing and Regulation",
+  ghostName: "Ghost Voltage",
+  replayDemoButton: "Replay demo",
+  replayPathButton: "Replay full path",
+  listenPathButton: "Listen to full path",
   drillHeadingFallback: "Drill",
   resultHeading: "Result",
 
@@ -122,6 +132,8 @@ export const FIXED = {
   soundLabel: "Sound",
   soundOff: "Off",
   soundOn: "On",
+  voiceLabel: "Voice",
+  voiceReady: "Voice is on.",
   railOneTag: "L1",
   railTwoTag: "L2",
 
