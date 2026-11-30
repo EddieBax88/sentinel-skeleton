@@ -1,10 +1,13 @@
 // Uses fictional fixtures only. Not real NEC content.
-// Requirement 4 criteria 10 to 21, Requirement 6 criteria 7 and 8 (trail-rung spec).
+// MU-D3, as changed by the founder change of Nov 30, 2026 (job A2a): one Audio switch replaces
+// the Sound and Voice switches. It is On at every load, kept in memory only, first in the Tab
+// order, and it mutes both the cues and the voice. Item 3, approved by the founder.
+import { AudioProvider, createSoundEngine, useAudio, type SoundCue, type SoundEngine } from "@sentinel/ghost-voltage";
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-// The Switcher_Link reads SWITCHER_URL from config; let each test set it.
+// The pill reads SWITCHER_URL from config; let each test set it.
 const cfg = vi.hoisted(() => ({ url: null as string | null }));
 vi.mock("../config", () => ({
   get SWITCHER_URL() {
@@ -24,9 +27,7 @@ import {
   walkArticle,
 } from "../../test/support/appHarness";
 import { FIXED } from "../copy/strings";
-import { createSoundEngine, type SoundCue, type SoundEngine } from "../logic/soundCues";
 import { Shell } from "./Shell";
-import { SoundProvider, useSound } from "./SoundProvider";
 
 function fakeEngine() {
   const calls: string[] = [];
@@ -38,10 +39,12 @@ function fakeEngine() {
 }
 
 const wrapWith = (engine: SoundEngine) => (children: React.ReactNode) => (
-  <SoundProvider engine={engine}>{children}</SoundProvider>
+  <AudioProvider engine={engine} speech={null}>
+    {children}
+  </AudioProvider>
 );
 
-const sw = () => screen.getByRole("switch", { name: "Sound" });
+const sw = () => screen.getByRole("switch", { name: FIXED.audioLabel });
 
 beforeEach(() => {
   cfg.url = null;
@@ -51,57 +54,71 @@ afterEach(() => {
 });
 
 describe("MU-D3: the switch", () => {
-  it("is Off on a fresh mount, with the role switch, the name Sound, and a visible Off", () => {
+  it("is On on a fresh mount, with the role switch, the name Audio, and a visible On", () => {
     const { engine } = fakeEngine();
     renderApp({ wrap: wrapWith(engine) });
-    expect(sw()).not.toBeChecked();
+    expect(sw()).toBeChecked();
     expect(sw()).toHaveAttribute("type", "checkbox");
-    expect(screen.getByText(FIXED.soundOff)).toBeInTheDocument();
-    expect(screen.getByText(FIXED.soundOff)).toHaveAttribute("aria-hidden", "true");
-    expect(screen.queryByText(FIXED.soundOn)).toBeNull();
+    expect(FIXED.audioLabel).toBe("Audio");
+    expect(screen.getByText(FIXED.soundOn)).toBeInTheDocument();
+    expect(screen.getByText(FIXED.soundOn)).toHaveAttribute("aria-hidden", "true");
+    expect(screen.queryByText(FIXED.soundOff)).toBeNull();
   });
 
-  it("toggles with a click and shows On, and the value word stays hidden from assistive technology", async () => {
+  it("leaves no switch named Sound or Voice", () => {
+    const { engine } = fakeEngine();
+    renderApp({ wrap: wrapWith(engine) });
+    expect(screen.queryByRole("switch", { name: FIXED.soundLabel })).toBeNull();
+    expect(screen.queryByRole("switch", { name: FIXED.voiceLabel })).toBeNull();
+    expect(screen.getAllByRole("switch")).toHaveLength(1);
+  });
+
+  it("turns Off and On with clicks, and the engine unlocks on the first tap and on turning On", async () => {
     const { engine, calls } = fakeEngine();
     const { user } = renderApp({ wrap: wrapWith(engine) });
     await user.click(sw());
+    expect(sw()).not.toBeChecked();
+    expect(screen.getByText(FIXED.soundOff)).toHaveAttribute("aria-hidden", "true");
+    await user.click(sw());
     expect(sw()).toBeChecked();
     expect(screen.getByText(FIXED.soundOn)).toHaveAttribute("aria-hidden", "true");
-    expect(calls).toEqual(["unlock"]);
-    expect(screen.getByRole("switch", { name: "Sound" })).toBeInTheDocument();
+    expect(calls).toEqual(["unlock", "unlock"]);
   });
 
-  it("is reached with Tab and toggles with Space", async () => {
+  it("is the first Tab stop and toggles with Space", async () => {
     const { engine } = fakeEngine();
     const { user } = renderApp({ wrap: wrapWith(engine) });
     await user.tab();
     expect(sw()).toHaveFocus();
     await user.keyboard(" ");
-    expect(sw()).toBeChecked();
-    await user.keyboard(" ");
     expect(sw()).not.toBeChecked();
+    await user.keyboard(" ");
+    expect(sw()).toBeChecked();
   });
 
-  it("is the last item of the header, after the Switcher link, in the DOM and in the Tab order", async () => {
+  it("comes right after the h1, before the pill's link in the DOM and the Tab order, and the pill is last", async () => {
     cfg.url = "https://example.test/dead-circuit-check";
     const { engine } = fakeEngine();
     const { user } = renderApp({ wrap: wrapWith(engine) });
     const header = screen.getByRole("banner");
+    const h1 = within(header).getByRole("heading", { level: 1 });
     const link = within(header).getByRole("link", { name: FIXED.switcherLinkText });
-    expect(header.contains(sw())).toBe(true);
-    expect(link.compareDocumentPosition(sw()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    const inner = sw().closest("label")!;
-    expect(header.lastElementChild).toBe(inner);
-    await user.tab();
-    expect(link).toHaveFocus();
+    const label = sw().closest("label")!;
+    expect(h1.nextElementSibling).toBe(label);
+    expect(label.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(header.lastElementChild).toHaveClass("gv-apps");
+    expect(header.lastElementChild?.contains(link)).toBe(true);
     await user.tab();
     expect(sw()).toHaveFocus();
+    await user.tab();
+    expect(link).toHaveFocus();
   });
 
-  it("is the first Tab stop when there is no Switcher link", async () => {
+  it("is the first Tab stop and has no pill when there is no address", async () => {
     const { engine } = fakeEngine();
     const { user } = renderApp({ wrap: wrapWith(engine) });
     expect(screen.queryByRole("link", { name: FIXED.switcherLinkText })).toBeNull();
+    expect(screen.getByRole("banner").querySelector(".gv-apps")).toBeNull();
     await user.tab();
     expect(sw()).toHaveFocus();
   });
@@ -123,38 +140,38 @@ describe("MU-D3: the switch", () => {
     const before = counts();
     await user.click(sw());
     expect(counts()).toEqual(before);
-    for (const r of ["button", "checkbox", "list", "listitem", "heading"] as const) {
+    for (const r of roles) {
       expect(within(sw().closest("label")!).queryAllByRole(r)).toHaveLength(0);
     }
   });
 });
 
-describe("MU-D3: the Sound state", () => {
-  it("stays On across the picker, a drill, a result, a second drill, and Guided, and is Off on a fresh mount", async () => {
+describe("MU-D3: the Audio state", () => {
+  it("stays Off across the picker, a drill, a result, a second drill, and Guided, and is On on a fresh mount", async () => {
     const { engine } = fakeEngine();
     const first = renderApp({ drills: [articleWithPartsDrill, articleNoPartsDrill, guidedKeywordSectionWhyDrill], wrap: wrapWith(engine) });
     const { user } = first;
     await user.click(sw());
-    expect(sw()).toBeChecked();
+    expect(sw()).not.toBeChecked();
     await openTimed(user);
-    expect(sw()).toBeChecked();
+    expect(sw()).not.toBeChecked();
     await walkArticle(user);
     await user.click(checkButton());
-    expect(sw()).toBeChecked();
+    expect(sw()).not.toBeChecked();
     await user.click(screen.getByRole("button", { name: FIXED.backButton }));
-    expect(sw()).toBeChecked();
+    expect(sw()).not.toBeChecked();
     await openTimed(user, articleNoPartsDrill);
-    expect(sw()).toBeChecked();
+    expect(sw()).not.toBeChecked();
     await user.click(screen.getByRole("button", { name: FIXED.backButton }));
     await openGuidedToc(user, guidedKeywordSectionWhyDrill.def.label);
-    expect(sw()).toBeChecked();
+    expect(sw()).not.toBeChecked();
     first.unmount();
     const { engine: other } = fakeEngine();
     renderApp({ wrap: wrapWith(other) });
-    expect(sw()).not.toBeChecked();
+    expect(sw()).toBeChecked();
   });
 
-  it("writes and reads nothing about Sound in localStorage, sessionStorage, or cookies", async () => {
+  it("writes and reads nothing about sound, audio, or voice in localStorage, sessionStorage, or cookies", async () => {
     const calls: string[] = [];
     for (const name of ["getItem", "setItem", "removeItem", "clear", "key"] as const) {
       const original = Storage.prototype[name] as (...a: unknown[]) => unknown;
@@ -170,7 +187,7 @@ describe("MU-D3: the Sound state", () => {
     await user.click(sw());
     await openTimed(user);
     await user.click(sw());
-    expect(calls.filter((c) => /sound/i.test(c))).toEqual([]);
+    expect(calls.filter((c) => /sound|audio|voice/i.test(c))).toEqual([]);
     expect(cookieSpy).not.toHaveBeenCalled();
   });
 
@@ -186,26 +203,35 @@ describe("MU-D3: the Sound state", () => {
     expect(sw()).not.toBeChecked();
   });
 
-  it("plays no cue at load or on a Timed pick, even with Sound On", async () => {
+  it("logs nothing but one unlock at load and on Timed picks, with Audio On", async () => {
     const { engine, calls } = fakeEngine();
     const { user } = renderApp({ wrap: wrapWith(engine) });
-    await user.click(sw());
+    expect(calls).toEqual([]);
     await openTimed(user);
     await pick(user, "Keyword", "Fictional gizmo wiring");
     await pick(user, "Chapter", "Ch 4 Use: equipment");
     expect(calls).toEqual(["unlock"]);
   });
 
-  it("returns before touching the engine while Off", () => {
+  it("plays nothing through useAudio().play while Off", () => {
     const { engine, calls } = fakeEngine();
     function Probe() {
-      const s = useSound();
-      return <button onClick={() => s.play("tone")}>probe</button>;
+      const audio = useAudio();
+      return (
+        <button
+          onClick={() => {
+            audio.setOn(false);
+            audio.play("tone");
+          }}
+        >
+          probe
+        </button>
+      );
     }
     render(
-      <SoundProvider engine={engine}>
+      <AudioProvider engine={engine} speech={null}>
         <Probe />
-      </SoundProvider>,
+      </AudioProvider>,
     );
     act(() => screen.getByRole("button", { name: "probe" }).click());
     expect(calls).toEqual([]);
@@ -236,7 +262,7 @@ describe("MU-D3: a missing or throwing audio object", () => {
     }).not.toThrow();
   });
 
-  it("creates no audio object until Sound is turned On, and then creates one", async () => {
+  it("creates no audio object before the first tap, and exactly one after", async () => {
     const created: unknown[] = [];
     const Spy = class {
       state = "running";
@@ -267,7 +293,6 @@ describe("MU-D3: a missing or throwing audio object", () => {
     } as unknown as new () => AudioContext;
     const engine = createSoundEngine({ AudioContext: Spy });
     const { user } = renderApp({ wrap: wrapWith(engine) });
-    await openTimed(user);
     expect(created).toHaveLength(0);
     await user.click(sw());
     expect(created).toHaveLength(1);

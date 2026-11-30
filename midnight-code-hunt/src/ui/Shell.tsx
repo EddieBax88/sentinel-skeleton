@@ -1,3 +1,4 @@
+import { AppSwitcher, AudioSwitch } from "@sentinel/ghost-voltage";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { SWITCHER_URL } from "../config";
 import { FIXED } from "../copy/strings";
@@ -5,10 +6,7 @@ import { Footer } from "./Footer";
 import { AnnouncerContext, type Announce } from "./providers";
 import { LightsContext, type Lights } from "./lights";
 import { NightField } from "./NightField";
-import { SoundSwitch } from "./SoundSwitch";
-import { SwitcherLink } from "./SwitcherLink";
-import { GAP_CLASS } from "./layout";
-import { VoiceSwitch } from "./VoiceSwitch";
+import { GAP_CLASS, TARGET_CLASS } from "./layout";
 
 export interface ShellProps {
   /** Text of the single <h1> for this screen. */
@@ -19,7 +17,7 @@ export interface ShellProps {
 }
 
 /**
- * Page frame for every screen: one <h1>, switcher link,
+ * Page frame for every screen: one <h1>, the Audio switch, the two-app pill,
  * <main> landmark, footer, and the single polite live region. The live
  * region is rendered on first mount, so it exists before any announcement.
  */
@@ -41,9 +39,18 @@ export function Shell({ title, hero = false, children }: ShellProps) {
           <header className={`mch-header mx-auto w-full max-w-3xl px-4 pt-4 ${GAP_CLASS}`}>
             <p className="mch-brand font-label">{FIXED.appTitle}</p>
             <h1 className="mch-title font-label text-2xl font-bold text-ink md:text-3xl">{title}</h1>
-            <SwitcherLink href={SWITCHER_URL} />
-            <SoundSwitch />
-            <VoiceSwitch />
+            <AudioSwitch
+              label={FIXED.audioLabel}
+              onWord={FIXED.soundOn}
+              offWord={FIXED.soundOff}
+              className={`${TARGET_CLASS} font-label uppercase tracking-wide`}
+            />
+            <AppSwitcher
+              apps={[
+                { name: FIXED.appTitle, href: null, current: true },
+                { name: FIXED.switcherLinkText, href: SWITCHER_URL, current: false },
+              ]}
+            />
           </header>
           <main className={`mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 py-4 ${GAP_CLASS}`}>
             {children}

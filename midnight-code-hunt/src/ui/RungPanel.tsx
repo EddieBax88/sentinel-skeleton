@@ -7,12 +7,12 @@ import {
   type SweepCue,
 } from "@sentinel/trail-rung";
 import { BookMap } from "@sentinel/book-map";
+import { useAudio } from "@sentinel/ghost-voltage";
 import { useCallback, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { FIXED, PROSE } from "../copy/strings";
 import { bookMarkers } from "../logic/bookMarkers";
 import type { RungContact } from "../logic/rung";
 import { useClock } from "./providers";
-import { useSound } from "./SoundProvider";
 import { TermText } from "./SpanishTerms";
 import { fill } from "./stepLabels";
 import { useReducedMotion } from "./useReducedMotion";
@@ -44,7 +44,7 @@ const CUE_SOUND = { close: "relay", energize: "tone", halt: "drop" } as const;
 export function RungPanel({ contacts, lit, mode, fault, trailing, bookMap = false, onEnergize }: RungPanelProps) {
   const clock = useClock();
   const reducedMotion = useReducedMotion();
-  const { play } = useSound();
+  const { play } = useAudio();
 
   const steps = useMemo<RungStep[]>(
     () =>

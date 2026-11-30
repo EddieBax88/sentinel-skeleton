@@ -558,6 +558,22 @@ The grading semantics below come from the built core (`packages/skeleton-core/sr
 9. THE edition note `FIXED.movedLabel` on a drill card SHALL sit under the card's buttons, so the buttons of every card line up in every card width.
 10. THE copy of this requirement SHALL hold its founder lines by their keys, word for word: `PROSE.timedPathEnd`, `PROSE.spokenRight`, and `PROSE.spokenWrong`. THE app SHALL add no keyframe, animation, or transition for it.
 
+### Requirement 25: One Audio Switch and the Two-App Pill
+
+**User Story:** As a learner, I want one Audio switch for every sound and one clear way to reach the other app, so that I can mute the app in one tap and the two apps feel like one product.
+
+#### Acceptance Criteria
+
+1. THE app SHALL take Ghost Voltage, its bubble row, the Audio state, the Audio switch, and the two-app pill from `@sentinel/ghost-voltage`, and SHALL hold no copy of them. THE app SHALL pass the guide's name `FIXED.ghostName` to every bubble row, and SHALL set the seven --ghost-* tokens in `src/styles/index.css`.
+2. THE header SHALL hold, in this order: the app name, the `<h1>`, the Audio switch, and the pill. THE pill SHALL be the last item of the header.
+3. THE Audio switch SHALL be the first item in the Tab order on every screen. IT SHALL be one native checkbox with the role switch, named `FIXED.audioLabel` ("Audio"), with the visible value word `FIXED.soundOn` or `FIXED.soundOff` hidden from assistive technology and a 44 pixel target. IT SHALL be drawn whether or not the browser can speak.
+4. THE Audio state SHALL be On at every load, SHALL be kept in memory only across screens, and SHALL be written to no storage and no cookie.
+5. WHILE Audio is On, THE cues and the spoken lines SHALL play as Requirements 23 and 24 of this file and Requirement 4 of the trail-rung spec say. WHILE Audio is Off, nothing SHALL play and nothing SHALL be spoken, except the line the user asks for with "Listen to full path".
+6. WHEN the user turns Audio On, THE app SHALL speak `FIXED.voiceReady`.
+7. BECAUSE browsers play sound only after a user gesture, THE first tap or key press SHALL unlock the cues, and no cue SHALL play at load or on a Timed pick.
+8. THE pill SHALL show `FIXED.appTitle` as the current app (with aria-current, not a link) and `FIXED.switcherLinkText` as a link to `VITE_DEAD_CIRCUIT_CHECK_URL`. WHEN no valid address is set, THERE SHALL be no pill at all, and Requirement 15 criterion 3 holds.
+9. THESE criteria SHALL be checked by `AudioSwitch.test.tsx` (T1), `AppSwitcher.test.tsx` (T2), `alias.ghost-voltage.smoke.test.ts` (T3), and the edited tests `ghostVoice.test.tsx`, `replay.test.tsx`, `accessibility.test.tsx`, `pathEnd.test.tsx`, `DrillScreen.rung.test.tsx`, `GuidedScreen.rung.test.tsx`, and `GuidedEndScreen.rung.test.tsx`.
+
 ---
 
 ## Guided mode: conflicts with earlier requirements
@@ -653,3 +669,22 @@ The founder's call of Nov 30, 2026 (the end of a Guided path, Index captions, sh
 | 6 | Requirement 22 criterion 11 of this file: only the edits it names are allowed to existing tests | The edits to `ghostVoice.test.tsx`, `replay.test.tsx`, and `GuidedScreen.rung.test.tsx` are not on that list | The founder's call of Nov 30, 2026. Each edit is named in rows 1, 3, 4, and 5. No assertion about Timed grading, the Timer, the change rule, the "Check my answer" rule, or best times changes. |
 
 The Guided screen still starts no interval (MU-D14 and Requirement 10 criterion 11 of the trail-rung spec hold), and the app still never opens the Guided end screen by itself (Requirement 19 criterion 9 holds). No earlier requirement is removed.
+
+---
+
+## Founder change of Nov 30, 2026 (job A2a): conflicts with earlier requirements
+
+The founder's call of Nov 30, 2026 (items 3 and 5: one Audio switch and the two-app pill) overrides the guards below. Each conflict is listed first, then the resolution used in Requirement 25.
+
+| # | Earlier requirement | Conflict | Resolution |
+|---|---|---|---|
+| 1 | Requirement 4 criterion 10 of the trail-rung spec, MU-D3, and row 1 of the Nov 29 table: the Sound_Switch is the last item of the header | The Audio switch and the pill share the header, and the pill is the last item | The Audio switch comes right after the `<h1>`, and the pill is last. |
+| 2 | Requirement 4 criterion 11 of the trail-rung spec: the label "Sound" | The one switch covers the cues and the voice | The label is "Audio" (`FIXED.audioLabel`). The key `soundLabel` stays, because a copy test pins it. |
+| 3 | Requirement 4 criterion 12 of the trail-rung spec: Sound is Off on every fresh load | Audio starts On | Audio is On on every load. Criteria 13 and 18 of the same requirement still hold. |
+| 4 | Requirement 23 criterion 5: the header order with the Switcher_Link, Sound and Voice, and the Voice switch named `FIXED.voiceLabel` | The Voice switch is gone and the pill replaces the link | The header holds the app name, the `<h1>`, Audio, then the pill. There is no Voice switch. |
+| 5 | Requirement 23 criterion 6: Voice is Off on every load | Audio, and so the voice, starts On | Audio is On on every load, and the memory-only rule holds. |
+| 6 | Requirement 23 criterion 7: WHILE Voice is On or Off | There is no separate Voice state | The one Audio state governs both the cues and the voice. |
+| 7 | Requirement 15 criterion 2: a Switcher_Link with the visible text "Dead Circuit Check" | The link now sits in the pill beside this app's name | The pill holds this app's name and that same link. |
+| 8 | Requirement 22 criterion 11: the edits allowed to existing tests | The edits below are not on that list | Each edit is named. `resultHarness.tsx` and `GuidedEndScreen.rung.test.tsx` use the package's provider and set Audio to the value the test asks for. `DrillScreen.rung.test.tsx`, `GuidedScreen.rung.test.tsx`, and `pathEnd.test.tsx` expect the Audio switch to be checked instead of clicking it. `accessibility.test.tsx` names the switch "Audio". `ghostVoice.test.tsx` and `replay.test.tsx` become Audio tests. `DrillPicker.try.test.tsx` and `trailRung.look.test.ts` use the class gv-ghost. `trailRung.gates.test.ts` lists `AudioSwitch.test.tsx`. `trailRung.sound.test.ts` also scans the package. No assertion about Timed grading, the Timer, the change rule, the "Check my answer" rule, or best times changes. |
+
+The founder's call of Nov 30, 2026 (items 3 and 5, approved with "yes to all 18") removes no earlier requirement.

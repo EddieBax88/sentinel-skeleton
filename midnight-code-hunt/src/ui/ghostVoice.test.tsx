@@ -1,5 +1,6 @@
 // Uses fictional fixtures only. Not real NEC content.
-// Ghost Voltage and the Voice switch, with a fake speech object in place of the browser's.
+// Ghost Voltage and the Audio switch, with a fake speech object in place of the browser's.
+import { AudioProvider, speakable, VOICE_RATE, type SpeechLike } from "@sentinel/ghost-voltage";
 import { screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -14,10 +15,8 @@ import {
   walkGuidedToc,
 } from "../../test/support/appHarness";
 import { ANNOUNCE, FIXED, PROSE } from "../copy/strings";
-import { speakable } from "../logic/speakable";
 import { treeFor } from "../logic/stepEngine";
 import { resetWrongPickLines } from "../logic/wrongPickLine";
-import { VOICE_RATE, VoiceProvider, type SpeechLike } from "./VoiceProvider";
 
 interface FakeSpeech {
   speech: SpeechLike;
@@ -55,12 +54,13 @@ function fakeSpeech(voices: SpeechSynthesisVoice[] = VOICES): FakeSpeech {
 }
 
 const wrapWith = (speech: SpeechLike | null) => (children: ReactNode) => (
-  <VoiceProvider speech={speech}>{children}</VoiceProvider>
+  <AudioProvider speech={speech} readyLine={FIXED.voiceReady}>
+    {children}
+  </AudioProvider>
 );
 
-const voiceSwitch = () => screen.getByRole("switch", { name: new RegExp(FIXED.voiceLabel) });
-const soundSwitch = () => screen.getByRole("switch", { name: new RegExp(FIXED.soundLabel) });
-const ghost = () => document.querySelector<SVGElement>(".mch-ghost")!;
+const audioSwitch = () => screen.getByRole("switch", { name: FIXED.audioLabel });
+const ghost = () => document.querySelector<SVGElement>(".gv-ghost")!;
 
 beforeEach(() => {
   resetWrongPickLines();
@@ -82,46 +82,51 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("the Voice switch", () => {
-  it("is not drawn when the browser cannot speak", () => {
+describe("the Audio switch", () => {
+  it("is drawn when the browser cannot speak, and starts On", () => {
     renderApp({ wrap: wrapWith(null) });
-    expect(screen.queryByRole("switch", { name: new RegExp(FIXED.voiceLabel) })).toBeNull();
-    expect(screen.getByRole("switch", { name: new RegExp(FIXED.soundLabel) })).toBeInTheDocument();
+    expect(audioSwitch()).toBeInTheDocument();
+    expect(audioSwitch()).toBeChecked();
+    expect(screen.queryByRole("switch", { name: FIXED.voiceLabel })).toBeNull();
+    expect(screen.queryByRole("switch", { name: FIXED.soundLabel })).toBeNull();
   });
 
-  it("comes after Sound, starts Off, is the last item of the header, and has a 44 pixel target", () => {
+  it("comes right after the h1 in the header, with a 44 pixel target, the class gv-audio and the text On", () => {
     renderApp({ wrap: wrapWith(fakeSpeech().speech) });
-    const sw = voiceSwitch();
-    expect(sw).not.toBeChecked();
-    const label = sw.closest("label")!;
+    const label = audioSwitch().closest("label")!;
     const header = document.querySelector("header")!;
-    expect(header.lastElementChild).toBe(label);
-    expect(label.previousElementSibling).toBe(soundSwitch().closest("label"));
-    expect(label.className.split(/\s+/)).toEqual(expect.arrayContaining(["min-h-[44px]", "min-w-[44px]", "mch-voice"]));
-    expect(label.textContent).toContain(FIXED.soundOff);
+    expect(header.querySelector("h1")!.nextElementSibling).toBe(label);
+    expect(label.className.split(/\s+/)).toEqual(expect.arrayContaining(["min-h-[44px]", "min-w-[44px]", "gv-audio"]));
+    expect(label.textContent).toContain(FIXED.soundOn);
   });
-});
 
-describe("Voice Off", () => {
-  it("speaks nothing during a Guided run", async () => {
+  it("speaks nothing at load", () => {
     const fake = fakeSpeech();
-    const { user } = renderApp({ drills: [tryDrill], wrap: wrapWith(fake.speech) });
-    await user.click(screen.getByRole("button", { name: FIXED.tryGuidedButton }));
-    const tree = treeFor(tryDrill, "index");
-    await pick(user, "Keyword", tree.find((o) => o.role === "wrong")!.value);
-    await pick(user, "Keyword", tree.find((o) => o.role === "correct")!.value);
+    renderApp({ wrap: wrapWith(fake.speech) });
     expect(fake.log).toEqual([]);
   });
 });
 
-describe("Voice On, Guided", () => {
-  it("speaks the ready line, then the question, the right and wrong picks, and goes quiet when switched Off", async () => {
+describe("Audio Off", () => {
+  it("speaks nothing during a Guided run", async () => {
     const fake = fakeSpeech();
     const { user } = renderApp({ drills: [tryDrill], wrap: wrapWith(fake.speech) });
-    await user.click(voiceSwitch());
-    expect(fake.log).toEqual(["cancel", `speak:${FIXED.voiceReady}`]);
+    await user.click(audioSwitch());
+    expect(fake.log).toEqual(["cancel"]);
+    await user.click(screen.getByRole("button", { name: FIXED.tryGuidedButton }));
+    const tree = treeFor(tryDrill, "index");
+    await pick(user, "Keyword", tree.find((o) => o.role === "wrong")!.value);
+    await pick(user, "Keyword", tree.find((o) => o.role === "correct")!.value);
+    expect(fake.log).toEqual(["cancel"]);
+  });
+});
 
-    fake.log.length = 0;
+describe("Audio On, Guided", () => {
+  it("speaks the question, the right and wrong picks, goes quiet when switched Off, and speaks the ready line when switched On", async () => {
+    const fake = fakeSpeech();
+    const { user } = renderApp({ drills: [tryDrill], wrap: wrapWith(fake.speech) });
+    expect(fake.log).toEqual([]);
+
     await user.click(screen.getByRole("button", { name: FIXED.tryGuidedButton }));
     expect(fake.log).toEqual(["cancel", `speak:${speakable(tryDrill.question)}`, `speak:${FIXED.stepKeyword}`]);
 
@@ -140,14 +145,14 @@ describe("Voice On, Guided", () => {
     expect(fake.log.some((entry) => entry.includes(PROSE.guidedCorrectLine))).toBe(false);
 
     fake.log.length = 0;
-    await user.click(voiceSwitch());
-    expect(fake.log).toEqual(["cancel"]);
+    await user.click(audioSwitch());
+    await user.click(audioSwitch());
+    expect(fake.log).toEqual(["cancel", "cancel", `speak:${FIXED.voiceReady}`]);
   });
 
   it("uses the English voice that lives on the device", async () => {
     const fake = fakeSpeech();
     const { user } = renderApp({ drills: [tryDrill], wrap: wrapWith(fake.speech) });
-    await user.click(voiceSwitch());
     await user.click(screen.getByRole("button", { name: FIXED.tryGuidedButton }));
     expect(fake.voicesUsed.length).toBeGreaterThan(0);
     for (const used of fake.voicesUsed) expect(used).toEqual({ name: "device-english", lang: "EN-us" });
@@ -157,15 +162,15 @@ describe("Voice On, Guided", () => {
   it("uses a default language and no voice when the browser lists none", async () => {
     const fake = fakeSpeech([]);
     const { user } = renderApp({ wrap: wrapWith(fake.speech) });
-    await user.click(voiceSwitch());
-    expect(fake.voicesUsed).toEqual([null]);
-    expect(fake.langsUsed).toEqual(["en-US"]);
+    await openTimed(user);
+    expect(fake.voicesUsed.length).toBeGreaterThan(0);
+    for (const used of fake.voicesUsed) expect(used).toBeNull();
+    for (const lang of fake.langsUsed) expect(lang).toBe("en-US");
   });
 
   it("walks a whole path and ends on the path-complete line", async () => {
     const fake = fakeSpeech();
     const { user } = renderApp({ drills: [guidedDrill], wrap: wrapWith(fake.speech) });
-    await user.click(voiceSwitch());
     await openGuidedToc(user);
     await walkGuidedToc(user);
     const afterCancel = fake.log.slice(fake.log.lastIndexOf("cancel") + 1);
@@ -174,12 +179,10 @@ describe("Voice On, Guided", () => {
   });
 });
 
-describe("Voice On, Timed", () => {
+describe("Audio On, Timed", () => {
   it("speaks the question and the first group, then each group as it opens", async () => {
     const fake = fakeSpeech();
     const { user } = renderApp({ wrap: wrapWith(fake.speech) });
-    await user.click(voiceSwitch());
-    fake.log.length = 0;
     await openTimed(user);
     expect(fake.log).toEqual([
       "cancel",
@@ -202,13 +205,12 @@ describe("Voice On, Timed", () => {
   });
 });
 
-describe("the Voice rate", () => {
+describe("the voice rate", () => {
   it("stays between 1.05 and 1.1, and every spoken line uses it", async () => {
     expect(VOICE_RATE).toBeGreaterThanOrEqual(1.05);
     expect(VOICE_RATE).toBeLessThanOrEqual(1.1);
     const fake = fakeSpeech();
     const { user } = renderApp({ drills: [tryDrill], wrap: wrapWith(fake.speech) });
-    await user.click(voiceSwitch());
     await user.click(screen.getByRole("button", { name: FIXED.tryGuidedButton }));
     expect(fake.ratesUsed.length).toBeGreaterThan(0);
     for (const rate of fake.ratesUsed) expect(rate).toBe(VOICE_RATE);
@@ -229,7 +231,7 @@ describe("Ghost Voltage", () => {
     const tree = treeFor(tryDrill, "index");
     await pick(user, "Keyword", tree.find((o) => o.role === "wrong")!.value);
     expect(ghost().getAttribute("data-mood")).toBe("sass");
-    expect(document.querySelector(".mch-say")!.getAttribute("data-mood")).toBe("sass");
+    expect(document.querySelector(".gv-say")!.getAttribute("data-mood")).toBe("sass");
     await pick(user, "Keyword", tree.find((o) => o.role === "correct")!.value);
     expect(ghost().getAttribute("data-mood")).toBe("happy");
   });

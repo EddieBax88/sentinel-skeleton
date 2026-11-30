@@ -1,5 +1,6 @@
 // Uses fictional fixtures only. Not real NEC content.
 // Requirement 9 (trail-rung spec): the rung on the Guided end screen.
+import { AudioProvider, useAudio } from "@sentinel/ghost-voltage";
 import { act, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -12,17 +13,16 @@ import { FIXED, PROSE } from "../copy/strings";
 import type { DrillRecord, MethodId } from "../model/types";
 import { GuidedEndScreen } from "./GuidedEndScreen";
 import { AnnouncerContext, ClockContext } from "./providers";
-import { SoundProvider, useSound } from "./SoundProvider";
 import { useEffect } from "react";
 
 const PARTS_PICKS = ["Fictional gizmo wiring", "Chapter 4", "Article 481", "Part II", "481.12"];
 const INDEX_PICKS = ["Fictional gadgets", "Gadgets, spare, 555.4", "555.4", "555.4(B)", "555.4(B)(2)"];
 const TABLE_PICKS = ["Fictional sprocket sizes", "Chapter 9", "Table 99"];
 
-function SoundOn() {
-  const { setOn } = useSound();
+function SoundOn({ on }: { on: boolean }) {
+  const { setOn } = useAudio();
   useEffect(() => {
-    setOn(true);
+    setOn(on);
     // Runs once on mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -39,8 +39,8 @@ function showEnd(
   const view = render(
     <ClockContext.Provider value={clock}>
       <AnnouncerContext.Provider value={() => {}}>
-        <SoundProvider engine={sound.engine}>
-          {options.soundOn ? <SoundOn /> : null}
+        <AudioProvider engine={sound.engine}>
+          <SoundOn on={options.soundOn === true} />
           <h1>Heading</h1>
           <GuidedEndScreen
             drill={drill}
@@ -49,7 +49,7 @@ function showEnd(
             onRunTimed={() => {}}
             onBack={() => {}}
           />
-        </SoundProvider>
+        </AudioProvider>
       </AnnouncerContext.Provider>
     </ClockContext.Provider>,
   );
@@ -118,7 +118,7 @@ describe("MU-D4: the rung on the Guided end screen", () => {
     const pathList = screen.getAllByRole("list").find((l) => !l.hasAttribute("data-rung"))!;
     const section = screen.getByRole("region", { name: FIXED.guidedEndHeading });
     // The intro sits in the bubble of Ghost Voltage.
-    const say = intro.closest(".mch-say")!;
+    const say = intro.closest(".gv-say")!;
     expect(say.querySelector(".mch-bubble")!.contains(intro)).toBe(true);
     expect(say.textContent).toContain(FIXED.ghostName);
     // The block after the bubble is the replay block, and its first child is the rung.

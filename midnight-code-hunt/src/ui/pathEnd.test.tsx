@@ -2,6 +2,7 @@
 // Founder change of Nov 30, 2026: the end of a Guided path, Index captions, the Timed path-end line, and the card note.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { AudioProvider } from "@sentinel/ghost-voltage";
 import { screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { movedArticleDrill } from "../../test/fixtures/fixtureDrills";
@@ -22,12 +23,11 @@ import { fakeSound } from "../../test/support/resultHarness";
 import { ANNOUNCE, FIXED, PROSE } from "../copy/strings";
 import { CHAPTER_LABELS } from "../logic/chapters";
 import { treeFor } from "../logic/stepEngine";
-import { SoundProvider } from "./SoundProvider";
 
 const app = () => document.querySelector(".mch-app")!;
 const energized = () => app().getAttribute("data-energized");
-const bubble = () => document.querySelector(".mch-say p[role='status']")!;
-const mood = () => document.querySelector(".mch-say")!.getAttribute("data-mood");
+const bubble = () => document.querySelector(".gv-say p[role='status']")!;
+const mood = () => document.querySelector(".gv-say")!.getAttribute("data-mood");
 const liveRegion = () => document.querySelector("[aria-live='polite']")!;
 const lightLit = () => document.querySelector(".tr-light")!.getAttribute("data-lit");
 
@@ -71,13 +71,13 @@ describe("the end of a Guided path", () => {
     expect(ANNOUNCE.guidedLast("Why.")).toBe(`${PROSE.guidedPathComplete} Why.`);
   });
 
-  it("plays one tone after the last relay click, with Sound On", async () => {
+  it("plays one tone after the last relay click, with Audio On", async () => {
     const sound = fakeSound();
     const { user } = renderApp({
       drills: [guidedDrill],
-      wrap: (children) => <SoundProvider engine={sound.engine}>{children}</SoundProvider>,
+      wrap: (children) => <AudioProvider engine={sound.engine}>{children}</AudioProvider>,
     });
-    await user.click(screen.getByRole("switch", { name: "Sound" }));
+    expect(screen.getByRole("switch", { name: "Audio" })).toBeChecked();
     await openGuidedToc(user);
     await walkGuidedToc(user);
     expect(sound.cues().slice(-2)).toEqual(["relay", "tone"]);

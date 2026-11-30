@@ -1,15 +1,14 @@
 // Renders ResultScreen (or any screen) with a fake clock, a fake sound engine, and an announcer spy.
 // Uses fictional fixtures only. Not real NEC content.
+import { AudioProvider, useAudio, type SoundCue, type SoundEngine } from "@sentinel/ghost-voltage";
 import { act, render } from "@testing-library/react";
 import { useEffect, type ReactElement } from "react";
 import { vi } from "vitest";
 import type { ResultModel } from "../../src/logic/grading";
 import type { RungContext } from "../../src/logic/rung";
-import type { SoundCue, SoundEngine } from "../../src/logic/soundCues";
 import type { SubmitOutcome } from "../../src/logic/bestTimes";
 import { AnnouncerContext, ClockContext } from "../../src/ui/providers";
 import { ResultScreen } from "../../src/ui/ResultScreen";
-import { SoundProvider, useSound } from "../../src/ui/SoundProvider";
 import { createFakeClock, type FakeClock } from "./fakeClock";
 
 export interface ActiveClock extends FakeClock {
@@ -67,7 +66,7 @@ export interface ResultOptions {
   soundOn?: boolean;
 }
 
-/** Renders a ResultScreen. Sound is switched on through the provider, which the screen reads. */
+/** Renders a ResultScreen. Audio starts On, so the helper sets it to the value the test asked for through the provider, which the screen reads. */
 export function renderResult(model: ResultModel, options: ResultOptions = {}) {
   const clock = options.clock ?? countingClock();
   const sound = options.sound ?? fakeSound();
@@ -77,7 +76,7 @@ export function renderResult(model: ResultModel, options: ResultOptions = {}) {
   const ui = (): ReactElement => (
     <ClockContext.Provider value={clock}>
       <AnnouncerContext.Provider value={announce}>
-        <SoundProvider engine={sound.engine}>
+        <AudioProvider engine={sound.engine}>
           <SoundOnSwitch on={options.soundOn === true} />
           <h1>Heading</h1>
           <ResultScreen
@@ -88,7 +87,7 @@ export function renderResult(model: ResultModel, options: ResultOptions = {}) {
             onTryAgain={onTryAgain}
             onBack={onBack}
           />
-        </SoundProvider>
+        </AudioProvider>
       </AnnouncerContext.Provider>
     </ClockContext.Provider>
   );
@@ -98,9 +97,9 @@ export function renderResult(model: ResultModel, options: ResultOptions = {}) {
 
 
 function SoundOnSwitch({ on }: { on: boolean }) {
-  const { setOn } = useSound();
+  const { setOn } = useAudio();
   useEffect(() => {
-    if (on) setOn(true);
+    setOn(on);
     // Runs once on mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

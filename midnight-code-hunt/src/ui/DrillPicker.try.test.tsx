@@ -73,7 +73,7 @@ describe("MU-D7: the Drill_Picker with the Try_Drill", () => {
   it("shows no Book map, one Ghost Voltage, and no other svg outside the demo rung", () => {
     renderApp({ drills: [tryDrill] });
     expect(document.querySelector(".bm-strip")).toBeNull();
-    const ghosts = section().querySelectorAll(".mch-ghost");
+    const ghosts = section().querySelectorAll(".gv-ghost");
     expect(ghosts).toHaveLength(1);
     expect(ghosts[0]!.getAttribute("aria-hidden")).toBe("true");
     for (const svg of section().querySelectorAll("svg")) {

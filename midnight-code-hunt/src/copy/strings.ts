@@ -139,6 +139,8 @@ export const FIXED = {
   soundOn: "On",
   voiceLabel: "Voice",
   voiceReady: "Voice is on.",
+  // The one switch for the sound cues and the voice (item 3, approved by the founder on Nov 30, 2026).
+  audioLabel: "Audio",
   railOneTag: "L1",
   railTwoTag: "L2",
 

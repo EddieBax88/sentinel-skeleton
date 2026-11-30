@@ -1,12 +1,12 @@
 // Uses fictional fixtures only. Not real NEC content.
 // Requirements 9 and 10 (trail-rung spec): the rung on the Guided screens and where intervals start.
+import { AudioProvider } from "@sentinel/ghost-voltage";
 import { act, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { guidedKeywordSectionWhyDrill } from "../../test/fixtures/guidedDrills";
 import { openGuidedToc, pick, renderApp, walkGuidedToc } from "../../test/support/appHarness";
 import { countingClock, fakeSound } from "../../test/support/resultHarness";
 import { FIXED } from "../copy/strings";
-import { SoundProvider } from "./SoundProvider";
 
 const items = () => [...document.querySelectorAll<HTMLElement>("ol[data-rung] > li.tr-step")];
 const badges = () => items().map((li) => li.querySelector(".tr-badge")!.textContent);
@@ -57,10 +57,10 @@ describe("MU-D5b: the rung on the Guided drill screen", () => {
     expect(waiting.children[1]!.classList.contains("tr-badge")).toBe(true);
   });
 
-  it("closes a right pick's contact and plays a relay click when Sound is On", async () => {
+  it("closes a right pick's contact and plays a relay click when Audio is On", async () => {
     const sound = fakeSound();
-    const { user } = renderApp({ drills: [guidedKeywordSectionWhyDrill], wrap: (children) => <SoundProvider engine={sound.engine}>{children}</SoundProvider> });
-    await user.click(screen.getByRole("switch", { name: "Sound" }));
+    const { user } = renderApp({ drills: [guidedKeywordSectionWhyDrill], wrap: (children) => <AudioProvider engine={sound.engine}>{children}</AudioProvider> });
+    expect(screen.getByRole("switch", { name: "Audio" })).toBeChecked();
     await openGuidedToc(user);
     await pick(user, "Keyword", "Fictional gadgets");
     expect(labels()).toEqual(["Keyword", "Chapter"]);
@@ -72,8 +72,8 @@ describe("MU-D5b: the rung on the Guided drill screen", () => {
 
   it("leaves a wrong pick's contact Open, plays the drop, and shows no correct option and no fix word", async () => {
     const sound = fakeSound();
-    const { user } = renderApp({ drills: [guidedKeywordSectionWhyDrill], wrap: (children) => <SoundProvider engine={sound.engine}>{children}</SoundProvider> });
-    await user.click(screen.getByRole("switch", { name: "Sound" }));
+    const { user } = renderApp({ drills: [guidedKeywordSectionWhyDrill], wrap: (children) => <AudioProvider engine={sound.engine}>{children}</AudioProvider> });
+    expect(screen.getByRole("switch", { name: "Audio" })).toBeChecked();
     await openGuidedToc(user);
     await pick(user, "Keyword", "Fictional gadgets");
     const chapters = within(screen.getAllByRole("group", { name: "Chapter" }).at(-1)!).getAllByRole("button");
@@ -112,13 +112,14 @@ describe("MU-D5b: the rung on the Guided drill screen", () => {
     expect(text).not.toMatch(/\d+\s+of\s+\d+/i);
   });
 
-  it("plays no cue with Sound Off", async () => {
+  it("plays no cue with Audio Off", async () => {
     const sound = fakeSound();
-    const { user } = renderApp({ drills: [guidedKeywordSectionWhyDrill], wrap: (children) => <SoundProvider engine={sound.engine}>{children}</SoundProvider> });
+    const { user } = renderApp({ drills: [guidedKeywordSectionWhyDrill], wrap: (children) => <AudioProvider engine={sound.engine}>{children}</AudioProvider> });
+    await user.click(screen.getByRole("switch", { name: "Audio" }));
     await openGuidedToc(user);
     await pick(user, "Keyword", "Fictional gadgets");
     await pick(user, "Chapter", "Ch 4 Use: equipment");
-    expect(sound.calls).toEqual([]);
+    expect(sound.cues()).toEqual([]);
   });
 
   it("adds no heading, live region, or control, and keeps the focus rules", async () => {

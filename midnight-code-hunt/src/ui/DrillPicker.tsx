@@ -1,3 +1,4 @@
+import { GhostSays } from "@sentinel/ghost-voltage";
 import { useMemo, useState } from "react";
 import { FIXED, PROSE } from "../copy/strings";
 import type { BuildMode, DrillEntry } from "../logic/filterDrills";
@@ -6,7 +7,6 @@ import { rightPicks } from "../logic/rightPicks";
 import { pathContacts } from "../logic/rung";
 import { formatTime } from "../logic/timer";
 import { METHOD_LABELS, METHOD_ORDER } from "../model/methods";
-import { GhostSays } from "./GhostSays";
 import { GAP_CLASS, STACK_CLASS, TARGET_CLASS } from "./layout";
 import { useBestTimes, useNames } from "./providers";
 import { RungReplay } from "./RungReplay";
@@ -69,7 +69,7 @@ export function DrillPicker({ entries, buildMode, onOpen }: DrillPickerProps) {
             </button>
           ) : null}
         </div>
-        <GhostSays mood={demoLit ? "proud" : "idle"} line={demoLit ? 1 : 0} className="mch-hero-say">
+        <GhostSays name={FIXED.ghostName} mood={demoLit ? "proud" : "idle"} line={demoLit ? 1 : 0} className="mch-hero-say">
           <p className="mch-bubble">{PROSE.heroBubble}</p>
         </GhostSays>
       </div>
