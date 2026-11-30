@@ -20,7 +20,7 @@ import { useReducedMotion } from "./useReducedMotion";
 export interface RungPanelProps {
   readonly contacts: readonly RungContact[];
   readonly lit: boolean;
-  /** "result" and "end" play the sweep. "pending" draws a picture with no sweep and no power. */
+  /** "result" and "end" play the sweep. "pending" draws a still picture with no sweep: unlit, or lit once a Guided path is complete. */
   readonly mode: "result" | "end" | "pending";
   readonly fault?: { readonly position: number };
   /** One display-only list item after the last contact. */
@@ -79,15 +79,16 @@ export function RungPanel({ contacts, lit, mode, fault, trailing, bookMap = fals
     [play],
   );
   const swept = useRungSweep(mode === "pending" ? null : input, { ticker: clock, reducedMotion, onCue });
-  const frame = mode === "pending" ? staticFrame(input, false) : swept;
+  const frame = mode === "pending" ? staticFrame(input, lit) : swept;
 
-  // Under reduced motion the sweep is skipped, so the lights come on from here.
+  // A still rung has no sweep, so the lights come on from here. The sweep raises its own
+  // energize cue, also under reduced motion, so no other branch is needed.
   useEffect(() => {
-    if (mode !== "pending" && lit && reducedMotion) energizeRef.current?.();
-  }, [mode, lit, reducedMotion]);
+    if (mode === "pending" && lit) energizeRef.current?.();
+  }, [mode, lit]);
 
   const meter =
-    mode === "pending"
+    mode === "pending" && !lit
       ? { reading: FIXED.meterOpenReading }
       : lit
         ? { reading: FIXED.meterLitReading, stateWord: FIXED.overallCorrect }

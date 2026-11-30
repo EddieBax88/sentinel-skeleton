@@ -198,12 +198,23 @@ body {
   letter-spacing: 0.01em;
 }
 
+/* The edition note sits under the card buttons, so every card's buttons line up. */
+.mch-card-note {
+  order: 3;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
 @media (min-width:48rem) {
   .mch-card {
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
+  }
+
+  .mch-card-note {
+    flex-basis: 100%;
   }
 }
 
@@ -347,9 +358,18 @@ body {
   .mch-cards > .mch-card {
     flex-direction: column;
     align-items: flex-start;
-    justify-content: space-between;
+    justify-content: flex-start;
     gap: 0.75rem;
   }
+
+  .mch-cards > .mch-card > .mch-card-note {
+    flex-basis: auto;
+  }
+}
+
+/* A still glow on the Check button once no pick is left on the path. No motion. */
+.mch-check-ready {
+  box-shadow: 0 0 0 2px var(--color-night), 0 0 0 4px var(--color-live), 0 0 1.6rem -0.2rem color-mix(in srgb, var(--color-live) 70%, transparent);
 }
 
 .mch-say {
