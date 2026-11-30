@@ -1,0 +1,140 @@
+/*
+ * The colors and the name font come from the host page's --ghost-* tokens: --ghost-ink,
+ * --ghost-night, --ghost-live, --ghost-glow, --ghost-muted, --ghost-edge, and --ghost-font-name.
+ * The one bob of the drawing is the only motion, and it stops when reduced motion is asked for.
+ */
+
+.gv-say {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.gv-ghost {
+  flex: 0 0 auto;
+  width: 5.75rem;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 0 0.8rem color-mix(in srgb, var(--ghost-glow) 55%, transparent));
+  animation: gv-bob 0.9s ease-out 1;
+}
+
+.gv-ghost[data-mood="happy"], .gv-ghost[data-mood="proud"] {
+  filter: drop-shadow(0 0 0.9rem color-mix(in srgb, var(--ghost-live) 60%, transparent));
+}
+
+@keyframes gv-bob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-0.5rem);
+  }
+}
+
+.gv-ghost .gh-body {
+  fill: var(--ghost-ink);
+}
+
+.gv-ghost .gh-hat {
+  fill: var(--ghost-live);
+}
+
+.gv-ghost .gh-hat-ridge {
+  fill: color-mix(in srgb, var(--ghost-night) 22%, var(--ghost-live));
+}
+
+.gv-ghost .gh-eye {
+  fill: var(--ghost-night);
+}
+
+.gv-ghost .gh-shine {
+  fill: var(--ghost-ink);
+}
+
+.gv-ghost .gh-line {
+  fill: none;
+  stroke: var(--ghost-night);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.gv-ghost .gh-bolt, .gv-ghost .gh-spark {
+  fill: var(--ghost-live);
+}
+
+.gv-say-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.gv-name {
+  margin: 0 0 0.3rem 0.25rem;
+  font-family: var(--ghost-font-name);
+  font-weight: 800;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ghost-live);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gv-ghost {
+    animation: none;
+  }
+}
+
+.gv-audio {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  min-width: 44px;
+  cursor: pointer;
+}
+
+.gv-audio input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--ghost-live);
+}
+
+.gv-audio-word {
+  color: var(--ghost-muted);
+}
+
+.gv-apps {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--ghost-edge);
+  border-radius: 999px;
+}
+
+.gv-app {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border-radius: 999px;
+  font-family: var(--ghost-font-name);
+  font-weight: 800;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ghost-muted);
+  text-decoration: none;
+}
+
+.gv-app[aria-current="page"] {
+  color: var(--ghost-night);
+  background: var(--ghost-live);
+}
+
+a.gv-app:hover {
+  color: var(--ghost-ink);
+}
