@@ -1,6 +1,7 @@
 import { BookMap } from "@sentinel/book-map";
-import { RungView, staticFrame, useRungSweep, type RungStep, type StepState, type SweepFrame } from "@sentinel/trail-rung";
-import { useMemo } from "react";
+import { useAudio } from "@sentinel/ghost-voltage";
+import { RungView, staticFrame, useRungSweep, type RungStep, type StepState, type SweepCue, type SweepFrame } from "@sentinel/trail-rung";
+import { useCallback, useMemo, useRef } from "react";
 import { FIXED, PROSE } from "../copy/strings";
 import { bookMarkers } from "../logic/bookMarkers";
 import type { RungModel } from "../logic/rungModel";
@@ -13,7 +14,14 @@ export interface RungPanelProps {
   readonly sweepId: number | null;
   /** Draw the Book map directly below the rung, from the same frame. */
   readonly bookMap?: boolean;
+  /** Play the sweep's sound cues while Audio is On. Used at the end of "Work it step by step" only. */
+  readonly sound?: boolean;
+  /** Called when the sweep lights the Light. */
+  readonly onEnergize?: () => void;
 }
+
+/** The sound cue for each cue of the sweep. */
+const CUE_SOUND = { close: "relay", energize: "tone", halt: "drop" } as const;
 
 const STATE_WORDS: Readonly<Record<StepState, string>> = {
   closed: FIXED.contactClosed,
@@ -59,19 +67,36 @@ function DrawnRung({ model, frame, bookMap }: { model: RungModel; frame: SweepFr
   );
 }
 
-/** Plays the sweep. No sound: no cue handler is passed. */
-function SweptRung({ model, bookMap }: { model: RungModel; bookMap: boolean }) {
+interface SweptRungProps {
+  model: RungModel;
+  bookMap: boolean;
+  sound: boolean;
+  onEnergize: (() => void) | undefined;
+}
+
+/** Plays the sweep. The cues play only when `sound` is set and Audio is On. */
+function SweptRung({ model, bookMap, sound, onEnergize }: SweptRungProps) {
   const ticker = useTickSource();
   const reducedMotion = useReducedMotion();
-  const frame = useRungSweep(model.sweepInput, { ticker, reducedMotion });
+  const { play } = useAudio();
+  const energizeRef = useRef(onEnergize);
+  energizeRef.current = onEnergize;
+  const onCue = useCallback(
+    (cue: SweepCue) => {
+      if (sound) play(CUE_SOUND[cue]);
+      if (cue === "energize") energizeRef.current?.();
+    },
+    [play, sound],
+  );
+  const frame = useRungSweep(model.sweepInput, { ticker, reducedMotion, onCue });
   return <DrawnRung model={model} frame={frame} bookMap={bookMap} />;
 }
 
 /** Adapter for the shared view. A null `sweepId` draws the final state at once; a number plays the sweep. */
-export function RungPanel({ model, sweepId, bookMap = false }: RungPanelProps) {
+export function RungPanel({ model, sweepId, bookMap = false, sound = false, onEnergize }: RungPanelProps) {
   if (sweepId === null) return <DrawnRung model={model} frame={staticFrame(model.sweepInput, true)} bookMap={bookMap} />;
   // The key replays the sweep when the same Preset is activated twice.
-  return <SweptRung key={sweepId} model={model} bookMap={bookMap} />;
+  return <SweptRung key={sweepId} model={model} bookMap={bookMap} sound={sound} onEnergize={onEnergize} />;
 }
 
 export default RungPanel;

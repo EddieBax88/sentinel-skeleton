@@ -4,8 +4,9 @@ import { describe, expect, it } from "vitest";
 import { APP_ROOT, read, sourceFiles } from "../support/files";
 
 // Guard DU-G6 (G-L). Validates: Requirement 3.2
-// Only RungPanel.tsx imports @sentinel/book-map (with the types of bookMarkers.ts), and only
-// TrailPanel.tsx passes bookMap to it. Planted case: a copy of StepEndScreen.tsx that passes bookMap.
+// Only RungPanel.tsx imports @sentinel/book-map (with the types of bookMarkers.ts), and no file
+// passes bookMap to it (the founder change of Nov 30, 2026, item 9). Planted case: a copy of
+// StepEndScreen.tsx that passes bookMap.
 
 type Src = { name: string; text: string };
 
@@ -18,7 +19,7 @@ export function hostProblems(files: readonly Src[]): string[] {
     if (/from\s+["']@sentinel\/book-map["']/.test(text) && !name.endsWith("ui/RungPanel.tsx") && !name.endsWith("logic/bookMarkers.ts")) {
       out.push(`${name}: imports @sentinel/book-map`);
     }
-    if (passesBookMap(text) && !name.endsWith("ui/TrailPanel.tsx")) out.push(`${name}: passes bookMap`);
+    if (passesBookMap(text)) out.push(`${name}: passes bookMap`);
   }
   return out;
 }
@@ -28,10 +29,10 @@ const files = (): Src[] =>
     .filter((f) => /\.tsx?$/.test(f))
     .map((f) => ({ name: relative(APP_ROOT, f).split("\\").join("/"), text: read(f) }));
 
-describe("DU-G6: only the Live calculator shows the Book map", () => {
-  it("holds in the app source", () => {
+describe("DU-G6: no screen shows the Book map", () => {
+  it("holds in the app source, and TrailPanel.tsx passes nothing", () => {
     expect(hostProblems(files())).toEqual([]);
-    expect(files().some((f) => f.name.endsWith("ui/TrailPanel.tsx") && passesBookMap(f.text))).toBe(true);
+    expect(files().some((f) => f.name.endsWith("ui/TrailPanel.tsx"))).toBe(true);
   });
 
   it("names a planted StepEndScreen.tsx that passes bookMap (planted case)", () => {

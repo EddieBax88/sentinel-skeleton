@@ -89,6 +89,7 @@ describe("repository font checks", () => {
   const packages = [
     { name: "barlow-condensed", title: "Barlow Condensed" },
     { name: "ibm-plex-mono", title: "IBM Plex Mono" },
+    { name: "big-shoulders-stencil-display", title: "Big Shoulders Stencil Display" },
   ];
 
   it("keeps THIRD_PARTY_LICENSES at the root with each font, its version, and its installed LICENSE text word for word", () => {
@@ -120,27 +121,33 @@ describe("repository font checks", () => {
     }
   });
 
-  it("imports the three font files from the app entry, before the stylesheet", () => {
+  it("imports the four font files from the app entry, before the stylesheet", () => {
     const main = readFileSync(path.join(APP, "src", "main.tsx"), "utf8");
     const order = [
       "@fontsource/barlow-condensed/latin-600.css",
       "@fontsource/barlow-condensed/latin-700.css",
       "@fontsource/ibm-plex-mono/latin-500.css",
+      "@fontsource/big-shoulders-stencil-display/latin-800",
       "./styles/index.css",
     ].map((s) => main.indexOf(`"${s}"`));
     expect(order.every((i) => i >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
 
-  it("pins the two font packages and the workspace package to exact versions and lists no other font package", () => {
+  it("pins the three font packages and the workspace package to exact versions and lists no other font package", () => {
     const pkg = JSON.parse(readFileSync(path.join(APP, "package.json"), "utf8")) as {
       dependencies: Record<string, string>;
     };
     expect(pkg.dependencies["@fontsource/barlow-condensed"]).toBe("5.3.0");
     expect(pkg.dependencies["@fontsource/ibm-plex-mono"]).toBe("5.3.0");
+    expect(pkg.dependencies["@fontsource/big-shoulders-stencil-display"]).toBe("5.3.0");
     expect(pkg.dependencies["@sentinel/trail-rung"]).toBe("0.1.0");
     for (const name of Object.keys(pkg.dependencies)) {
-      if (/font/i.test(name)) expect(["@fontsource/barlow-condensed", "@fontsource/ibm-plex-mono"]).toContain(name);
+      if (/font/i.test(name)) expect([
+          "@fontsource/barlow-condensed",
+          "@fontsource/ibm-plex-mono",
+          "@fontsource/big-shoulders-stencil-display",
+        ]).toContain(name);
     }
     for (const version of Object.values(pkg.dependencies)) expect(version).toMatch(/^\d+\.\d+\.\d+$/);
   });

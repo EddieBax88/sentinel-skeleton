@@ -38,12 +38,12 @@ Field calculators for box fill, conduit fill, and motor branch circuits.
 - Presets: `"4-inch square box"`, `"Overfilled box"` (Live calculator only), `"#12 in 1/2-inch EMT"`, `"5 HP motor"`, and `"Undersized conductor"` (Live calculator only).
 - Two modes, in this order: `"Live calculator"` (the main screen, shown first) and `"Work it step by step"`.
 
-Theme: Sentinel dark by default, with a light option. Dark: background `#050607`, primary `oklch(0.83 0.185 88)` for focus, links, and the one primary action button, and state colors live `#f5c400`, fault `#ff4558`, and dead metal `#5f6a7b`. Light: background `oklch(0.985 0.003 260)`, primary `oklch(0.58 0.19 50)`, and state colors proposed in design.
+Theme: Sentinel dark by default, with a light option. Dark: page background `#060b16`, the deep blueprint field with a `#4d8fff` grid (tokens `--color-deep` and `--color-grid`), the same four blueprint colors as Midnight Code Hunt; `#050607` (token `--color-bg`) stays the night of the rung. Primary `oklch(0.83 0.185 88)` for focus, links, and the one primary action button, and state colors live `#f5c400`, fault `#ff4558`, and dead metal `#5f6a7b`. Light: page background `oklch(0.97 0.012 255)` with an `oklch(0.55 0.16 255)` grid, primary `oklch(0.58 0.19 50)`, and state colors proposed in design. The app name is set in the stencil display face.
 
 ## Both Apps
 
 - Neither app draws moon, bat, cobweb, or pumpkin art. Both apps keep their app names and midnight wording.
-- A switcher link to the other app.
+- One Audio switch for the sound cues and the voice, and a two-app pill: this app's name and a link to the other app.
 - A link to sentinellearning.com displayed after each drill or calculation.
 - The following footer, word for word:
 

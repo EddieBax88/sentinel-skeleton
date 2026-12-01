@@ -13,6 +13,13 @@
   --rung-night: var(--color-bg);
   --rung-font-label: var(--font-label);
   --rung-font-number: var(--font-mono);
+  --ghost-ink: var(--color-ink);
+  --ghost-night: var(--color-bg);
+  --ghost-live: var(--color-live);
+  --ghost-glow: var(--color-grid);
+  --ghost-muted: var(--color-muted);
+  --ghost-edge: var(--color-edge);
+  --ghost-font-name: var(--font-display);
   --readout-offset: 4.5rem;
 }
 
@@ -26,14 +33,14 @@
 }
 
 html {
-  background-color: var(--color-bg);
+  background-color: var(--color-deep);
   color: var(--color-ink);
   font-family: var(--font-sans);
 }
 
 body {
   margin: 0;
-  background-color: var(--color-bg);
+  background-color: var(--color-deep);
   color: var(--color-ink);
   overflow-x: hidden;
 }
@@ -69,6 +76,82 @@ legend {
     width: min(78rem, calc(100vw - 2rem));
     margin-inline: calc((100% - min(78rem, 100vw - 2rem)) / 2);
   }
+}
+
+/*
+ * The blueprint page of item 6: a still grid in the grid color, and a brighter grid that fades in
+ * once when the lights come on at the end of "Work it step by step". Nothing loops, and the global
+ * reduce rule below stops the fade.
+ */
+.dcc-night {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.dcc-grid,
+.dcc-beam {
+  position: absolute;
+  inset: 0;
+}
+
+.dcc-grid {
+  background: radial-gradient(70rem 40rem at 12% -12%, color-mix(in srgb, var(--color-live) 10%, transparent), transparent 62%), linear-gradient(color-mix(in srgb, var(--color-grid) 5%, transparent) 1px, transparent 1px) 0 0 / 100% 2rem, linear-gradient(90deg, color-mix(in srgb, var(--color-grid) 5%, transparent) 1px, transparent 1px) 0 0 / 2rem 100%, linear-gradient(color-mix(in srgb, var(--color-grid) 10%, transparent) 1px, transparent 1px) 0 0 / 100% 10rem, linear-gradient(90deg, color-mix(in srgb, var(--color-grid) 10%, transparent) 1px, transparent 1px) 0 0 / 10rem 100%, var(--color-deep);
+}
+
+.dcc-beam {
+  opacity: 0;
+  transition: opacity 1.4s ease-out;
+  background: radial-gradient(60rem 30rem at 50% 0%, color-mix(in srgb, var(--color-live) 22%, transparent), transparent 70%), linear-gradient(color-mix(in srgb, var(--color-grid) 30%, transparent) 1px, transparent 1px) 0 0 / 100% 2rem, linear-gradient(90deg, color-mix(in srgb, var(--color-grid) 30%, transparent) 1px, transparent 1px) 0 0 / 2rem 100%, linear-gradient(color-mix(in srgb, var(--color-grid) 60%, transparent) 1px, transparent 1px) 0 0 / 100% 10rem, linear-gradient(90deg, color-mix(in srgb, var(--color-grid) 60%, transparent) 1px, transparent 1px) 0 0 / 10rem 100%;
+}
+
+.dcc-app[data-lights="on"] .dcc-beam {
+  opacity: 1;
+}
+
+.dcc-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+/* Ghost Voltage's speech bubble in "Work it step by step". */
+.dcc-bubble {
+  position: relative;
+  min-width: 0;
+  max-width: 34rem;
+  margin: 0 0 1.25rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--color-edge);
+  border-radius: 0.9rem;
+  background: var(--color-glass);
+  color: var(--color-ink);
+}
+
+.dcc-bubble::before {
+  content: "";
+  position: absolute;
+  left: -0.48rem;
+  bottom: 1rem;
+  width: 0.85rem;
+  height: 0.85rem;
+  background: var(--color-glass);
+  border-left: 1px solid var(--color-edge);
+  border-bottom: 1px solid var(--color-edge);
+  transform: rotate(45deg);
+}
+
+.gv-say[data-mood="sass"] .dcc-bubble {
+  border-color: color-mix(in srgb, var(--color-fault) 60%, transparent);
+}
+
+.gv-say[data-mood="happy"] .dcc-bubble,
+.gv-say[data-mood="proud"] .dcc-bubble {
+  border-color: color-mix(in srgb, var(--color-live) 60%, transparent);
 }
 
 :focus-visible {

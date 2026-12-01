@@ -100,6 +100,7 @@ describe("theme tokens parse", () => {
       for (const k of [
         "bg", "panel", "plate", "ink", "muted", "primary", "primary-text", "on-primary",
         "over", "over-tint", "live", "fault", "dead", "dead-text", "hairline",
+        "deep", "glass", "edge", "grid",
       ]) {
         expect(t[k], k).toBeTruthy();
       }
@@ -132,6 +133,22 @@ describe.each(Object.entries(themes))("%s theme contrast", (_name, t) => {
   });
 });
 
+// The blueprint surfaces: the page (deep) and the speech bubble and header pill (glass). Each text color
+// of the app must read on both, in both themes.
+describe.each(Object.entries(themes))("%s theme, the blueprint surfaces", (_name, t) => {
+  for (const s of ["deep", "glass"] as const) {
+    for (const text of ["ink", "muted", "primary-text", "live", "fault", "dead-text"]) {
+      it(`${text} on ${s} is at least 4.5:1`, () => {
+        expect(contrast(t[text], t[s])).toBeGreaterThanOrEqual(4.5);
+      });
+    }
+  }
+
+  it("the page color on live is at least 4.5:1 (the current app's name on the pill)", () => {
+    expect(contrast(t.bg, t.live)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
 describe("dark red versus dark primary", () => {
   it("differ by at least 30 degrees of hue", () => {
     const red = hueOf(dark.over);
@@ -155,6 +172,11 @@ describe("D13 instrument panel pairs", () => {
     expect(hexOf(dark.ink)).toBe("#eef0f2");
     expect(hexOf(dark.muted)).toBe("#a6afbb");
     expect(hexOf(dark.bg)).toBe("#050607");
+    // The four blueprint colors, the same as Midnight Code Hunt (item 6, Nov 30, 2026).
+    expect(hexOf(dark.deep)).toBe("#060b16");
+    expect(hexOf(dark.glass)).toBe("#0e1626");
+    expect(hexOf(dark.edge)).toBe("#22324f");
+    expect(hexOf(dark.grid)).toBe("#4d8fff");
   });
 
   it("over is an alias of fault in both themes", () => {

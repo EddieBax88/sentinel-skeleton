@@ -1,5 +1,7 @@
+import { GhostSays, useAudio, type GhostMood } from "@sentinel/ghost-voltage";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
+import { FIXED, PROSE } from "../copy/strings";
 import { buildOptions } from "../logic/options";
 import type { Pools } from "../logic/options";
 import { minimumAnswer } from "../logic/minimumAnswer";
@@ -121,6 +123,7 @@ function feedbackText(f: Feedback): string | null {
 /** Content of the open Stage: heading, options or number input, verdict text, and progress. */
 export function StepStage({ state, ctx, pools, dispatch, lookUpLabel }: StepStageProps) {
   const announce = useAnnouncer();
+  const { say } = useAudio();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const headingId = useId();
   const precisionId = useId();
@@ -145,9 +148,24 @@ export function StepStage({ state, ctx, pools, dispatch, lookUpLabel }: StepStag
   const spoken = message !== null && extra !== "" ? `${message} ${extra}` : message;
   useEffect(() => {
     if (spoken !== null) announce(spoken);
+    // Ghost Voltage says a short line while Audio is On. An unreadable number says nothing.
+    if (state.feedback.kind === "correct") say(COPY.correct);
+    else if (state.feedback.kind === "wrong" && message !== null) say(message);
     // Feedback is a new object per judged pick, so a repeated message announces again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.feedback]);
+
+  const mood: GhostMood =
+    state.feedback.kind === "correct" ? "happy" : state.feedback.kind === "wrong" ? "sass" : "idle";
+  // A new number for each new feedback object, so the ghost bobs once for each judged pick.
+  const seen = useRef(new WeakMap<object, number>());
+  const counter = useRef(0);
+  let line = seen.current.get(state.feedback);
+  if (line === undefined) {
+    counter.current += 1;
+    line = counter.current;
+    seen.current.set(state.feedback, line);
+  }
 
   const pick = useMemo(() => currentPick(state, ctx, pools, lookUpLabel), [state, ctx, pools, lookUpLabel]);
   const options = useMemo(() => {
@@ -211,15 +229,21 @@ export function StepStage({ state, ctx, pools, dispatch, lookUpLabel }: StepStag
         {STAGE_NAMES[stage]}
       </h2>
 
-      {message !== null ? (
-        <p data-testid="stage-verdict" data-kind={state.feedback.kind} className={verdictClass}>
-          {message}
-          {extra !== "" ? " " : null}
-          <span data-testid="wrong-pick-extra" className="block min-h-5 text-sm leading-5 font-normal text-muted">
-            {extra}
-          </span>
-        </p>
-      ) : null}
+      <GhostSays name={FIXED.ghostName} mood={mood} line={line} className="dcc-say">
+        {message !== null ? (
+          <p data-testid="stage-verdict" data-kind={state.feedback.kind} className={`dcc-bubble ${verdictClass}`}>
+            {message}
+            {extra !== "" ? " " : null}
+            <span data-testid="wrong-pick-extra" className="block min-h-5 text-sm leading-5 font-normal text-muted">
+              {extra}
+            </span>
+          </p>
+        ) : (
+          <p className="dcc-bubble text-ink" data-testid="step-ghost-intro">
+            {PROSE.ghostIntro}
+          </p>
+        )}
+      </GhostSays>
 
       {isDoMath ? (
         <form onSubmit={submit} className="flex flex-col gap-2" noValidate>
