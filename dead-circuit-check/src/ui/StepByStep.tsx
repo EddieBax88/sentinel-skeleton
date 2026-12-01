@@ -1,5 +1,7 @@
-import { useCallback, useMemo, useState } from "react";
+import { useAudio } from "@sentinel/ghost-voltage";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { PluginRegistry } from "@sentinel/skeleton-core";
+import { PROSE } from "../copy/strings";
 import type { ConduitFillDataSet } from "../data/types";
 import { toDiagramVM } from "../logic/diagramModel";
 import type { CalcOk, DiagramKind } from "../logic/diagramModel";
@@ -22,6 +24,7 @@ import type { Method } from "../logic/trailSets";
 import { BoxDiagram } from "./diagrams/BoxDiagram";
 import { ConduitDiagram } from "./diagrams/ConduitDiagram";
 import { MotorDiagram } from "./diagrams/MotorDiagram";
+import { useLights } from "./lights";
 import { RadioChoice } from "./RadioChoice";
 import { PageColumn } from "./PageColumn";
 import { RungPanel } from "./RungPanel";
@@ -246,6 +249,26 @@ function StepBody({ registry, calcId, presetId, dataSet, result, presetFields, o
     return buildRungModel({ kind, rows: rowsFor(dataSet.trails, state.method), result: end });
   }, [state.stage, state.method, state.accepted.pickSize, registry, calcId, presetFields, dataSet, kind]);
 
+  // The end of the run: the sweep lights the Light, the page's lights come on, Ghost Voltage
+  // says the end line, and Replay plays the sweep again. The lights go out when the screen goes.
+  const lights = useLights();
+  const { say } = useAudio();
+  const [run, setRun] = useState(1);
+  const [lit, setLit] = useState(false);
+  const onEnergize = useCallback(() => {
+    setLit(true);
+    lights.set(true);
+  }, [lights]);
+  const replay = () => {
+    setLit(false);
+    lights.set(false);
+    setRun((n) => n + 1);
+  };
+  useEffect(() => {
+    if (lit) say(PROSE.ghostEnd);
+  }, [lit, say]);
+  useEffect(() => () => lights.set(false), [lights]);
+
   return (
     <div className="flex w-full flex-col gap-6" data-testid="step-by-step">
       <PageColumn>
@@ -266,7 +289,9 @@ function StepBody({ registry, calcId, presetId, dataSet, result, presetFields, o
           citation={dataSet.citation}
           hint={dataSet.hint}
           onBackToLive={onBackToLive}
-          {...(rung !== null ? { rung: <RungPanel model={rung} sweepId={1} /> } : {})}
+          lit={lit}
+          onReplay={replay}
+          {...(rung !== null ? { rung: <RungPanel model={rung} sweepId={run} sound onEnergize={onEnergize} /> } : {})}
         />
       ) : (
         <PageColumn>

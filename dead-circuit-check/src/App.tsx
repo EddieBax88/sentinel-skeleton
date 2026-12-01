@@ -1,3 +1,4 @@
+import { AudioProvider } from "@sentinel/ghost-voltage";
 import { useMemo, useState } from "react";
 import { FIXED, PROSE } from "./copy/strings";
 import { boxFillData } from "./data/boxFill.data";
@@ -110,24 +111,26 @@ export function App({ entries, buildMode }: AppProps = {}) {
   }
 
   return (
-    <Shell
-      title={FIXED.appTitle}
-      modeArea={
-        <>
-          <ModeControl value={calcMode} onChange={setCalcMode} />
-          {visible.length > 0 ? (
-            <CalculatorPicker
-              entries={visible}
-              value={calcId}
-              onChange={pickCalc}
-              buildMode={mode}
-            />
-          ) : null}
-        </>
-      }
-    >
-      {body}
-    </Shell>
+    <AudioProvider>
+      <Shell
+        title={FIXED.appTitle}
+        modeArea={
+          <>
+            <ModeControl value={calcMode} onChange={setCalcMode} />
+            {visible.length > 0 ? (
+              <CalculatorPicker
+                entries={visible}
+                value={calcId}
+                onChange={pickCalc}
+                buildMode={mode}
+              />
+            ) : null}
+          </>
+        }
+      >
+        {body}
+      </Shell>
+    </AudioProvider>
   );
 }
 

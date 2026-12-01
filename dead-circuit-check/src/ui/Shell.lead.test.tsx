@@ -29,12 +29,13 @@ function expectLead() {
 const app = (el: ReactNode) => render(<ThemeProvider>{el}</ThemeProvider>);
 
 describe("DU-D9: the sentence under the app name", () => {
-  it("on the Live screen, in the founder's order down to the Strip", () => {
+  it("on the Live screen, in the founder's order down to the rung", () => {
     app(<App entries={shippedEntries()} buildMode="test" />);
     expectLead();
     const order = [
       screen.getByRole("heading", { level: 1 }),
       screen.getByText(PROSE.appLead),
+      screen.getByRole("switch", { name: FIXED.audioLabel }),
       screen.getByRole("radiogroup", { name: "Theme" }),
       screen.getByRole("link", { name: FIXED.switcherLinkText }),
       screen.getByRole("radiogroup", { name: "Mode" }),
@@ -44,11 +45,11 @@ describe("DU-D9: the sentence under the app name", () => {
       screen.getByRole("heading", { level: 2, name: FIXED.trailPanelHeading }),
       screen.getByRole("radiogroup", { name: "Method" }),
       document.querySelector(".tr-rung")!,
-      document.querySelector(".bm-strip")!,
     ];
     for (let i = 1; i < order.length; i++) {
       expect(order[i - 1]!.compareDocumentPosition(order[i]!) & Node.DOCUMENT_POSITION_FOLLOWING, `step ${i}`).toBeTruthy();
     }
+    expect(document.querySelector(".bm-strip")).toBeNull();
   });
 
   it("on a step screen", () => {

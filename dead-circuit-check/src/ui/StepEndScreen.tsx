@@ -1,8 +1,11 @@
+import { GhostSays } from "@sentinel/ghost-voltage";
 import { useEffect, useRef, type ReactNode } from "react";
-import { FIXED, SENTINEL_URL } from "../copy/strings";
+import { FIXED, PROSE, SENTINEL_URL } from "../copy/strings";
 import { STAGE_NAMES, STAGE_ORDER, type StageId } from "../logic/stageEngine";
+import { TARGET_CLASS } from "./layout";
 import { PageColumn } from "./PageColumn";
 import { RungBand } from "./RungBand";
+import { useReducedMotion } from "./useReducedMotion";
 
 /** Screen-local generic copy. No NEC content, no step counts, no outcome promises. */
 const END_COPY = {
@@ -29,10 +32,15 @@ export interface StepEndScreenProps {
   onBackToLive: () => void;
   /** The rung of the End_Result, drawn in a full-width band between the heading and the path. */
   rung?: ReactNode;
+  /** True once the rung has lit its Light. */
+  lit?: boolean;
+  /** Plays the rung again. */
+  onReplay?: () => void;
 }
 
 /** End screen for "Work it step by step": path, answer, citation, hint, Sentinel link, back button. */
-export function StepEndScreen({ accepted, why, answer, citation, hint, onBackToLive, rung }: StepEndScreenProps) {
+export function StepEndScreen({ accepted, why, answer, citation, hint, onBackToLive, rung, lit = false, onReplay }: StepEndScreenProps) {
+  const reducedMotion = useReducedMotion();
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -48,6 +56,27 @@ export function StepEndScreen({ accepted, why, answer, citation, hint, onBackToL
         </h2>
       </PageColumn>
       {rung !== undefined && rung !== null ? <RungBand>{rung}</RungBand> : null}
+      {lit || (onReplay !== undefined && !reducedMotion) ? (
+        <PageColumn>
+          {lit ? (
+            <GhostSays name={FIXED.ghostName} mood="proud" line={1} className="dcc-say">
+              <p className="dcc-bubble" data-testid="step-end-ghost">
+                {PROSE.ghostEnd}
+              </p>
+            </GhostSays>
+          ) : null}
+          {onReplay !== undefined && !reducedMotion ? (
+            <button
+              type="button"
+              onClick={onReplay}
+              data-testid="step-end-replay"
+              className={`${TARGET_CLASS} self-start rounded-md border-2 border-muted bg-panel px-4 font-semibold text-ink`}
+            >
+              {FIXED.replayPathButton}
+            </button>
+          ) : null}
+        </PageColumn>
+      ) : null}
       <PageColumn>
         <ol className="flex flex-col gap-3" data-testid="step-end-path">
           {STAGE_ORDER.map((stage) => {

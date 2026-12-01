@@ -8,7 +8,7 @@ import { buildBoxFill } from "../logic/calc/boxFill";
 import { createCalcRegistry } from "../logic/registry";
 
 // DU-D5. Validates: Requirements 3.2, 9.10
-// Only the Live calculator shows the Strip.
+// No screen shows the Strip (the founder change of Nov 30, 2026, item 9).
 
 vi.mock("../config", () => ({ SWITCHER_URL: "https://example.com/midnight-code-hunt" }));
 
@@ -16,10 +16,11 @@ afterEach(cleanup);
 
 const strip = () => document.querySelector(".bm-strip");
 
-describe("DU-D5: no Strip on the other screens", () => {
-  it("the step screens and the Preset prompt", () => {
+describe("DU-D5: no Strip on any screen", () => {
+  it("the Live calculator, the step screens and the Preset prompt", () => {
     render(<App entries={shippedEntries()} buildMode="test" />);
-    expect(strip()).not.toBeNull();
+    expect(document.querySelector(".tr-rung")).not.toBeNull();
+    expect(strip()).toBeNull();
     fireEvent.click(within(screen.getByRole("radiogroup", { name: "Mode" })).getAllByRole("radio")[1]!);
     expect(strip()).toBeNull();
     const presets = within(screen.getByRole("radiogroup", { name: "Preset" })).getAllByRole("radio");

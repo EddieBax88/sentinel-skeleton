@@ -610,6 +610,29 @@ Unresolved. Each item says what the requirements assume until the founder answer
 
 ---
 
+### Requirement 24: The Shared Guide, One Audio Switch, the Two-App Pill, and the Blueprint Page
+
+**User Story:** As a Texas journeyman exam candidate, I want one Audio switch, a guide that reacts to my picks, and a page that matches the other Sentinel app, so that both apps feel like one study aid and the sound is under my control.
+
+#### Acceptance Criteria
+
+1. THE Dead_Circuit_Check SHALL take Ghost Voltage, its speech bubble row, the Audio state, the Audio switch and the two-app pill from the workspace package `@sentinel/ghost-voltage`, and SHALL hold no drawing, no sound code and no copy of those pieces; the words it passes in come from `src/copy/strings.ts`.
+2. THE header SHALL show, after the h1 and the lead line, the Audio switch, then the Theme_Changer, then the two-app pill, so that the Audio switch is the first Tab stop on every screen.
+3. THE Audio switch SHALL be named "Audio", SHALL be On at every load, SHALL keep its state in memory only (nothing is stored on the device), and WHEN Off SHALL mute both the sound cues and the voice.
+4. THE two-app pill SHALL show this app's name as the current app (aria-current "page") and "Midnight Code Hunt" as a link only for a valid address, so that Requirement 18 criterion 3 holds.
+5. THE Dead_Circuit_Check SHALL define the four blueprint tokens `--color-deep`, `--color-glass`, `--color-edge` and `--color-grid` in `src/styles/theme.css` in both themes, SHALL draw the page in `--color-deep` with the grid, and SHALL set the app name in the stencil display face; `--color-bg` SHALL stay `#050607`.
+6. THE Dead_Circuit_Check SHALL show no Book map strip on any screen, and SHALL name the Live-screen section "Where this rule lives in the book".
+7. WHILE "Work it step by step" is open and no pick has been judged, Ghost Voltage SHALL be idle and its bubble SHALL hold the text of `PROSE.ghostIntro`.
+8. WHEN the user makes a right pick, Ghost Voltage SHALL be happy, and WHILE Audio is On it SHALL say "Correct.".
+9. WHEN the user makes a wrong pick, Ghost Voltage SHALL be sassy with the wrong-pick line in its bubble, and WHILE Audio is On it SHALL say that line; an unreadable number SHALL say nothing.
+10. WHEN the user finishes "Work it step by step", THE rung SHALL sweep and light with every contact Closed, the sound cues SHALL play while Audio is On (relay as each contact closes, one tone when the Light comes on), THE page's lights SHALL come on (`data-lights` "on"), and Ghost Voltage SHALL show, proud, with `PROSE.ghostEnd` in its bubble and say it while Audio is On.
+11. WHEN the user chooses "Replay full path", THE page's lights SHALL go out and the rung SHALL play again; UNDER reduced motion the rung SHALL rest lit at once and no Replay button SHALL show.
+12. WHEN the end screen goes away, THE page's lights SHALL go out.
+13. THE Live_Calculator SHALL play no sound cue.
+14. THE tests DU-A1, DU-A2 and DU-A3 in `src/ui/ghostVoltage.step.test.tsx`, the pill test `src/ui/AppSwitcher.test.tsx` (T2), the alias test `src/alias.ghost-voltage.smoke.test.ts` (T3), and the edited tests named in the section "Founder change of Nov 30, 2026 (job A2b)" SHALL check this Requirement.
+
+---
+
 ## Founder data needed
 
 Fill-in list. Nothing here has a value; the founder supplies each from the 2026 edition. Every NEC value below becomes one `TableValue` entry with a `source` naming the table (or, for a Rule_Value, the section) and `nfpa_checked: false` until confirmed. Each Calculator also gets `founder_checked: false` until the founder confirms its trail, hint, and copy. "Around the preset" means the preset item plus the neighbors the founder wants as choices.
@@ -669,3 +692,20 @@ Copy into `dead-circuit-check/`. Nothing is imported across apps, and `midnight-
 - **Verify standard**: `package.json` scripts, `scripts/check-static.mjs`, `scripts/check-bundle.mjs`, `scripts/rootVerify.test.ts`, `vite.config.ts`, and `tsconfig.json` (Core alias and paths). The static check flags `skeleton-core/` in any import specifier, which suits the rule against deep and `test-utils` imports.
 - **Content and accessibility tests**: `test/content/` (`content-scan.test.ts`, `copy-rules.test.ts`, `contrast.test.ts`, `external.test.ts`, `motion.test.ts`, `readingLevel.test.ts`, `tokens.test.ts`), `test/support/` (`bannedTerms.ts`, `contrast.ts`, `readingLevel.ts`, `setup.ts`), and `src/ui/accessibility.test.tsx`.
 - **Copy conventions**: the `strings.ts` pattern of one copy file with fixed strings, prose, and announcements, so the content scan has one place to read.
+
+## Founder change of Nov 30, 2026 (job A2b): conflicts with earlier requirements
+
+The founder approved items 3, 5, 6, 7, 8 and 9 on Nov 30, 2026, and each one conflicts with a requirement written earlier; this table records how the change resolves each conflict.
+
+| # | Earlier requirement | Conflict | Resolution |
+|---|---|---|---|
+| 1 | Requirement 10 criterion 6 of the instrument-panel spec, and its decision D7 | No sound in Dead Circuit Check. | The cues and the voice come from the shared package, only at the end of "Work it step by step" and in the stages, under the one Audio switch. Guard G10 still holds because no file of the app names sound code. |
+| 2 | Requirement 18 criterion 2 | A Switcher_Link with the visible text "Midnight Code Hunt". | The two-app pill holds that same link beside this app's name. Criterion 3 holds. Tests: `AppSwitcher.test.tsx` replaces `SwitcherLink.test.tsx` (git mv, same cases through the pill). |
+| 3 | Requirement 3 criterion 2 of the book-map spec | The Live calculator shows the Book_Map in the Rung_Band. | No screen shows it (item 9). Tests DU-D2, DU-D5, DU-D9 and DU-G6 now check that it is absent (`TrailPanel.bookMap.test.tsx`, `bookMap.screens.test.tsx`, `bookMapHosts.guard.test.ts`). DU-D3, DU-D4, DU-D7, DU-G3 and DU-G5 are retired because nothing in the app draws the Strip: `RungPanel.bookMap.reduced.test.tsx`, `RungPanel.bookMap.sweep.test.tsx`, `bookMap.access.test.tsx`, `bookMapPlacement.guard.test.ts` and `bookMapRegion.guard.test.ts` are deleted. The book-map package keeps its own tests. |
+| 4 | Requirement 9 criterion 5, and its Glossary entry | The heading "where this rule lives in the book". | The heading is "Where this rule lives in the book" (item 8). |
+| 5 | Requirement 13 criterion 15 | What the end screen shows. | The end screen also shows Ghost Voltage and the Replay button once the rung lights. |
+| 6 | Requirement 22 and Requirement 16 criterion 4 | The themes and the colors in one place. | The four blueprint tokens sit in `theme.css` in both themes, the light values were chosen and checked for contrast in `contrast.test.ts`, and `--color-bg` stays `#050607`. |
+| 7 | Requirement 4 criterion 12 of the instrument-panel spec | The word "Energized" nowhere. | It still holds. The page state is called lights. |
+| 8 | Requirement 12 criterion 15 of the instrument-panel spec | No existing test assertion changes. | Edited: `scripts/check-fonts.test.ts` (the stencil font joins the list, the import order and the pins), `test/content/contrast.test.ts` (four new tokens and the blueprint surface pairs), `src/ui/targets.rung.test.tsx` (the shared Audio switch and pill take their 44 pixel target from the package stylesheet), `src/ui/Shell.lead.test.tsx` (the Audio switch joins the order, the Strip entry goes), `src/ui/TrailPanel.bookMap.test.tsx`, `src/ui/bookMap.screens.test.tsx` and `test/guards/bookMapHosts.guard.test.ts` (now check that the Strip is absent). Retired: the five files named in row 3, and `SwitcherLink.tsx` with its test (renamed in row 2). |
+
+The founder's call of Nov 30, 2026 (items 3, 5, 6, 7, 8 and 9, approved with "yes to all 18") removes no earlier requirement.

@@ -31,6 +31,9 @@ export const PROSE = {
   wrongPickLine1: "Still dead. The meter did not twitch.",
   wrongPickLine2: "No continuity. Check the book, not the breaker.",
   wrongPickLine3: "Open circuit. The night shift goes on.",
+  // Ghost Voltage in "Work it step by step" (founder copy, Nov 30, 2026, word for word).
+  ghostIntro: "I'm Ghost Voltage. Find the rule, then do the math.",
+  ghostEnd: "Lights on. That one checks out.",
 } as const;
 
 export const FIXED = {
@@ -52,7 +55,7 @@ export const FIXED = {
   methodToc: "Table of Contents Lookup",
   methodGroupLabel: "Method",
 
-  trailPanelHeading: "where this rule lives in the book",
+  trailPanelHeading: "Where this rule lives in the book",
   unconfirmedTrail: "Unconfirmed trail",
   draftBadge: "Draft",
 
@@ -66,6 +69,13 @@ export const FIXED = {
 
   sentinelLinkText: "Learn more at Sentinel Learning",
   switcherLinkText: "Midnight Code Hunt",
+
+  // The shared guide and the one Audio switch (items 3 and 7, approved by the founder on Nov 30, 2026).
+  ghostName: "Ghost Voltage",
+  audioLabel: "Audio",
+  audioOn: "On",
+  audioOff: "Off",
+  replayPathButton: "Replay full path",
 
   // Rung contact words
   contactClosed: "Closed",

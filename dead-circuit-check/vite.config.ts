@@ -16,6 +16,9 @@ export default defineConfig({
       "@sentinel/book-map": fileURLToPath(
         new URL("../packages/book-map/src/index.ts", import.meta.url),
       ),
+      "@sentinel/ghost-voltage": fileURLToPath(
+        new URL("../packages/ghost-voltage/src/index.ts", import.meta.url),
+      ),
     },
     dedupe: ["react", "react-dom"],
   },
