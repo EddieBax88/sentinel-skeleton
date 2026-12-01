@@ -1,3 +1,4 @@
+import { useAudio } from "@sentinel/ghost-voltage";
 import { useEffect, useMemo, useReducer, useRef } from "react";
 import { ANNOUNCE, FIXED, PROSE } from "../copy/strings";
 import { createGuidedReducer, viewGuided } from "../logic/guided";
@@ -14,10 +15,8 @@ import { useLights } from "./lights";
 import { MethodSelector } from "./MethodSelector";
 import { useAnnouncer, useNames } from "./providers";
 import { RungPanel } from "./RungPanel";
-import { useSound } from "./SoundProvider";
 import { SpanishTermsIndicator } from "./SpanishTerms";
 import { labelOfLevel, openGroup } from "./stepLabels";
-import { useVoice } from "./VoiceProvider";
 
 export interface GuidedScreenProps {
   /** Id of the drill to run. */
@@ -95,8 +94,9 @@ function ActiveGuided({
   const { drill, draft } = entry;
   const names = useNames();
   const announce = useAnnouncer();
-  const { play } = useSound();
-  const voice = useVoice();
+  const audio = useAudio();
+  const { play } = audio;
+  const voice = audio;
   const lights = useLights();
 
   const reducer = useMemo(() => createGuidedReducer(), []);

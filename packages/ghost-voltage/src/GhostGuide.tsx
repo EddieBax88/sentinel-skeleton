@@ -1,3 +1,5 @@
+import "./ghost-voltage.css";
+
 export type GhostMood = "idle" | "happy" | "sass" | "proud";
 
 const BODY =
@@ -49,11 +51,11 @@ function Mouth({ mood }: { mood: GhostMood }) {
 
 /**
  * Ghost Voltage: a small drawing with a hard hat and a bolt. It is hidden from assistive
- * technology, because the words beside it say everything. Colors come from the stylesheet.
+ * technology, because the words beside it say everything. Colors come from the host page's --ghost-* tokens.
  */
 export function GhostGuide({ mood = "idle" }: { mood?: GhostMood }) {
   return (
-    <svg className="mch-ghost" data-mood={mood} viewBox="0 0 120 132" aria-hidden="true" focusable="false">
+    <svg className="gv-ghost" data-mood={mood} viewBox="0 0 120 132" aria-hidden="true" focusable="false">
       <path className="gh-body" d={BODY} />
       <path className="gh-bolt" d="M33 92 L42 92 L38 99 L46 99 L31 114 L35 103 L29 103 Z" />
       <g transform="rotate(-9 60 24)">

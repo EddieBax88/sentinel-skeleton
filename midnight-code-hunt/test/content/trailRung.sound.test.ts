@@ -1,4 +1,5 @@
 // Requirement 4 criteria 5 and 15 (trail-rung spec): Web Audio only, no stored sound, no other motion.
+// Since the founder change of Nov 30, 2026 the sound code lives in @sentinel/ghost-voltage, so this file scans that package too.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -6,9 +7,11 @@ import { APP_ROOT, read, sourceFiles, walkFiles } from "../support/files";
 
 const PACKAGE_SRC = path.join(APP_ROOT, "..", "packages", "trail-rung", "src");
 const isTest = (f: string) => /\.test\.[cm]?[jt]sx?$/.test(f);
-const packageFiles = walkFiles(PACKAGE_SRC).filter((f) => !isTest(f));
+const GHOST_SRC = path.join(APP_ROOT, "..", "packages", "ghost-voltage", "src");
+const packageFiles = [...walkFiles(PACKAGE_SRC), ...walkFiles(GHOST_SRC)].filter((f) => !isTest(f));
 const appFiles = sourceFiles();
-const soundCues = path.join(APP_ROOT, "src", "logic", "soundCues.ts");
+const soundCues = path.join(GHOST_SRC, "soundCues.ts");
+const soundFiles = [soundCues, path.join(GHOST_SRC, "AudioProvider.tsx"), path.join(GHOST_SRC, "AudioSwitch.tsx")];
 
 describe("MU-D20: sound", () => {
   it("makes no Audio element and imports no audio file", () => {
@@ -21,8 +24,7 @@ describe("MU-D20: sound", () => {
   });
 
   it("uses no fetch-style word in the sound code", () => {
-    const sound = [soundCues, path.join(APP_ROOT, "src", "ui", "SoundProvider.tsx"), path.join(APP_ROOT, "src", "ui", "SoundSwitch.tsx")];
-    for (const f of sound) expect(read(f), f).not.toMatch(/\b(fetch|XMLHttpRequest|WebSocket|sendBeacon)\b/);
+    for (const f of soundFiles) expect(read(f), f).not.toMatch(/\b(fetch|XMLHttpRequest|WebSocket|sendBeacon)\b/);
   });
 
   it("keeps Web Audio inside soundCues.ts", () => {
@@ -34,7 +36,7 @@ describe("MU-D20: sound", () => {
   });
 
   it("stores nothing about sound", () => {
-    for (const f of [soundCues, path.join(APP_ROOT, "src", "ui", "SoundProvider.tsx"), path.join(APP_ROOT, "src", "ui", "SoundSwitch.tsx")]) {
+    for (const f of soundFiles) {
       expect(read(f), f).not.toMatch(/localStorage|sessionStorage|document\.cookie|indexedDB/);
     }
   });
@@ -47,16 +49,20 @@ describe("MU-D20: the sweep is the only motion", () => {
       ...packageFiles.filter((f) => f.endsWith(".css")),
     ];
     const appSheet = path.join(APP_ROOT, "src", "styles", "index.css");
+    const ghostSheet = path.join(GHOST_SRC, "ghost-voltage.css");
     for (const f of sheets) {
       let text = read(f);
       // The reduced-motion block may switch both off.
       text = text.replace(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*\}\s*$/, "");
       if (f === appSheet) {
-        // The approved motions: Ghost Voltage's one bob, and the lights-on fade.
+        // The approved motion in the app sheet: the lights-on fade.
+        text = text.replace(/transition:\s*opacity 1\.4s ease-out;/, "");
+      }
+      if (f === ghostSheet) {
+        // The approved motion in the package sheet: Ghost Voltage's one bob.
         text = text
-          .replace(/@keyframes mch-bob \{[\s\S]*?\n\}/, "")
-          .replace(/animation:\s*mch-bob 0\.9s ease-out 1;/, "")
-          .replace(/transition:\s*opacity 1\.4s ease-out;/, "");
+          .replace(/@keyframes gv-bob \{[\s\S]*?\n\}/, "")
+          .replace(/animation:\s*gv-bob 0\.9s ease-out 1;/, "");
       }
       expect(text, f).not.toMatch(/@keyframes|\banimation(-[a-z]+)?\s*:|\btransition(-[a-z]+)?\s*:/);
     }

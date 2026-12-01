@@ -13,6 +13,13 @@
   --rung-night: var(--color-night);
   --rung-font-label: var(--font-label);
   --rung-font-number: var(--font-mono);
+  --ghost-ink: var(--color-ink);
+  --ghost-night: var(--color-night);
+  --ghost-live: var(--color-live);
+  --ghost-glow: var(--color-grid);
+  --ghost-muted: var(--color-muted);
+  --ghost-edge: var(--color-edge);
+  --ghost-font-name: var(--font-display);
 }
 
 html {
@@ -85,17 +92,18 @@ body {
 
 .mch-header {
   display: grid;
-  grid-template-columns: auto auto auto minmax(0, 1fr);
-  grid-template-areas: "brand brand brand brand" "link sound voice ." "title title title title";
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "brand audio" "apps apps" "title title";
   align-items: center;
   column-gap: 1rem;
+  row-gap: 0.5rem;
   padding-top: 1.5rem;
 }
 
 @media (min-width:48rem) {
   .mch-header {
-    grid-template-columns: minmax(0, 1fr) auto auto auto;
-    grid-template-areas: "brand link sound voice" "title title title title";
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "brand audio apps" "title title title";
   }
 }
 
@@ -107,16 +115,13 @@ body {
   grid-area: title;
 }
 
-.mch-header > a {
-  grid-area: link;
+.mch-header > .gv-audio {
+  grid-area: audio;
 }
 
-.mch-header > label {
-  grid-area: sound;
-}
-
-.mch-header > label.mch-voice {
-  grid-area: voice;
+.mch-header > .gv-apps {
+  grid-area: apps;
+  justify-self: start;
 }
 
 .mch-brand {
@@ -372,85 +377,8 @@ body {
   box-shadow: 0 0 0 2px var(--color-night), 0 0 0 4px var(--color-live), 0 0 1.6rem -0.2rem color-mix(in srgb, var(--color-live) 70%, transparent);
 }
 
-.mch-say {
-  display: flex;
-  align-items: flex-end;
-  gap: 0.75rem;
-  min-width: 0;
-}
-
-.mch-ghost {
-  flex: 0 0 auto;
-  width: 5.75rem;
-  height: auto;
-  overflow: visible;
-  filter: drop-shadow(0 0 0.8rem color-mix(in srgb, var(--color-grid) 55%, transparent));
-  animation: mch-bob 0.9s ease-out 1;
-}
-
-.mch-hero-say .mch-ghost {
+.mch-hero-say .gv-ghost {
   width: 9.5rem;
-}
-
-.mch-ghost[data-mood="happy"], .mch-ghost[data-mood="proud"] {
-  filter: drop-shadow(0 0 0.9rem color-mix(in srgb, var(--color-live) 60%, transparent));
-}
-
-@keyframes mch-bob {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  40% {
-    transform: translateY(-0.5rem);
-  }
-}
-
-.mch-ghost .gh-body {
-  fill: var(--color-ink);
-}
-
-.mch-ghost .gh-hat {
-  fill: var(--color-live);
-}
-
-.mch-ghost .gh-hat-ridge {
-  fill: color-mix(in srgb, var(--color-night) 22%, var(--color-live));
-}
-
-.mch-ghost .gh-eye {
-  fill: var(--color-night);
-}
-
-.mch-ghost .gh-shine {
-  fill: var(--color-ink);
-}
-
-.mch-ghost .gh-line {
-  fill: none;
-  stroke: var(--color-night);
-  stroke-width: 3.5;
-  stroke-linecap: round;
-}
-
-.mch-ghost .gh-bolt, .mch-ghost .gh-spark {
-  fill: var(--color-live);
-}
-
-.mch-say-body {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  min-width: 0;
-}
-
-.mch-name {
-  margin: 0 0 0.3rem 0.25rem;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 0.95rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-live);
 }
 
 .mch-replay-actions {
@@ -491,11 +419,11 @@ body {
   margin-bottom: 3rem;
 }
 
-.mch-say[data-mood="sass"] .mch-bubble {
+.gv-say[data-mood="sass"] .mch-bubble {
   border-color: color-mix(in srgb, var(--color-fault) 60%, transparent);
 }
 
-.mch-say[data-mood="happy"] .mch-bubble, .mch-say[data-mood="proud"] .mch-bubble {
+.gv-say[data-mood="happy"] .mch-bubble, .gv-say[data-mood="proud"] .mch-bubble {
   border-color: color-mix(in srgb, var(--color-live) 60%, transparent);
 }
 

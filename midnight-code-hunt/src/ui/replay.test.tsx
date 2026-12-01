@@ -1,5 +1,6 @@
 // Uses fictional fixtures only. Not real NEC content.
 // The demo rung on the first screen, Replay on the Guided end screen, and the page's lights.
+import { AudioProvider, speakable, type SpeechLike } from "@sentinel/ghost-voltage";
 import { act, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -13,16 +14,14 @@ import {
 } from "../../test/support/appHarness";
 import { FIXED } from "../copy/strings";
 import { rightPicks } from "../logic/rightPicks";
-import { speakable } from "../logic/speakable";
 import { REPLAY_STEP_MS } from "./RungReplay";
-import { VoiceProvider, type SpeechLike } from "./VoiceProvider";
 
 const PATH_LENGTH = rightPicks(tryDrill)!.picks.length;
 const SWEEP_MS = 150 * (PATH_LENGTH + 4);
 
 const app = () => document.querySelector(".mch-app")!;
 const energized = () => app().getAttribute("data-energized");
-const heroGhost = () => document.querySelector(".mch-hero-say .mch-ghost")!.getAttribute("data-mood");
+const heroGhost = () => document.querySelector(".mch-hero-say .gv-ghost")!.getAttribute("data-mood");
 const shapes = () => [...document.querySelectorAll(".mch-replay .tr-contact")].map((c) => c.getAttribute("data-shape"));
 const closed = () => shapes().filter((s) => s === "closed").length;
 const lightLit = () => document.querySelector(".mch-replay .tr-light")!.getAttribute("data-lit");
@@ -52,7 +51,9 @@ function fakeSpeech() {
 }
 
 const wrapWith = (speech: SpeechLike | null) => (children: ReactNode) => (
-  <VoiceProvider speech={speech}>{children}</VoiceProvider>
+  <AudioProvider speech={speech} readyLine={FIXED.voiceReady}>
+    {children}
+  </AudioProvider>
 );
 
 beforeEach(() => {
@@ -176,9 +177,11 @@ describe("Listen to full path", () => {
     expect(screen.queryByRole("button", { name: FIXED.listenPathButton })).toBeNull();
   });
 
-  it("reads the whole path while Voice is Off, ending with the Answer line and the Citation line", async () => {
+  it("reads the whole path while Audio is Off, ending with the Answer line and the Citation line", async () => {
     const fake = fakeSpeech();
     const r = renderApp({ drills: [guidedDrill], wrap: wrapWith(fake.speech) });
+    await r.user.click(screen.getByRole("switch", { name: FIXED.audioLabel }));
+    fake.log.length = 0;
     await toGuidedEnd(r.user);
     expect(fake.log).toEqual([]);
     await r.user.click(screen.getByRole("button", { name: FIXED.listenPathButton }));
@@ -188,14 +191,16 @@ describe("Listen to full path", () => {
     expect(fake.log.at(-1)).toBe(`speak:${speakable(`${FIXED.citationLabel}. ${guidedDrill.citation}`)}`);
   });
 
-  it("is read again by Replay full path only while Voice is On", async () => {
+  it("is read again by Replay full path only while Audio is On", async () => {
     const fake = fakeSpeech();
     const r = renderApp({ drills: [guidedDrill], wrap: wrapWith(fake.speech) });
+    await r.user.click(screen.getByRole("switch", { name: FIXED.audioLabel }));
+    fake.log.length = 0;
     await toGuidedEnd(r.user);
     await r.user.click(screen.getByRole("button", { name: FIXED.replayPathButton }));
     expect(fake.log).toEqual([]);
     await act(async () => {
-      await r.user.click(screen.getByRole("switch", { name: new RegExp(FIXED.voiceLabel) }));
+      await r.user.click(screen.getByRole("switch", { name: FIXED.audioLabel }));
     });
     fake.log.length = 0;
     await r.user.click(screen.getByRole("button", { name: FIXED.replayPathButton }));

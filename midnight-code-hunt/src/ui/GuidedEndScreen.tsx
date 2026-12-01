@@ -1,3 +1,4 @@
+import { GhostSays, useAudio } from "@sentinel/ghost-voltage";
 import { useEffect, useMemo, useState } from "react";
 import { ANNOUNCE, FIXED, PROSE, SENTINEL_URL } from "../copy/strings";
 import { guidedPathRows } from "../logic/guided";
@@ -6,12 +7,10 @@ import { pathContacts } from "../logic/rung";
 import type { DrillRecord, MethodId } from "../model/types";
 import { GAP_CLASS, STACK_CLASS, TARGET_CLASS } from "./layout";
 import { useAnnouncer, useNames } from "./providers";
-import { GhostSays } from "./GhostSays";
 import { useLights } from "./lights";
 import { RungReplay } from "./RungReplay";
 import { SpanishTermsIndicator, TermText } from "./SpanishTerms";
 import { labelOfPathRow } from "./stepLabels";
-import { useVoice } from "./VoiceProvider";
 
 export interface GuidedEndScreenProps {
   drill: DrillRecord;
@@ -64,7 +63,7 @@ function RowItem({ row }: { row: PathRow }) {
 export function GuidedEndScreen({ drill, method, picks, onRunTimed, onBack }: GuidedEndScreenProps) {
   const announce = useAnnouncer();
   const lights = useLights();
-  const voice = useVoice();
+  const voice = useAudio();
   const [lit, setLit] = useState(false);
   const names = useNames();
   const rows = useMemo(() => guidedPathRows(drill, method, picks, names), [drill, method, picks, names]);
@@ -97,7 +96,7 @@ export function GuidedEndScreen({ drill, method, picks, onRunTimed, onBack }: Gu
   return (
     <section className={STACK_CLASS} aria-label={FIXED.guidedEndHeading}>
       <SpanishTermsIndicator />
-      <GhostSays mood={lit ? "proud" : "idle"} line={lit ? 1 : 0}>
+      <GhostSays name={FIXED.ghostName} mood={lit ? "proud" : "idle"} line={lit ? 1 : 0}>
         <div className="mch-bubble">
           <p className="mch-bubble-line">{PROSE.endBubble}</p>
           <p>{PROSE.guidedEndIntro}</p>
@@ -115,7 +114,7 @@ export function GuidedEndScreen({ drill, method, picks, onRunTimed, onBack }: Gu
           voice.say(narration);
         }}
         actions={
-          voice.supported ? (
+          voice.canSpeak ? (
             <button
               type="button"
               onClick={() => voice.say(narration, { force: true })}

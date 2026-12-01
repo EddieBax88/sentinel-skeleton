@@ -1,3 +1,4 @@
+import { AudioProvider } from "@sentinel/ghost-voltage";
 import { Component, useMemo, useState, type ReactNode } from "react";
 import { BUILD_MODE } from "./config";
 import { FIXED, PROSE } from "./copy/strings";
@@ -13,9 +14,7 @@ import { GuidedScreen } from "./ui/GuidedScreen";
 import { STACK_CLASS, TARGET_CLASS } from "./ui/layout";
 import { NamesContext, useBestTimes } from "./ui/providers";
 import { Shell } from "./ui/Shell";
-import { SoundProvider } from "./ui/SoundProvider";
 import { SpanishTermsProvider } from "./ui/SpanishTerms";
-import { VoiceProvider } from "./ui/VoiceProvider";
 
 /** Shown when a drill throws while rendering (corrupt data, Req 17.9). */
 function UnavailableDrill({ onBack }: { onBack: () => void }) {
@@ -134,14 +133,12 @@ export default function App() {
     [],
   );
   return (
-    <SoundProvider>
-      <VoiceProvider>
-        <SpanishTermsProvider>
-          <NamesContext.Provider value={names}>
-            <AppView entries={entries} buildMode={BUILD_MODE} />
-          </NamesContext.Provider>
-        </SpanishTermsProvider>
-      </VoiceProvider>
-    </SoundProvider>
+    <AudioProvider readyLine={FIXED.voiceReady}>
+      <SpanishTermsProvider>
+        <NamesContext.Provider value={names}>
+          <AppView entries={entries} buildMode={BUILD_MODE} />
+        </NamesContext.Provider>
+      </SpanishTermsProvider>
+    </AudioProvider>
   );
 }

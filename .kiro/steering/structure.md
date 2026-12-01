@@ -10,13 +10,14 @@ sentinel-skeleton/
 │   ├── skeleton-core/         # Shared engine and extension contracts only
 │   ├── trail-rung/            # Shared rung view (React), used by both apps
 │   ├── book-map/              # Shared Book Map view (React), used by both apps
+│   ├── ghost-voltage/         # Shared guide, Audio switch, and app switcher (React), used by both apps
 │   └── checked-facts-mcp/     # Local developer tool (MCP server), NOT an app
 ├── midnight-code-hunt/    # App 1 — timed NEC navigation drills
 ├── dead-circuit-check/    # App 2 — field calculators
 └── creaky-ladder-check/   # Example pack on the kit (OSHA ladders), not an app
 ```
 
-The repository is still **one shared core** (`packages/skeleton-core`), **one shared rung view** (`packages/trail-rung`), **one shared Book Map view** (`packages/book-map`), **two separate apps in two separate folders** (`midnight-code-hunt` and `dead-circuit-check`), and **one local developer tool that is not an app** (`packages/checked-facts-mcp`). The tool imports app data and logic and holds none of its own.
+The repository is still **one shared core** (`packages/skeleton-core`), **one shared rung view** (`packages/trail-rung`), **one shared Book Map view** (`packages/book-map`), **one shared guide** (`packages/ghost-voltage`: Ghost Voltage, the Audio switch, and the two-app switcher), **two separate apps in two separate folders** (`midnight-code-hunt` and `dead-circuit-check`), and **one local developer tool that is not an app** (`packages/checked-facts-mcp`). The tool imports app data and logic and holds none of its own.
 
 `creaky-ladder-check` is an example pack built on the kit. It is not one of the two apps.
 
@@ -30,3 +31,4 @@ The server is a local, offline developer tool and not part of the deploys.
 - Each app folder is a standalone Vite + React workspace package.
 - `packages/trail-rung` holds the shared rung view only. It contains no electrical-code name, no app-specific name, and no color or font value. Each app sets the tokens it reads.
 - `packages/book-map` holds the shared Book Map view only. It contains no electrical-code name, no app-specific name, no code-book word, and no color or font value. Each app sets the tokens it reads.
+- `packages/ghost-voltage` holds the shared guide only: the Ghost Voltage drawing and its speech bubble row, the one Audio switch for the sound cues and the voice, and the two-app switcher. It contains no electrical-code name, no app-specific name, no code-book word, and no color or font value. It reads only --ghost-* tokens, which each app sets.

@@ -1,3 +1,4 @@
+import { useAudio } from "@sentinel/ghost-voltage";
 import { useEffect, useMemo } from "react";
 import { ANNOUNCE, FIXED, PROSE, SENTINEL_URL } from "../copy/strings";
 import type { SubmitOutcome } from "../logic/bestTimes";
@@ -10,7 +11,6 @@ import { useLights } from "./lights";
 import { RungPanel } from "./RungPanel";
 import { SpanishTermsIndicator, TermText } from "./SpanishTerms";
 import { fill, labelOfRow } from "./stepLabels";
-import { useVoice } from "./VoiceProvider";
 
 export interface ResultScreenProps {
   model: ResultModel;
@@ -41,7 +41,7 @@ export function ResultScreen({
 }: ResultScreenProps) {
   const announce = useAnnouncer();
   const lights = useLights();
-  const voice = useVoice();
+  const voice = useAudio();
   const correct = model.overall === "correct";
   const elapsed = formatTime(model.elapsedSeconds);
 

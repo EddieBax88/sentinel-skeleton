@@ -1,3 +1,4 @@
+import { useAudio } from "@sentinel/ghost-voltage";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { FIXED, PROSE } from "../copy/strings";
 import { bestTimeToSubmit, createAttemptReducer } from "../logic/attempt";
@@ -17,7 +18,6 @@ import { SpanishTermsIndicator } from "./SpanishTerms";
 import { StepFlow } from "./StepFlow";
 import { labelOfLevel, openGroup } from "./stepLabels";
 import { TimerDisplay } from "./TimerDisplay";
-import { useVoice } from "./VoiceProvider";
 
 export interface DrillScreenProps {
   /** Id of the drill to run. */
@@ -89,7 +89,7 @@ function ActiveDrill({
   const names = useNames();
   const clock = useClock();
   const store = useBestTimes();
-  const voice = useVoice();
+  const voice = useAudio();
 
   const reducer = useMemo(() => createAttemptReducer(names), [names]);
   const [state, dispatch] = useReducer(

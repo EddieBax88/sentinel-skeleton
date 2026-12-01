@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "ghost-voltage tests on save",
+      "description": "Runs the ghost-voltage checks whenever a .ts, .tsx, or .css file under packages/ghost-voltage/ is saved.",
+      "trigger": "PostFileSave",
+      "matcher": "packages/ghost-voltage/.*\\.(ts|tsx|css)$",
+      "action": {
+        "type": "command",
+        "command": "npm run verify --workspace @sentinel/ghost-voltage"
+      },
+      "timeout": 120
+    }
+  ]
+}

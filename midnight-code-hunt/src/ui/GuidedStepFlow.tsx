@@ -1,9 +1,9 @@
+import { GhostSays } from "@sentinel/ghost-voltage";
 import { Fragment, useId, useLayoutEffect, useRef } from "react";
 import { FIXED, PROSE } from "../copy/strings";
 import type { GuidedView } from "../logic/guided";
 import { wrongPickLine } from "../logic/wrongPickLine";
 import type { ClickView, StepLabel, StepView } from "../logic/stepEngine";
-import { GhostSays } from "./GhostSays";
 import { TermText } from "./SpanishTerms";
 
 export interface GuidedStepFlowProps {
@@ -216,7 +216,7 @@ export function GuidedStepFlow({ view, onPick }: GuidedStepFlowProps) {
         </section>
       ) : null}
       {verdictLine !== null ? (
-        <GhostSays mood={fb !== undefined && fb.kind === "incorrect" ? "sass" : view.pathEnded ? "proud" : "happy"} line={feedbackCount.current}>
+        <GhostSays name={FIXED.ghostName} mood={fb !== undefined && fb.kind === "incorrect" ? "sass" : view.pathEnded ? "proud" : "happy"} line={feedbackCount.current}>
           <p role="status" className="mch-bubble text-ink">
             {verdictLine}
             {extra !== "" ? " " : null}

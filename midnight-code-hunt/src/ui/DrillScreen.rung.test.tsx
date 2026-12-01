@@ -1,5 +1,6 @@
 // Uses fictional fixtures only. Not real NEC content.
 // Requirement 10 criteria 1 to 5 and 12 to 13 (trail-rung spec): the rung on the Timed drill screen.
+import { AudioProvider } from "@sentinel/ghost-voltage";
 import { act, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { articleWithPartsDrill, indexSubdivisionDrill } from "../../test/fixtures/fixtureDrills";
@@ -15,7 +16,6 @@ import {
 import { countingClock, fakeSound } from "../../test/support/resultHarness";
 import { FIXED } from "../copy/strings";
 import { CHAPTER_LABELS } from "../logic/chapters";
-import { SoundProvider } from "./SoundProvider";
 
 const items = () => [...document.querySelectorAll<HTMLElement>("ol[data-rung] > li.tr-step")];
 const badges = () => items().map((li) => li.querySelector(".tr-badge")!.textContent);
@@ -64,8 +64,8 @@ describe("MU-D5: the rung builds as picks are made on the Timed drill screen", (
 
   it("shows no state word other than Open, an unlit light with Not reached, and a 0 V meter with no word, before Check", async () => {
     const sound = fakeSound();
-    const { user } = renderApp({ wrap: (children) => <SoundProvider engine={sound.engine}>{children}</SoundProvider> });
-    await user.click(screen.getByRole("switch", { name: "Sound" }));
+    const { user } = renderApp({ wrap: (children) => <AudioProvider engine={sound.engine}>{children}</AudioProvider> });
+    expect(screen.getByRole("switch", { name: "Audio" })).toBeChecked();
     await openTimed(user);
     await walkArticle(user);
     expect(badges()).toEqual(Array(5).fill("Open"));

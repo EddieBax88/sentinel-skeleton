@@ -193,7 +193,7 @@ describe("accessibility: method radio group", () => {
 describe("accessibility: keyboard operation and disabled state", () => {
   it("opens a drill, picks options, and checks using Enter and Space only (Req 14.1)", async () => {
     const { user } = setup();
-    await user.tab(); // the Sound switch
+    await user.tab(); // the Audio switch
     await user.tab(); // the Spanish Book Terms checkbox
     await user.tab(); // first drill's Guided button
     await user.tab(); // first drill's Timed button
@@ -232,7 +232,7 @@ describe("accessibility: keyboard operation and disabled state", () => {
     await openFirst(user);
     await walkCorrect(user);
     await user.click(checkButton());
-    await user.tab(); // the Sound switch
+    await user.tab(); // the Audio switch
     await user.tab();
     const link = document.activeElement as HTMLElement;
     expect(link.tagName).toBe("A");
@@ -481,13 +481,13 @@ describe("accessibility: Guided end screen", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
   });
 
-  it("tabs Sound, Replay full path, link, Run Timed, then Back, with only native controls (Req 21.9, 14.2)", async () => {
+  it("tabs Audio, Replay full path, link, Run Timed, then Back, with only native controls (Req 21.9, 14.2)", async () => {
     const { user } = setup(guidedEntries);
     await toEndScreen(user);
     expect(document.querySelectorAll('[aria-disabled="true"]')).toHaveLength(0);
     const stops = await tabStops(user);
     expect(stops).toHaveLength(5);
-    expect(stops[0]).toBe(screen.getByRole("switch", { name: "Sound" }));
+    expect(stops[0]).toBe(screen.getByRole("switch", { name: "Audio" }));
     expect(stops[1]).toBe(screen.getByRole("button", { name: FIXED.replayPathButton }));
     expect(stops[2]!.tagName).toBe("A");
     expect(stops[3]).toBe(screen.getByRole("button", { name: FIXED.runTimedButton }));
@@ -574,7 +574,7 @@ describe("accessibility: the rung adds nothing to the screen's structure (MU-D12
     const { user } = setup();
     await toBrokenResult(user);
     const stops = await tabStops(user);
-    expect(stops[0]).toBe(screen.getByRole("switch", { name: "Sound" }));
+    expect(stops[0]).toBe(screen.getByRole("switch", { name: "Audio" }));
     expectDocumentOrder(stops);
     expect(stops.map((s) => s.tagName)).toEqual(["INPUT", "A", "BUTTON", "BUTTON"]);
   });
@@ -583,7 +583,7 @@ describe("accessibility: the rung adds nothing to the screen's structure (MU-D12
     const { user } = setup();
     await openFirst(user);
     const stops = await tabStops(user);
-    expect(stops[0]).toBe(screen.getByRole("switch", { name: "Sound" }));
+    expect(stops[0]).toBe(screen.getByRole("switch", { name: "Audio" }));
     expectDocumentOrder(stops);
   });
 });
@@ -599,8 +599,8 @@ describe("accessibility: the polite region on a Timed result (MU-D17)", () => {
     expect(liveRegion().textContent).toBe(expected);
     // Let the sweep run, then turn the switch on and off: the region does not change.
     act(() => clock.advance(150 * 8));
-    await user.click(screen.getByRole("switch", { name: "Sound" }));
-    await user.click(screen.getByRole("switch", { name: "Sound" }));
+    await user.click(screen.getByRole("switch", { name: "Audio" }));
+    await user.click(screen.getByRole("switch", { name: "Audio" }));
     expect(liveRegion().textContent).toBe(expected);
     expect(document.querySelectorAll('[role="status"]')).toHaveLength(1);
     expect(document.querySelectorAll("[aria-live]")).toHaveLength(1);
