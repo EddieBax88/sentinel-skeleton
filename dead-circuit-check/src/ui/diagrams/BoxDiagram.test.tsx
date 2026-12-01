@@ -90,4 +90,41 @@ describe("BoxDiagram", () => {
       expect(Number(t.getAttribute("x")) + width).toBeLessThanOrEqual(360);
     }
   });
+
+  // Founder change of Dec 1, 2026 (item 15): the box volume and the room left, and live bands within the limit.
+  it("within: live bands and swatches, a level line, and the box volume and room left", () => {
+    const base = fixture("within");
+    const { container, getByTestId } = render(
+      <BoxDiagram result={{ ...base, numbers: { needed: 29.25, boxVolume: 30.3, remaining: 1.05 } }} calcLabel="Test box" />,
+    );
+    const bands = Array.from(container.querySelectorAll("[data-band]"));
+    expect(bands.length).toBeGreaterThan(0);
+    for (const b of bands) expect(b.getAttribute("class")).toBe("fill-live");
+    for (const r of Array.from(container.querySelectorAll("[data-legend] rect"))) {
+      expect(r.getAttribute("class")).toBe("fill-live stroke-ink");
+    }
+    expect(getByTestId("box-level")).toBeInTheDocument();
+    const keys = Array.from(container.querySelectorAll("[data-key-line]"));
+    expect(keys.map((t) => t.textContent)).toEqual(["Box volume: 30.3 cu in.", "Room left: 1.05 cu in."]);
+    for (const t of keys) {
+      const width = (t.textContent ?? "").length * 11 * 0.6;
+      expect(Number(t.getAttribute("x")) + width).toBeLessThanOrEqual(360);
+    }
+  });
+
+  it("over: ink bands, the box volume only, and no level line", () => {
+    const base = fixture("over");
+    const { container, queryByTestId } = render(
+      <BoxDiagram result={{ ...base, numbers: { needed: 33.75, boxVolume: 21, remaining: 0 } }} calcLabel="Test box" />,
+    );
+    for (const b of Array.from(container.querySelectorAll("[data-band]"))) expect(b.getAttribute("class")).toBe("fill-ink");
+    const keys = Array.from(container.querySelectorAll("[data-key-line]"));
+    expect(keys.map((t) => t.textContent)).toEqual(["Box volume: 21 cu in."]);
+    expect(queryByTestId("box-level")).toBeNull();
+  });
+
+  it("draws no key line when the result has no box volume", () => {
+    const { container } = renderBox("within");
+    expect(container.querySelectorAll("[data-key-line]")).toHaveLength(0);
+  });
 });

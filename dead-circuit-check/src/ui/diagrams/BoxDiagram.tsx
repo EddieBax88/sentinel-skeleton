@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { toDiagramVM, type CalcOk } from "../../logic/diagramModel";
-import { UNITS } from "../../copy/strings";
+import { LABELS, UNITS } from "../../copy/strings";
 import { formatWithUnit } from "../../logic/format";
 import { Hatch, hatchFill } from "./Hatch";
 
@@ -26,8 +26,17 @@ const BOX_W = 160;
 const BOX_H = 150;
 const OVERFLOW_H = 30;
 
+// The box volume and the room left sit under the legend (founder change of Dec 1, 2026, item 15).
+const KEY_X = 184;
+const KEY_Y = 170;
+const KEY_STEP = 16;
+const STATE_Y = 206;
 
-/** Box cross-section. Fill height follows fillShare; over-limit never relies on color alone. */
+/**
+ * Box cross-section. Fill height follows fillShare; over-limit never relies on color alone.
+ * Within the limit the bands are drawn in the live color with a level line at the top of the fill;
+ * over the limit they stay ink under the hatch.
+ */
 export function BoxDiagram({ result, calcLabel, hatchId }: BoxDiagramProps) {
   const reactId = useId();
   const baseId = reactId.replace(/[^a-zA-Z0-9_-]/g, "");
@@ -38,6 +47,17 @@ export function BoxDiagram({ result, calcLabel, hatchId }: BoxDiagramProps) {
   const patternId = hatchId ?? `dcc-box-hatch-${baseId}`;
   const titleId = `${baseId}-title`;
   const descId = `${baseId}-desc`;
+
+  const bandClass = over ? "fill-ink" : "fill-live";
+  const keyLines = ([
+    [LABELS.boxVolume, result.numbers.boxVolume],
+    ...(over ? [] : [[LABELS.roomLeft, result.numbers.remaining] as const]),
+  ] as const)
+    .map(([label, value]) => {
+      const text = typeof value === "number" ? formatWithUnit(value, UNITS.boxVolume) : null;
+      return text === null ? null : `${label}: ${text}`;
+    })
+    .filter((line): line is string => line !== null);
 
   const breakdown = result.breakdown ?? {};
   const total = BANDS.reduce((s, b) => s + Math.max(0, breakdown[b.key] ?? 0), 0);
@@ -73,11 +93,23 @@ export function BoxDiagram({ result, calcLabel, hatchId }: BoxDiagramProps) {
             y={b.y}
             width={BOX_W}
             height={b.h}
-            className="fill-ink"
+            className={bandClass}
             fillOpacity={b.opacity}
           />
         ) : null,
       )}
+
+      {!over && fillH > 0 && share < 1 ? (
+        <line
+          data-testid="box-level"
+          x1={BOX_X}
+          x2={BOX_X + BOX_W}
+          y1={bottom - fillH}
+          y2={bottom - fillH}
+          className="stroke-ink"
+          strokeWidth={2}
+        />
+      ) : null}
 
       {over ? (
         <rect
@@ -138,7 +170,7 @@ export function BoxDiagram({ result, calcLabel, hatchId }: BoxDiagramProps) {
               y={y}
               width={16}
               height={16}
-              className="fill-ink stroke-ink"
+              className={`${bandClass} stroke-ink`}
               fillOpacity={b.opacity}
               strokeWidth={1}
             />
@@ -149,19 +181,26 @@ export function BoxDiagram({ result, calcLabel, hatchId }: BoxDiagramProps) {
         );
       })}
 
+      {/* Box volume and room left */}
+      {keyLines.map((line, i) => (
+        <text key={line} data-key-line="" x={KEY_X} y={KEY_Y + i * KEY_STEP} fontSize="11" className="fill-ink">
+          {line}
+        </text>
+      ))}
+
       {/* State words and icon */}
       {over ? (
         <g data-testid="box-over-marker">
-          <path d="M200 176 l11 -20 l11 20 z" className="fill-over" />
-          <text x={211} y={173} textAnchor="middle" fontSize="12" fontWeight="700" className="fill-on-primary">
+          <path d={`M${KEY_X} ${STATE_Y + 4} l11 -20 l11 20 z`} className="fill-over" />
+          <text x={KEY_X + 11} y={STATE_Y + 1} textAnchor="middle" fontSize="12" fontWeight="700" className="fill-on-primary">
             !
           </text>
-          <text x={228} y={172} fontSize="12" fontWeight="700" className="fill-over">
+          <text x={KEY_X + 28} y={STATE_Y} fontSize="12" fontWeight="700" className="fill-over">
             Over the limit
           </text>
         </g>
       ) : (
-        <text x={196} y={172} fontSize="12" className="fill-ink">
+        <text x={KEY_X} y={STATE_Y} fontSize="12" className="fill-ink">
           {part?.state === "within" ? "Within the limit" : ""}
         </text>
       )}

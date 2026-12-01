@@ -633,6 +633,23 @@ Unresolved. Each item says what the requirements assume until the founder answer
 
 ---
 
+### Requirement 25: The Readable Box Picture, the Count Inputs in Do the Math, the Spoken Why Lines, and the Step Link
+
+**User Story:** As a Texas journeyman exam candidate, I want the box picture to read against numbers, the Preset's counts beside the number I type, the founder's why lines spoken, and a link that opens Work it step by step, so that I can read the picture, check my math, hear the reason and share the screen.
+
+#### Acceptance Criteria
+
+1. WHILE a Box_Fill result is within the limit, THE BoxDiagram SHALL draw its bands and legend swatches in the live color and SHALL draw one level line across the box at the top of the fill, WHEN the fill is above zero and below the full box.
+2. WHILE a Box_Fill result is over the limit, THE BoxDiagram SHALL keep its bands and legend swatches in ink under the hatch and SHALL draw no level line.
+3. THE BoxDiagram SHALL show under the legend one line "Box volume" with its number and unit, and, WHILE within the limit, one line "Room left" with its number and unit, using `LABELS.boxVolume` and `LABELS.roomLeft`; IF a number is missing, THEN THE BoxDiagram SHALL leave that line out.
+4. THE state words and the over marker SHALL sit below those lines, and each line SHALL fit inside the drawing.
+5. WHEN the Do the math Stage is open, THE StepStage SHALL show, before the number box and inside the same form, a list named by the Preset label, holding the Preset's inputs that are numbers above zero, each with the label the Live_Calculator gives it and its value; IF the Preset has none, THEN THE list SHALL not show, and no list SHALL show in any other Stage.
+6. WHEN a Stage is finished and has a why line, Ghost Voltage SHALL say "Correct." with that why line while Audio is On, and WHEN the last Stage is finished it SHALL say "Correct." only, because the end screen says its own line.
+7. WHEN the page opens with "mode=step" in its query string, THE App SHALL open Work it step by step on the first Calculator with its first step Preset chosen; WHEN the query string holds anything else, THE App SHALL open the Live_Calculator as before.
+8. THE tests DU-L2 (`src/logic/deepLink.test.ts`, `src/App.deepLink.test.tsx`), DU-L3 and DU-L4 (`src/ui/stepMath.inputs.test.tsx`), and the edited tests `src/ui/diagrams/BoxDiagram.test.tsx` and `src/ui/diagrams/colors.test.tsx` SHALL check this Requirement.
+
+---
+
 ## Founder data needed
 
 Fill-in list. Nothing here has a value; the founder supplies each from the 2026 edition. Every NEC value below becomes one `TableValue` entry with a `source` naming the table (or, for a Rule_Value, the section) and `nfpa_checked: false` until confirmed. Each Calculator also gets `founder_checked: false` until the founder confirms its trail, hint, and copy. "Around the preset" means the preset item plus the neighbors the founder wants as choices.
@@ -709,3 +726,18 @@ The founder approved items 3, 5, 6, 7, 8 and 9 on Nov 30, 2026, and each one con
 | 8 | Requirement 12 criterion 15 of the instrument-panel spec | No existing test assertion changes. | Edited: `scripts/check-fonts.test.ts` (the stencil font joins the list, the import order and the pins), `test/content/contrast.test.ts` (four new tokens and the blueprint surface pairs), `src/ui/targets.rung.test.tsx` (the shared Audio switch and pill take their 44 pixel target from the package stylesheet), `src/ui/Shell.lead.test.tsx` (the Audio switch joins the order, the Strip entry goes), `src/ui/TrailPanel.bookMap.test.tsx`, `src/ui/bookMap.screens.test.tsx` and `test/guards/bookMapHosts.guard.test.ts` (now check that the Strip is absent). Retired: the five files named in row 3, and `SwitcherLink.tsx` with its test (renamed in row 2). |
 
 The founder's call of Nov 30, 2026 (items 3, 5, 6, 7, 8 and 9, approved with "yes to all 18") removes no earlier requirement.
+
+## Founder change of Dec 1, 2026 (job L2): conflicts with earlier requirements
+
+The founder approved items 15 and 16 on Nov 30, 2026 and asked on Dec 1, 2026 for the spoken why lines and a link into Work it step by step; each conflicts with a requirement written earlier, and this table records how the change resolves each conflict.
+
+| # | Earlier requirement | Conflict | Resolution |
+|---|---|---|---|
+| 1 | Requirement 24 criterion 8 | A right pick says "Correct." only. | A finished Stage also says its why line, except the last Stage, whose end screen says its own line. |
+| 2 | The colors test "box content bands use ink, not primary" (decision D31 of the instrument-panel spec, R4.1 and R4.10) | Box bands were ink. | Within the limit they are live, like every other within mark under D31; over the limit they stay ink. The test is replaced by "box content bands use live within the limit and ink over it, never primary". |
+| 3 | Requirement 14 criterion 4 | Work it step by step asks for a Preset first. | The mode=step link opens the first step Preset; choosing the mode by hand still asks. |
+| 4 | Requirement 21 criterion 1 | The first screen is the Live_Calculator. | It still is without the link. |
+| 5 | Requirement 12 criterion 15 of the instrument-panel spec | No existing test assertion changes. | Edited: `src/ui/diagrams/colors.test.tsx` (the band test is replaced as in row 2); `src/ui/diagrams/BoxDiagram.test.tsx` only gains tests. No other existing test file changes. |
+| 6 | The Requirement 24 test DU-A2 in `src/ui/ghostVoltage.step.test.tsx` | It expects the first right pick to say "Correct." only. | It still holds, because a pick that does not finish a Stage has no why line; the file is not edited. |
+
+The founder's calls of Nov 30, 2026 and Dec 1, 2026 remove no earlier requirement.

@@ -34,6 +34,10 @@ export interface StepStageProps {
   dispatch: (event: StepEvent) => void;
   /** Label for a choice in "Look up the value", so no Data_Set key is shown. */
   lookUpLabel: (group: string, key: string) => string;
+  /** The Preset's count inputs, shown in Do the math (founder change of Dec 1, 2026, item 16). */
+  mathInputs?: readonly { readonly label: string; readonly value: string }[];
+  /** The accessible name of that list: the Preset label. */
+  mathInputsLabel?: string;
 }
 
 type PickView = {
@@ -121,7 +125,7 @@ function feedbackText(f: Feedback): string | null {
 }
 
 /** Content of the open Stage: heading, options or number input, verdict text, and progress. */
-export function StepStage({ state, ctx, pools, dispatch, lookUpLabel }: StepStageProps) {
+export function StepStage({ state, ctx, pools, dispatch, lookUpLabel, mathInputs = [], mathInputsLabel }: StepStageProps) {
   const announce = useAnnouncer();
   const { say } = useAudio();
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -149,7 +153,9 @@ export function StepStage({ state, ctx, pools, dispatch, lookUpLabel }: StepStag
   useEffect(() => {
     if (spoken !== null) announce(spoken);
     // Ghost Voltage says a short line while Audio is On. An unreadable number says nothing.
-    if (state.feedback.kind === "correct") say(COPY.correct);
+    // When a Stage is finished, Ghost Voltage also says the founder's why line that the bubble shows
+    // (founder change of Dec 1, 2026); the last one is left to the end screen, whose own line would cut it off.
+    if (state.feedback.kind === "correct") say(state.stage === "done" || message === null ? COPY.correct : message);
     else if (state.feedback.kind === "wrong" && message !== null) say(message);
     // Feedback is a new object per judged pick, so a repeated message announces again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -247,6 +253,20 @@ export function StepStage({ state, ctx, pools, dispatch, lookUpLabel }: StepStag
 
       {isDoMath ? (
         <form onSubmit={submit} className="flex flex-col gap-2" noValidate>
+          {mathInputs.length > 0 ? (
+            <ul
+              data-testid="math-inputs"
+              aria-label={mathInputsLabel}
+              className="flex flex-col gap-1 self-start rounded-md border-2 border-edge bg-glass px-4 py-3 text-ink"
+            >
+              {mathInputs.map((item) => (
+                <li key={item.label} className="flex justify-between gap-6">
+                  <span>{item.label}</span>
+                  <span className="font-mono font-semibold">{item.value}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
           <label htmlFor={`${headingId}-number`} className="font-semibold text-ink">
             {ctx.stages.doMath.targetLabel}
           </label>

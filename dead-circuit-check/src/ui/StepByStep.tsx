@@ -24,6 +24,7 @@ import type { Method } from "../logic/trailSets";
 import { BoxDiagram } from "./diagrams/BoxDiagram";
 import { ConduitDiagram } from "./diagrams/ConduitDiagram";
 import { MotorDiagram } from "./diagrams/MotorDiagram";
+import { metaFor } from "./LiveCalculator";
 import { useLights } from "./lights";
 import { RadioChoice } from "./RadioChoice";
 import { PageColumn } from "./PageColumn";
@@ -241,6 +242,15 @@ function StepBody({ registry, calcId, presetId, dataSet, result, presetFields, o
 
   const presetLabel = (dataSet.presets as Record<string, { label: string }>)[presetId]?.label ?? presetId;
 
+  // The Preset's count inputs, with the labels the Live calculator gives them, for Do the math
+  // (founder change of Dec 1, 2026, item 16). Only counts above zero.
+  const mathInputs = useMemo(() => {
+    const meta = metaFor(dataSet);
+    return Object.entries(presetFields)
+      .filter(([key, value]) => typeof value === "number" && value > 0 && meta[key] !== undefined)
+      .map(([key, value]) => ({ label: meta[key]?.label ?? key, value: String(value) }));
+  }, [dataSet, presetFields]);
+
   const rung = useMemo(() => {
     if (state.stage !== "done") return null;
     const plugin = listCalculators(registry).find((p) => p.id === calcId);
@@ -309,6 +319,8 @@ function StepBody({ registry, calcId, presetId, dataSet, result, presetFields, o
             pools={pools}
             dispatch={dispatch}
             lookUpLabel={lookUpLabelOf}
+            mathInputs={mathInputs}
+            mathInputsLabel={presetLabel}
           />
           <button
             type="button"
