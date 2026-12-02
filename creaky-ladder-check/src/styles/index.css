@@ -16,24 +16,209 @@
 }
 
 html {
-  background-color: var(--color-night);
+  background-color: var(--color-deep);
   color: var(--color-ink);
   font-family: var(--font-sans);
 }
 
 body {
   margin: 0;
-  background-color: var(--color-night);
+  background-color: var(--color-deep);
   color: var(--color-ink);
   overflow-x: hidden;
 }
 
+/*
+ * The page: a column as wide as the rung's row layout (78rem) with 1rem on each side. The text keeps a
+ * 48rem measure at the column's left edge, and the rung and the Book Map take the column's whole width, so
+ * the text lines up with the rung's left edge.
+ */
 .clc-page {
   box-sizing: border-box;
-  max-width: 48rem;
+  max-width: 80rem;
   margin-inline: auto;
   padding: 1rem;
   overflow-wrap: anywhere;
+}
+
+.clc-page > * {
+  max-width: 48rem;
+}
+
+.clc-page > .tr-rung[data-steps],
+.clc-page > .book-map-slot[data-steps] {
+  width: auto;
+  max-width: none;
+  margin-inline: 0;
+}
+
+.clc-app {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+}
+
+/* The blueprint page: still grid lines in the grid color, with a soft glow in the dark theme only. */
+.clc-night {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.clc-grid {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(70rem 40rem at 12% -12%, color-mix(in srgb, var(--color-live) 12%, transparent), transparent 62%), linear-gradient(color-mix(in srgb, var(--color-grid) 4%, transparent) 1px, transparent 1px) 0 0 / 100% 2rem, linear-gradient(90deg, color-mix(in srgb, var(--color-grid) 4%, transparent) 1px, transparent 1px) 0 0 / 2rem 100%, linear-gradient(color-mix(in srgb, var(--color-grid) 9%, transparent) 1px, transparent 1px) 0 0 / 100% 10rem, linear-gradient(90deg, color-mix(in srgb, var(--color-grid) 9%, transparent) 1px, transparent 1px) 0 0 / 10rem 100%, var(--color-deep);
+}
+
+[data-theme="light"] .clc-grid {
+  background: linear-gradient(color-mix(in srgb, var(--color-grid) 4%, transparent) 1px, transparent 1px) 0 0 / 100% 2rem, linear-gradient(90deg, color-mix(in srgb, var(--color-grid) 4%, transparent) 1px, transparent 1px) 0 0 / 2rem 100%, linear-gradient(color-mix(in srgb, var(--color-grid) 9%, transparent) 1px, transparent 1px) 0 0 / 100% 10rem, linear-gradient(90deg, color-mix(in srgb, var(--color-grid) 9%, transparent) 1px, transparent 1px) 0 0 / 10rem 100%, var(--color-deep);
+}
+
+/* The top bar: the brand on the left, the theme button and the two-app pill on the right. */
+.clc-bar {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 80rem;
+  min-height: 3.5rem;
+  margin-inline: auto;
+  padding: 0.75rem 1rem 0;
+}
+
+.clc-bar-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.clc-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-live);
+}
+
+.clc-brand::before {
+  content: "";
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--color-live);
+}
+
+.clc-apps {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--color-edge);
+  border-radius: 999px;
+  background: var(--color-glass);
+  overflow: hidden;
+}
+
+.clc-apps a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  font-family: var(--font-label);
+  letter-spacing: 0.03em;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.clc-apps a + a {
+  border-left: 1px solid var(--color-edge);
+}
+
+.clc-apps a:hover {
+  color: var(--color-live);
+}
+
+.clc-title {
+  margin: 0.5rem 0 0.5rem;
+  font-family: var(--font-label);
+  font-weight: 800;
+  font-size: clamp(1.9rem, 4vw, 2.6rem);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: var(--color-ink);
+}
+
+.clc-lead {
+  font-size: 1.15rem;
+  line-height: 1.4;
+}
+
+.clc-chip {
+  display: inline-block;
+  margin: 0.25rem 0 0.75rem;
+  padding: 0.15rem 0.7rem;
+  border: 1px solid var(--color-edge);
+  border-radius: 999px;
+  background: var(--color-glass);
+  font-family: var(--font-label);
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  color: var(--color-muted);
+}
+
+/* The drills: one divided list of compact rows, each row one button about 48 px tall. */
+.clc-rows {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-edge);
+}
+
+.clc-rows li {
+  border-bottom: 1px solid var(--color-edge);
+}
+
+.clc-row-button {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.125rem 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  font-family: var(--font-label);
+  font-size: 1.15rem;
+  letter-spacing: 0.01em;
+  text-align: left;
+  cursor: pointer;
+}
+
+.clc-row-button:hover {
+  color: var(--color-live);
+}
+
+.clc-footer {
+  box-sizing: border-box;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding: 1rem;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+.clc-back {
+  margin-top: 1rem;
 }
 
 .clc-method {
@@ -107,6 +292,9 @@ body {
 }
 
 .clc-result a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   color: var(--color-primary);
 }
 
@@ -117,6 +305,7 @@ body {
 .book-map-slot {
   display: block;
   min-width: 0;
+  margin-top: 1rem;
 }
 
 @media (min-width: 62rem) {
@@ -145,4 +334,27 @@ body {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* The shared theme button: one icon, no box, no frame. It reads the page tokens. */
+.sk-theme-cycler {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.sk-theme-cycler:hover {
+  color: var(--color-live);
+}
+
+[data-theme="high-contrast"] :focus-visible {
+  outline-width: 4px;
+  outline-offset: 3px;
 }

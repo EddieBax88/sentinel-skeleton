@@ -1,10 +1,11 @@
-import { RungView, staticFrame, useRungSweep, type RungStep, type StepState, type TickSource } from "@sentinel/trail-rung";
+import { RungView, staticFrame, useRungSweep, type TickSource } from "@sentinel/trail-rung";
 import { BookMap } from "@sentinel/book-map";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FIXED, READER } from "../copy/strings";
 import type { LadderDrill } from "../data/ladderDrills";
 import { wrongPickLine } from "../logic/wrongPickLine";
 import { CONTACT_COUNT, bookMarkers, contactsFor, isMatched, isRightPick, optionsAt } from "../logic/pack";
+import { stepsFor } from "./rungSteps";
 import { systemTicker } from "./ticker";
 import { useReducedMotion } from "./useReducedMotion";
 
@@ -13,13 +14,6 @@ export interface DrillScreenProps {
   readonly onBack: () => void;
   readonly ticker?: TickSource;
 }
-
-const STATE_WORDS: Readonly<Record<StepState, string>> = {
-  closed: FIXED.stateClosed,
-  open: FIXED.stateOpen,
-  fault: FIXED.stateFault,
-  unpowered: FIXED.stateNoPower,
-};
 
 export function DrillScreen({ drill, onBack, ticker = systemTicker }: DrillScreenProps) {
   const [picks, setPicks] = useState<readonly string[]>([]);
@@ -39,14 +33,7 @@ export function DrillScreen({ drill, onBack, ticker = systemTicker }: DrillScree
     if (done) resultRef.current?.focus();
   }, [done]);
 
-  const steps: RungStep[] = contacts.map((c) => ({
-    key: `c${c.position}`,
-    label: c.label,
-    position: c.position,
-    state: c.state,
-    stateWord: STATE_WORDS[c.state],
-    ...(c.pickText !== undefined ? { pick: c.pickText } : {}),
-  }));
+  const steps = stepsFor(contacts);
 
   const meter = done
     ? { reading: FIXED.meterLitReading, stateWord: FIXED.meterLitWord }
@@ -122,7 +109,7 @@ export function DrillScreen({ drill, onBack, ticker = systemTicker }: DrillScree
         <BookMap label={FIXED.bookMapLabel} note={FIXED.bookMapNote} markers={bookMarkers(contacts, frame)} />
       </div>
 
-      <p>
+      <p className="clc-back">
         <button type="button" className="clc-button" onClick={onBack}>
           {FIXED.backButton}
         </button>

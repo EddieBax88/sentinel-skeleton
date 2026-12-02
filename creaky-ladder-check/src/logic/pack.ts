@@ -83,3 +83,13 @@ export function bookMarkers(contacts: readonly Contact[], frame: Pick<SweepFrame
     return c.pickText !== undefined ? { ...marker, value: c.pickText } : marker;
   });
 }
+
+/** The first drill the pack owner has checked, or undefined when none is checked. */
+export function firstCheckedDrill(drills: readonly LadderDrill[] = DRILLS): LadderDrill | undefined {
+  return drills.find((d) => d.owner_checked);
+}
+
+/** The right path of a drill, contact by contact: the keyword, then each place of the leg. */
+export function rightPicks(drill: LadderDrill): readonly string[] {
+  return [drill.def.trails[0].keyword, ...legOf(drill).map((step) => step.value)];
+}

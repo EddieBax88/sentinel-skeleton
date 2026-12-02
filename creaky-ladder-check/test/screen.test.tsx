@@ -30,9 +30,10 @@ async function pickButton(user: ReturnType<typeof userEvent.setup>, name: string
 describe("the first screen", () => {
   it("shows the heading, the sentence, the method name and one button for each drill", () => {
     render(<App />);
-    expect(screen.getByRole("heading", { level: 1, name: "Creaky Ladder Check" })).toBeInTheDocument();
+    // Changed Dec 2026 (conflicts row 25): the h1 is the founder line, and the theme button is a button too.
+    expect(screen.getByRole("heading", { level: 1, name: "Same skeleton. New rule book." })).toBeInTheDocument();
     expect(screen.getByText("Index Keyword Lookup")).toBeInTheDocument();
-    const buttons = screen.getAllByRole("button");
+    const buttons = within(screen.getByRole("list", { name: "Drills" })).getAllByRole("button");
     expect(buttons.map((b) => b.textContent)).toEqual(LADDER_DRILLS.map((d) => d.def.label));
   });
 });
@@ -81,7 +82,7 @@ describe("a drill", () => {
     expect(document.querySelector(".bm-strip")).not.toBeNull();
 
     await pickButton(user, "Back to drills");
-    expect(screen.getByRole("heading", { level: 1, name: "Creaky Ladder Check" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Same skeleton. New rule book." })).toBeInTheDocument();
   });
 
   it("shows one playful line under the plain sentence, in a fixed rotation that runs across drills", async () => {

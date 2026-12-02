@@ -1,10 +1,28 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" href="data:," />
+    <script>
+      (function () {
+        var theme = "dark";
+        try {
+          var saved = localStorage.getItem("sentinel-theme");
+          if (saved === "light" || saved === "high-contrast") theme = saved;
+        } catch (e) {}
+        document.documentElement.setAttribute("data-theme", theme);
+      })();
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <title>Creaky Ladder Check</title>
+    <meta name="description" content="Find the rule in the OSHA construction rules, 29 CFR Part 1926. Start in the index." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sentinel Learning" />
+    <meta property="og:title" content="Creaky Ladder Check" />
+    <meta property="og:description" content="Find the rule in the OSHA construction rules, 29 CFR Part 1926. Start in the index." />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Creaky Ladder Check" />
+    <meta name="twitter:description" content="Find the rule in the OSHA construction rules, 29 CFR Part 1926. Start in the index." />
   </head>
   <body>
     <div id="root"></div>

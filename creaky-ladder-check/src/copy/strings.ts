@@ -1,6 +1,14 @@
 /** Every fixed word the screen shows. Each one is its own double-quoted string on one line. */
 export const FIXED = {
   pageTitle: "Creaky Ladder Check",
+  // The first screen's one h1 and the footer line (founder lines of Dec 2, 2026, word for word).
+  firstHeadline: "Same skeleton. New rule book.",
+  footerLine: "Sentinel Learning is an independent study aid, not affiliated with OSHA.",
+  // The two plain links of the pill (founder names and addresses of Dec 2, 2026).
+  switcherMidnightName: "Midnight Code Hunt",
+  switcherMidnightHref: "https://midnight-code-hunt.vercel.app",
+  switcherDeadName: "Dead Circuit Check",
+  switcherDeadHref: "https://dead-circuit-check.vercel.app",
   firstSentence: "Find the rule in the OSHA construction rules, 29 CFR Part 1926. Start in the index.",
   methodName: "Index Keyword Lookup",
   draftLine: "Draft. The pack owner has not checked this drill yet.",
@@ -35,5 +43,7 @@ export const FIXED = {
 /** Words for a screen reader only. */
 export const READER = {
   drillList: "Drills",
+  topBar: "Site",
+  appLinks: "Sentinel apps",
   result: "Result",
 } as const;
