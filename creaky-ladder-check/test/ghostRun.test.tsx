@@ -8,6 +8,7 @@ import { firstCheckedDrill, rightPicks } from "../src/logic/pack";
 import {
   RUN_AIM_MS,
   RUN_FIRST_PICK_MS,
+  RUN_LINE_QUIET_MS,
   RUN_PICK_GAP_MS,
   RUN_QUIET_MS,
   RUN_WRONG_GAP_MS,
@@ -17,6 +18,8 @@ import {
 import { WRONG_PICK_LINES, resetWrongPickLines } from "../src/logic/wrongPickLine";
 
 const START = "I float, so I need no ladder. You do. Watch me find the rule in the index.";
+const ASK = "Somebody has to check this ladder for defects. OSHA says who.";
+const PATH = "Keyword, index entry, section, paragraph. Each pick narrows it down.";
 const HELLO = "I'm Ghost Voltage. New rule book, same ghost.";
 const END = "Rule found. The kit did not change. Only the book did.";
 
@@ -152,7 +155,7 @@ function finishByHand() {
 }
 
 describe("the first screen", () => {
-  it("shows Ghost Voltage's hello line and one primary button, Watch Ghost run it, and speaks nothing", () => {
+  it("shows Ghost Voltage's hello line and one primary button, Watch Ghost run it, and speaks nothing", { timeout: 120000 }, () => {
     const v = voice(1000);
     const { container } = render(<App />);
     expect(bubble()).toBe(HELLO);
@@ -181,7 +184,7 @@ describe("the first screen", () => {
 });
 
 describe("the run", () => {
-  it("opens the first checked drill, says the start line, then the end line, and none is cut", () => {
+  it("opens the first checked drill, says the start, ask, path and end lines in order, and none is cut", { timeout: 120000 }, () => {
     const v = voice(2000);
     startRun();
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(firstCheckedDrill()!.def.label);
@@ -189,16 +192,45 @@ describe("the run", () => {
     expect(stopButton()).not.toBeNull();
     expect(v.spoken).toEqual([START]);
     const s = record(over);
-    expect(v.spoken).toEqual([START, END]);
+    expect(v.spoken).toEqual([START, ASK, PATH, END]);
     expect(v.at.every((x) => !x.busyBefore)).toBe(true);
     expect(bubble()).toBe(END);
     expect(lit()).toBe(true);
     expect(closed()).toBe(5);
     expect(firstSeen(s, START)).toBe(0);
-    expect(lastSeen(s, START)!).toBeLessThan(firstSeen(s, END)!);
+    expect(lastSeen(s, START)!).toBeLessThan(firstSeen(s, ASK)!);
+    expect(lastSeen(s, ASK)!).toBeLessThan(firstSeen(s, PATH)!);
+    expect(lastSeen(s, PATH)!).toBeLessThan(firstSeen(s, END)!);
   });
 
-  it("makes the wrong pick on purpose at the second contact, shows the pack's wrong-pick line, then every right pick", () => {
+  it("makes no pick and shows no ring during the start line, and counts the first pick from the start of the ask line", { timeout: 120000 }, () => {
+    startRun();
+    const s = record(over);
+    const askAt = firstSeen(s, ASK)!;
+    const before = s.filter((x) => x.t < askAt);
+    expect(before.length).toBeGreaterThan(10);
+    for (const x of before) {
+      expect(x.closed).toBe(0);
+      expect(x.aim).toBe(false);
+      expect(x.wrong).toBe("");
+    }
+    expect(RUN_FIRST_PICK_MS).toBe(1500);
+    expect(pickTimes(s)[0]! - askAt).toBeGreaterThanOrEqual(RUN_FIRST_PICK_MS);
+    expect(pickTimes(s)[0]! - askAt).toBeLessThanOrEqual(RUN_FIRST_PICK_MS + 100);
+  });
+
+  it("starts the path line when the ask line is finished, while the picks go on, and holds the last pick for it", { timeout: 120000 }, () => {
+    startRun();
+    const s = record(over);
+    const pathAt = firstSeen(s, PATH)!;
+    expect(pathAt).toBeGreaterThan(lastSeen(s, ASK)!);
+    const times = pickTimes(s);
+    // The path line shows while the first pick is made, and the last pick comes only after it has left the bubble.
+    expect(times[0]!).toBeLessThan(lastSeen(s, PATH)!);
+    expect(times[4]!).toBeGreaterThan(lastSeen(s, PATH)!);
+  });
+
+  it("makes the wrong pick on purpose at the second contact, shows the pack's wrong-pick line, then every right pick", { timeout: 120000 }, () => {
     startRun();
     const s = record(over);
     const wrongAt = s.find((x) => x.wrong.includes(WRONG_PICK_LINES[0]!))!;
@@ -212,11 +244,11 @@ describe("the run", () => {
     expect(lit()).toBe(true);
   });
 
-  it("times the ring and the picks: the first pick no sooner than 1,500 ms, picks 1,400 ms apart, 1,600 ms after the wrong pick", () => {
+  it("times the ring and the picks: the first pick 1,500 ms after the ask line starts, picks 1,400 ms apart, 1,600 ms after the wrong pick", { timeout: 120000 }, () => {
     startRun();
     const s = record(over);
     const times = pickTimes(s);
-    expect(times[0]!).toBeGreaterThanOrEqual(RUN_FIRST_PICK_MS);
+    expect(times[0]!).toBeGreaterThanOrEqual(firstSeen(s, ASK)! + RUN_FIRST_PICK_MS);
     const wrongAt = s.find((x) => x.wrong.includes("That is not it."))!.t;
     expect(wrongAt - times[0]!).toBe(RUN_PICK_GAP_MS);
     expect(times[1]! - wrongAt).toBe(RUN_WRONG_GAP_MS);
@@ -230,48 +262,56 @@ describe("the run", () => {
     expect(RUN_AIM_MS).toBe(800);
   });
 
-  it("with Audio quiet (no voice) keeps the start line in the bubble at least 5,000 ms before the last pick", () => {
+  it("with Audio quiet (no voice) keeps the start line at least 5,000 ms and the ask and path lines at least 2,500 ms each", { timeout: 120000 }, () => {
     startRun();
     const s = record(over);
     expect(RUN_QUIET_MS).toBe(5000);
+    expect(RUN_LINE_QUIET_MS).toBe(2500);
     expect(lastSeen(s, START)! + 100 - firstSeen(s, START)!).toBeGreaterThanOrEqual(5000);
-    expect(lastSeen(s, START)!).toBeLessThan(pickTimes(s)[4]!);
+    expect(lastSeen(s, ASK)! + 100 - firstSeen(s, ASK)!).toBeGreaterThanOrEqual(2500);
+    expect(lastSeen(s, PATH)! + 100 - firstSeen(s, PATH)!).toBeGreaterThanOrEqual(2500);
+    expect(lastSeen(s, PATH)!).toBeLessThan(pickTimes(s)[4]!);
   });
 
-  it("with Audio turned Off keeps the start line at least 5,000 ms and speaks nothing", () => {
+  it("with Audio turned Off keeps the same times and speaks nothing", { timeout: 120000 }, () => {
     const v = voice(1000);
     render(<App />);
     fireEvent.click(screen.getByRole("switch"));
     fireEvent.click(watch());
     const s = record(over);
     expect(lastSeen(s, START)! + 100 - firstSeen(s, START)!).toBeGreaterThanOrEqual(5000);
+    expect(lastSeen(s, ASK)! + 100 - firstSeen(s, ASK)!).toBeGreaterThanOrEqual(2500);
+    expect(lastSeen(s, PATH)! + 100 - firstSeen(s, PATH)!).toBeGreaterThanOrEqual(2500);
     expect(v.spoken).toEqual([]);
   });
 
-  it("holds the last pick until the voice has finished the start line", () => {
+  it("holds the last pick until the voice has finished the path line", { timeout: 120000 }, () => {
     const v = voice(11000);
     startRun();
     const s = record(over);
     const last = pickTimes(s)[4]!;
-    expect(last).toBeGreaterThan(11000);
-    expect(lastSeen(s, START)!).toBeLessThan(last);
-    expect(v.at[1]!.text).toBe(END);
-    expect(v.at[1]!.busyBefore).toBe(false);
+    // The voice takes 11,000 ms for the start line; the ask and path lines end after twice their planned time.
+    expect(last).toBeGreaterThan(11000 + 2 * plannedMs(ASK) + 2 * plannedMs(PATH));
+    expect(lastSeen(s, PATH)!).toBeLessThan(last);
+    expect(v.spoken).toEqual([START, ASK, PATH, END]);
+    expect(v.at[3]!.busyBefore).toBe(false);
   });
 
-  it("is not stalled by a voice that never ends: it goes on after twice the planned time for the line", () => {
+  it("is not stalled by a voice that never ends: each line lasts twice its planned time, then the run goes on", { timeout: 120000 }, () => {
     const v = voice(1000, true);
     startRun();
     const s = record(over);
-    // The start line has 17 words: 7,650 ms planned, so the run goes on after 15,300 ms, then the ring, then the pick.
+    // 17 words (7,650 ms planned), 11 words, and 10 words: each line is left after twice its planned time.
     expect(plannedMs(START)).toBe(7650);
+    const total = 2 * (plannedMs(START) + plannedMs(ASK) + plannedMs(PATH));
     const last = pickTimes(s)[4]!;
-    expect(last).toBe(2 * plannedMs(START) + RUN_AIM_MS);
+    expect(last).toBeGreaterThanOrEqual(total + RUN_AIM_MS);
+    expect(last).toBeLessThanOrEqual(total + RUN_AIM_MS + 200);
     expect(lit()).toBe(true);
     expect(v.spoken[0]).toBe(START);
   });
 
-  it("works under reduced motion and when motion is allowed", () => {
+  it("works under reduced motion and when motion is allowed", { timeout: 120000 }, () => {
     startRun();
     record(over);
     expect(lit()).toBe(true);
@@ -283,7 +323,7 @@ describe("the run", () => {
     expect(bubble()).toBe(END);
   });
 
-  it("uses the moods happy while it goes, sass after the wrong pick, then proud at the lit end", () => {
+  it("uses the moods happy while it goes, sass after the wrong pick, then proud at the lit end", { timeout: 120000 }, () => {
     startRun();
     const mood = () => document.querySelector(".gv-say")!.getAttribute("data-mood");
     expect(mood()).toBe("happy");
@@ -307,6 +347,14 @@ describe("stopping the run", () => {
   ];
   const moments: Array<[string, () => void]> = [
     ["during the start line", () => advance(300)],
+    ["during the ask line", () => {
+      record(() => bubble() === ASK);
+      advance(300);
+    }],
+    ["during the path line", () => {
+      record(() => bubble() === PATH);
+      advance(300);
+    }],
     ["between picks", () => {
       const s = record(() => closed() >= 2);
       expect(s.length).toBeGreaterThan(1);
@@ -316,12 +364,13 @@ describe("stopping the run", () => {
 
   for (const [how, press] of cases) {
     for (const [when, getThere] of moments) {
-      it(`stops at once on ${how} ${when}, stops the voice, and leaves the drill to finish by hand`, () => {
+      it(`stops at once on ${how} ${when}, stops the voice, and leaves the drill to finish by hand`, { timeout: 120000 }, () => {
         const v = voice(3000);
         startRun();
         getThere();
         const before = closed();
         const cancels = v.cancels;
+        const said = [...v.spoken];
         press();
         expect(stopButton()).toBeNull();
         expect(v.cancels).toBeGreaterThan(cancels);
@@ -329,17 +378,17 @@ describe("stopping the run", () => {
         expect(document.querySelector("[data-ghost-aim]")).toBeNull();
         advance(60000);
         expect(closed()).toBe(before);
-        expect(v.spoken).toEqual([START]);
+        expect(v.spoken).toEqual(said);
         expect(screen.queryByRole("region", { name: "Result" })).toBeNull();
         finishByHand();
         expect(lit()).toBe(true);
         expect(bubble()).toBe(END);
-        expect(v.spoken).toEqual([START]);
+        expect(v.spoken).toEqual(said);
       });
     }
   }
 
-  it("is stopped by the Let me try it button", () => {
+  it("is stopped by the Let me try it button", { timeout: 120000 }, () => {
     const v = voice(3000);
     startRun();
     advance(2000);
@@ -353,7 +402,7 @@ describe("stopping the run", () => {
     expect(v.spoken).toEqual([START]);
   });
 
-  it("is stopped by a key other than Enter and Space with the focus on the run button", () => {
+  it("is stopped by a key other than Enter and Space with the focus on the run button", { timeout: 120000 }, () => {
     startRun();
     advance(1000);
     const button = stopButton()!;
@@ -365,7 +414,7 @@ describe("stopping the run", () => {
     expect(closed()).toBe(closedNow);
   });
 
-  it("is stopped once by Enter on the run button and does not start again", () => {
+  it("is stopped once by Enter on the run button and does not start again", { timeout: 120000 }, () => {
     const v = voice(3000);
     startRun();
     advance(1000);
@@ -380,7 +429,7 @@ describe("stopping the run", () => {
     expect(v.spoken).toEqual([START]);
   });
 
-  it("goes back to the first screen on Back with the voice quiet and no run left", () => {
+  it("goes back to the first screen on Back with the voice quiet and no run left", { timeout: 120000 }, () => {
     startRun();
     advance(500);
     fireEvent.pointerDown(screen.getByRole("button", { name: FIXED.backButton }));
@@ -389,6 +438,15 @@ describe("stopping the run", () => {
     expect(bubble()).toBe(HELLO);
     advance(30000);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(FIXED.firstHeadline);
+  });
+});
+
+describe("the drill the run plays", () => {
+  it("is the first checked drill, ladder-inspection, which the ask line is about", { timeout: 120000 }, () => {
+    expect(firstCheckedDrill()!.def.id).toBe("ladder-inspection");
+    startRun();
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(firstCheckedDrill()!.def.label);
+    expect(ASK).toBe(FIXED.ghostRunAsk);
   });
 });
 

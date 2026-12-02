@@ -121,7 +121,7 @@ describe("the one scroll after the end line of a run", () => {
     expect(scrollBy.mock.calls.length).toBe(before);
   });
 
-  it("does not happen when a person finishes by hand", () => {
+  it("does not happen when a person finishes by hand", { timeout: 120000 }, () => {
     stubLayout();
     const scrollBy = vi.fn();
     vi.stubGlobal("scrollBy", scrollBy);

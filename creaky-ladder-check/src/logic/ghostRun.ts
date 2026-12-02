@@ -3,7 +3,7 @@
 import type { LadderDrill } from "../data/ladderDrills";
 import { isRightPick, optionsAt, rightPicks } from "./pack";
 
-/** The first pick comes no sooner than this after the start line begins, in milliseconds. */
+/** The first pick comes no sooner than this after the ask line begins, in milliseconds. */
 export const RUN_FIRST_PICK_MS = 1500;
 /** How long the ring marks an option before the pick, in milliseconds. */
 export const RUN_AIM_MS = 800;
@@ -13,6 +13,8 @@ export const RUN_PICK_GAP_MS = 1400;
 export const RUN_WRONG_GAP_MS = 1600;
 /** The least time the start line stays in the bubble while Audio is Off or the browser cannot speak. */
 export const RUN_QUIET_MS = 5000;
+/** The least time the ask line and the path line each stay in the bubble while Audio is Off or the browser cannot speak. */
+export const RUN_LINE_QUIET_MS = 2500;
 /** How often the run checks whether the line is finished, in milliseconds. */
 export const RUN_POLL_MS = 100;
 /** How long the rung may take to light before the end line is said anyway, in milliseconds. */
@@ -86,7 +88,7 @@ export function picksAfter(drill: LadderDrill, plan: readonly PlannedPick[]): re
   return picks;
 }
 
-/** The wait before the pick at `index` of the plan, counted from the pick before it (or the line start). */
+/** The wait before the pick at `index` of the plan, counted from the pick before it (or the ask line start). */
 export function gapBefore(plan: readonly PlannedPick[], index: number): number {
   if (index === 0) return RUN_FIRST_PICK_MS;
   return plan[index - 1]?.right === false ? RUN_WRONG_GAP_MS : RUN_PICK_GAP_MS;

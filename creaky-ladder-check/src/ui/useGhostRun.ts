@@ -4,6 +4,7 @@ import { FIXED } from "../copy/strings";
 import type { LadderDrill } from "../data/ladderDrills";
 import {
   RUN_AIM_MS,
+  RUN_LINE_QUIET_MS,
   RUN_LIT_WAIT_MS,
   RUN_POLL_MS,
   RUN_QUIET_MS,
@@ -27,22 +28,23 @@ export interface GhostRunOptions {
 export interface GhostRunView {
   /** The option the ring marks, or null. */
   readonly aim: string | null;
-  /** True while the start line is the line Ghost Voltage says. */
-  readonly startLine: boolean;
+  /** The run line Ghost Voltage's bubble shows now (start, ask, or path), or null when none is being said. */
+  readonly line: string | null;
   /** Stops the run and the voice. */
   readonly stop: () => void;
 }
 
 /**
- * Ghost Voltage's run: the start line, a ring then a pick for each planned pick (one wrong on purpose),
- * the last pick held until the start line is finished, and the end line when the rung is lit. Any click or
+ * Ghost Voltage's run: the start line (no pick during it), then the ask line, with a ring then a pick for each
+ * planned pick (one wrong on purpose) counted from the start of the ask line, the path line when the ask line is
+ * finished, the last pick held until the path line is finished, and the end line when the rung is lit. Any click or
  * key press by the viewer stops it where it stands, except what the run button handles itself: the pointer
  * press, Enter, and Space.
  */
 export function useGhostRun({ drill, active, lit, pick, onOver }: GhostRunOptions): GhostRunView {
   const audio = useAudio();
   const [aim, setAim] = useState<string | null>(null);
-  const [startLine, setStartLine] = useState(false);
+  const [line, setLine] = useState<string | null>(null);
   const [awaitingEnd, setAwaitingEnd] = useState(false);
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
   const polls = useRef(new Set<ReturnType<typeof setInterval>>());
@@ -63,7 +65,7 @@ export function useGhostRun({ drill, active, lit, pick, onOver }: GhostRunOption
       ended.current = true;
       clearAll();
       setAim(null);
-      setStartLine(false);
+      setLine(null);
       setAwaitingEnd(false);
       // The end line is said once and left to finish. A stop makes the voice quiet at once.
       if (how === "done") latest.current.audio.say(FIXED.ghostRunEnd);
@@ -80,8 +82,7 @@ export function useGhostRun({ drill, active, lit, pick, onOver }: GhostRunOption
     if (!active) return undefined;
     ended.current = false;
     const plan = planPicks(drill);
-    const startedAt = Date.now();
-    let lineFinished = false;
+    let pathFinished = false;
     const later = (ms: number, act: () => void) => {
       const id = setTimeout(() => {
         timers.current.delete(id);
@@ -90,21 +91,23 @@ export function useGhostRun({ drill, active, lit, pick, onOver }: GhostRunOption
       timers.current.add(id);
     };
 
-    latest.current.audio.say(FIXED.ghostRunStart);
-    setStartLine(true);
-    setAwaitingEnd(false);
+    // Says one line and calls `done` when it is finished: when the voice is done, or after the quiet time.
+    const sayLine = (text: string, quietMs: number, done: () => void) => {
+      const at = Date.now();
+      latest.current.audio.say(text);
+      setLine(text);
+      const watcher = setInterval(() => {
+        const a = latest.current.audio;
+        if (lineDone(text, Date.now() - at, a.on && a.canSpeak, a.busy(), quietMs)) {
+          clearInterval(watcher);
+          polls.current.delete(watcher);
+          done();
+        }
+      }, RUN_POLL_MS);
+      polls.current.add(watcher);
+    };
 
-    // The line watcher: the start line is finished when the voice is done, or after the quiet time.
-    const watcher = setInterval(() => {
-      const a = latest.current.audio;
-      if (lineDone(FIXED.ghostRunStart, Date.now() - startedAt, a.on && a.canSpeak, a.busy(), RUN_QUIET_MS)) {
-        clearInterval(watcher);
-        polls.current.delete(watcher);
-        lineFinished = true;
-        setStartLine(false);
-      }
-    }, RUN_POLL_MS);
-    polls.current.add(watcher);
+    setAwaitingEnd(false);
 
     const lastIndex = plan.length - 1;
     const aimAt = (index: number) => {
@@ -121,27 +124,36 @@ export function useGhostRun({ drill, active, lit, pick, onOver }: GhostRunOption
         later(gapBefore(plan, index + 1) - RUN_AIM_MS, () => ready(index + 1));
       });
     };
-    // The last pick waits until the start line is finished.
+    // The last pick waits until the path line is finished.
     const ready = (index: number) => {
-      if (index !== lastIndex || lineFinished) {
+      if (index !== lastIndex || pathFinished) {
         aimAt(index);
         return;
       }
       const wait = setInterval(() => {
-        if (!lineFinished) return;
+        if (!pathFinished) return;
         clearInterval(wait);
         polls.current.delete(wait);
         aimAt(index);
       }, RUN_POLL_MS);
       polls.current.add(wait);
     };
-    if (plan.length === 0) later(0, () => finish("done"));
-    else later(gapBefore(plan, 0) - RUN_AIM_MS, () => ready(0));
+    // The start line comes first with no pick. The picks begin with the ask line; the path line follows it.
+    sayLine(FIXED.ghostRunStart, RUN_QUIET_MS, () => {
+      sayLine(FIXED.ghostRunAsk, RUN_LINE_QUIET_MS, () => {
+        sayLine(FIXED.ghostRunPath, RUN_LINE_QUIET_MS, () => {
+          pathFinished = true;
+          setLine(null);
+        });
+      });
+      if (plan.length === 0) later(0, () => finish("done"));
+      else later(gapBefore(plan, 0) - RUN_AIM_MS, () => ready(0));
+    });
 
     return () => {
       clearAll();
       setAim(null);
-      setStartLine(false);
+      setLine(null);
       setAwaitingEnd(false);
       if (!ended.current) {
         ended.current = true;
@@ -189,5 +201,5 @@ export function useGhostRun({ drill, active, lit, pick, onOver }: GhostRunOption
     [],
   );
 
-  return { aim, startLine, stop };
+  return { aim, line, stop };
 }

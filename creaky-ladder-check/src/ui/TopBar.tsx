@@ -1,11 +1,11 @@
-import { AudioSwitch } from "@sentinel/ghost-voltage";
+import { AppSwitcher, AudioSwitch } from "@sentinel/ghost-voltage";
 import { useState } from "react";
 import { FIXED, READER } from "../copy/strings";
 import { ThemeButton } from "./AppTheme";
 
 /**
  * The top bar of both screens. Left: the brand dot and the pack's name. Right: the Audio switch, the theme button, then a
- * pill of two plain links, neither marked current. Each theme change is announced through one polite
+ * pill of three entries drawn by the shared app switcher: two links and this pack, marked current. Each theme change is announced through one polite
  * live region. The one Audio switch comes before the theme button.
  */
 export function TopBar() {
@@ -16,10 +16,13 @@ export function TopBar() {
       <div className="clc-bar-tools">
         <AudioSwitch label={FIXED.audioLabel} onWord={FIXED.audioOn} offWord={FIXED.audioOff} className="clc-audio" />
         <ThemeButton announce={setMessage} />
-        <nav className="clc-apps" aria-label={READER.appLinks}>
-          <a href={FIXED.switcherMidnightHref}>{FIXED.switcherMidnightName}</a>
-          <a href={FIXED.switcherDeadHref}>{FIXED.switcherDeadName}</a>
-        </nav>
+        <AppSwitcher
+          apps={[
+            { name: FIXED.switcherMidnightName, href: FIXED.switcherMidnightHref, current: false, title: FIXED.switcherMidnightTip },
+            { name: FIXED.switcherDeadName, href: FIXED.switcherDeadHref, current: false, title: FIXED.switcherDeadTip },
+            { name: FIXED.pageTitle, href: null, current: true, title: FIXED.switcherCurrentTip },
+          ]}
+        />
       </div>
       <p aria-live="polite" aria-atomic="true" className="sr-only">
         {message}

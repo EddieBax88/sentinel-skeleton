@@ -65,12 +65,13 @@ export function useStepDemo(
   const acting = useRef(false);
   const ended = useRef(false);
   const line = useRef<{ text: string; at: number; quietMs: number } | null>(null);
-  const skeletonSaid = useRef(false);
-  const kiroSaid = useRef(false);
+  // The run lines already started, and the ones already finished, by name.
+  const started = useRef(new Set<string>());
+  const finishedLines = useRef(new Set<string>());
+  const currentName = useRef("start");
   const [lineKey, setLineKey] = useState(0);
   const [lineFinished, setLineFinished] = useState(true);
   const finishedRef = useRef(true);
-  const mathSaid = useRef(false);
   const latest = useRef({ audio, demo, dispatch });
   latest.current = { audio, demo, dispatch };
 
@@ -94,7 +95,9 @@ export function useStepDemo(
   }, []);
 
   // A silent line is finished only after the bubble's hold time, so the next line never replaces it sooner.
-  const sayLine = useCallback((text: string, quietMs: number = Math.max(RUN_QUIET_MS, RUN_HOLD_MS)) => {
+  const sayLine = useCallback((name: string, text: string, quietMs: number = Math.max(RUN_QUIET_MS, RUN_HOLD_MS)) => {
+    currentName.current = name;
+    started.current.add(name);
     latest.current.audio.say(text);
     line.current = { text, at: Date.now(), quietMs };
     finishedRef.current = false;
@@ -123,12 +126,11 @@ export function useStepDemo(
   useEffect(() => {
     if (runId === undefined) return undefined;
     ended.current = false;
-    mathSaid.current = false;
-    skeletonSaid.current = false;
-    kiroSaid.current = false;
+    started.current = new Set();
+    finishedLines.current = new Set();
     acting.current = false;
     line.current = null;
-    sayLine(PROSE.ghostDemoStart);
+    sayLine("start", PROSE.ghostDemoStart);
     return () => {
       clearAll();
       // A run stopped part way is quiet at once. A run that finished keeps its last line.
@@ -145,12 +147,14 @@ export function useStepDemo(
   useEffect(() => {
     if (!active || line.current === null) return undefined;
     const current = line.current;
+    const name = currentName.current;
     const poll = setInterval(() => {
       const { audio: a } = latest.current;
       const speaking = a.on && a.canSpeak;
       const elapsed = Date.now() - current.at;
       if (lineDone(current.text, elapsed, speaking, a.busy(), current.quietMs)) {
         clearInterval(poll);
+        finishedLines.current.add(name);
         finishedRef.current = true;
         setLineFinished(true);
         // The line leaves the bubble when it is finished. A silent line stays for its hold time first.
@@ -185,20 +189,24 @@ export function useStepDemo(
     };
   }, [active, finish]);
 
-  // The two long lines. The skeleton line starts when the intro line is finished, whatever the picks are
-  // doing. The Kiro line starts when Pick the size has opened and the math line is finished. Neither
-  // starts while another line is being said, so no line is cut by the next.
+  // The run's lines, one at a time, in order. The talk leads the work: each line starts when the line
+  // before it is finished and, for the Stage lines, when that Stage has opened. No line is cut by the next.
   useEffect(() => {
     if (!active || ended.current || line.current === null) return;
     if (!lineFinished || !finishedRef.current) return;
-    if (!skeletonSaid.current) {
-      skeletonSaid.current = true;
-      sayLine(PROSE.ghostDemoSkeleton, RUN_LONG_QUIET_MS);
-      return;
-    }
-    if (mathSaid.current && state.stage === "pickSize" && !kiroSaid.current) {
-      kiroSaid.current = true;
-      sayLine(PROSE.ghostDemoKiro, RUN_LONG_QUIET_MS);
+    const has = (name: string) => started.current.has(name);
+    if (!has("help")) {
+      sayLine("help", PROSE.ghostDemoHelp, RUN_LONG_QUIET_MS);
+    } else if (!has("find")) {
+      sayLine("find", PROSE.ghostDemoFind);
+    } else if (!has("look")) {
+      if (state.stage === "lookUp") sayLine("look", PROSE.ghostDemoLook);
+    } else if (!has("math")) {
+      if (state.stage === "doMath") sayLine("math", PROSE.ghostDemoMath);
+    } else if (!has("kiro")) {
+      sayLine("kiro", PROSE.ghostDemoKiro, RUN_LONG_QUIET_MS);
+    } else if (!has("pick")) {
+      if (state.stage === "pickSize") sayLine("pick", PROSE.ghostDemoPick);
     }
     // The line state, the line key, and the Stage are the triggers.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -222,13 +230,8 @@ export function useStepDemo(
     }
     const pace = (ms: number) => (reducedMotion ? Math.min(ms, 200) : ms);
     if (next.type === "submitNumber") {
-      // The math line waits for the skeleton line to end, and the number waits for the math line.
-      if (!mathSaid.current) {
-        if (!finished || !skeletonSaid.current) return;
-        mathSaid.current = true;
-        sayLine(PROSE.ghostDemoMath);
-        return;
-      }
+      // The number is typed when the math line is finished.
+      if (!finishedLines.current.has("math")) return;
       acting.current = true;
       const text = next.text;
       if (reducedMotion) {
@@ -246,12 +249,11 @@ export function useStepDemo(
       return;
     }
     if (next.type !== "pick") return;
-    // The last pick of Look up the value waits until the skeleton line is finished. The size pick waits
-    // until the Kiro line is finished.
-    const lastLook = state.stage === "lookUp" && state.within.length === ctx.stages.lookUp.length - 1;
-    if (lastLook && !(skeletonSaid.current && finished)) return;
-    const last = state.stage === "pickSize";
-    if (last && !(kiroSaid.current && finished)) return;
+    // Each Stage's picks wait for that Stage's own line: Find the rule from the find line, Look up the
+    // value from the look line, and the size pick until the pick line is finished.
+    if (state.stage === "findRule" && !started.current.has("find")) return;
+    if (state.stage === "lookUp" && !started.current.has("look")) return;
+    if (state.stage === "pickSize" && !finishedLines.current.has("pick")) return;
     acting.current = true;
     later(pace(RUN_GAP_MS), () => setView({ aim: { pickId: next.pickId, value: next.value }, typed: null }));
     later(pace(RUN_GAP_MS + RUN_AIM_MS), () => {

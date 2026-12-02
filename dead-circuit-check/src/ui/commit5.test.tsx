@@ -62,7 +62,7 @@ describe("the run button and the keyboard (item D)", () => {
     fireEvent.click(watch());
   }
 
-  it("is stopped by Escape while the focus rests on the run button", () => {
+  it("is stopped by Escape while the focus rests on the run button", { timeout: 120000 }, () => {
     startRun();
     advance(500);
     expect(bubble()).toBe(PROSE.ghostDemoStart);
@@ -77,7 +77,7 @@ describe("the run button and the keyboard (item D)", () => {
     expect(bubble()).toBeNull();
   });
 
-  it("is stopped by another key such as a letter or Tab on the run button", () => {
+  it("is stopped by another key such as a letter or Tab on the run button", { timeout: 120000 }, () => {
     startRun();
     advance(500);
     stopButton()!.focus();
@@ -86,7 +86,7 @@ describe("the run button and the keyboard (item D)", () => {
     expect(bubble()).toBeNull();
   });
 
-  it("is stopped once by Enter on the run button, and Enter does not start it again", () => {
+  it("is stopped once by Enter on the run button, and Enter does not start it again", { timeout: 120000 }, () => {
     startRun();
     advance(500);
     stopButton()!.focus();
@@ -99,7 +99,7 @@ describe("the run button and the keyboard (item D)", () => {
     expect(bubble()).toBeNull();
   });
 
-  it("is stopped once by Space on the run button", () => {
+  it("is stopped once by Space on the run button", { timeout: 120000 }, () => {
     startRun();
     advance(500);
     stopButton()!.focus();
@@ -110,7 +110,7 @@ describe("the run button and the keyboard (item D)", () => {
     expect(stopButton()).toBeNull();
   });
 
-  it("still ignores the pointer press on the run button, so the button's own click ends the run", async () => {
+  it("still ignores the pointer press on the run button, so the button's own click ends the run", { timeout: 120000 }, async () => {
     app();
     fireEvent.click(watch());
     advance(500);

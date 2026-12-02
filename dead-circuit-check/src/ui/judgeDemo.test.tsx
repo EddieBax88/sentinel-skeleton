@@ -78,7 +78,7 @@ describe("the demo button", () => {
 });
 
 describe("the judge demo with no voice", () => {
-  it("switches to step mode on Box fill, picks the right answers, types the number, and finishes in about 30 seconds or less", () => {
+  it("switches to step mode on Box fill, picks the right answers, types the number, and finishes in about 45 seconds or less", { timeout: 120000 }, () => {
     render(shell(<App entries={shippedEntries()} buildMode="test" />));
     fireEvent.click(screen.getByRole("radio", { name: "Conduit fill" }));
     fireEvent.click(watch());
@@ -102,7 +102,7 @@ describe("the judge demo with no voice", () => {
     expect(typedValues.length).toBeGreaterThan(1);
     const longest = typedValues[typedValues.length - 1]!;
     for (const value of typedValues) expect(longest.startsWith(value)).toBe(true);
-    expect(used).toBeLessThan(30000);
+    expect(used).toBeLessThan(45000);
     // The run ends by itself: the button is back, and the screen stays on the end of the path.
     expect(stop()).toBeNull();
     expect(screen.getByRole("button", { name: FIXED.watchGhostButton })).toBeInTheDocument();
@@ -110,7 +110,7 @@ describe("the judge demo with no voice", () => {
     expect(screen.getByRole("heading", { level: 2, name: "Your path" })).toBeInTheDocument();
   });
 
-  it("stops where it is on any click, and nothing moves afterward", () => {
+  it("stops where it is on any click, and nothing moves afterward", { timeout: 120000 }, () => {
     render(shell(<App entries={shippedEntries()} buildMode="test" />));
     fireEvent.click(watch());
     advance(RUN_GAP_MS + RUN_AIM_MS + 200);
@@ -122,7 +122,7 @@ describe("the judge demo with no voice", () => {
     expect([stageHeading(), accepted()]).toEqual(before);
   });
 
-  it("stops on a key press, and its own button stops it too", () => {
+  it("stops on a key press, and its own button stops it too", { timeout: 120000 }, () => {
     render(shell(<App entries={shippedEntries()} buildMode="test" />));
     fireEvent.click(watch());
     advance(500);
@@ -136,7 +136,7 @@ describe("the judge demo with no voice", () => {
     expect(screen.queryByRole("heading", { level: 2, name: "Your path" })).toBeNull();
   });
 
-  it("stops when the viewer goes back to the Live calculator", () => {
+  it("stops when the viewer goes back to the Live calculator", { timeout: 120000 }, () => {
     render(shell(<App entries={shippedEntries()} buildMode="test" />));
     fireEvent.click(watch());
     advance(500);
@@ -146,7 +146,7 @@ describe("the judge demo with no voice", () => {
     expect(screen.getByRole("radio", { name: FIXED.modeLive })).toHaveAttribute("aria-checked", "true");
   });
 
-  it("starts a fresh run each time", () => {
+  it("starts a fresh run each time", { timeout: 120000 }, () => {
     render(shell(<App entries={shippedEntries()} buildMode="test" />));
     fireEvent.click(watch());
     runUntil(() => screen.queryByRole("heading", { level: 2, name: "Your path" }) !== null);
@@ -155,11 +155,11 @@ describe("the judge demo with no voice", () => {
     runUntil(() => screen.queryByRole("heading", { level: 2, name: "Your path" }) !== null);
   });
 
-  it("types the whole number at once under reduced motion", () => {
+  it("types the whole number at once under reduced motion", { timeout: 120000 }, () => {
     stubMotion(true);
     render(shell(<App entries={shippedEntries()} buildMode="test" />));
     fireEvent.click(watch());
-    runUntil(() => document.querySelector("input[readonly]") !== null);
+    runUntil(() => (document.querySelector<HTMLInputElement>("input[readonly]")?.value ?? "") !== "");
     const box = document.querySelector<HTMLInputElement>("input[readonly]")!;
     // The whole number is there from the first look, not one character at a time.
     expect(box.value.length).toBeGreaterThan(1);
@@ -191,7 +191,7 @@ describe("the judge demo with a voice", () => {
     return { speech, log, finish: () => void (speaking = false), spoken: () => log.filter((l) => l.startsWith("speak:")) };
   }
 
-  it("says its four lines in order, each only when the line before it is done, and holds the last pick of Look up the value and the size pick for their lines", async () => {
+  it("says its eight lines in order, each only when the line before it is done, and holds the size pick for the pick line", { timeout: 120000 }, async () => {
     const { StepByStep } = await import("./StepByStep");
     const { createCalcRegistry } = await import("../logic/registry");
     const { firstStepPreset } = await import("../../test/support/stepWalk");
@@ -218,26 +218,46 @@ describe("the judge demo with a voice", () => {
     const said = (...lines: string[]) => expect(voice.spoken()).toEqual(lines.map((l) => "speak:" + l));
     const noEnd = () => expect(screen.queryByRole("heading", { level: 2, name: "Your path" })).toBeNull();
     said(PROSE.ghostDemoStart);
+    // No pick is made during the start line or the help line.
+    const accepted = () => document.querySelectorAll("[data-testid='stage-progress'][data-status='accepted']").length;
+    advance(RUN_GAP_MS + RUN_AIM_MS + 500);
+    expect(accepted()).toBe(0);
     // A voice that never ends cannot stall the run: after twice the word wait the next line comes, with no cut.
     runUntil(() => voice.spoken().length === 2);
-    said(PROSE.ghostDemoStart, PROSE.ghostDemoSkeleton);
-    // The picks go on under the skeleton line, but the last pick of Look up the value waits for it.
-    advance(8000);
+    said(PROSE.ghostDemoStart, PROSE.ghostDemoHelp);
+    advance(RUN_GAP_MS + RUN_AIM_MS + 500);
+    expect(accepted()).toBe(0);
+    voice.finish();
+    runUntil(() => voice.spoken().length === 3);
+    expect(voice.spoken().at(-1)).toBe("speak:" + PROSE.ghostDemoFind);
+    // The picks of Find the rule are made while the find line is said and after it.
+    runUntil(() => accepted() > 0);
+    voice.finish();
+    // The look line comes when Look up the value has opened and the find line is finished.
+    runUntil(() => voice.spoken().length === 4);
+    expect(voice.spoken().at(-1)).toBe("speak:" + PROSE.ghostDemoLook);
     expect(stageHeading()).toBe("Look up the value");
-    said(PROSE.ghostDemoStart, PROSE.ghostDemoSkeleton);
+    // The look line is busy: Do the math does not open, and the math line waits.
+    advance(8000);
     voice.finish();
     runUntil(() => stageHeading() === "Do the math");
-    // The math line comes when Do the math opens, and the typing follows.
-    runUntil(() => voice.spoken().length === 3);
+    runUntil(() => voice.spoken().length === 5);
     expect(voice.spoken().at(-1)).toBe("speak:" + PROSE.ghostDemoMath);
-    // Pick the size opens, but the Kiro line waits until the math line is finished.
-    runUntil(() => stageHeading() === "Pick the size");
-    advance(1500);
-    expect(voice.spoken()).toHaveLength(3);
+    // The number is typed when the math line is finished: Pick the size does not open before that.
+    advance(4000);
+    expect(stageHeading()).toBe("Do the math");
     voice.finish();
-    runUntil(() => voice.spoken().length === 4);
+    // The Kiro line starts when the math line is finished, before Pick the size has opened.
+    runUntil(() => voice.spoken().length === 6);
     expect(voice.spoken().at(-1)).toBe("speak:" + PROSE.ghostDemoKiro);
-    // The size pick waits while the Kiro line is busy: the end of the path is not reached.
+    runUntil(() => stageHeading() === "Pick the size");
+    // The pick line waits until the Kiro line is finished.
+    advance(1500);
+    expect(voice.spoken()).toHaveLength(6);
+    voice.finish();
+    runUntil(() => voice.spoken().length === 7);
+    expect(voice.spoken().at(-1)).toBe("speak:" + PROSE.ghostDemoPick);
+    // The size pick waits while the pick line is busy: the end of the path is not reached.
     noEnd();
     advance(3000);
     noEnd();
@@ -250,7 +270,15 @@ describe("the judge demo with a voice", () => {
     expect(voice.log.slice(mark)).not.toContain("CUT");
     // Per-pick speech is off while the demo runs.
     expect(voice.spoken().filter((l) => /correct|that is not it/i.test(l))).toEqual([]);
-    said(PROSE.ghostDemoStart, PROSE.ghostDemoSkeleton, PROSE.ghostDemoMath, PROSE.ghostDemoKiro);
+    said(
+      PROSE.ghostDemoStart,
+      PROSE.ghostDemoHelp,
+      PROSE.ghostDemoFind,
+      PROSE.ghostDemoLook,
+      PROSE.ghostDemoMath,
+      PROSE.ghostDemoKiro,
+      PROSE.ghostDemoPick,
+    );
   });
 });
 

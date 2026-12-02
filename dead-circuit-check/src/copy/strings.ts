@@ -36,9 +36,12 @@ export const PROSE = {
   ghostEnd: "Lights on. That one checks out.",
   // Judge demo lines (Dec 2026).
   ghostDemoStart: "Hello, judges. I'm Ghost Voltage, an electrician with no hands. Watch me work a box fill.",
-  ghostDemoMath: "Now the math. Typing is hard with no fingers.",
-  // Founder lines of Dec 2, 2026 (Commit 4), word for word. The first follows ghostDemoStart; the second follows ghostDemoMath.
-  ghostDemoSkeleton: "Same skeleton as Midnight Code Hunt, and a ghost knows skeletons. This app does the code math. A third pack, Creaky Ladder Check, went in with zero core edits.",
+  ghostDemoMath: "Now add up the total space needed. Typing is hard with no fingers.",
+  // Founder lines of Dec 2, 2026 (Commit 7), word for word. They come in this order: start, help, find, look, math, Kiro, pick, end.
+  ghostDemoHelp: "Box fill is how many wires fit in one box. This app shows where each number comes from in the book.",
+  ghostDemoFind: "First, find the rule. Same lookup as Midnight Code Hunt.",
+  ghostDemoLook: "Next, look up how much space each wire takes.",
+  ghostDemoPick: "Last, pick the smallest box that holds them all.",
   ghostDemoKiro: "Kiro built this from specs, steering, and hooks. I walk through walls, and I still cannot get past the commit gate.",
 } as const;
 

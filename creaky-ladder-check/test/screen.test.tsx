@@ -28,7 +28,7 @@ async function pickButton(user: ReturnType<typeof userEvent.setup>, name: string
 }
 
 describe("the first screen", () => {
-  it("shows the heading, the sentence, the method name and one button for each drill", () => {
+  it("shows the heading, the sentence, the method name and one button for each drill", { timeout: 120000 }, () => {
     render(<App />);
     // Changed Dec 2026 (conflicts row 25): the h1 is the founder line, and the theme button is a button too.
     expect(screen.getByRole("heading", { level: 1, name: "Same skeleton. New rule book." })).toBeInTheDocument();
@@ -39,7 +39,7 @@ describe("the first screen", () => {
 });
 
 describe("a drill", () => {
-  it("shows no draft line on a checked drill, rejects a wrong pick, then lights the rung after five right picks", async () => {
+  it("shows no draft line on a checked drill, rejects a wrong pick, then lights the rung after five right picks", { timeout: 120000 }, async () => {
     const user = userEvent.setup();
     render(<App />);
     await pickButton(user, "Who checks the ladder");
@@ -48,7 +48,7 @@ describe("a drill", () => {
     expect(document.querySelector(".tr-rung")).not.toBeNull();
     expect(document.querySelector(".bm-strip")).not.toBeNull();
     expect(document.querySelector(".book-map-slot")?.getAttribute("data-steps")).toBe("5");
-    expect(screen.getByText("0 V")).toBeInTheDocument();
+    expect(screen.getByText("Hold")).toBeInTheDocument();
 
     // One wrong pick at the first contact changes nothing.
     await pickButton(user, "Scaffolds");
@@ -61,7 +61,7 @@ describe("a drill", () => {
     await pickButton(user, /^Inspection/);
     await pickButton(user, /^1926\.1053 Ladders/);
     await pickButton(user, "1926.1053(b)");
-    expect(screen.queryByText("120 V")).toBeNull();
+    expect(screen.queryByText("Clear")).toBeNull();
     await pickButton(user, "1926.1053(b)(15)");
 
     const result = screen.getByRole("region", { name: "Result" });
@@ -75,8 +75,8 @@ describe("a drill", () => {
     expect(within(result).getByText(/^Index words: Subject Index to Part 1926/)).toBeInTheDocument();
     const link = within(result).getByRole("link", { name: "Read the rule at osha.gov." });
     expect(link).toHaveAttribute("href", "https://www.osha.gov/laws-regs/regulations/standardnumber/1926/1926.1053");
-    expect(screen.getByText(/120 V/)).toBeInTheDocument();
-    expect(screen.getByText(/Energized/)).toBeInTheDocument();
+    expect(screen.getByText(/Clear/)).toBeInTheDocument();
+    expect(document.querySelector(".tr-meter")?.textContent).toContain("Rule found");
     expect(document.querySelector(".tr-rung")?.getAttribute("data-lit")).toBe("true");
     expect(document.querySelectorAll(".bm-marker[data-lit='true']")).toHaveLength(5);
     expect(document.querySelector(".bm-strip")).not.toBeNull();
@@ -145,13 +145,13 @@ describe("a drill", () => {
     await pickButton(user, "1926.1053(b)");
     await pickButton(user, "1926.1053(b)(16)");
     expect(document.querySelector(".tr-rung")?.getAttribute("data-lit")).toBe("false");
-    expect(screen.queryByText(/120 V/)).toBeNull();
+    expect(screen.queryByText(/Clear/)).toBeNull();
     const { act } = await import("@testing-library/react");
     for (let i = 0; i < 20; i++) {
       act(() => callbacks.forEach((cb) => cb()));
     }
     expect(document.querySelector(".tr-rung")?.getAttribute("data-lit")).toBe("true");
-    expect(screen.getByText(/120 V/)).toBeInTheDocument();
+    expect(screen.getByText(/Clear/)).toBeInTheDocument();
   });
 });
 

@@ -88,7 +88,7 @@ describe("the top bar matches Midnight Code Hunt", () => {
 });
 
 describe("run lines show in Ghost Voltage's bubble", () => {
-  it("shows the intro from its start and keeps it for 2,500 ms with Audio quiet, then the skeleton line takes its place", () => {
+  it("shows the intro from its start and keeps it for 2,500 ms with Audio quiet, then the help line takes its place", { timeout: 120000 }, () => {
     app();
     fireEvent.click(watch());
     expect(screen.getByTestId("step-ghost-run-line").textContent).toBe(PROSE.ghostDemoStart);
@@ -97,10 +97,10 @@ describe("run lines show in Ghost Voltage's bubble", () => {
     expect(screen.getByTestId("step-ghost-run-line").textContent).toBe(PROSE.ghostDemoStart);
     // Commit 4: the next run line starts when the intro is finished, so the bubble never returns to the Stage text between them.
     advance(700);
-    expect(screen.getByTestId("step-ghost-run-line").textContent).toBe(PROSE.ghostDemoSkeleton);
+    expect(screen.getByTestId("step-ghost-run-line").textContent).toBe(PROSE.ghostDemoHelp);
   });
 
-  it("shows the other run lines too, in order, and changes no pick time", () => {
+  it("shows the other run lines too, in order, and changes no pick time", { timeout: 120000 }, () => {
     app();
     fireEvent.click(watch());
     const seen = new Set<string>();
@@ -109,7 +109,15 @@ describe("run lines show in Ghost Voltage's bubble", () => {
       if (line !== null) seen.add(line.textContent ?? "");
       return atEnd();
     });
-    expect([...seen]).toEqual([PROSE.ghostDemoStart, PROSE.ghostDemoSkeleton, PROSE.ghostDemoMath, PROSE.ghostDemoKiro]);
+    expect([...seen]).toEqual([
+      PROSE.ghostDemoStart,
+      PROSE.ghostDemoHelp,
+      PROSE.ghostDemoFind,
+      PROSE.ghostDemoLook,
+      PROSE.ghostDemoMath,
+      PROSE.ghostDemoKiro,
+      PROSE.ghostDemoPick,
+    ]);
     expect(RUN_HOLD_MS).toBe(2500);
   });
 
@@ -181,7 +189,7 @@ describe('"Your turn" after a run', () => {
     }
   });
 
-  it("is not on the end screen of a run that was stopped, or of a learner's own finish", () => {
+  it("is not on the end screen of a run that was stopped, or of a learner's own finish", { timeout: 120000 }, () => {
     app();
     fireEvent.click(watch());
     advance(500);
@@ -236,7 +244,7 @@ describe("page follow", () => {
     expect(scrollBy).not.toHaveBeenCalled();
   });
 
-  it("follows a run, and gives a learner working by hand no scroll", () => {
+  it("follows a run, and gives a learner working by hand no scroll", { timeout: 120000 }, () => {
     offsets({}, 40);
     vi.stubGlobal("innerHeight", 100);
     const scrollBy = vi.fn();

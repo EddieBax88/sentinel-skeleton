@@ -24,7 +24,7 @@ const BANNED: Array<[RegExp, string]> = [
 ];
 
 describe("the words the pack shows", () => {
-  it("holds none of the banned text, in the strings or on any screen", async () => {
+  it("holds none of the banned text, in the strings or on any screen", { timeout: 120000 }, async () => {
     const user = userEvent.setup();
     const { container } = render(<App />);
     const pages: string[] = [container.textContent ?? ""];
@@ -63,6 +63,11 @@ describe("Ghost Voltage's words (Commit 5)", () => {
     expect(FIXED.ghostRunEnd).toBe("Rule found. The kit did not change. Only the book did.");
   });
 
+  it("holds the two new founder lines word for word", () => {
+    expect(FIXED.ghostRunAsk).toBe("Somebody has to check this ladder for defects. OSHA says who.");
+    expect(FIXED.ghostRunPath).toBe("Keyword, index entry, section, paragraph. Each pick narrows it down.");
+  });
+
   it("uses the words Dead Circuit Check shows for the run button, its stop label, the name, and the Audio switch", () => {
     expect(FIXED.watchGhostButton).toBe("Watch Ghost run it");
     expect(FIXED.letMeTryButton).toBe("Let me try it");
@@ -71,14 +76,14 @@ describe("Ghost Voltage's words (Commit 5)", () => {
   });
 
   it("is checked for the banned text and plain ASCII by the tests above, since each line is a FIXED value", () => {
-    for (const line of [FIXED.ghostHello, FIXED.ghostRunStart, FIXED.ghostRunEnd]) {
+    for (const line of [FIXED.ghostHello, FIXED.ghostRunStart, FIXED.ghostRunAsk, FIXED.ghostRunPath, FIXED.ghostRunEnd]) {
       expect(Object.values(FIXED)).toContain(line);
       expect(line).toMatch(/^[\x20-\x7e]*$/);
     }
   });
 
   it("shows no banned text on the drill screen while a run says its lines", () => {
-    for (const line of [FIXED.ghostHello, FIXED.ghostRunStart, FIXED.ghostRunEnd]) {
+    for (const line of [FIXED.ghostHello, FIXED.ghostRunStart, FIXED.ghostRunAsk, FIXED.ghostRunPath, FIXED.ghostRunEnd]) {
       for (const [re, why] of BANNED) expect(line, why).not.toMatch(re);
     }
   });

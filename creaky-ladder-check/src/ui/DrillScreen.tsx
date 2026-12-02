@@ -95,7 +95,7 @@ export function DrillScreen({ drill, onBack, ticker = systemTicker, running = fa
   }, [running]);
 
   const mood: GhostMood = sass ? "sass" : running ? "happy" : done && frame.lightLit ? "proud" : "idle";
-  const said = run.startLine ? FIXED.ghostRunStart : done ? FIXED.ghostRunEnd : FIXED.ghostHello;
+  const said = run.line ?? (done ? FIXED.ghostRunEnd : FIXED.ghostHello);
 
   const position = picks.length;
 

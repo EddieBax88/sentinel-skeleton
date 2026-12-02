@@ -106,9 +106,9 @@ describe("the top bar", () => {
     expect(bar().querySelector("button[data-theme-cycler]")).not.toBeNull();
   });
 
-  it("holds two plain links with the founder names and addresses, neither marked current", () => {
+  it("holds the same two links with the founder names and addresses, then this pack as the current entry, not a link", () => {
     const { container } = render(<App />);
-    const pill = container.querySelector(".clc-apps")!;
+    const pill = container.querySelector(".gv-apps")!;
     const links = [...pill.querySelectorAll("a")];
     expect(links.map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
       ["Midnight Code Hunt", "https://midnight-code-hunt.vercel.app"],
@@ -117,6 +117,14 @@ describe("the top bar", () => {
     for (const a of links) expect(a.hasAttribute("aria-current")).toBe(false);
     const theme = container.querySelector("button[data-theme-cycler]")!;
     expect(theme.compareDocumentPosition(pill) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const entries = [...pill.querySelectorAll(".gv-app")];
+    expect(entries.map((e) => [e.tagName, e.textContent, e.getAttribute("title")])).toEqual([
+      ["A", "Midnight Code Hunt", "Code book drills"],
+      ["A", "Dead Circuit Check", "Field code calculators"],
+      ["SPAN", "Creaky Ladder Check", "Example pack on the same kit"],
+    ]);
+    expect(entries[2]!.getAttribute("aria-current")).toBe("page");
+    expect(entries[2]!.closest("a")).toBeNull();
   });
 });
 
