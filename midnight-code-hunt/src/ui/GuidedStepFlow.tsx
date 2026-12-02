@@ -1,4 +1,4 @@
-import { GhostSays } from "@sentinel/ghost-voltage";
+import { GhostSays, type GhostMood } from "@sentinel/ghost-voltage";
 import { Fragment, useId, useLayoutEffect, useRef } from "react";
 import { FIXED, PROSE } from "../copy/strings";
 import type { GuidedView } from "../logic/guided";
@@ -10,6 +10,16 @@ export interface GuidedStepFlowProps {
   view: GuidedView;
   /** Called with the open click's depth and the option value that was activated. */
   onPick: (depth: number, value: string) => void;
+  /**
+   * A line for Ghost Voltage's bubble in place of the verdict line: a tip or a line of its run
+   * (founder change of Dec 1, 2026).
+   */
+  note?: { readonly text: string; readonly mood: GhostMood; readonly key: string | number };
+  /**
+   * The Option Ghost Voltage is about to pick in its run (founder change of Dec 1, 2026). It
+   * carries data-ghost-aim, which index.css draws as a still ring.
+   */
+  aim?: { readonly depth: number; readonly value: string };
 }
 
 const HEADINGS: Readonly<Record<StepLabel, string>> = {
@@ -69,10 +79,11 @@ function OpenClick(props: {
   click: ClickView;
   groupLabel: string;
   triedValue: string | undefined;
+  aimValue: string | undefined;
   groupRef?: (el: HTMLDivElement | null) => void;
   onPick: GuidedStepFlowProps["onPick"];
 }) {
-  const { click, groupLabel, triedValue, groupRef, onPick } = props;
+  const { click, groupLabel, triedValue, aimValue, groupRef, onPick } = props;
   return (
     <div
       role="group"
@@ -83,10 +94,12 @@ function OpenClick(props: {
     >
       {click.options.map((o) => {
         const tried = triedValue !== undefined && o.value === triedValue;
+        const aimed = aimValue !== undefined && o.value === aimValue;
         return (
           <button
             key={o.value}
             type="button"
+            data-ghost-aim={aimed ? "" : undefined}
             onClick={() => onPick(click.depth, o.value)}
             className={`inline-flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-md border-2 px-4 py-2 text-left text-ink ${FOCUS_RING} ${
               tried ? "border-ink bg-plate" : "border-muted bg-night"
@@ -104,7 +117,7 @@ function OpenClick(props: {
 }
 
 /** Guided code-path trail: one section and h2 per step, answered clicks show only the accepted pick. */
-export function GuidedStepFlow({ view, onPick }: GuidedStepFlowProps) {
+export function GuidedStepFlow({ view, onPick, note, aim }: GuidedStepFlowProps) {
   const baseId = useId();
   const headingRefs = useRef<Array<HTMLHeadingElement | null>>([]);
   const secondIndexGroup = useRef<HTMLDivElement | null>(null);
@@ -155,6 +168,7 @@ export function GuidedStepFlow({ view, onPick }: GuidedStepFlowProps) {
           click={click}
           groupLabel={groupLabel}
           triedValue={view.triedValue}
+          aimValue={aim !== undefined && aim.depth === click.depth ? aim.value : undefined}
           groupRef={groupRef}
           onPick={onPick}
         />
@@ -215,7 +229,14 @@ export function GuidedStepFlow({ view, onPick }: GuidedStepFlowProps) {
           <p className="text-ink">{PROSE.rowLineIntro}</p>
         </section>
       ) : null}
-      {verdictLine !== null ? (
+      {note !== undefined ? (
+        // A tip or a line of Ghost Voltage's run. The screen posts each note to the live region itself.
+        <GhostSays name={FIXED.ghostName} mood={note.mood} line={`note-${note.key}`}>
+          <p data-testid="ghost-note" className="mch-bubble text-ink">
+            {note.text}
+          </p>
+        </GhostSays>
+      ) : verdictLine !== null ? (
         <GhostSays name={FIXED.ghostName} mood={fb !== undefined && fb.kind === "incorrect" ? "sass" : view.pathEnded ? "proud" : "happy"} line={feedbackCount.current}>
           <p role="status" className="mch-bubble text-ink">
             {verdictLine}

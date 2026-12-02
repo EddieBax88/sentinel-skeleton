@@ -33,6 +33,8 @@ describe("MU-D7: the Drill_Picker with the Try_Drill", () => {
       ["P", PROSE.pickerBenefit],
       ["P", PROSE.pickerNecNote],
       ["BUTTON", FIXED.tryGuidedButton],
+      // Founder change of Dec 1, 2026: the second button follows the Try button.
+      ["BUTTON", FIXED.watchGhostButton],
     ]);
     expect(hero.textContent).toContain(FIXED.ghostName);
     expect(hero.textContent).toContain(PROSE.heroBubble);
