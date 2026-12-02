@@ -488,7 +488,7 @@
 }
 
 /* Six contacts: the same row layout, from a page wide enough for six columns (a Table of Contents Lookup rung that ends in a check). */
-@media (min-width: 82rem) {
+@media (min-width: 76rem) {
 
   .tr-rung[data-steps="6"] {
     flex-direction: row;

@@ -14,6 +14,11 @@ export const RUN_MS_PER_WORD = 450;
 export const RUN_MIN_LINE_MS = 2500;
 /** The wait for a line while Audio is Off or the browser cannot speak, in milliseconds. */
 export const RUN_QUIET_MS = 1200;
+/**
+ * The shortest time a run line stays in Ghost Voltage's bubble while Audio is Off or the browser cannot
+ * speak, in milliseconds. It changes only what the bubble shows, never when a pick happens.
+ */
+export const RUN_HOLD_MS = 2500;
 /** The gap before the ring marks the next Option, in milliseconds. */
 export const RUN_GAP_MS = 1000;
 /** How long the ring marks an Option before the pick, in milliseconds. */
@@ -47,6 +52,16 @@ export function lineDone(line: string, elapsedMs: number, speaking: boolean, bus
   if (!speaking) return elapsedMs >= RUN_QUIET_MS;
   if (elapsedMs >= 2 * waitAfter(line, true)) return true;
   return elapsedMs >= Math.max(RUN_SETTLE_MS, RUN_FLOOR_MS_PER_WORD * wordCount(line)) && !busy;
+}
+
+/**
+ * How much longer a silent run line stays in the bubble after the line is finished: the bubble keeps it
+ * for the quiet time, and for RUN_HOLD_MS if the quiet time is shorter. With a voice the line leaves the
+ * bubble as soon as it is finished, so the answer is 0.
+ */
+export function bubbleHoldLeft(elapsedMs: number, speaking: boolean): number {
+  if (speaking) return 0;
+  return Math.max(0, Math.max(RUN_QUIET_MS, RUN_HOLD_MS) - elapsedMs);
 }
 
 /** The first key the calculator used for one used-key output (exact entry, else `<output>:<key>`). */

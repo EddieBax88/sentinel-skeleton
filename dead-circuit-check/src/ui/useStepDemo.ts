@@ -1,8 +1,9 @@
 import { useAudio } from "@sentinel/ghost-voltage";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PROSE } from "../copy/strings";
 import {
   RUN_AIM_MS,
+  bubbleHoldLeft,
   RUN_GAP_MS,
   RUN_POLL_MS,
   RUN_TYPE_MS,
@@ -17,8 +18,11 @@ import { useReducedMotion } from "./useReducedMotion";
 export interface DemoBinding {
   /** A new number for each run, so a second run starts a fresh screen. */
   readonly runId: number;
-  /** Called when the run ends by itself (the flow is done) or is stopped. */
-  readonly onEnd: () => void;
+  /**
+   * Called when the run ends by itself (the flow is done) or is stopped. `reachedEnd` is true only when
+   * the run played the whole path to its end screen.
+   */
+  readonly onEnd: (reachedEnd?: boolean) => void;
 }
 
 export interface DemoView {
@@ -26,9 +30,13 @@ export interface DemoView {
   readonly aim: { readonly pickId: string; readonly value: string } | null;
   /** The part of the number typed so far, or null when the demo is not typing. */
   readonly typed: string | null;
+  /** The run line Ghost Voltage's bubble shows now, or null when the bubble shows the Stage text. */
+  readonly line: string | null;
 }
 
-const IDLE: DemoView = { aim: null, typed: null };
+type Moves = Pick<DemoView, "aim" | "typed">;
+
+const IDLE: Moves = { aim: null, typed: null };
 
 /**
  * Ghost Voltage's judge demo: one spoken intro, the right pick for each Stage with a ring first,
@@ -45,7 +53,10 @@ export function useStepDemo(
 ): DemoView {
   const audio = useAudio();
   const reducedMotion = useReducedMotion();
-  const [view, setView] = useState<DemoView>(IDLE);
+  const [view, setView] = useState<Moves>(IDLE);
+  // The run line the bubble shows. Only what is drawn: it never gates a pick.
+  const [shown, setShown] = useState<string | null>(null);
+  const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const active = demo !== undefined;
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
   const acting = useRef(false);
@@ -72,24 +83,33 @@ export function useStepDemo(
     acting.current = false;
   }, []);
 
+  const clearHide = useCallback(() => {
+    if (hideTimer.current !== null) clearTimeout(hideTimer.current);
+    hideTimer.current = null;
+  }, []);
+
   const sayLine = useCallback((text: string) => {
     latest.current.audio.say(text);
     line.current = { text, at: Date.now() };
     finishedRef.current = false;
+    clearHide();
+    setShown(text);
     setLineFinished(false);
     setLineKey((k) => k + 1);
-  }, []);
+  }, [clearHide]);
 
   const finish = useCallback(
-    (quiet: boolean) => {
+    (quiet: boolean, reachedEnd = false) => {
       if (ended.current) return;
       ended.current = true;
       clearAll();
+      clearHide();
       setView(IDLE);
+      setShown(null);
       if (quiet) latest.current.audio.say([]);
-      latest.current.demo?.onEnd();
+      latest.current.demo?.onEnd(reachedEnd);
     },
-    [clearAll],
+    [clearAll, clearHide],
   );
 
   // A new run: the intro line, and a clean start.
@@ -106,6 +126,8 @@ export function useStepDemo(
       // A run stopped part way is quiet at once. A run that finished keeps its last line.
       if (!ended.current) latest.current.audio.say([]);
       line.current = null;
+      clearHide();
+      setShown(null);
     };
     // A run starts once for each run id.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -117,14 +139,22 @@ export function useStepDemo(
     const current = line.current;
     const poll = setInterval(() => {
       const { audio: a } = latest.current;
-      if (lineDone(current.text, Date.now() - current.at, a.on && a.canSpeak, a.busy())) {
+      const speaking = a.on && a.canSpeak;
+      const elapsed = Date.now() - current.at;
+      if (lineDone(current.text, elapsed, speaking, a.busy())) {
         clearInterval(poll);
         finishedRef.current = true;
         setLineFinished(true);
+        // The line leaves the bubble when it is finished. A silent line stays for its hold time first.
+        const left = bubbleHoldLeft(elapsed, speaking);
+        const gone = () => setShown((now) => (now === current.text ? null : now));
+        clearHide();
+        if (left <= 0) gone();
+        else hideTimer.current = setTimeout(gone, left);
       }
     }, RUN_POLL_MS);
     return () => clearInterval(poll);
-  }, [active, lineKey]);
+  }, [active, lineKey, clearHide]);
 
   // Any click or key press by the viewer stops the run (the demo button handles its own click).
   useEffect(() => {
@@ -150,7 +180,7 @@ export function useStepDemo(
     // The state value can lag one render behind a line that just started; the ref never does.
     const finished = lineFinished && finishedRef.current;
     if (state.stage === "done") {
-      finish(false);
+      finish(false, true);
       return;
     }
     const next = nextDemoEvent(state, ctx);
@@ -198,5 +228,5 @@ export function useStepDemo(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, state, lineFinished, runId, reducedMotion]);
 
-  return view;
+  return useMemo<DemoView>(() => ({ ...view, line: shown }), [view, shown]);
 }

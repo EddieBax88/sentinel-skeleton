@@ -25,25 +25,27 @@ Every drill can be run two ways, listed in this order: Guided and Timed. Both wa
 
 Includes drills covering articles that moved between the 2023 and 2026 NEC.
 
+The drill picker has one search box under its heading. It narrows the list to the drills whose label, question, or citation holds every typed word. It reads only the drills already in memory, and the typed text is not saved.
+
 **Spanish Book Terms** is a setting on the drill picker. It is off by default, and the choice is saved on the device. While it is on, each code term shown in English also shows, beside it, the checked wording from NFPA's 2023 Spanish edition, followed by that edition's label. Only code terms get this wording. Buttons, instructions, and messages stay in English. The setting changes no grading, option order, or timing.
 
-Theme: Sentinel dark — page background `#060b16`, the deep blueprint field (token `--color-deep`); `#050607` (token `--color-night`) stays the color of the option buttons, of shadows, and of the text on yellow buttons. Primary `oklch(0.83 0.185 88)` for focus, links, and the one primary action button, and state colors live `#f5c400`, fault `#ff4558`, and dead metal `#5f6a7b`.
+Theme: three founder-approved themes, dark, light, and high-contrast, chosen with one theme button in the top bar and saved on the device (the theme is the one value saved under its one key). Sentinel dark is the default: page background `#060b16`, the deep blueprint field (token `--color-deep`); `#050607` (token `--color-night`) stays the color of the option buttons, of shadows, and of the text on yellow buttons. Primary `oklch(0.83 0.185 88)` for focus, links, and the one primary action button, and state colors live `#f5c400`, fault `#ff4558`, and dead metal `#5f6a7b`. The light and high-contrast values are in `midnight-code-hunt/src/styles/theme.css`. In the light theme the page has no glow behind the brand, the headline, or the top-left.
 
 ## App 2 — Dead Circuit Check
 
 Field calculators for box fill, conduit fill, and motor branch circuits.
 
-- Live SVG cross-section that turns red when fill exceeds the limit.
+- Live SVG pictures that turn red when fill exceeds the limit: a fill meter (one wide bar, its right end the limit) for box fill, a cross-section for conduit fill. Over the limit is also shown by hatch and a dashed outline, never by color alone.
 - 3-block motor diagram that flags use of table current, not nameplate current.
 - Presets: `"4-inch square box"`, `"Overfilled box"` (Live calculator only), `"#12 in 1/2-inch EMT"`, `"5 HP motor"`, and `"Undersized conductor"` (Live calculator only).
-- Two modes, in this order: `"Live calculator"` (the main screen, shown first) and `"Work it step by step"`.
+- Two modes, in this order: `"Live calculator"` (the main screen, shown first) and `"Work it step by step"`. The step screen fits one laptop window: two columns from 64rem (the work on the left; the Preset choice, picture, and Back on the right). "Watch Ghost run it" plays the run, shows its spoken lines in Ghost Voltage's bubble, and ends on a screen whose one primary button, "Your turn", starts the same Preset fresh.
 
-Theme: Sentinel dark by default, with a light option. Dark: page background `#060b16`, the deep blueprint field with a `#4d8fff` grid (tokens `--color-deep` and `--color-grid`), the same four blueprint colors as Midnight Code Hunt; `#050607` (token `--color-bg`) stays the night of the rung. Primary `oklch(0.83 0.185 88)` for focus, links, and the one primary action button, and state colors live `#f5c400`, fault `#ff4558`, and dead metal `#5f6a7b`. Light: page background `oklch(0.97 0.012 255)` with an `oklch(0.55 0.16 255)` grid, primary `oklch(0.58 0.19 50)`, and state colors proposed in design. The app name is set in the stencil display face.
+Theme: three founder-approved themes, dark, light, and high-contrast, chosen with one theme button in the top bar and saved on the device (the only value Dead Circuit Check saves). Sentinel dark is the default. Dark: page background `#060b16`, the deep blueprint field with a `#4d8fff` grid (tokens `--color-deep` and `--color-grid`), the same four blueprint colors as Midnight Code Hunt; `#050607` (token `--color-bg`) stays the night of the rung. Primary `oklch(0.83 0.185 88)` for focus, links, and the one primary action button, and state colors live `#f5c400`, fault `#ff4558`, and dead metal `#5f6a7b`. Light: page background `oklch(0.97 0.012 255)` with an `oklch(0.55 0.16 255)` grid, primary `oklch(0.58 0.19 50)`, with no glow behind the brand, the headline, or the top-left. High-contrast: black page, white ink, the live yellow. All values are in `dead-circuit-check/src/styles/theme.css`. The app name is the small brand in the top bar, the page's one h1 is "Check it against the book.", and the stencil display face is the headline's.
 
 ## Both Apps
 
-- Neither app draws moon, bat, cobweb, or pumpkin art. Both apps keep their app names and midnight wording.
-- One Audio switch for the sound cues and the voice, and a two-app pill: this app's name and a link to the other app.
+- Neither app draws moon, bat, cobweb, or pumpkin art (the theme button's one control icon is the only exception). Both apps keep their app names and midnight wording.
+- One slim top bar: the app name as the small brand, the one Audio switch for the sound cues and the voice, the theme button, and a two-app pill: this app's name and a link to the other app.
 - A link to sentinellearning.com displayed after each drill or calculation.
 - The following footer, word for word:
 

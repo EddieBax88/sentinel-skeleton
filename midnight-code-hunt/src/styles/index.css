@@ -59,7 +59,7 @@ body {
   }
 }
 
-@media (min-width: 82rem) {
+@media (min-width: 76rem) {
   .book-map-slot[data-steps="6"] {
     width: min(78rem, calc(100vw - 2rem));
     margin-inline: calc((100% - min(78rem, 100vw - 2rem)) / 2);
@@ -85,6 +85,11 @@ body {
 
 .mch-grid {
   background: radial-gradient(70rem 40rem at 12% -12%, color-mix(in srgb, var(--color-live) 12%, transparent), transparent 62%), linear-gradient(color-mix(in srgb, var(--color-grid) 4%, transparent) 1px, transparent 1px) 0 0 / 100% 2rem, linear-gradient(90deg, color-mix(in srgb, var(--color-grid) 4%, transparent) 1px, transparent 1px) 0 0 / 2rem 100%, linear-gradient(color-mix(in srgb, var(--color-grid) 9%, transparent) 1px, transparent 1px) 0 0 / 100% 10rem, linear-gradient(90deg, color-mix(in srgb, var(--color-grid) 9%, transparent) 1px, transparent 1px) 0 0 / 10rem 100%, var(--color-deep);
+}
+
+/* Light theme: no glow, halo, or dark blur behind the brand, the headline, or the top-left of the page. The grid lines stay. */
+[data-theme="light"] .mch-grid {
+  background: linear-gradient(color-mix(in srgb, var(--color-grid) 4%, transparent) 1px, transparent 1px) 0 0 / 100% 2rem, linear-gradient(90deg, color-mix(in srgb, var(--color-grid) 4%, transparent) 1px, transparent 1px) 0 0 / 2rem 100%, linear-gradient(color-mix(in srgb, var(--color-grid) 9%, transparent) 1px, transparent 1px) 0 0 / 100% 10rem, linear-gradient(90deg, color-mix(in srgb, var(--color-grid) 9%, transparent) 1px, transparent 1px) 0 0 / 10rem 100%, var(--color-deep);
 }
 
 .mch-beam {
@@ -156,6 +161,10 @@ body {
   box-shadow: 0 0 0.75rem 0.2rem color-mix(in srgb, var(--color-live) 70%, transparent);
 }
 
+[data-theme="light"] .mch-brand::before {
+  box-shadow: none;
+}
+
 .mch-title {
   font-family: var(--font-display);
   font-weight: 800;
@@ -173,6 +182,10 @@ body {
   text-transform: uppercase;
   margin-top: 0.25rem;
   text-shadow: 0 0 3rem color-mix(in srgb, var(--color-live) 28%, transparent);
+}
+
+[data-theme="light"] .mch-app[data-hero="true"] .mch-title {
+  text-shadow: none;
 }
 
 .mch-lead {
@@ -196,22 +209,54 @@ body {
 }
 
 .mch-card {
-  border: 1px solid var(--color-edge);
-  border-radius: 0.625rem;
-  padding: 0.55rem 0.8rem;
-  /* One compact row: the label on the left, Guided and Timed on the right. */
+  /* One compact row: the label on the left, Guided and Timed on the right. About 48px tall for a one-line label. */
   flex-direction: row;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.4rem 0.75rem;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--color-ink) 4%, var(--color-glass)), var(--color-glass));
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-ink) 8%, transparent), 0 1rem 2rem -1.4rem var(--color-night);
+  gap: 0.25rem 0.75rem;
+  min-height: 3rem;
+  padding: 0.125rem 0.25rem;
+  border: 0;
+  border-bottom: 1px solid var(--color-edge);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
 }
 
-.mch-card:hover, .mch-card:focus-within {
-  border-color: color-mix(in srgb, var(--color-live) 70%, transparent);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-live) 35%, transparent), 0 0 2.2rem -0.5rem color-mix(in srgb, var(--color-live) 45%, transparent);
+/* The rows are one divided list: a hairline between rows, no box around a row, no glow. */
+.mch-cards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-edge);
+}
+
+.mch-search {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  margin: 0.5rem 0 0.25rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-edge);
+  border-radius: 0.5rem;
+  background: var(--color-glass);
+  color: var(--color-ink);
+  font-family: var(--font-label);
+  font-size: 1.05rem;
+  letter-spacing: 0.03em;
+}
+
+.mch-search::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
+}
+
+.mch-no-match {
+  margin: 0.5rem 0 0;
+  font-size: 1.05rem;
+  color: var(--color-ink);
 }
 
 .mch-card-label {
@@ -226,7 +271,7 @@ body {
 /* The edition note sits under the card buttons, so every card's buttons line up. */
 .mch-card-note {
   order: 3;
-  font-size: 0.9rem;
+  font-size: 0.8rem;
   color: var(--color-muted);
 }
 
@@ -237,7 +282,7 @@ body {
 .mch-card > ul {
   order: 4;
   flex-basis: 100%;
-  font-size: 0.9rem;
+  font-size: 0.8rem;
   color: var(--color-muted);
 }
 
@@ -259,7 +304,6 @@ body {
 .mch-mode[data-mode="guided"] {
   border-color: color-mix(in srgb, var(--color-live) 65%, transparent);
   color: var(--color-live);
-  box-shadow: 0 0 1.25rem -0.5rem color-mix(in srgb, var(--color-live) 60%, transparent);
 }
 
 .mch-app [role="radiogroup"] > div {
@@ -388,7 +432,7 @@ body {
   .mch-cards {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.6rem;
+    column-gap: 1.5rem;
   }
 }
 

@@ -26,17 +26,17 @@ describe("TR-D3: layout contract", () => {
   });
 
   it("holds the column rules by default and the row layout starts by contact count, keyed on data-steps", () => {
-    expect([...css.matchAll(MEDIA)].map((m) => m[1])).toEqual(["62", "73", "82"]);
+    expect([...css.matchAll(MEDIA)].map((m) => m[1])).toEqual(["62", "73", "76"]);
     const base = rulesOutsideMedia();
     expect(base).toMatch(/\.tr-rung\s*\{[^}]*flex-direction:\s*column/);
     expect(base).toMatch(/\.tr-steps\s*\{[^}]*flex-direction:\s*column/);
     // The 62rem block turns rows on for zero to four contacts; the 73rem block for exactly five.
     expect(css).toMatch(/@media \(min-width: 62rem\)[\s\S]*data-steps="0"[\s\S]*data-steps="4"[\s\S]*flex-direction:\s*row/);
     expect(css).toMatch(/@media \(min-width: 73rem\)[\s\S]*data-steps="5"[\s\S]*flex-direction:\s*row/);
-    // Requirement change of Dec 2026: six contacts get a row rule too, from 82rem (a Table of Contents
+    // Requirement change of Dec 2026: six contacts get a row rule too, from 76rem (a Table of Contents
     // Lookup rung with a check at the end no longer stacks like a phone on a desktop). Seven or more
     // contacts still have no row rule.
-    expect(css).toMatch(/@media \(min-width: 82rem\)[\s\S]*data-steps="6"[\s\S]*flex-direction:\s*row/);
+    expect(css).toMatch(/@media \(min-width: 76rem\)[\s\S]*data-steps="6"[\s\S]*flex-direction:\s*row/);
     expect(css).not.toContain('data-steps="7"');
     // The view puts the contact count on the rung, so no script measures width.
     const { container } = render(createElement(RungView, propsFor(["closed", "closed", "closed"], true)));
@@ -81,7 +81,7 @@ describe("TR-D3: layout contract", () => {
   it("scopes every selector of every media block to a rung with a contact count", () => {
     // A fresh pattern with the opening brace, so no shared lastIndex and the scan starts inside the block.
     const blocks = [...css.matchAll(/@media \(min-width: (\d+)rem\) \{/g)];
-    expect(blocks.map((m) => m[1])).toEqual(["62", "73", "82"]);
+    expect(blocks.map((m) => m[1])).toEqual(["62", "73", "76"]);
     let checked = 0;
     for (const m of blocks) {
       const start = m.index! + m[0].length;

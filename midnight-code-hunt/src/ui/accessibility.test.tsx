@@ -196,6 +196,7 @@ describe("accessibility: keyboard operation and disabled state", () => {
     await user.tab(); // the Audio switch
     await user.tab(); // the theme button (added Dec 2026)
     await user.tab(); // the Spanish Book Terms checkbox
+    await user.tab(); // the drill search box (added Dec 2026)
     await user.tab(); // first drill's Guided button
     await user.tab(); // first drill's Timed button
     await user.keyboard("{Enter}");

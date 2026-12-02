@@ -1,5 +1,5 @@
 import { useAudio } from "@sentinel/ghost-voltage";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { PluginRegistry } from "@sentinel/skeleton-core";
 import { PROSE } from "../copy/strings";
 import type { ConduitFillDataSet } from "../data/types";
@@ -28,6 +28,8 @@ import { metaFor } from "./LiveCalculator";
 import { useLights } from "./lights";
 import { RadioChoice } from "./RadioChoice";
 import { PageColumn } from "./PageColumn";
+import { followParts } from "./followRun";
+import { useReducedMotion } from "./useReducedMotion";
 import { RungPanel } from "./RungPanel";
 import { StepEndScreen } from "./StepEndScreen";
 import { StepStage } from "./StepStage";
@@ -57,8 +59,12 @@ export interface StepByStepProps {
   focusFirst?: boolean;
   /** Gives the screen the run controls of the judge demo, when set. */
   demo?: DemoBinding;
-  /** Changes with each demo run, so a new run starts a fresh screen. It stays after the run ends. */
-  runKey?: number;
+  /** Changes with each demo run (or fresh start), so a new run starts a fresh screen. It stays after the run ends. */
+  runKey?: number | string;
+  /** The Preset choice. It sits in the right column, above the Preset label and the picture. */
+  presetChoice?: ReactNode;
+  /** Starts this Preset fresh. Given to the end screen's "Your turn" button, which shows only after a run. */
+  onRestart?: () => void;
 }
 
 function kindOf(ds: AnyDataSet): DiagramKind {
@@ -145,6 +151,7 @@ export function StepByStep(props: StepByStepProps) {
   if (!plugin || !dataSet || props.presetId === null || props.presetFields === null) {
     return (
       <PageColumn>
+        {props.presetChoice}
         <p data-testid="step-choose-preset" className="text-ink">{COPY.choosePreset}</p>
       </PageColumn>
     );
@@ -153,6 +160,7 @@ export function StepByStep(props: StepByStepProps) {
   if (result.kind !== "ok") {
     return (
       <PageColumn>
+        {props.presetChoice}
         <p data-testid="step-cannot-start" className="text-ink">{COPY.cannotStart}</p>
       </PageColumn>
     );
@@ -170,6 +178,8 @@ export function StepByStep(props: StepByStepProps) {
       onBackToLive={props.onBackToLive}
       focusFirst={props.focusFirst !== false}
       demo={props.demo}
+      presetChoice={props.presetChoice}
+      onRestart={props.onRestart}
     />
   );
 }
@@ -184,9 +194,23 @@ interface StepBodyProps {
   onBackToLive: () => void;
   focusFirst: boolean;
   demo: DemoBinding | undefined;
+  presetChoice: ReactNode;
+  onRestart: (() => void) | undefined;
 }
 
-function StepBody({ registry, calcId, presetId, dataSet, result, presetFields, onBackToLive, focusFirst, demo }: StepBodyProps) {
+function StepBody({
+  registry,
+  calcId,
+  presetId,
+  dataSet,
+  result,
+  presetFields,
+  onBackToLive,
+  focusFirst,
+  demo,
+  presetChoice,
+  onRestart,
+}: StepBodyProps) {
   const kind = kindOf(dataSet);
   const why = (dataSet.presets as Record<string, { why?: StepContext["why"] }>)[presetId]?.why;
 
@@ -215,7 +239,23 @@ function StepBody({ registry, calcId, presetId, dataSet, result, presetFields, o
     [ctx],
   );
 
-  const demoView = useStepDemo(demo, state, ctx, dispatch);
+  // True once a run has played the whole path to its end screen. A learner's own finish never sets it,
+  // and neither does a run that was stopped. A new run, Preset, Calculator, or Mode starts a new body.
+  const [ranToEnd, setRanToEnd] = useState(false);
+  const bound = useMemo<DemoBinding | undefined>(
+    () =>
+      demo === undefined
+        ? undefined
+        : {
+            runId: demo.runId,
+            onEnd: (reachedEnd?: boolean) => {
+              if (reachedEnd === true) setRanToEnd(true);
+              demo.onEnd(reachedEnd);
+            },
+          },
+    [demo],
+  );
+  const demoView = useStepDemo(bound, state, ctx, dispatch);
 
   const leave = () => {
     // Drops picks that were not accepted, then returns to the Live calculator.
@@ -292,19 +332,52 @@ function StepBody({ registry, calcId, presetId, dataSet, result, presetFields, o
   }, [lit, say]);
   useEffect(() => () => lights.set(false), [lights]);
 
-  return (
-    <div className="flex w-full flex-col gap-6" data-testid="step-by-step">
-      <PageColumn>
-        <p className="font-semibold text-ink" data-testid="step-preset-label">
-          {presetLabel}
-        </p>
-      </PageColumn>
+  // Page follow, for the run only: when the run opens a Stage, rings an Option, types, or ends, the page
+  // scrolls just enough to keep Ghost Voltage's bubble and that control inside the window. A learner working
+  // by hand never reaches this.
+  const rootRef = useRef<HTMLDivElement>(null);
+  const reducedMotion = useReducedMotion();
+  const following = demo !== undefined || ranToEnd;
+  const aimedValue = demoView.aim?.value ?? null;
+  const typing = demoView.typed !== null;
+  useEffect(() => {
+    if (!following) return;
+    const root = rootRef.current;
+    if (root === null || state.stage === "done") return;
+    const control =
+      root.querySelector("[data-ghost-aim]") ??
+      root.querySelector("input[readonly]") ??
+      root.querySelector('[role="group"] button, form input');
+    followParts([root.querySelector(".dcc-say"), control], reducedMotion);
+    // The Stage, the ringed Option, and the first typed character are the triggers.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [following, state.stage, aimedValue, typing]);
+  const ended = state.stage === "done";
+  useEffect(() => {
+    if (!following || !ended) return;
+    const root = rootRef.current;
+    if (root === null) return;
+    followParts(
+      [root.querySelector("#step-end-heading"), root.querySelector('[data-band="rung"]'), root.querySelector(".dcc-end-row")],
+      reducedMotion,
+    );
+    // The end of the path, and the Light coming on, are the triggers.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [following, ended, lit]);
 
-      <PageColumn>
-        <div data-testid="step-diagram">{diagram}</div>
-      </PageColumn>
+  const side = (
+    <>
+      {presetChoice}
+      <p className="font-semibold text-ink" data-testid="step-preset-label">
+        {presetLabel}
+      </p>
+      <div data-testid="step-diagram">{diagram}</div>
+    </>
+  );
 
-      {state.stage === "done" ? (
+  if (state.stage === "done") {
+    return (
+      <div className="flex w-full flex-col" data-testid="step-by-step" ref={rootRef}>
         <StepEndScreen
           accepted={pathPicks}
           {...(ctx.why !== undefined ? { why: ctx.why } : {})}
@@ -314,39 +387,48 @@ function StepBody({ registry, calcId, presetId, dataSet, result, presetFields, o
           onBackToLive={onBackToLive}
           lit={lit}
           onReplay={replay}
+          aside={side}
+          {...(ranToEnd && onRestart !== undefined ? { onYourTurn: onRestart } : {})}
           {...(rung !== null ? { rung: <RungPanel model={rung} sweepId={run} sound onEnergize={onEnergize} /> } : {})}
         />
-      ) : (
-        <PageColumn>
-          {state.stage === "findRule" && methods.length > 1 ? (
-            <RadioChoice<Method>
-              label={COPY.methodLabel}
-              options={methods.map((m) => ({ value: m, label: METHOD_LABELS[m] }))}
-              value={state.method}
-              onChange={(method) => dispatch({ type: "setMethod", method })}
-            />
-          ) : null}
-          <StepStage
-            state={state}
-            ctx={ctx}
-            pools={pools}
-            dispatch={dispatch}
-            lookUpLabel={lookUpLabelOf}
-            mathInputs={mathInputs}
-            mathInputsLabel={presetLabel}
-            focusFirst={focusFirst}
-            {...(demo !== undefined ? { demo: demoView } : {})}
+      </div>
+    );
+  }
+
+  return (
+    <div className="dcc-step mx-auto w-full max-w-6xl px-4 py-2" data-testid="step-by-step" ref={rootRef}>
+      <div className="dcc-step-side flex min-w-0 flex-col gap-2">{side}</div>
+      <div className="dcc-step-work flex min-w-0 flex-col gap-3">
+        {state.stage === "findRule" && methods.length > 1 ? (
+          <RadioChoice<Method>
+            label={COPY.methodLabel}
+            options={methods.map((m) => ({ value: m, label: METHOD_LABELS[m] }))}
+            value={state.method}
+            onChange={(method) => dispatch({ type: "setMethod", method })}
           />
-          <button
-            type="button"
-            onClick={leave}
-            data-testid="step-leave"
-            className={`${TARGET_CLASS} self-start rounded-md border-2 border-muted bg-panel px-4 font-semibold text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary`}
-          >
-            {COPY.leave}
-          </button>
-        </PageColumn>
-      )}
+        ) : null}
+        <StepStage
+          state={state}
+          ctx={ctx}
+          pools={pools}
+          dispatch={dispatch}
+          lookUpLabel={lookUpLabelOf}
+          mathInputs={mathInputs}
+          mathInputsLabel={presetLabel}
+          focusFirst={focusFirst}
+          {...(demo !== undefined ? { demo: demoView } : {})}
+        />
+      </div>
+      <div className="dcc-step-back">
+        <button
+          type="button"
+          onClick={leave}
+          data-testid="step-leave"
+          className={`${TARGET_CLASS} rounded-md border-2 border-muted bg-panel px-4 font-semibold text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary`}
+        >
+          {COPY.leave}
+        </button>
+      </div>
     </div>
   );
 }

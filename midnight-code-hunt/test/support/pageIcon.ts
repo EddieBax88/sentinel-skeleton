@@ -148,9 +148,12 @@ export function imageFiles(root: string): string[] {
 /** The two image files the repository may hold: the page icons. */
 export const ICON_FILES: readonly string[] = ["dead-circuit-check/public/icon.svg", "midnight-code-hunt/public/icon.svg"];
 
+/** The example pack's own page icon. Allowed when it exists, never required (conflicts row 24). */
+export const OPTIONAL_ICON_FILES: readonly string[] = ["creaky-ladder-check/public/icon.svg"];
+
 /** Each image path that is not a page icon, and each page icon that is missing. */
 export function imageProblems(paths: readonly string[]): string[] {
-  const out = paths.filter((p) => !ICON_FILES.includes(p)).map((p) => `${p}: an image file that is not a page icon`);
+  const out = paths.filter((p) => !ICON_FILES.includes(p) && !OPTIONAL_ICON_FILES.includes(p)).map((p) => `${p}: an image file that is not a page icon`);
   for (const p of ICON_FILES) if (!paths.includes(p)) out.push(`${p}: the page icon is missing`);
   return out;
 }

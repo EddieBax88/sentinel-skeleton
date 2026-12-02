@@ -41,8 +41,8 @@ export const PROSE = {
 
 export const FIXED = {
   appTitle: "Dead Circuit Check",
-  // The small name in the top bar, above the page title.
-  brandName: "Sentinel Learning",
+  // The page's one h1 (founder line of Dec 2, 2026, word for word). The app name is the small brand in the top bar.
+  pageHeadline: "Check it against the book.",
   bookMapLabel: "Book map",
 
   // Modes, in this order
@@ -92,6 +92,8 @@ export const FIXED = {
   // The judge demo button, and the button that stops it.
   watchGhostButton: "Watch Ghost run it",
   letMeTryButton: "Let me try it",
+  // The end screen's one primary button after a run (founder line of Dec 2, 2026, the same words Midnight Code Hunt uses).
+  yourTurnButton: "Your turn",
 
   // Rung contact words
   contactClosed: "Closed",

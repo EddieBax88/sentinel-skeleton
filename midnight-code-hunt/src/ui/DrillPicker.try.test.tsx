@@ -24,7 +24,7 @@ describe("MU-D7: the Drill_Picker with the Try_Drill", () => {
   it("shows the parts in the founder's order", () => {
     renderApp({ drills: [tryDrill, articleWithPartsDrill] });
     const kids = [...section().children];
-    expect(kids.map((c) => c.tagName)).toEqual(["DIV", "DIV", "P", "LABEL", "P", "P", "P", "H2", "UL"]);
+    expect(kids.map((c) => c.tagName)).toEqual(["DIV", "DIV", "P", "LABEL", "P", "P", "P", "H2", "INPUT", "UL"]);
     // The hero: the copy, then Ghost Voltage with its bubble.
     const hero = kids[0]!;
     expect(hero.classList.contains("mch-hero")).toBe(true);

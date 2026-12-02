@@ -7,8 +7,8 @@ inclusion: always
 ```
 sentinel-skeleton/
 ├── packages/
-│   ├── skeleton-core/         # Shared engine and extension contracts only
-│   ├── trail-rung/            # Shared rung view (React), used by both apps
+│   ├── skeleton-core/         # Shared engine and extension contracts, plus the pure theme choice
+│   ├── trail-rung/            # Shared rung view (React), plus the theme button and its provider, used by both apps
 │   ├── book-map/              # Shared Book Map view (React), used by both apps
 │   ├── ghost-voltage/         # Shared guide, Audio switch, and app switcher (React), used by both apps
 │   └── checked-facts-mcp/     # Local developer tool (MCP server), NOT an app
@@ -25,10 +25,10 @@ The server is a local, offline developer tool and not part of the deploys.
 
 ## Rules
 
-- `packages/skeleton-core` holds the shared engine and the `defineCalcPlugin` / `defineCodeTrail` / `defineTermPack` contracts only. No app-specific code belongs here.
+- `packages/skeleton-core` holds the shared engine, the `defineCalcPlugin` / `defineCodeTrail` / `defineTermPack` contracts, and the pure theme choice (the three theme ids, the cycle order, and the one saved value). No app-specific code belongs here.
 - Calculator plug-ins and drill packs live inside their respective app folder (`midnight-code-hunt/` or `dead-circuit-check/`), never in the core.
 - Term pack data files live in the app folders (`midnight-code-hunt/` or `dead-circuit-check/`), never in the core.
 - Each app folder is a standalone Vite + React workspace package.
-- `packages/trail-rung` holds the shared rung view only. It contains no electrical-code name, no app-specific name, and no color or font value. Each app sets the tokens it reads.
+- `packages/trail-rung` holds the shared rung view, and the presentational theme button and its provider (`ThemeCycler` and `ThemeProvider`). It contains no electrical-code name, no app-specific name, and no color or font value. Each app sets the tokens it reads.
 - `packages/book-map` holds the shared Book Map view only. It contains no electrical-code name, no app-specific name, no code-book word, and no color or font value. Each app sets the tokens it reads.
 - `packages/ghost-voltage` holds the shared guide only: the Ghost Voltage drawing and its speech bubble row, the one Audio switch for the sound cues and the voice, and the two-app switcher. It contains no electrical-code name, no app-specific name, no code-book word, and no color or font value. It reads only --ghost-* tokens, which each app sets.

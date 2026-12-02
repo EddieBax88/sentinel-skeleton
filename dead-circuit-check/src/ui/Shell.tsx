@@ -42,13 +42,13 @@ export function Shell({ title, modeArea, toolsArea, children }: ShellProps) {
           </div>
           <header className="mx-auto w-full max-w-6xl px-4 pt-3">
             <div className={`dcc-bar flex flex-wrap items-center ${GAP_CLASS}`}>
-              <p className="dcc-brand font-label">{FIXED.brandName}</p>
+              <p className="dcc-brand font-label">{FIXED.appTitle}</p>
               <div className={`dcc-bar-tools ml-auto flex flex-wrap items-center ${GAP_CLASS}`}>
                 <AudioSwitch
                   label={FIXED.audioLabel}
                   onWord={FIXED.audioOn}
                   offWord={FIXED.audioOff}
-                  className={`${TARGET_CLASS} font-semibold text-ink`}
+                  className={`${TARGET_CLASS} font-label uppercase tracking-wide`}
                 />
                 <ThemeChanger />
                 <AppSwitcher

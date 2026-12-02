@@ -73,10 +73,34 @@ export function App({ entries, buildMode }: AppProps = {}) {
   const [demoRun, setDemoRun] = useState(0);
   const [demoOn, setDemoOn] = useState(false);
   const demoRunning = demoOn && calcMode === "step";
+  // A finished run stays on screen at its end. Any route that opens step mode afterward starts fresh, so a
+  // finished run is never shown again. "Your turn" is one of those routes. `fresh` counts the fresh starts,
+  // and `focusAt` names the start whose first Stage heading takes focus (only "Your turn" asks for it).
+  const [fresh, setFresh] = useState(0);
+  const [focusAt, setFocusAt] = useState<string | null>(null);
+  const [runFinished, setRunFinished] = useState(false);
   // Leaving step mode by any route ends the run, so coming back never restarts it.
   useEffect(() => {
-    if (calcMode !== "step") setDemoOn(false);
+    if (calcMode !== "step") {
+      setDemoOn(false);
+      setRunFinished(false);
+    }
   }, [calcMode]);
+  const chooseMode = (next: CalcMode) => {
+    // Choosing "Work it step by step" again, while a finished run is on screen, starts the Preset fresh.
+    if (next === "step" && calcMode === "step" && runFinished) {
+      setFresh((n) => n + 1);
+      setRunFinished(false);
+      setFocusAt(null);
+    }
+    setCalcMode(next);
+  };
+  const startOver = () => {
+    setFresh((n) => n + 1);
+    setRunFinished(false);
+    setDemoOn(false);
+    setFocusAt(`${calcId}|${chosen?.id ?? ""}|${demoRun}-${fresh + 1}`);
+  };
   const startDemo = () => {
     const first = visible[0];
     if (first === undefined) return;
@@ -85,13 +109,25 @@ export function App({ entries, buildMode }: AppProps = {}) {
     setPresetId(stepPresets(presetItems(first.entry.dataSet))[0]?.id ?? null);
     setDemoRun((n) => n + 1);
     setDemoOn(true);
+    setRunFinished(false);
+    setFocusAt(null);
   };
-  const stopDemo = () => setDemoOn(false);
+  const stopDemo = (reachedEnd?: boolean) => {
+    setDemoOn(false);
+    if (reachedEnd === true) setRunFinished(true);
+  };
 
   const pickCalc = (id: string) => {
     if (id === calcId) return;
     setPickedCalc(id);
     setPresetId(null);
+    setRunFinished(false);
+    setFocusAt(null);
+  };
+  const pickPreset = (id: string) => {
+    setPresetId(id);
+    setRunFinished(false);
+    setFocusAt(null);
   };
 
   const waiting =
@@ -118,42 +154,43 @@ export function App({ entries, buildMode }: AppProps = {}) {
     body = <LiveCalculator registry={registry} calcId={calcId} buildMode={mode} />;
   } else {
     body = (
-      <>
-        <PageColumn>
+      <StepByStep
+        registry={registry}
+        calcId={calcId}
+        presetId={chosen?.id ?? null}
+        presetFields={chosen?.fields ?? null}
+        onBackToLive={() => setCalcMode("live")}
+        // The Preset choice sits in the step screen's right column, above the Preset label and the picture.
+        presetChoice={
           <RadioChoice<string>
             variant="segmented"
             label="Preset"
             options={usable.map((c) => ({ value: c.id, label: c.label }))}
             value={chosen?.id ?? ""}
-            onChange={setPresetId}
+            onChange={pickPreset}
           />
-        </PageColumn>
-        <StepByStep
-          registry={registry}
-          calcId={calcId}
-          presetId={chosen?.id ?? null}
-          presetFields={chosen?.fields ?? null}
-          onBackToLive={() => setCalcMode("live")}
-          // Choosing the mode (or opening a link, or starting the demo) keeps focus where the viewer is: on
-          // the control, or at the top of the page. Later Stages take focus as before.
-          runKey={demoRun}
-          focusFirst={false}
-          {...(demoRunning ? { demo: { runId: demoRun, onEnd: stopDemo } } : {})}
-        />
-      </>
+        }
+        onRestart={startOver}
+        // Choosing the mode (or opening a link, or starting the demo) keeps focus where the viewer is: on
+        // the control, or at the top of the page. Later Stages take focus as before. "Your turn" is the
+        // one exception: the fresh start puts focus on the first Stage heading.
+        runKey={`${demoRun}-${fresh}`}
+        focusFirst={focusAt === `${calcId}|${chosen?.id ?? ""}|${demoRun}-${fresh}`}
+        {...(demoRunning ? { demo: { runId: demoRun, onEnd: stopDemo } } : {})}
+      />
     );
   }
 
   return (
     <AudioProvider>
       <Shell
-        title={FIXED.appTitle}
+        title={FIXED.pageHeadline}
         toolsArea={
           visible.length > 0 ? (
             <button
               type="button"
               data-run={demoRunning ? "running" : "off"}
-              onClick={demoRunning ? stopDemo : startDemo}
+              onClick={demoRunning ? () => stopDemo() : startDemo}
               className={`${TARGET_CLASS} dcc-watch rounded-md border-2 border-muted bg-panel px-4 font-semibold text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary`}
             >
               {demoRunning ? FIXED.letMeTryButton : FIXED.watchGhostButton}
@@ -162,7 +199,7 @@ export function App({ entries, buildMode }: AppProps = {}) {
         }
         modeArea={
           <>
-            <ModeControl value={calcMode} onChange={setCalcMode} />
+            <ModeControl value={calcMode} onChange={chooseMode} />
             {visible.length > 0 ? (
               <CalculatorPicker
                 entries={visible}

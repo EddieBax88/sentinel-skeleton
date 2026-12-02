@@ -27,6 +27,8 @@ export const PROSE = {
   bookMapNote: "Each marker lights when you find that place in the book.",
   pickerComingSoon: "New drills are coming soon.",
   pickerNoDrillsDev: "No drills available.",
+  // Shown instead of the list when the search matches no drill (founder line of Dec 2, 2026, word for word).
+  noDrillMatch: "No drill matches. Try another word.",
 
   // Method descriptions: one sentence of 20 words or fewer each
   methodIndexDescription: "The main method. Start at the back with a keyword, even if you do not know the chapter.",
@@ -90,6 +92,8 @@ export const PROSE = {
 export const FIXED = {
   appTitle: "Midnight Code Hunt",
   pickerHeading: "Pick a drill",
+  // The placeholder and the accessible name of the search box (founder line of Dec 2, 2026, word for word).
+  drillSearch: "Search a code topic or question...",
   heroHeading: "Find it in the book.",
   heroStatSource: "Source: Texas Department of Licensing and Regulation",
   ghostName: "Ghost Voltage",

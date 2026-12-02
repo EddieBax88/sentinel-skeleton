@@ -44,8 +44,12 @@ export interface StepStageProps {
    * always take focus.
    */
   focusFirst?: boolean;
-  /** The judge demo's ring and typed number. While set, per-pick speech is off and the number box is read-only. */
-  demo?: { aim: { pickId: string; value: string } | null; typed: string | null };
+  /**
+   * The judge demo's ring, typed number, and the run line for the bubble. While set, per-pick speech is
+   * off and the number box is read-only. A run line in the bubble replaces the Stage text until it is
+   * finished.
+   */
+  demo?: { aim: { pickId: string; value: string } | null; typed: string | null; line?: string | null };
 }
 
 type PickView = {
@@ -213,7 +217,7 @@ export function StepStage({ state, ctx, pools, dispatch, lookUpLabel, mathInputs
   const verdictClass = state.feedback.kind === "correct" ? "text-ink" : "font-semibold text-ink";
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-4">
+    <section aria-labelledby={headingId} className="dcc-stage flex flex-col gap-4">
       <nav aria-label={COPY.progressLabel}>
         <ol className={`flex flex-wrap ${GAP_CLASS}`}>
           {visibleStages.map((id) => {
@@ -251,7 +255,11 @@ export function StepStage({ state, ctx, pools, dispatch, lookUpLabel, mathInputs
       </h2>
 
       <GhostSays name={FIXED.ghostName} mood={mood} line={line} className="dcc-say">
-        {message !== null ? (
+        {demo?.line ? (
+          <p data-testid="step-ghost-run-line" className="dcc-bubble text-ink">
+            {demo.line}
+          </p>
+        ) : message !== null ? (
           <p data-testid="stage-verdict" data-kind={state.feedback.kind} className={`dcc-bubble ${verdictClass}`}>
             {message}
             {extra !== "" ? " " : null}
@@ -320,7 +328,7 @@ export function StepStage({ state, ctx, pools, dispatch, lookUpLabel, mathInputs
           {options.values.length === 0 ? (
             <p className="text-muted">{COPY.noOptions}</p>
           ) : (
-            <ul className="flex flex-col gap-2">
+            <ul className="dcc-options flex flex-col gap-2">
               {options.values.map((value) => (
                 <li key={value}>
                   <button

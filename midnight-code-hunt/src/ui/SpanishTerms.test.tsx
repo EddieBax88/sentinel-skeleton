@@ -210,7 +210,7 @@ describe("D1: the off state renders as before this spec", () => {
         const rest = [...pickerSection().children].filter(
           (c) => c.tagName !== "LABEL" && !threeLines.includes(c.textContent ?? ""),
         );
-        expect(rest.map((c) => c.tagName)).toEqual(["DIV", "P", "H2", "UL"]);
+        expect(rest.map((c) => c.tagName)).toEqual(["DIV", "P", "H2", "INPUT", "UL"]);
         const copy = rest[0]!.querySelector(".mch-hero-copy")!;
         expect(copy.children[0]!.textContent).toBe(PROSE.pickerBenefit);
         expect(copy.children[1]!.textContent).toBe(PROSE.pickerNecNote);
@@ -451,10 +451,12 @@ describe("D7: accessibility of the control and the indicator", () => {
     expect(box).not.toBeChecked();
     await user.keyboard("{Enter}");
     expect(box).not.toBeChecked();
+    await user.tab(); // the drill search box (added Dec 2026)
     await user.tab();
     expect(document.activeElement).toBe(
       screen.getByRole("button", { name: new RegExp(`^${FIXED.modeGuided}\\b.*${label}`) }),
     );
+    await user.tab({ shift: true });
     await user.tab({ shift: true });
     expect(box).toHaveFocus();
   });
@@ -729,8 +731,10 @@ describe("D17: the control sits above the drill list", () => {
       PROSE.spanishScopeNote,
     ]);
     expect(children[6]!.tagName).toBe("H2");
-    expect(children[7]!.tagName).toBe("UL");
-    expect(children[7]!.contains(checkbox())).toBe(false);
+    // The drill search box (added Dec 2026) sits between the heading and the list.
+    expect(children[7]!.tagName).toBe("INPUT");
+    expect(children[8]!.tagName).toBe("UL");
+    expect(children[8]!.contains(checkbox())).toBe(false);
     const focusable = pickerSection().querySelectorAll(
       "a[href], button, input, select, textarea, [tabindex]:not([tabindex='-1'])",
     );
