@@ -1,4 +1,4 @@
-import { AudioProvider } from "@sentinel/ghost-voltage";
+import { AudioProvider, GhostSays } from "@sentinel/ghost-voltage";
 import { useEffect, useMemo, useState } from "react";
 import { FIXED, PROSE } from "./copy/strings";
 import { boxFillData } from "./data/boxFill.data";
@@ -24,7 +24,7 @@ import { PageColumn } from "./ui/PageColumn";
 import { RadioChoice } from "./ui/RadioChoice";
 import { Shell } from "./ui/Shell";
 import { StepByStep } from "./ui/StepByStep";
-import { TARGET_CLASS } from "./ui/layout";
+import { GAP_CLASS, TARGET_CLASS } from "./ui/layout";
 
 /** The three shipped Calculators, built from the shipped Data_Sets. */
 export function shippedEntries(): CalculatorEntry[] {
@@ -187,14 +187,25 @@ export function App({ entries, buildMode }: AppProps = {}) {
         title={FIXED.pageHeadline}
         toolsArea={
           visible.length > 0 ? (
-            <button
-              type="button"
-              data-run={demoRunning ? "running" : "off"}
-              onClick={demoRunning ? () => stopDemo() : startDemo}
-              className={`${TARGET_CLASS} dcc-watch rounded-md border-2 border-muted bg-panel px-4 font-semibold text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary`}
-            >
-              {demoRunning ? FIXED.letMeTryButton : FIXED.watchGhostButton}
-            </button>
+            <div className={`dcc-tools flex items-center ${GAP_CLASS}`}>
+              {calcMode === "live" ? (
+                // A compact Ghost Voltage with the intro line, from 75rem wide (the stylesheet hides it below).
+                // It speaks nothing when the page opens: it is drawn only.
+                <GhostSays name={FIXED.ghostName} mood="idle" line="live-intro" className="dcc-title-ghost">
+                  <p data-testid="live-ghost-intro" className="dcc-bubble text-ink">
+                    {PROSE.ghostIntro}
+                  </p>
+                </GhostSays>
+              ) : null}
+              <button
+                type="button"
+                data-run={demoRunning ? "running" : "off"}
+                onClick={demoRunning ? () => stopDemo() : startDemo}
+                className={`${TARGET_CLASS} dcc-watch rounded-md border-2 border-muted bg-panel px-4 font-semibold text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary`}
+              >
+                {demoRunning ? FIXED.letMeTryButton : FIXED.watchGhostButton}
+              </button>
+            </div>
           ) : null
         }
         modeArea={

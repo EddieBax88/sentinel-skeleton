@@ -37,6 +37,9 @@ export const PROSE = {
   // Judge demo lines (Dec 2026).
   ghostDemoStart: "Hello, judges. I'm Ghost Voltage, an electrician with no hands. Watch me work a box fill.",
   ghostDemoMath: "Now the math. Typing is hard with no fingers.",
+  // Founder lines of Dec 2, 2026 (Commit 4), word for word. The first follows ghostDemoStart; the second follows ghostDemoMath.
+  ghostDemoSkeleton: "Same skeleton as Midnight Code Hunt, and a ghost knows skeletons. This app does the code math. A third pack, Creaky Ladder Check, went in with zero core edits.",
+  ghostDemoKiro: "Kiro built this from specs, steering, and hooks. I walk through walls, and I still cannot get past the commit gate.",
 } as const;
 
 export const FIXED = {

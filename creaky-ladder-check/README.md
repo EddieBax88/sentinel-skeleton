@@ -23,4 +23,4 @@ The book is the OSHA construction rules, 29 CFR Part 1926. The topic is Ladders.
 - All four `owner_checked` flags are true. The pack owner read each rule at the source on Nov 26, 2026. A new drill starts false until its owner does the same.
 - The pack has the index method only. The fixed trail levels do not fit a table-of-contents path for this book.
 - The server tools other than `validate_code_trail` and `check_reading_level` do not see this pack, because its data is not listed in the server's source file.
-- The pack holds no image file, saves nothing, and makes no network call.
+- The pack holds one image file, its icon, and makes no network call. It saves one thing on the device, the theme.

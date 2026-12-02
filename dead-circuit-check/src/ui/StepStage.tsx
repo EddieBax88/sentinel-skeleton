@@ -219,7 +219,7 @@ export function StepStage({ state, ctx, pools, dispatch, lookUpLabel, mathInputs
   return (
     <section aria-labelledby={headingId} className="dcc-stage flex flex-col gap-4">
       <nav aria-label={COPY.progressLabel}>
-        <ol className={`flex flex-wrap ${GAP_CLASS}`}>
+        <ol className={`dcc-chips flex flex-wrap ${GAP_CLASS}`}>
           {visibleStages.map((id) => {
             const status = stageStatus(id);
             const marker = status === "accepted" ? "\u2713" : status === "open" ? "\u25B6" : "\u25CB";

@@ -69,6 +69,8 @@ export const PROSE = {
   // Ghost Voltage's run and the tips for the open group (founder lines of Dec 1, 2026, word for word).
   // Judge demo lines (job of Dec 2026, replacing the founder lines of Dec 1, 2026 for the first screen run).
   ghostRunStart: "Hello, judges. I'm Ghost Voltage, an electrician with no hands. Watch me find a rule with the Index.",
+  // Founder line of Dec 2, 2026 (Commit 4), word for word. It follows ghostRunStart.
+  ghostRunJobs: "The U.S. expects about 72,700 electrician openings a year. Data centers do not wire themselves, and I have no hands. Most states test you on the code, so learn to find it fast in your own book.",
   ghostRunSpanish: "Spanish Book Terms on. Now the book words show in two languages.",
   ghostRunThemes: "Dark panels or bright job sites. Same app.",
   ghostRunMid: "A wrong pick on purpose. A little grief, then back to the book.",

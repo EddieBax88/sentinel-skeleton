@@ -118,10 +118,17 @@ export function isLastRightPick(
  * Whether the line Ghost Voltage started elapsedMs ago is finished. Without speech it is finished
  * after the quiet time. With speech it is finished once the browser is no longer busy, but not
  * before the settle time or the floor for its words (a voice that starts late is not cut off), and
- * always after twice the word wait (a voice that never ends cannot stop the run).
+ * always after twice the word wait (a voice that never ends cannot stop the run). quietMs is the
+ * time a silent line is given; the long jobs line asks for RUN_JOBS_QUIET_MS.
  */
-export function lineDone(line: string, elapsedMs: number, speaking: boolean, busy: boolean): boolean {
-  if (!speaking) return elapsedMs >= RUN_QUIET_MS;
+export function lineDone(
+  line: string,
+  elapsedMs: number,
+  speaking: boolean,
+  busy: boolean,
+  quietMs: number = RUN_QUIET_MS,
+): boolean {
+  if (!speaking) return elapsedMs >= quietMs;
   if (elapsedMs >= 2 * waitAfter([line], true)) return true;
   return elapsedMs >= Math.max(RUN_SETTLE_MS, RUN_FLOOR_MS_PER_WORD * wordCount([line])) && !busy;
 }
@@ -166,4 +173,44 @@ export const RUN_THEME_STEP_MS = 800;
 export function themeTour(start: ThemeId): ThemeId[] {
   const second = nextTheme(start);
   return [second, nextTheme(second), start];
+}
+
+// The jobs line (Commit 4, Dec 2, 2026) comes right after the start line. While it is said, the
+// run's other right picks before the last one are spread evenly across it.
+
+/** The least time the jobs line stays in the bubble while Audio is Off or the browser cannot speak, in milliseconds. */
+export const RUN_JOBS_QUIET_MS = 5000;
+
+/** The time per word the run plans for when a voice says the jobs line, in milliseconds. */
+export const RUN_JOBS_PLAN_MS_PER_WORD = 300;
+
+/** How many right picks come before the last one, counting from these picks. Zero when the next right pick is the last. */
+export function rightPicksBeforeLast(
+  drill: DrillRecord,
+  method: MethodId,
+  picks: readonly string[],
+): number {
+  let now = [...picks];
+  let count = 0;
+  for (let guard = 0; guard < 64; guard += 1) {
+    const value = nextRightPick(drill, method, now);
+    if (value === undefined || isLastRightPick(drill, method, now)) return count;
+    now = [...now, value];
+    count += 1;
+  }
+  return count;
+}
+
+/** The time the run plans for the jobs line, over which the picks are spaced, in milliseconds. */
+export function jobsLineSpan(line: string, speaking: boolean): number {
+  if (!speaking) return RUN_JOBS_QUIET_MS;
+  return Math.max(RUN_JOBS_QUIET_MS, RUN_JOBS_PLAN_MS_PER_WORD * wordCount([line]));
+}
+
+/**
+ * When, in milliseconds after the jobs line began, the pick number k (1 to n) is made, so n picks
+ * fall evenly inside the line and none at its very start or very end.
+ */
+export function jobsPickAt(k: number, n: number, span: number): number {
+  return Math.round((k * span) / (n + 1));
 }

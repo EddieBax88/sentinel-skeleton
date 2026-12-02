@@ -10,12 +10,14 @@ export function searchWords(typed: string): string[] {
 }
 
 /**
- * Whether a drill matches: every typed word is found in the drill's label, question, or citation, whatever
- * the letter case. Reads only the drill already in memory.
+ * Whether a drill matches: every typed word is found in the drill's label, question, or citation, or in
+ * the words of its id (the id split on hyphens), whatever the letter case. Reads only the drill already
+ * in memory.
  */
 export function drillMatches(entry: DrillEntry, words: readonly string[]): boolean {
   const { drill } = entry;
-  const haystack = `${drill.def.label}\n${drill.question}\n${drill.citation}`.toLowerCase();
+  const idWords = drill.def.id.split("-").join(" ");
+  const haystack = `${drill.def.label}\n${drill.question}\n${drill.citation}\n${idWords}`.toLowerCase();
   return words.every((word) => haystack.includes(word));
 }
 

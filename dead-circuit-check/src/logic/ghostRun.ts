@@ -48,8 +48,14 @@ export function waitAfter(line: string, speaking: boolean): number {
  * time. With speech it is finished once the browser is no longer busy, but not before the settle
  * time or the floor for its words, and always after twice the word wait.
  */
-export function lineDone(line: string, elapsedMs: number, speaking: boolean, busy: boolean): boolean {
-  if (!speaking) return elapsedMs >= RUN_QUIET_MS;
+export function lineDone(
+  line: string,
+  elapsedMs: number,
+  speaking: boolean,
+  busy: boolean,
+  quietMs: number = RUN_QUIET_MS,
+): boolean {
+  if (!speaking) return elapsedMs >= quietMs;
   if (elapsedMs >= 2 * waitAfter(line, true)) return true;
   return elapsedMs >= Math.max(RUN_SETTLE_MS, RUN_FLOOR_MS_PER_WORD * wordCount(line)) && !busy;
 }
@@ -59,10 +65,16 @@ export function lineDone(line: string, elapsedMs: number, speaking: boolean, bus
  * for the quiet time, and for RUN_HOLD_MS if the quiet time is shorter. With a voice the line leaves the
  * bubble as soon as it is finished, so the answer is 0.
  */
-export function bubbleHoldLeft(elapsedMs: number, speaking: boolean): number {
+export function bubbleHoldLeft(elapsedMs: number, speaking: boolean, quietMs: number = RUN_QUIET_MS): number {
   if (speaking) return 0;
-  return Math.max(0, Math.max(RUN_QUIET_MS, RUN_HOLD_MS) - elapsedMs);
+  return Math.max(0, Math.max(quietMs, RUN_HOLD_MS) - elapsedMs);
 }
+
+/**
+ * The least time each of the two long run lines (the skeleton line and the Kiro line, Commit 4) stays in
+ * the bubble, and counts as not finished, while Audio is Off or the browser cannot speak, in milliseconds.
+ */
+export const RUN_LONG_QUIET_MS = 5000;
 
 /** The first key the calculator used for one used-key output (exact entry, else `<output>:<key>`). */
 function usedKey(ctx: StepContext, output: string): string {

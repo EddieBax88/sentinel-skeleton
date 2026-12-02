@@ -18,6 +18,8 @@ import {
   RUN_POLL_MS,
   RUN_QUIET_MS,
   RUN_THEME_STEP_MS,
+  jobsLineSpan,
+  jobsPickAt,
   nextRightPick,
   wordCount,
 } from "../logic/ghostRun";
@@ -37,6 +39,16 @@ function totalPicks(drill: DrillRecord): number {
   }
 }
 const total = totalPicks(guidedDrill);
+
+/** The run's six lines, in order (Commit 4 added the jobs line after the start line). */
+const RUN_LINES = [
+  PROSE.ghostRunStart,
+  PROSE.ghostRunJobs,
+  PROSE.ghostRunSpanish,
+  PROSE.ghostRunThemes,
+  PROSE.ghostRunMid,
+  PROSE.ghostRunEnd,
+];
 
 interface Voice {
   speech: SpeechLike;
@@ -151,8 +163,9 @@ describe("GR-10: the presenter run says three lines and its picks are silent", (
     await user.click(runButton()!);
     expect(voice.log).toEqual(["cancel", "speak:" + PROSE.ghostRunStart]);
 
-    const used = runUntil(adv, () => closed() === total - 1);
-    expect(used).toBe((total - 1) * PICK_MS);
+    // Commit 4: while the start line is spoken, one right pick is made and no more.
+    const used = runUntil(adv, () => closed() === 1);
+    expect(used).toBe(PICK_MS);
     expect(voice.spoken()).toEqual(["speak:" + PROSE.ghostRunStart]);
     expect(note()!.textContent).toBe(PROSE.ghostRunStart);
     expect(verdict()).toBeNull();
@@ -160,7 +173,31 @@ describe("GR-10: the presenter run says three lines and its picks are silent", (
     adv(3000);
     expect(voice.spoken()).toEqual(["speak:" + PROSE.ghostRunStart]);
     expect(ring()).toBeNull();
+    expect(closed()).toBe(1);
+
+    // The jobs line starts when the start line is finished. The other right picks before the last
+    // are spaced evenly across it, and the Spanish line waits until it is finished.
+    voice.finish();
+    adv(RUN_POLL_MS);
+    expect(voice.log.at(-1)).toBe("speak:" + PROSE.ghostRunJobs);
+    expect(note()!.textContent).toBe(PROSE.ghostRunJobs);
+    expect(mood()).toBe("happy");
+    expect(screen.queryByText(FIXED.spanishBookTerms)).toBeNull();
+    const span = jobsLineSpan(PROSE.ghostRunJobs, true);
+    const others = total - 2;
+    let sinceJobs = 0;
+    for (let k = 1; k <= others; k += 1) {
+      const target = jobsPickAt(k, others, span);
+      sinceJobs += runUntil(adv, () => closed() === 1 + k);
+      expect(sinceJobs).toBeGreaterThanOrEqual(target - RUN_POLL_MS);
+      expect(sinceJobs).toBeLessThanOrEqual(target + 50);
+    }
     expect(closed()).toBe(total - 1);
+    adv(3000);
+    expect(voice.spoken()).toHaveLength(2);
+    expect(closed()).toBe(total - 1);
+    expect(ring()).toBeNull();
+    expect(note()!.textContent).toBe(PROSE.ghostRunJobs);
 
     // Judge demo (Dec 2026): after the start line the run turns Spanish Book Terms on, says so, then
     // shows the three themes, says so, and only then makes the wrong pick.
@@ -200,7 +237,7 @@ describe("GR-10: the presenter run says three lines and its picks are silent", (
     expect(closed()).toBe(total - 1);
     expect(snd.cues().filter((c) => c === "drop")).toHaveLength(1);
     expect(note()!.textContent).toBe(PROSE.ghostRunMid);
-    expect(voice.spoken()).toHaveLength(4);
+    expect(voice.spoken()).toHaveLength(5);
 
     adv(RUN_QUIET_MS - 1);
     expect(ring()).toBeNull();
@@ -228,9 +265,7 @@ describe("GR-10: the presenter run says three lines and its picks are silent", (
     expect(note()!.textContent).toBe(PROSE.ghostRunEnd);
     expect(mood()).toBe("proud");
     expect(live()).toContain(PROSE.ghostRunEnd);
-    expect(voice.spoken()).toEqual(
-      [PROSE.ghostRunStart, PROSE.ghostRunSpanish, PROSE.ghostRunThemes, PROSE.ghostRunMid, PROSE.ghostRunEnd].map((l) => "speak:" + l),
-    );
+    expect(voice.spoken()).toEqual(RUN_LINES.map((l) => "speak:" + l));
     expect(voice.log).not.toContain("CUT");
     expect(voice.log).not.toContain("speak:" + PROSE.spokenRight);
     expect(voice.log).not.toContain("speak:" + PROSE.spokenWrong);
@@ -241,13 +276,11 @@ describe("GR-10: the presenter run says three lines and its picks are silent", (
     const { user, advance, voice } = await setup();
     await user.click(runButton()!);
     const startWords = wordCount([PROSE.ghostRunStart]);
-    const midWords = wordCount([PROSE.ghostRunMid, PROSE.ghostRunSpanish, PROSE.ghostRunThemes]);
+    const midWords = wordCount([PROSE.ghostRunMid, PROSE.ghostRunJobs, PROSE.ghostRunSpanish, PROSE.ghostRunThemes]);
     const bound = 2 * RUN_MS_PER_WORD * (startWords + midWords) + (total + 2) * PICK_MS + 5000 + 5 * RUN_THEME_STEP_MS;
     runUntil(advance, () => fullPath() !== null, bound);
     advance(RUN_BEAT_MS);
-    expect(voice.spoken().slice(-5)).toEqual(
-      [PROSE.ghostRunStart, PROSE.ghostRunSpanish, PROSE.ghostRunThemes, PROSE.ghostRunMid, PROSE.ghostRunEnd].map((l) => "speak:" + l),
-    );
+    expect(voice.spoken().slice(-6)).toEqual(RUN_LINES.map((l) => "speak:" + l));
   });
 
   it("with no speech uses the quiet time for every line", async () => {

@@ -9,6 +9,7 @@ import {
 } from "../../test/fixtures/fixtureDrills";
 import { FIXED, PROSE } from "../copy/strings";
 import { createBestTimesStore } from "../logic/bestTimes";
+import { DRILL_LIBRARY } from "../data/drillLibrary";
 import { filterDrills } from "../logic/filterDrills";
 import { searchDrills, searchWords } from "../logic/searchDrills";
 import { DrillPicker, TRY_DRILL_ID } from "./DrillPicker";
@@ -155,6 +156,48 @@ describe("drill search: the rule, for any typed text", () => {
         const words = text.split(/\s+/).filter(Boolean);
         const typed = picks.map((n) => words[n % words.length]).join(" ");
         expect(searchDrills(entries, typed)).toContain(entries[i]);
+      }),
+      { numRuns: 100 },
+    );
+  });
+});
+
+// Master polish, Commit 4 (Dec 2, 2026), item D1: a drill's id words are searchable too.
+describe("drill search: the words of a drill's id", () => {
+  const shipped = filterDrills(DRILL_LIBRARY, "test");
+
+  it("finds the box fill drill when box fill is typed, and only that drill", () => {
+    const found = searchDrills(shipped, "box fill");
+    expect(found.map((e) => e.drill.def.id)).toEqual(["box-fill-4-square"]);
+    expect(searchDrills(shipped, "BOX   Fill").map((e) => e.drill.def.id)).toEqual(["box-fill-4-square"]);
+  });
+
+  it("splits the id on hyphens and still needs every typed word", () => {
+    expect(searchDrills(shipped, "box fill 4 square").map((e) => e.drill.def.id)).toEqual(["box-fill-4-square"]);
+    expect(searchDrills(shipped, "box zzzz")).toEqual([]);
+  });
+
+  it("shows that drill in the picker when box fill is typed", async () => {
+    const store = createBestTimesStore({ getItem: () => null, setItem: () => {} });
+    render(
+      <BestTimesContext.Provider value={store}>
+        <DrillPicker entries={shipped} buildMode="test" onOpen={vi.fn()} />
+      </BestTimesContext.Provider>,
+    );
+    await userEvent.type(box(), "box fill");
+    expect(shownLabels().filter((label) => label !== undefined)).toEqual([
+      shipped.find((e) => e.drill.def.id === "box-fill-4-square")!.drill.def.label,
+    ]);
+  });
+
+  it("keeps the rule that any typed words found in the label, question, or citation still match", () => {
+    fc.assert(
+      fc.property(fc.nat(shipped.length - 1), fc.array(fc.nat(30), { maxLength: 3 }), (i, picks) => {
+        const { drill } = shipped[i]!;
+        const text = `${drill.def.label} ${drill.question} ${drill.citation} ${drill.def.id.split("-").join(" ")}`;
+        const words = text.split(/\s+/).filter(Boolean);
+        const typed = picks.map((n) => words[n % words.length]).join(" ");
+        expect(searchDrills(shipped, typed)).toContain(shipped[i]);
       }),
       { numRuns: 100 },
     );

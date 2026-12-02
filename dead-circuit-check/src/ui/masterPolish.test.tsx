@@ -88,18 +88,19 @@ describe("the top bar matches Midnight Code Hunt", () => {
 });
 
 describe("run lines show in Ghost Voltage's bubble", () => {
-  it("shows the intro from its start, keeps it for 2,500 ms with Audio quiet, then goes back to the Stage text", () => {
+  it("shows the intro from its start and keeps it for 2,500 ms with Audio quiet, then the skeleton line takes its place", () => {
     app();
     fireEvent.click(watch());
     expect(screen.getByTestId("step-ghost-run-line").textContent).toBe(PROSE.ghostDemoStart);
     expect(screen.queryByTestId("step-ghost-intro")).toBeNull();
     advance(RUN_HOLD_MS - 300);
     expect(screen.getByTestId("step-ghost-run-line").textContent).toBe(PROSE.ghostDemoStart);
+    // Commit 4: the next run line starts when the intro is finished, so the bubble never returns to the Stage text between them.
     advance(700);
-    expect(screen.queryByTestId("step-ghost-run-line")).toBeNull();
+    expect(screen.getByTestId("step-ghost-run-line").textContent).toBe(PROSE.ghostDemoSkeleton);
   });
 
-  it("shows the math line too, and changes no pick time", () => {
+  it("shows the other run lines too, in order, and changes no pick time", () => {
     app();
     fireEvent.click(watch());
     const seen = new Set<string>();
@@ -108,7 +109,7 @@ describe("run lines show in Ghost Voltage's bubble", () => {
       if (line !== null) seen.add(line.textContent ?? "");
       return atEnd();
     });
-    expect([...seen]).toEqual([PROSE.ghostDemoStart, PROSE.ghostDemoMath]);
+    expect([...seen]).toEqual([PROSE.ghostDemoStart, PROSE.ghostDemoSkeleton, PROSE.ghostDemoMath, PROSE.ghostDemoKiro]);
     expect(RUN_HOLD_MS).toBe(2500);
   });
 

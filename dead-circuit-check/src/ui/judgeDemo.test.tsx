@@ -191,7 +191,7 @@ describe("the judge demo with a voice", () => {
     return { speech, log, finish: () => void (speaking = false), spoken: () => log.filter((l) => l.startsWith("speak:")) };
   }
 
-  it("says its intro, then its math line only after the intro is done, and holds the last pick for that line", async () => {
+  it("says its four lines in order, each only when the line before it is done, and holds the last pick of Look up the value and the size pick for their lines", async () => {
     const { StepByStep } = await import("./StepByStep");
     const { createCalcRegistry } = await import("../logic/registry");
     const { firstStepPreset } = await import("../../test/support/stepWalk");
@@ -215,26 +215,42 @@ describe("the judge demo with a voice", () => {
         </AudioProvider>
       </ThemeProvider>,
     );
-    expect(voice.spoken()).toEqual(["speak:" + PROSE.ghostDemoStart]);
-    // The intro is still being spoken: the picks go on silently, but the math line waits for the intro.
-    runUntil(() => stageHeading() === "Do the math");
-    expect(voice.spoken()).toEqual(["speak:" + PROSE.ghostDemoStart]);
-    // A voice that never ends cannot stall the run: after twice the word wait the math line comes, with no cut.
+    const said = (...lines: string[]) => expect(voice.spoken()).toEqual(lines.map((l) => "speak:" + l));
+    const noEnd = () => expect(screen.queryByRole("heading", { level: 2, name: "Your path" })).toBeNull();
+    said(PROSE.ghostDemoStart);
+    // A voice that never ends cannot stall the run: after twice the word wait the next line comes, with no cut.
     runUntil(() => voice.spoken().length === 2);
+    said(PROSE.ghostDemoStart, PROSE.ghostDemoSkeleton);
+    // The picks go on under the skeleton line, but the last pick of Look up the value waits for it.
+    advance(8000);
+    expect(stageHeading()).toBe("Look up the value");
+    said(PROSE.ghostDemoStart, PROSE.ghostDemoSkeleton);
+    voice.finish();
+    runUntil(() => stageHeading() === "Do the math");
+    // The math line comes when Do the math opens, and the typing follows.
+    runUntil(() => voice.spoken().length === 3);
     expect(voice.spoken().at(-1)).toBe("speak:" + PROSE.ghostDemoMath);
-    // The last pick waits while the math line is still busy: the end of the path is not reached.
-    expect(screen.queryByRole("heading", { level: 2, name: "Your path" })).toBeNull();
-    advance(2000);
-    expect(screen.queryByRole("heading", { level: 2, name: "Your path" })).toBeNull();
+    // Pick the size opens, but the Kiro line waits until the math line is finished.
+    runUntil(() => stageHeading() === "Pick the size");
+    advance(1500);
+    expect(voice.spoken()).toHaveLength(3);
+    voice.finish();
+    runUntil(() => voice.spoken().length === 4);
+    expect(voice.spoken().at(-1)).toBe("speak:" + PROSE.ghostDemoKiro);
+    // The size pick waits while the Kiro line is busy: the end of the path is not reached.
+    noEnd();
+    advance(3000);
+    noEnd();
     // It goes soon after the voice is done (the floor for the words, then the pick), and cuts nothing.
     voice.finish();
     const mark = voice.log.length;
     const after = runUntil(() => screen.queryByRole("heading", { level: 2, name: "Your path" }) !== null);
-    expect(after).toBeLessThan(6000);
+    expect(after).toBeLessThan(8000);
     expect(ended).toHaveBeenCalled();
     expect(voice.log.slice(mark)).not.toContain("CUT");
     // Per-pick speech is off while the demo runs.
     expect(voice.spoken().filter((l) => /correct|that is not it/i.test(l))).toEqual([]);
+    said(PROSE.ghostDemoStart, PROSE.ghostDemoSkeleton, PROSE.ghostDemoMath, PROSE.ghostDemoKiro);
   });
 });
 

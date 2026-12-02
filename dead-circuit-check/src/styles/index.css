@@ -188,6 +188,39 @@ legend {
   transform: rotate(45deg);
 }
 
+/*
+ * Ghost Voltage in the title row of the Live calculator (Commit 4, Dec 2, 2026): about 56 px by 64 px, its
+ * bubble at most 260 px wide with two rows of text. Shown only from 75rem wide, so it never adds a row.
+ */
+.dcc-intro .dcc-title-ghost {
+  display: none;
+}
+
+@media (min-width: 75rem) {
+  .dcc-intro .dcc-title-ghost {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .dcc-title-ghost .gv-ghost {
+    width: 3.5rem;
+    height: 4rem;
+  }
+
+  .dcc-title-ghost .gv-name {
+    display: none;
+  }
+
+  .dcc-title-ghost .dcc-bubble {
+    max-width: 16.25rem;
+    margin: 0;
+    padding: 0.4rem 0.7rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+}
+
 .gv-say[data-mood="sass"] .dcc-bubble {
   border-color: color-mix(in srgb, var(--color-fault) 60%, transparent);
 }
@@ -311,6 +344,19 @@ legend {
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
     column-gap: 2rem;
     align-items: start;
+  }
+
+  /* The four Stage chips sit in one row of the work column: a tighter gap and side padding, text 14 px (never smaller). */
+  .dcc-chips {
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+  }
+
+  .dcc-chips > li {
+    padding-inline: 0.25rem;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+    white-space: nowrap;
   }
 
   .dcc-options {

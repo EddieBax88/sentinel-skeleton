@@ -21,7 +21,7 @@ import {
 import { APP_ROOT } from "../../test/support/files";
 import { countingClock, type ActiveClock } from "../../test/support/resultHarness";
 import { FIXED, PROSE } from "../copy/strings";
-import { RUN_AIM_MS, RUN_BEAT_MS, RUN_QUIET_MS } from "../logic/ghostRun";
+import { RUN_AIM_MS, RUN_BEAT_MS, RUN_QUIET_MS, jobsLineSpan, jobsPickAt, nextRightPick, rightPicksBeforeLast } from "../logic/ghostRun";
 import { CHAPTER_LABELS } from "../logic/chapters";
 import { availableMethods } from "../model/methods";
 import type { MethodId } from "../model/types";
@@ -173,7 +173,7 @@ describe("GR-4: the run with Audio On", () => {
     expect(used).toBe(RUN_BEAT_MS);
     expect(mood()).toBe("proud");
     expect(fake.log.filter((l) => l.startsWith("speak:"))).toEqual(
-      [PROSE.ghostRunStart, PROSE.ghostRunSpanish, PROSE.ghostRunThemes, PROSE.ghostRunMid, PROSE.ghostRunEnd].map(
+      [PROSE.ghostRunStart, PROSE.ghostRunJobs, PROSE.ghostRunSpanish, PROSE.ghostRunThemes, PROSE.ghostRunMid, PROSE.ghostRunEnd].map(
         (l) => "speak:" + l,
       ),
     );
@@ -197,7 +197,13 @@ describe("GR-4: the run with Audio On", () => {
     expect(closed()).toBe(0);
     advance(1);
     expect(closed()).toBe(1);
-    advance(RUN_QUIET_MS - 1);
+    // Commit 4: the next right pick is spaced across the jobs line, so its ring comes later than the quiet time.
+    const method = availableMethods(guidedDrill)[0]!;
+    const first = nextRightPick(guidedDrill, method, [])!;
+    const others = rightPicksBeforeLast(guidedDrill, method, [first]);
+    expect(others).toBeGreaterThan(0);
+    const wait = jobsPickAt(1, others, jobsLineSpan(PROSE.ghostRunJobs, false)) - RUN_AIM_MS;
+    advance(wait - 1);
     expect(ring()).toBeNull();
     advance(1);
     expect(ring()).not.toBeNull();
