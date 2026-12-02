@@ -149,8 +149,9 @@ describe("No timer, countdown, best time, or storage", () => {
     click("Fixture tube 1");
     check();
 
-    expect(setItem).not.toHaveBeenCalled();
-    expect(window.localStorage.length).toBe(0);
+    // Only the theme choice is saved since Dec 2026 (the ThemeProvider saves it on mount); nothing about the run is.
+    for (const call of setItem.mock.calls) expect(call[0]).toBe("sentinel-theme");
+    expect(window.localStorage.length).toBeLessThanOrEqual(1);
     expect(window.sessionStorage.length).toBe(0);
     expect(screen.queryByRole("timer")).toBeNull();
   });

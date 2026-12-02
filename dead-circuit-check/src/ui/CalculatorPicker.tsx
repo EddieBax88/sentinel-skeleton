@@ -24,6 +24,7 @@ export function CalculatorPicker({ entries, value, onChange, buildMode }: Calcul
       }))}
       value={value}
       onChange={onChange}
+      variant="segmented"
     />
   );
 }

@@ -23,6 +23,8 @@ export interface SpanishTermsValue {
   readonly language: string;
   lookup(text: string): LearnerResult;
   setOn(next: boolean): void;
+  /** Shows the setting without saving it. The demo uses it, then puts the learner's choice back. */
+  preview(next: boolean): void;
 }
 
 const NO_WORDING: LearnerResult = Object.freeze({ found: false as const });
@@ -33,6 +35,7 @@ const OFF_VALUE: SpanishTermsValue = {
   language: "",
   lookup: () => NO_WORDING,
   setOn: () => {},
+  preview: () => {},
 };
 
 const SpanishTermsContext = createContext<SpanishTermsValue>(OFF_VALUE);
@@ -73,14 +76,17 @@ export function SpanishTermsProvider({
     [store],
   );
 
+  const preview = useCallback((next: boolean) => setOnState(next), []);
+
   const value = useMemo<SpanishTermsValue>(
     () => ({
       on,
       language: language ?? packLanguage,
       lookup: lookup ?? lookupDisplayed,
       setOn,
+      preview,
     }),
-    [on, language, lookup, setOn],
+    [on, language, lookup, setOn, preview],
   );
 
   return <SpanishTermsContext.Provider value={value}>{children}</SpanishTermsContext.Provider>;

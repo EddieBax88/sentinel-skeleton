@@ -1,6 +1,7 @@
 // When the learner asks, Ghost Voltage works the open Guided drill by itself, one right pick at a
 // time, so the learner can watch a worked example and then try it (founder change of Dec 1, 2026,
 // job W1). This file holds the rules and GuidedScreen.tsx drives them.
+import { nextTheme, type ThemeId } from "@sentinel/skeleton-core";
 import type { DrillRecord, MethodId } from "../model/types";
 import { judgePick } from "./guided";
 import { canCheck, optionsAt, treeFor } from "./stepEngine";
@@ -13,10 +14,10 @@ export const RUN_MS_PER_WORD = 450;
 export const RUN_MIN_LINE_MS = 2500;
 
 /** The wait while Audio is Off or the browser cannot speak, in milliseconds. */
-export const RUN_QUIET_MS = 1500;
+export const RUN_QUIET_MS = 1200;
 
 /** How long the ring marks an Option before the pick, in milliseconds. */
-export const RUN_AIM_MS = 900;
+export const RUN_AIM_MS = 700;
 
 /**
  * The value of the first Option at the open click that the Guided judge offers and calls correct.
@@ -151,4 +152,18 @@ export function frameShift(top: number, bottom: number, height: number): number 
     return 0;
   }
   return top - m;
+}
+
+// The judge demo shows the three themes live (job of Dec 2026).
+
+/** How long each theme shows during the demo's theme tour, in milliseconds. */
+export const RUN_THEME_STEP_MS = 800;
+
+/**
+ * The themes the demo shows, in order, starting from the theme the page has: the next two, then
+ * the page's own theme again. From dark that is light, high-contrast, dark.
+ */
+export function themeTour(start: ThemeId): ThemeId[] {
+  const second = nextTheme(start);
+  return [second, nextTheme(second), start];
 }

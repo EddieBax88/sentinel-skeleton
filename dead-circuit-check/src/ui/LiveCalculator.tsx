@@ -28,6 +28,7 @@ import { InputForm } from "./InputForm";
 import { MotorNotes } from "./MotorNotes";
 import { NameplatePanel } from "./NameplatePanel";
 import { PageColumn } from "./PageColumn";
+import { TARGET_CLASS } from "./layout";
 import { PresetButtons, type PresetItem } from "./PresetButtons";
 import { useAnnouncer } from "./providers";
 import { Readout } from "./Readout";
@@ -284,6 +285,15 @@ function LiveBody({
     setSweepId(counter.current);
   };
 
+  // Reset: back to the first Preset, as when the Calculator opened.
+  const reset = () => {
+    setTouched(false);
+    setFields(first?.fields ?? {});
+    setActiveId(first?.id ?? null);
+    counter.current += 1;
+    setSweepId(first ? counter.current : null);
+  };
+
   const inputNames = new Set(plugin.inputs.map((i) => i.name));
   const invalid = result.kind === "invalid" ? result : null;
   const fieldError =
@@ -333,16 +343,21 @@ function LiveBody({
 
   return (
     <div className="live flex w-full flex-col" data-live>
-      <div className="pointer-events-none sticky top-0 z-10" data-readout-bar>
-        <div className="mx-auto grid w-full max-w-6xl grid-cols-1 lg:grid-cols-2 lg:gap-6 lg:px-4">
-          <Readout reading={readout.reading} {...(readout.stateWord !== undefined ? { stateWord: readout.stateWord } : {})} />
-        </div>
-      </div>
       <PageColumn>
-        <PresetButtons presets={presets} current={fields} onApply={applyPreset} activeId={activeId} />
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2" data-testid="preset-row">
+          <span className="text-sm font-semibold text-muted">{FIXED.examplesLabel}</span>
+          <PresetButtons presets={presets} current={fields} onApply={applyPreset} activeId={activeId} />
+          <button
+            type="button"
+            data-testid="reset-button"
+            onClick={reset}
+            className={`${TARGET_CLASS} rounded-md border-2 border-muted bg-panel px-4 font-semibold text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary`}
+          >
+            {FIXED.resetButton}
+          </button>
+        </div>
         {!touched && activeId === null ? <p className="text-muted">{PROSE.choosePreset}</p> : null}
       </PageColumn>
-      <TrailPanel dataSet={dataSet} buildMode={buildMode} calc={{ kind, result, sweepId, onMethodChange: () => setSweepId(null) }} />
       <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-6 px-4 py-4 lg:grid-cols-2" data-columns>
       <section aria-label="Inputs" className="flex flex-col gap-4 lg:col-start-1">
         <InputForm
@@ -356,10 +371,17 @@ function LiveBody({
         />
       </section>
 
-      <section aria-labelledby="live-result-heading" className="flex flex-col gap-4 lg:col-start-2">
+      <section
+        aria-labelledby="live-result-heading"
+        className="flex flex-col gap-4 rounded-lg border border-hairline bg-panel p-4 lg:col-start-2 lg:self-start"
+        data-testid="result-card"
+      >
         <h2 id="live-result-heading" className="text-lg font-semibold text-ink">
           Result
         </h2>
+        <div className="pointer-events-none sticky top-0 z-10" data-readout-bar>
+          <Readout reading={readout.reading} {...(readout.stateWord !== undefined ? { stateWord: readout.stateWord } : {})} />
+        </div>
 
         {generalMessage ? (
           <p data-testid="live-invalid-message" className="rounded-md border-2 border-ink px-3 py-2 text-ink">
@@ -459,6 +481,7 @@ function LiveBody({
         ) : null}
       </section>
       </div>
+      <TrailPanel dataSet={dataSet} buildMode={buildMode} calc={{ kind, result, sweepId, onMethodChange: () => setSweepId(null) }} />
       <p data-testid="study-aid-line" className="mx-auto w-full max-w-6xl px-4 pb-4 text-muted">
         {PROSE.studyAidLine}
       </p>

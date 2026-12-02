@@ -1,0 +1,202 @@
+import { useAudio } from "@sentinel/ghost-voltage";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { PROSE } from "../copy/strings";
+import {
+  RUN_AIM_MS,
+  RUN_GAP_MS,
+  RUN_POLL_MS,
+  RUN_TYPE_MS,
+  lineDone,
+  nextDemoEvent,
+  typedSoFar,
+} from "../logic/ghostRun";
+import type { StepContext, StepEvent, StepState } from "../logic/stageEngine";
+import { useReducedMotion } from "./useReducedMotion";
+
+/** What App hands the step screen to run the judge demo. */
+export interface DemoBinding {
+  /** A new number for each run, so a second run starts a fresh screen. */
+  readonly runId: number;
+  /** Called when the run ends by itself (the flow is done) or is stopped. */
+  readonly onEnd: () => void;
+}
+
+export interface DemoView {
+  /** The Option the ring marks, or null. */
+  readonly aim: { readonly pickId: string; readonly value: string } | null;
+  /** The part of the number typed so far, or null when the demo is not typing. */
+  readonly typed: string | null;
+}
+
+const IDLE: DemoView = { aim: null, typed: null };
+
+/**
+ * Ghost Voltage's judge demo: one spoken intro, the right pick for each Stage with a ring first,
+ * the number typed one character at a time, one spoken line before the math, and the last pick
+ * held until that line is finished, so the voice never clips and the page never runs ahead of it.
+ * Any click or key press by the viewer stops it where it is. With Audio Off, or no voice, every
+ * line waits a fixed quiet time instead of the voice.
+ */
+export function useStepDemo(
+  demo: DemoBinding | undefined,
+  state: StepState,
+  ctx: StepContext,
+  dispatch: (event: StepEvent) => void,
+): DemoView {
+  const audio = useAudio();
+  const reducedMotion = useReducedMotion();
+  const [view, setView] = useState<DemoView>(IDLE);
+  const active = demo !== undefined;
+  const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
+  const acting = useRef(false);
+  const ended = useRef(false);
+  const line = useRef<{ text: string; at: number } | null>(null);
+  const [lineKey, setLineKey] = useState(0);
+  const [lineFinished, setLineFinished] = useState(true);
+  const finishedRef = useRef(true);
+  const mathSaid = useRef(false);
+  const latest = useRef({ audio, demo, dispatch });
+  latest.current = { audio, demo, dispatch };
+
+  const later = useCallback((ms: number, act: () => void) => {
+    const id = setTimeout(() => {
+      timers.current.delete(id);
+      act();
+    }, ms);
+    timers.current.add(id);
+  }, []);
+
+  const clearAll = useCallback(() => {
+    for (const id of timers.current) clearTimeout(id);
+    timers.current.clear();
+    acting.current = false;
+  }, []);
+
+  const sayLine = useCallback((text: string) => {
+    latest.current.audio.say(text);
+    line.current = { text, at: Date.now() };
+    finishedRef.current = false;
+    setLineFinished(false);
+    setLineKey((k) => k + 1);
+  }, []);
+
+  const finish = useCallback(
+    (quiet: boolean) => {
+      if (ended.current) return;
+      ended.current = true;
+      clearAll();
+      setView(IDLE);
+      if (quiet) latest.current.audio.say([]);
+      latest.current.demo?.onEnd();
+    },
+    [clearAll],
+  );
+
+  // A new run: the intro line, and a clean start.
+  const runId = demo?.runId;
+  useEffect(() => {
+    if (runId === undefined) return undefined;
+    ended.current = false;
+    mathSaid.current = false;
+    acting.current = false;
+    line.current = null;
+    sayLine(PROSE.ghostDemoStart);
+    return () => {
+      clearAll();
+      // A run stopped part way is quiet at once. A run that finished keeps its last line.
+      if (!ended.current) latest.current.audio.say([]);
+      line.current = null;
+    };
+    // A run starts once for each run id.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [runId]);
+
+  // The line watcher: polls the voice (through busy()) until the line is finished.
+  useEffect(() => {
+    if (!active || line.current === null) return undefined;
+    const current = line.current;
+    const poll = setInterval(() => {
+      const { audio: a } = latest.current;
+      if (lineDone(current.text, Date.now() - current.at, a.on && a.canSpeak, a.busy())) {
+        clearInterval(poll);
+        finishedRef.current = true;
+        setLineFinished(true);
+      }
+    }, RUN_POLL_MS);
+    return () => clearInterval(poll);
+  }, [active, lineKey]);
+
+  // Any click or key press by the viewer stops the run (the demo button handles its own click).
+  useEffect(() => {
+    if (!active) return undefined;
+    const halt = (event: Event) => {
+      const target = event.target;
+      if (target instanceof Element && target.closest("button[data-run]") !== null) return;
+      finish(true);
+    };
+    document.addEventListener("pointerdown", halt, true);
+    document.addEventListener("keydown", halt, true);
+    return () => {
+      document.removeEventListener("pointerdown", halt, true);
+      document.removeEventListener("keydown", halt, true);
+    };
+  }, [active, finish]);
+
+  // The driver: one action at a time.
+  useEffect(() => {
+    if (!active || acting.current) return;
+    // Nothing moves until the run's intro line has started.
+    if (line.current === null) return;
+    // The state value can lag one render behind a line that just started; the ref never does.
+    const finished = lineFinished && finishedRef.current;
+    if (state.stage === "done") {
+      finish(false);
+      return;
+    }
+    const next = nextDemoEvent(state, ctx);
+    if (next === null) {
+      finish(false);
+      return;
+    }
+    const pace = (ms: number) => (reducedMotion ? Math.min(ms, 200) : ms);
+    if (next.type === "submitNumber") {
+      // The math line waits for the intro to end, and the number waits for the math line.
+      if (!mathSaid.current) {
+        if (!finished) return;
+        mathSaid.current = true;
+        sayLine(PROSE.ghostDemoMath);
+        return;
+      }
+      acting.current = true;
+      const text = next.text;
+      if (reducedMotion) {
+        setView({ aim: null, typed: text });
+      } else {
+        for (let n = 1; n <= text.length; n += 1) {
+          later(RUN_GAP_MS + n * RUN_TYPE_MS, () => setView({ aim: null, typed: typedSoFar(text, n) }));
+        }
+      }
+      later(pace(RUN_GAP_MS + text.length * RUN_TYPE_MS + RUN_AIM_MS), () => {
+        acting.current = false;
+        setView(IDLE);
+        latest.current.dispatch(next);
+      });
+      return;
+    }
+    if (next.type !== "pick") return;
+    // The last pick (the size) waits until the math line is finished.
+    const last = state.stage === "pickSize";
+    if (last && !finished) return;
+    acting.current = true;
+    later(pace(RUN_GAP_MS), () => setView({ aim: { pickId: next.pickId, value: next.value }, typed: null }));
+    later(pace(RUN_GAP_MS + RUN_AIM_MS), () => {
+      acting.current = false;
+      setView(IDLE);
+      latest.current.dispatch(next);
+    });
+    // The state, the line, and the run id are the triggers.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, state, lineFinished, runId, reducedMotion]);
+
+  return view;
+}

@@ -90,7 +90,7 @@ export function InputForm({
             <input
               {...common}
               type={input.type === "number" ? "number" : "text"}
-              inputMode={input.type === "number" ? "decimal" : undefined}
+              inputMode={input.type === "number" ? (/^(conductors|devices|grounds)\./.test(input.name) ? "numeric" : "decimal") : undefined}
               value={value}
               className={`${CONTROL_CLASS} w-full max-w-[12rem]`}
               onChange={(e: ChangeEvent<HTMLInputElement>) => onChange(input.name, e.target.value)}

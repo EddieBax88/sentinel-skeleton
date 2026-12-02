@@ -14,7 +14,7 @@ import {
 
 // MU-D10. Validates: Requirements 7.1, 7.2, 9.13
 // The page icon of both apps: one rect and one path, whole-number coordinates only, no text element,
-// every bar at least 2 units wide, the same path in both files, and fill values equal to the named
+// every bar at least 2 units wide, a path of its own in each file (changed Dec 2026), and fill values equal to the named
 // tokens of each app's theme.css, read at test time.
 
 const REPO = resolve(APP_ROOT, "..");
@@ -66,10 +66,13 @@ describe("MU-D10: the page icon of both apps", () => {
     });
   }
 
-  it("draws the same mark in both files", () => {
+  // Requirement change of Dec 2026 (conflict table in .kiro/specs/master-polish): each app has its own
+  // mark, so the two apps can be told apart in the browser bar. The other checks above still hold for both.
+  it("draws a different mark in each file", () => {
     const d = APPS.map(({ app }) => icon(app).find((e) => e.tag === "path")?.attrs.d);
     expect(d[0]).toBeDefined();
-    expect(d[1]).toBe(d[0]);
+    expect(d[1]).toBeDefined();
+    expect(d[1]).not.toBe(d[0]);
   });
 
   it("names a one-unit bar (planted case)", () => {

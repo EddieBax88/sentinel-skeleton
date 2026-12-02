@@ -65,8 +65,11 @@ export const PROSE = {
   spokenWrong: "Not that one.",
   guidedEndIntro: "Here is the full path you followed, with the answer and its citation.",
   // Ghost Voltage's run and the tips for the open group (founder lines of Dec 1, 2026, word for word).
-  ghostRunStart: "Hands off! Look, no hands. Literally. I work for Sentinel Learning. Watch the circuit light up as we hunt a rule.",
-  ghostRunMid: "Make a wrong pick? I will give you a little grief and point you right back to the book.",
+  // Judge demo lines (job of Dec 2026, replacing the founder lines of Dec 1, 2026 for the first screen run).
+  ghostRunStart: "Hello, judges. I'm Ghost Voltage, an electrician with no hands. Watch me find a rule with the Index.",
+  ghostRunSpanish: "Spanish Book Terms on. Now the book words show in two languages.",
+  ghostRunThemes: "Dark panels or bright job sites. Same app.",
+  ghostRunMid: "A wrong pick on purpose. A little grief, then back to the book.",
   ghostRunEnd: "Circuit closed. Your turn to run the book.",
   tipKeyword: "Pick the keyword the whole question is about.",
   tipIndexEntry: "Under that keyword, find the entry that fits the question.",
@@ -90,7 +93,6 @@ export const FIXED = {
   heroHeading: "Find it in the book.",
   heroStatSource: "Source: Texas Department of Licensing and Regulation",
   ghostName: "Ghost Voltage",
-  replayDemoButton: "Replay demo",
   replayPathButton: "Replay full path",
   listenPathButton: "Listen to full path",
   drillHeadingFallback: "Drill",
@@ -162,6 +164,9 @@ export const FIXED = {
   backButton: "Back to drills",
   sentinelLinkText: "Learn more at Sentinel Learning",
   switcherLinkText: "Dead Circuit Check",
+  // Short tooltips for the two-app pill (3 to 4 words).
+  switcherCurrentTip: "Code book drills",
+  switcherLinkTip: "Field code calculators",
 
   // Result labels
   elapsedLabel: "Time",
@@ -182,7 +187,8 @@ export const FIXED = {
   // Guided mode. These are modes, never Method names.
   modeGuided: "Guided",
   modeTimed: "Timed",
-  showFullPathButton: "Show the full path",
+  showFullPathButton: "See answer and citation",
+  nextDrillButton: "Next Drill",
   runTimedButton: "Run this drill Timed",
   guidedEndHeading: "Your full path",
   // The run and the tip buttons (founder change of Dec 1, 2026).

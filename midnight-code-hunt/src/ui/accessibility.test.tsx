@@ -194,6 +194,7 @@ describe("accessibility: keyboard operation and disabled state", () => {
   it("opens a drill, picks options, and checks using Enter and Space only (Req 14.1)", async () => {
     const { user } = setup();
     await user.tab(); // the Audio switch
+    await user.tab(); // the theme button (added Dec 2026)
     await user.tab(); // the Spanish Book Terms checkbox
     await user.tab(); // first drill's Guided button
     await user.tab(); // first drill's Timed button
@@ -233,6 +234,7 @@ describe("accessibility: keyboard operation and disabled state", () => {
     await walkCorrect(user);
     await user.click(checkButton());
     await user.tab(); // the Audio switch
+    await user.tab(); // the theme button (added Dec 2026)
     await user.tab();
     const link = document.activeElement as HTMLElement;
     expect(link.tagName).toBe("A");
@@ -481,17 +483,19 @@ describe("accessibility: Guided end screen", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
   });
 
-  it("tabs Audio, Replay full path, link, Run Timed, then Back, with only native controls (Req 21.9, 14.2)", async () => {
+  it("tabs Audio, theme, Replay full path, link, Run Timed, Next Drill, then Back, with only native controls (Req 21.9, 14.2)", async () => {
     const { user } = setup(guidedEntries);
     await toEndScreen(user);
     expect(document.querySelectorAll('[aria-disabled="true"]')).toHaveLength(0);
     const stops = await tabStops(user);
-    expect(stops).toHaveLength(5);
+    expect(stops).toHaveLength(7);
     expect(stops[0]).toBe(screen.getByRole("switch", { name: "Audio" }));
-    expect(stops[1]).toBe(screen.getByRole("button", { name: FIXED.replayPathButton }));
-    expect(stops[2]!.tagName).toBe("A");
-    expect(stops[3]).toBe(screen.getByRole("button", { name: FIXED.runTimedButton }));
-    expect(stops[4]).toBe(screen.getByRole("button", { name: FIXED.backButton }));
+    expect(stops[1]).toBe(document.querySelector("[data-theme-cycler]"));
+    expect(stops[2]).toBe(screen.getByRole("button", { name: FIXED.replayPathButton }));
+    expect(stops[3]!.tagName).toBe("A");
+    expect(stops[4]).toBe(screen.getByRole("button", { name: FIXED.runTimedButton }));
+    expect(stops[5]).toBe(screen.getByRole("button", { name: FIXED.nextDrillButton }));
+    expect(stops[6]).toBe(screen.getByRole("button", { name: FIXED.backButton }));
     expectDocumentOrder(stops);
     for (const el of stops) expect(el).not.toBeDisabled();
   });
@@ -576,7 +580,7 @@ describe("accessibility: the rung adds nothing to the screen's structure (MU-D12
     const stops = await tabStops(user);
     expect(stops[0]).toBe(screen.getByRole("switch", { name: "Audio" }));
     expectDocumentOrder(stops);
-    expect(stops.map((s) => s.tagName)).toEqual(["INPUT", "A", "BUTTON", "BUTTON"]);
+    expect(stops.map((s) => s.tagName)).toEqual(["INPUT", "BUTTON", "A", "BUTTON", "BUTTON"]);
   });
 
   it("keeps the Tab order equal to the reading order on the Timed drill screen", async () => {

@@ -1,19 +1,23 @@
 // Uses fictional fixtures only. Not real NEC content.
 // Founder change of Dec 1, 2026 (job W2): Ghost Voltage's presenter run. GR-10 to GR-12.
 import { AudioProvider, type SpeechLike } from "@sentinel/ghost-voltage";
+import { ThemeProvider } from "./AppTheme";
+import { SpanishTermsProvider } from "./SpanishTerms";
 import { screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { guidedDrill, modeButton, pick, renderApp, type User } from "../../test/support/appHarness";
+import { guidedDrill, memoryStorage, modeButton, pick, renderApp, type User } from "../../test/support/appHarness";
 import { countingClock, fakeSound, type FakeSound } from "../../test/support/resultHarness";
 import { FIXED, PROSE } from "../copy/strings";
 import {
   RUN_AIM_MS,
   RUN_BEAT_MS,
+  RUN_FLOOR_MS_PER_WORD,
   RUN_FRAME_MARGIN,
   RUN_MS_PER_WORD,
   RUN_POLL_MS,
   RUN_QUIET_MS,
+  RUN_THEME_STEP_MS,
   nextRightPick,
   wordCount,
 } from "../logic/ghostRun";
@@ -74,9 +78,11 @@ function controlledVoice(): Voice {
 }
 
 const wrapWith = (speech: SpeechLike | null, sound: FakeSound) => (children: ReactNode) => (
-  <AudioProvider engine={sound.engine} speech={speech} readyLine={FIXED.voiceReady}>
-    {children}
-  </AudioProvider>
+  <ThemeProvider>
+    <AudioProvider engine={sound.engine} speech={speech} readyLine={FIXED.voiceReady}>
+      <SpanishTermsProvider storage={memoryStorage()}>{children}</SpanishTermsProvider>
+    </AudioProvider>
+  </ThemeProvider>
 );
 
 beforeEach(() => {
@@ -156,8 +162,26 @@ describe("GR-10: the presenter run says three lines and its picks are silent", (
     expect(ring()).toBeNull();
     expect(closed()).toBe(total - 1);
 
+    // Judge demo (Dec 2026): after the start line the run turns Spanish Book Terms on, says so, then
+    // shows the three themes, says so, and only then makes the wrong pick.
+    expect(screen.queryByText(FIXED.spanishBookTerms)).toBeNull();
     voice.finish();
     adv(RUN_POLL_MS);
+    expect(voice.log.at(-1)).toBe("speak:" + PROSE.ghostRunSpanish);
+    expect(note()!.textContent).toBe(PROSE.ghostRunSpanish);
+    expect(screen.getByText(FIXED.spanishBookTerms)).toBeInTheDocument();
+    voice.finish();
+    // A line is never called finished sooner than the floor for its words.
+    adv(RUN_FLOOR_MS_PER_WORD * wordCount([PROSE.ghostRunSpanish]));
+    expect(voice.log.at(-1)).toBe("speak:" + PROSE.ghostRunThemes);
+    const themeNow = () => document.documentElement.dataset.theme;
+    expect(themeNow()).toBe("light");
+    adv(RUN_THEME_STEP_MS);
+    expect(themeNow()).toBe("high-contrast");
+    adv(RUN_THEME_STEP_MS);
+    expect(themeNow()).toBe("dark");
+    voice.finish();
+    adv(RUN_THEME_STEP_MS + RUN_FLOOR_MS_PER_WORD * wordCount([PROSE.ghostRunThemes]));
     expect(voice.log.at(-1)).toBe("speak:" + PROSE.ghostRunMid);
     expect(note()!.textContent).toBe(PROSE.ghostRunMid);
     expect(mood()).toBe("sass");
@@ -176,7 +200,7 @@ describe("GR-10: the presenter run says three lines and its picks are silent", (
     expect(closed()).toBe(total - 1);
     expect(snd.cues().filter((c) => c === "drop")).toHaveLength(1);
     expect(note()!.textContent).toBe(PROSE.ghostRunMid);
-    expect(voice.spoken()).toHaveLength(2);
+    expect(voice.spoken()).toHaveLength(4);
 
     adv(RUN_QUIET_MS - 1);
     expect(ring()).toBeNull();
@@ -205,7 +229,7 @@ describe("GR-10: the presenter run says three lines and its picks are silent", (
     expect(mood()).toBe("proud");
     expect(live()).toContain(PROSE.ghostRunEnd);
     expect(voice.spoken()).toEqual(
-      [PROSE.ghostRunStart, PROSE.ghostRunMid, PROSE.ghostRunEnd].map((l) => "speak:" + l),
+      [PROSE.ghostRunStart, PROSE.ghostRunSpanish, PROSE.ghostRunThemes, PROSE.ghostRunMid, PROSE.ghostRunEnd].map((l) => "speak:" + l),
     );
     expect(voice.log).not.toContain("CUT");
     expect(voice.log).not.toContain("speak:" + PROSE.spokenRight);
@@ -217,12 +241,12 @@ describe("GR-10: the presenter run says three lines and its picks are silent", (
     const { user, advance, voice } = await setup();
     await user.click(runButton()!);
     const startWords = wordCount([PROSE.ghostRunStart]);
-    const midWords = wordCount([PROSE.ghostRunMid]);
-    const bound = 2 * RUN_MS_PER_WORD * (startWords + midWords) + (total + 2) * PICK_MS + 5000;
+    const midWords = wordCount([PROSE.ghostRunMid, PROSE.ghostRunSpanish, PROSE.ghostRunThemes]);
+    const bound = 2 * RUN_MS_PER_WORD * (startWords + midWords) + (total + 2) * PICK_MS + 5000 + 5 * RUN_THEME_STEP_MS;
     runUntil(advance, () => fullPath() !== null, bound);
     advance(RUN_BEAT_MS);
-    expect(voice.spoken().slice(-3)).toEqual(
-      [PROSE.ghostRunStart, PROSE.ghostRunMid, PROSE.ghostRunEnd].map((l) => "speak:" + l),
+    expect(voice.spoken().slice(-5)).toEqual(
+      [PROSE.ghostRunStart, PROSE.ghostRunSpanish, PROSE.ghostRunThemes, PROSE.ghostRunMid, PROSE.ghostRunEnd].map((l) => "speak:" + l),
     );
   });
 
@@ -232,7 +256,7 @@ describe("GR-10: the presenter run says three lines and its picks are silent", (
     expect(note()!.textContent).toBe(PROSE.ghostRunStart);
     expect(mood()).toBe("happy");
     runUntil(advance, () => closed() === total - 1);
-    expect(note()!.textContent).toBe(PROSE.ghostRunMid);
+    runUntil(advance, () => note()!.textContent === PROSE.ghostRunMid);
     expect(mood()).toBe("sass");
     const used = runUntil(advance, () => fullPath() !== null);
     expect(used).toBe(RUN_BEAT_MS + RUN_AIM_MS + PICK_MS);

@@ -64,8 +64,9 @@ describe("G03 the art is gone", () => {
     expect(hits).toContain("motifs/Moon.tsx: art component");
   });
 
-  it("keeps the Theme_Changer moon and sun icons", () => {
-    expect(read(join(APP_ROOT, "src", "ui", "ThemeChanger.tsx"))).toContain("MoonIcon");
+  it("keeps the theme button's moon and sun icons (they live in the shared trail-rung package since Dec 2026)", () => {
+    expect(read(join(APP_ROOT, "..", "packages", "trail-rung", "src", "ThemeCycler.tsx"))).toContain("MoonIcon");
+    expect(read(join(APP_ROOT, "src", "ui", "ThemeChanger.tsx"))).toContain("ThemeCycler");
     expect(artHits(join(APP_ROOT, "src"))).toEqual([]);
   });
 });

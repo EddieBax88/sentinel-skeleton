@@ -31,6 +31,7 @@ import { PageColumn } from "./PageColumn";
 import { RungPanel } from "./RungPanel";
 import { StepEndScreen } from "./StepEndScreen";
 import { StepStage } from "./StepStage";
+import { useStepDemo, type DemoBinding } from "./useStepDemo";
 import { TARGET_CLASS } from "./layout";
 
 // Screen-local generic copy. No NEC content, no step counts, no outcome promises.
@@ -52,6 +53,12 @@ export interface StepByStepProps {
   presetFields: Fields | null;
   /** Returns to the Live calculator with the same Preset. */
   onBackToLive: () => void;
+  /** Focus the first Stage heading on open. App turns it off for a page opened by a link. */
+  focusFirst?: boolean;
+  /** Gives the screen the run controls of the judge demo, when set. */
+  demo?: DemoBinding;
+  /** Changes with each demo run, so a new run starts a fresh screen. It stays after the run ends. */
+  runKey?: number;
 }
 
 function kindOf(ds: AnyDataSet): DiagramKind {
@@ -153,7 +160,7 @@ export function StepByStep(props: StepByStepProps) {
   return (
     <StepBody
       // A different Calculator or Preset starts a fresh run.
-      key={`${props.calcId}|${props.presetId}`}
+      key={`${props.calcId}|${props.presetId}|${props.runKey ?? 0}`}
       registry={props.registry}
       calcId={props.calcId}
       presetId={props.presetId}
@@ -161,6 +168,8 @@ export function StepByStep(props: StepByStepProps) {
       result={result}
       presetFields={props.presetFields}
       onBackToLive={props.onBackToLive}
+      focusFirst={props.focusFirst !== false}
+      demo={props.demo}
     />
   );
 }
@@ -173,9 +182,11 @@ interface StepBodyProps {
   result: CalcOk;
   presetFields: Fields;
   onBackToLive: () => void;
+  focusFirst: boolean;
+  demo: DemoBinding | undefined;
 }
 
-function StepBody({ registry, calcId, presetId, dataSet, result, presetFields, onBackToLive }: StepBodyProps) {
+function StepBody({ registry, calcId, presetId, dataSet, result, presetFields, onBackToLive, focusFirst, demo }: StepBodyProps) {
   const kind = kindOf(dataSet);
   const why = (dataSet.presets as Record<string, { why?: StepContext["why"] }>)[presetId]?.why;
 
@@ -203,6 +214,8 @@ function StepBody({ registry, calcId, presetId, dataSet, result, presetFields, o
     (event: StepEvent) => setState((s) => stepReducer(s, event, ctx)),
     [ctx],
   );
+
+  const demoView = useStepDemo(demo, state, ctx, dispatch);
 
   const leave = () => {
     // Drops picks that were not accepted, then returns to the Live calculator.
@@ -321,6 +334,8 @@ function StepBody({ registry, calcId, presetId, dataSet, result, presetFields, o
             lookUpLabel={lookUpLabelOf}
             mathInputs={mathInputs}
             mathInputsLabel={presetLabel}
+            focusFirst={focusFirst}
+            {...(demo !== undefined ? { demo: demoView } : {})}
           />
           <button
             type="button"

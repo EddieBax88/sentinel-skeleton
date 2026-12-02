@@ -34,10 +34,15 @@ export const PROSE = {
   // Ghost Voltage in "Work it step by step" (founder copy, Nov 30, 2026, word for word).
   ghostIntro: "I'm Ghost Voltage. Find the rule, then do the math.",
   ghostEnd: "Lights on. That one checks out.",
+  // Judge demo lines (Dec 2026).
+  ghostDemoStart: "Hello, judges. I'm Ghost Voltage, an electrician with no hands. Watch me work a box fill.",
+  ghostDemoMath: "Now the math. Typing is hard with no fingers.",
 } as const;
 
 export const FIXED = {
   appTitle: "Dead Circuit Check",
+  // The small name in the top bar, above the page title.
+  brandName: "Sentinel Learning",
   bookMapLabel: "Book map",
 
   // Modes, in this order
@@ -55,6 +60,9 @@ export const FIXED = {
   methodToc: "Table of Contents Lookup",
   methodGroupLabel: "Method",
 
+  examplesLabel: "Examples:",
+  resetButton: "Reset",
+
   trailPanelHeading: "Where this rule lives in the book",
   unconfirmedTrail: "Unconfirmed trail",
   draftBadge: "Draft",
@@ -69,6 +77,11 @@ export const FIXED = {
 
   sentinelLinkText: "Learn more at Sentinel Learning",
   switcherLinkText: "Midnight Code Hunt",
+  // Short tooltips for the two-app pill and the two modes (3 to 4 words).
+  switcherCurrentTip: "Field code calculators",
+  switcherLinkTip: "Code book drills",
+  modeLiveTip: "Instant code check",
+  modeStepTip: "Guided math practice",
 
   // The shared guide and the one Audio switch (items 3 and 7, approved by the founder on Nov 30, 2026).
   ghostName: "Ghost Voltage",
@@ -76,6 +89,9 @@ export const FIXED = {
   audioOn: "On",
   audioOff: "Off",
   replayPathButton: "Replay full path",
+  // The judge demo button, and the button that stops it.
+  watchGhostButton: "Watch Ghost run it",
+  letMeTryButton: "Let me try it",
 
   // Rung contact words
   contactClosed: "Closed",
@@ -108,6 +124,7 @@ export const SENTINEL_URL = "https://sentinellearning.com";
 export const ANNOUNCE = {
   darkThemeOn: "Dark theme on.",
   lightThemeOn: "Light theme on.",
+  highContrastThemeOn: "High contrast theme on.",
 } as const;
 
 /** Units shown beside numbers. */

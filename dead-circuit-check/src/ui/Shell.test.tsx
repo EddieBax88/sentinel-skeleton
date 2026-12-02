@@ -55,7 +55,8 @@ describe("Shell", () => {
   it("hides every icon from assistive technology and from taps", () => {
     const { container } = setup();
     const motifs = container.querySelectorAll("svg");
-    expect(motifs.length).toBeGreaterThanOrEqual(2);
+    // One icon since Dec 2026: the theme button shows one icon at a time.
+    expect(motifs.length).toBeGreaterThanOrEqual(1);
     for (const svg of Array.from(motifs)) {
       expect(svg.getAttribute("aria-hidden")).toBe("true");
       expect(svg.getAttribute("class") ?? "").toContain("pointer-events-none");
@@ -64,7 +65,7 @@ describe("Shell", () => {
 
   it("places the theme changer before the switcher link in tab order", () => {
     const { container } = setup();
-    const theme = screen.getAllByRole("radio")[0];
+    const theme = container.querySelector("button[data-theme-cycler]") as HTMLElement;
     const link = Array.from(container.querySelectorAll("a")).find(
       (a) => a.getAttribute("href") === SWITCHER_URL,
     );

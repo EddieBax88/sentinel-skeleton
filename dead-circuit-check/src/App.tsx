@@ -1,5 +1,5 @@
 import { AudioProvider } from "@sentinel/ghost-voltage";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { FIXED, PROSE } from "./copy/strings";
 import { boxFillData } from "./data/boxFill.data";
 import { conduitFillData } from "./data/conduitFill.data";
@@ -24,6 +24,7 @@ import { PageColumn } from "./ui/PageColumn";
 import { RadioChoice } from "./ui/RadioChoice";
 import { Shell } from "./ui/Shell";
 import { StepByStep } from "./ui/StepByStep";
+import { TARGET_CLASS } from "./ui/layout";
 
 /** The three shipped Calculators, built from the shipped Data_Sets. */
 export function shippedEntries(): CalculatorEntry[] {
@@ -65,7 +66,27 @@ export function App({ entries, buildMode }: AppProps = {}) {
     [selected],
   );
   const usable = stepPresets(choices);
-  const chosen = usable.find((c) => c.id === presetId) ?? null;
+  // Work it step by step always starts on a Preset: the one picked, or the first one the Calculator offers.
+  const chosen = usable.find((c) => c.id === presetId) ?? usable[0] ?? null;
+
+  // Ghost Voltage's judge demo: a run number, and whether it is running.
+  const [demoRun, setDemoRun] = useState(0);
+  const [demoOn, setDemoOn] = useState(false);
+  const demoRunning = demoOn && calcMode === "step";
+  // Leaving step mode by any route ends the run, so coming back never restarts it.
+  useEffect(() => {
+    if (calcMode !== "step") setDemoOn(false);
+  }, [calcMode]);
+  const startDemo = () => {
+    const first = visible[0];
+    if (first === undefined) return;
+    setCalcMode("step");
+    setPickedCalc(first.entry.plugin.id);
+    setPresetId(stepPresets(presetItems(first.entry.dataSet))[0]?.id ?? null);
+    setDemoRun((n) => n + 1);
+    setDemoOn(true);
+  };
+  const stopDemo = () => setDemoOn(false);
 
   const pickCalc = (id: string) => {
     if (id === calcId) return;
@@ -100,6 +121,7 @@ export function App({ entries, buildMode }: AppProps = {}) {
       <>
         <PageColumn>
           <RadioChoice<string>
+            variant="segmented"
             label="Preset"
             options={usable.map((c) => ({ value: c.id, label: c.label }))}
             value={chosen?.id ?? ""}
@@ -112,6 +134,11 @@ export function App({ entries, buildMode }: AppProps = {}) {
           presetId={chosen?.id ?? null}
           presetFields={chosen?.fields ?? null}
           onBackToLive={() => setCalcMode("live")}
+          // Choosing the mode (or opening a link, or starting the demo) keeps focus where the viewer is: on
+          // the control, or at the top of the page. Later Stages take focus as before.
+          runKey={demoRun}
+          focusFirst={false}
+          {...(demoRunning ? { demo: { runId: demoRun, onEnd: stopDemo } } : {})}
         />
       </>
     );
@@ -121,6 +148,18 @@ export function App({ entries, buildMode }: AppProps = {}) {
     <AudioProvider>
       <Shell
         title={FIXED.appTitle}
+        toolsArea={
+          visible.length > 0 ? (
+            <button
+              type="button"
+              data-run={demoRunning ? "running" : "off"}
+              onClick={demoRunning ? stopDemo : startDemo}
+              className={`${TARGET_CLASS} dcc-watch rounded-md border-2 border-muted bg-panel px-4 font-semibold text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary`}
+            >
+              {demoRunning ? FIXED.letMeTryButton : FIXED.watchGhostButton}
+            </button>
+          ) : null
+        }
         modeArea={
           <>
             <ModeControl value={calcMode} onChange={setCalcMode} />

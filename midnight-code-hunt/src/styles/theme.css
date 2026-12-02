@@ -22,3 +22,46 @@
   --font-display: "Big Shoulders Stencil Display", "Barlow Condensed", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
   --font-label: "Barlow Condensed", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
 }
+
+/*
+  Light and high-contrast themes (founder-approved set of Dec 2026: three themes in both apps).
+  The light values are the ones Dead Circuit Check already ships, except the primary and night
+  pair: the primary is a little deeper so link text reaches 4.5 to 1 on the light page, and night
+  (the text on primary buttons, and the shadow color) turns white so that button text reaches it too.
+  The high-contrast values are black, white, and the live yellow, picked for the AAA ratio of 7 to 1
+  on text. In high-contrast the night token keeps its dark value.
+*/
+[data-theme="light"] {
+  --color-night: #ffffff;
+  --color-panel: oklch(0.955 0.006 260);
+  --color-plate: #ffffff;
+  --color-hairline: oklch(0.88 0.006 260);
+  --color-ink: oklch(0.22 0.03 290);
+  --color-muted: oklch(0.45 0.02 280);
+  --color-live: #8a6100;
+  --color-fault: oklch(0.46 0.18 12);
+  --color-dead: #7d8898;
+  --color-dead-text: #566170;
+  --color-primary: oklch(0.52 0.17 50);
+  --color-deep: oklch(0.97 0.012 255);
+  --color-glass: oklch(0.995 0.004 255);
+  --color-edge: oklch(0.78 0.04 255);
+  --color-grid: oklch(0.55 0.16 255);
+}
+
+[data-theme="high-contrast"] {
+  --color-panel: #000000;
+  --color-plate: #000000;
+  --color-hairline: #ffffff;
+  --color-ink: #ffffff;
+  --color-muted: #f0f0f0;
+  --color-live: #ffe600;
+  --color-fault: #ff6b7a;
+  --color-dead: #b8b8b8;
+  --color-dead-text: #d6d6d6;
+  --color-primary: oklch(0.93 0.19 100);
+  --color-deep: #000000;
+  --color-glass: #000000;
+  --color-edge: #ffffff;
+  --color-grid: #4d8fff;
+}

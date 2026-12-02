@@ -21,6 +21,8 @@ export interface RadioChoiceProps<T extends string = string> {
   options: readonly RadioChoiceOption<T>[];
   value: T;
   onChange: (value: T) => void;
+  /** "segmented": one compact horizontal pill row with the label beside it. Default: the full-width boxed row. */
+  variant?: "boxed" | "segmented";
 }
 
 /**
@@ -33,8 +35,10 @@ export function RadioChoice<T extends string = string>({
   options,
   value,
   onChange,
+  variant = "boxed",
 }: RadioChoiceProps<T>) {
   const labelId = useId();
+  const segmented = variant === "segmented";
   const refs = useRef<Array<HTMLDivElement | null>>([]);
   const selectedIndex = options.findIndex((o) => o.value === value);
   // Fall back to the first choice as the focus stop when nothing matches.
@@ -75,14 +79,18 @@ export function RadioChoice<T extends string = string>({
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      <span id={labelId} className="font-semibold text-ink">
+    <div className={segmented ? "flex flex-wrap items-center gap-x-3 gap-y-1" : "flex flex-col gap-2"}>
+      <span id={labelId} className={segmented ? "text-sm font-semibold text-muted" : "font-semibold text-ink"}>
         {label}
       </span>
       <div
         role="radiogroup"
         aria-labelledby={labelId}
-        className="flex flex-col gap-2 sm:flex-row"
+        className={
+          segmented
+            ? "flex flex-row flex-wrap gap-2 rounded-lg border border-hairline bg-panel p-1"
+            : "flex flex-col gap-2 sm:flex-row"
+        }
       >
         {options.map((opt, i) => {
           const checked = opt.value === value;
@@ -94,14 +102,25 @@ export function RadioChoice<T extends string = string>({
               }}
               role="radio"
               aria-checked={checked}
-              {...(opt.ariaLabel !== undefined ? { "aria-label": opt.ariaLabel } : {})}
+              {...(opt.ariaLabel !== undefined
+                ? { "aria-label": opt.ariaLabel }
+                : opt.description !== undefined
+                  ? { "aria-label": opt.label }
+                  : {})}
               {...(opt.title !== undefined ? { title: opt.title } : {})}
+              {...(segmented && opt.description !== undefined ? { "aria-describedby": `${labelId}-${i}-desc` } : {})}
               tabIndex={i === tabIndexStop ? 0 : -1}
               onClick={() => onChange(opt.value)}
               onKeyDown={(e) => onKeyDown(e, i)}
-              className={`flex ${TARGET_CLASS} flex-1 cursor-pointer flex-col gap-1 rounded-md border-2 bg-panel px-4 py-2 text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-                checked ? "border-ink" : "border-muted"
-              }`}
+              className={
+                segmented
+                  ? `flex ${TARGET_CLASS} cursor-pointer flex-col justify-center rounded-md border-2 px-3 py-1 text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                      checked ? "border-ink bg-plate" : "border-transparent"
+                    }`
+                  : `flex ${TARGET_CLASS} flex-1 cursor-pointer flex-col gap-1 rounded-md border-2 bg-panel px-4 py-2 text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                      checked ? "border-ink" : "border-muted"
+                    }`
+              }
             >
               <span className="flex items-center gap-2 font-semibold">
                 <span
@@ -114,7 +133,13 @@ export function RadioChoice<T extends string = string>({
                 {opt.icon !== undefined ? opt.icon : <span>{opt.label}</span>}
               </span>
               {opt.description !== undefined ? (
-                <span className="text-sm text-muted">{opt.description}</span>
+                <span
+                  id={`${labelId}-${i}-desc`}
+                  aria-hidden={segmented ? "true" : undefined}
+                  className={segmented ? "text-xs leading-tight text-muted" : "text-sm text-muted"}
+                >
+                  {opt.description}
+                </span>
               ) : null}
             </div>
           );

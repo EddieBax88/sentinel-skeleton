@@ -19,7 +19,9 @@ import { guidedKeywordSectionWhyDrill } from "../fixtures/guidedDrills";
 import { tryDrill } from "../fixtures/tryDrill";
 import { APP_ROOT, read, sourceFiles, walkFiles } from "../support/files";
 
-const theme = read(join(APP_ROOT, "src", "styles", "theme.css"));
+// The dark tokens are the block before the light and high-contrast overrides (added Dec 2026). Each
+// founder value is still declared once there; the two override blocks only restate some of them.
+const theme = read(join(APP_ROOT, "src", "styles", "theme.css")).split('[data-theme="light"]')[0]!;
 const indexCss = read(join(APP_ROOT, "src", "styles", "index.css"));
 
 function declarations(name: string): string[] {
@@ -185,10 +187,16 @@ describe("MU-D11: no moon, bat, or cobweb art", () => {
     const svgs = [...document.querySelectorAll("svg")];
     expect(svgs.length).toBeGreaterThan(0);
     for (const svg of svgs) {
-      const ok = svg.classList.contains("gv-ghost") || svg.closest(".mch-replay") !== null;
+      // The theme button's icon is a control glyph, not art (added Dec 2026).
+      const ok =
+        svg.classList.contains("gv-ghost") ||
+        svg.closest(".mch-replay") !== null ||
+        svg.closest("[data-theme-cycler]") !== null;
       expect(ok, svg.outerHTML.slice(0, 80)).toBe(true);
     }
-    expect(document.querySelector("header")!.querySelectorAll("svg")).toHaveLength(0);
+    const headerSvgs = [...document.querySelector("header")!.querySelectorAll("svg")];
+    expect(headerSvgs.every((svg) => svg.closest("[data-theme-cycler]") !== null)).toBe(true);
+    expect(headerSvgs).toHaveLength(1);
   });
 
   it("keeps the app name in the copy file and the page title", () => {

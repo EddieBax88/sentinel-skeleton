@@ -59,6 +59,13 @@ body {
   }
 }
 
+@media (min-width: 82rem) {
+  .book-map-slot[data-steps="6"] {
+    width: min(78rem, calc(100vw - 2rem));
+    margin-inline: calc((100% - min(78rem, 100vw - 2rem)) / 2);
+  }
+}
+
 /*
  * Night field, header, first screen, cards, and Ghost Voltage. Colors come from the theme
  * tokens only. The ghost bobs once for each new line, and the lights-on glow fades in once.
@@ -92,18 +99,18 @@ body {
 
 .mch-header {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "brand audio" "apps apps" "title title";
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: "brand audio theme" "apps apps apps" "title title title";
   align-items: center;
   column-gap: 1rem;
   row-gap: 0.5rem;
-  padding-top: 1.5rem;
+  padding-top: 0.75rem;
 }
 
 @media (min-width:48rem) {
   .mch-header {
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    grid-template-areas: "brand audio apps" "title title title";
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    grid-template-areas: "brand audio theme apps" "title title title title";
   }
 }
 
@@ -117,6 +124,10 @@ body {
 
 .mch-header > .gv-audio {
   grid-area: audio;
+}
+
+.mch-header > .sk-theme-cycler {
+  grid-area: theme;
 }
 
 .mch-header > .gv-apps {
@@ -156,11 +167,11 @@ body {
 }
 
 .mch-app[data-hero="true"] .mch-title {
-  font-size: clamp(3.25rem, 9vw, 6.5rem);
+  font-size: clamp(2.75rem, 7vw, 4.75rem);
   line-height: 0.9;
   letter-spacing: 0.005em;
   text-transform: uppercase;
-  margin-top: 1rem;
+  margin-top: 0.25rem;
   text-shadow: 0 0 3rem color-mix(in srgb, var(--color-live) 28%, transparent);
 }
 
@@ -186,8 +197,14 @@ body {
 
 .mch-card {
   border: 1px solid var(--color-edge);
-  border-radius: 0.75rem;
-  padding: 1rem 1.1rem;
+  border-radius: 0.625rem;
+  padding: 0.55rem 0.8rem;
+  /* One compact row: the label on the left, Guided and Timed on the right. */
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
   background: linear-gradient(180deg, color-mix(in srgb, var(--color-ink) 4%, var(--color-glass)), var(--color-glass));
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-ink) 8%, transparent), 0 1rem 2rem -1.4rem var(--color-night);
 }
@@ -198,8 +215,11 @@ body {
 }
 
 .mch-card-label {
+  flex: 1 1 11rem;
+  min-width: 0;
   font-family: var(--font-label);
-  font-size: 1.3rem;
+  font-size: 1.15rem;
+  line-height: 1.2;
   letter-spacing: 0.01em;
 }
 
@@ -210,24 +230,26 @@ body {
   color: var(--color-muted);
 }
 
-@media (min-width:48rem) {
-  .mch-card {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-  }
+.mch-card-note {
+  flex-basis: 100%;
+}
 
-  .mch-card-note {
-    flex-basis: 100%;
-  }
+.mch-card > ul {
+  order: 4;
+  flex-basis: 100%;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+.mch-modes {
+  flex: none;
 }
 
 .mch-mode {
   border: 1px solid var(--color-edge);
   border-radius: 0.5rem;
   background: color-mix(in srgb, var(--color-deep) 70%, transparent);
-  padding: 0.5rem 1.1rem;
+  padding: 0.3rem 0.9rem;
   font-family: var(--font-label);
   font-size: 1.05rem;
   letter-spacing: 0.03em;
@@ -251,10 +273,18 @@ body {
   box-shadow: 0 0 0 1px var(--color-live), 0 0 1.6rem -0.5rem color-mix(in srgb, var(--color-live) 55%, transparent);
 }
 
+/*
+ * Every Option keeps one typeface, size, and shape whether it is fresh, tried, or picked. The
+ * border color is the only thing the tried state changes (the border-ink class), so a wrong
+ * pick no longer reads as a different kind of button.
+ */
 .mch-app main [role="group"] > button {
   border-width: 1px;
-  border-radius: 0.625rem;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--color-ink) 5%, var(--color-glass)), var(--color-glass));
+  border-radius: 0.5rem;
+  background: var(--color-glass);
+  font-family: var(--font-label);
+  font-size: 1.05rem;
+  letter-spacing: 0.03em;
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-ink) 8%, transparent), 0 0.6rem 1.1rem -0.9rem var(--color-night);
 }
 
@@ -353,22 +383,12 @@ body {
   letter-spacing: 0.02em;
 }
 
-@media (min-width:64rem) {
+/* One column of compact rows on a phone, two columns from the tablet width up. */
+@media (min-width:48rem) {
   .mch-cards {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.9rem;
-  }
-
-  .mch-cards > .mch-card {
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: flex-start;
-    gap: 0.75rem;
-  }
-
-  .mch-cards > .mch-card > .mch-card-note {
-    flex-basis: auto;
+    gap: 0.6rem;
   }
 }
 
@@ -461,4 +481,27 @@ body {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* The shared theme button: one icon, no box, no frame. It reads the page tokens. */
+.sk-theme-cycler {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.sk-theme-cycler:hover {
+  color: var(--color-live);
+}
+
+[data-theme="high-contrast"] :focus-visible {
+  outline-width: 4px;
+  outline-offset: 3px;
 }

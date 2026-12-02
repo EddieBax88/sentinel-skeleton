@@ -10,6 +10,7 @@ import { buildMotor } from "../logic/calc/motor";
 import type { CalculatorEntry } from "../logic/registry";
 import { App } from "../App";
 import { ThemeProvider } from "./ThemeProvider";
+import { goToTheme } from "../../test/support/themeButton";
 
 // Validates: Requirements 4.3, 4.4, 12.3 (D04)
 
@@ -67,7 +68,7 @@ describe("theme and the rung", () => {
     const pressedBefore = screen.getByRole("button", { name: /Fixture preset/ }).getAttribute("aria-pressed");
     expect(pressedBefore).toBe("true");
 
-    fireEvent.click(screen.getByRole("radio", { name: FIXED.themeLight }));
+    goToTheme("light");
     expect(theme()).toBe("light");
 
     expect(checkedIn("Calculator")).toEqual(calcBefore);
@@ -75,7 +76,7 @@ describe("theme and the rung", () => {
     expect(formValues(container)).toEqual(valuesBefore);
     expect(screen.getByRole("button", { name: /Fixture preset/ }).getAttribute("aria-pressed")).toBe("true");
 
-    fireEvent.click(screen.getByRole("radio", { name: FIXED.themeDark }));
+    goToTheme("dark");
     expect(theme()).toBe("dark");
     expect(checkedIn("Calculator")).toEqual(calcBefore);
   });

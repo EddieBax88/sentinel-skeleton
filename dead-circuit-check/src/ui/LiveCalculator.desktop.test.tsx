@@ -40,15 +40,18 @@ describe("desktop columns", () => {
     expect(result.querySelector('[data-testid="live-diagram"]')).not.toBeNull();
   });
 
-  it("puts the Readout in the right column's x-range, as a box in a sticky bar", () => {
-    renderLive();
+  // Requirement change of Dec 2026: the Readout is the top of the one Result card in the right column, in
+  // a sticky bar of its own inside that card (it no longer spans its own grid above the columns).
+  it("puts the Readout at the top of the Result card in the right column, as a box in a sticky bar", () => {
+    const { result } = renderLive();
     const readout = screen.getByTestId("readout");
     const tokens = (readout.getAttribute("class") ?? "").split(/\s+/);
-    expect(tokens).toContain("lg:col-start-2");
-    expect(tokens).toContain("lg:rounded-md");
-    expect(tokens).toContain("lg:border");
+    expect(tokens).toContain("rounded-md");
+    expect(tokens).toContain("border");
     const bar = readout.closest("[data-readout-bar]") as HTMLElement;
-    expect((bar.firstElementChild?.getAttribute("class") ?? "").split(/\s+/)).toContain("lg:grid-cols-2");
+    expect(result.contains(bar)).toBe(true);
+    expect((bar.getAttribute("class") ?? "").split(/\s+/)).toEqual(expect.arrayContaining(["sticky", "top-0"]));
+    expect(result.getAttribute("data-testid")).toBe("result-card");
   });
 
   it("keeps the Rung_Band a sibling of the columns, not inside them", () => {
@@ -58,7 +61,8 @@ describe("desktop columns", () => {
     const live = document.querySelector("[data-live]") as HTMLElement;
     expect(live.contains(band)).toBe(true);
     expect(live.contains(columns)).toBe(true);
-    expect(columns.compareDocumentPosition(band) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
+    // The band is proof below the columns (changed Dec 2026): it follows them.
+    expect(columns.compareDocumentPosition(band) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     let el: Element | null = band.parentElement;
     while (el && el !== live) {
       expect(el).not.toBe(columns);

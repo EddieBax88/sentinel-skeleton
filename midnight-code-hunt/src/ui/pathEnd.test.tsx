@@ -186,7 +186,9 @@ describe("the edition note on a drill card", () => {
   it("is ordered after the buttons, and the card keeps its buttons at the start", () => {
     const css = readFileSync(join(APP_ROOT, "src", "styles", "index.css"), "utf8");
     expect(css).toMatch(/\.mch-card-note\s*\{[^}]*order:\s*3;/);
-    expect(css).toMatch(/@media \(min-width:48rem\)\s*\{[\s\S]*?\.mch-card-note\s*\{\s*flex-basis:\s*100%;/);
-    expect(css).toMatch(/\.mch-cards > \.mch-card\s*\{[^}]*justify-content:\s*flex-start;/);
+    // Requirement change of Dec 2026: the card is one compact row at every width (label left, buttons
+    // right), and the note takes its own line under both.
+    expect(css).toMatch(/\.mch-card-note\s*\{\s*flex-basis:\s*100%;/);
+    expect(css).toMatch(/\.mch-card\s*\{[^}]*justify-content:\s*space-between;/);
   });
 });

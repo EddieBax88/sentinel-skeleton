@@ -173,7 +173,9 @@ describe("GR-4: the run with Audio On", () => {
     expect(used).toBe(RUN_BEAT_MS);
     expect(mood()).toBe("proud");
     expect(fake.log.filter((l) => l.startsWith("speak:"))).toEqual(
-      [PROSE.ghostRunStart, PROSE.ghostRunMid, PROSE.ghostRunEnd].map((l) => "speak:" + l),
+      [PROSE.ghostRunStart, PROSE.ghostRunSpanish, PROSE.ghostRunThemes, PROSE.ghostRunMid, PROSE.ghostRunEnd].map(
+        (l) => "speak:" + l,
+      ),
     );
     expect(live()).toContain(PROSE.ghostRunEnd);
     expect(clock.active()).toBe(0);

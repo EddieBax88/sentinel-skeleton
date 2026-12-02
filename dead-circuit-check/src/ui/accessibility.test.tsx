@@ -113,7 +113,7 @@ describe("Tab order and keyboard operation (17.1, 17.2)", () => {
     const { container } = setup();
     const order = tabbable(container);
     const idx = (el: Element | undefined) => order.indexOf(el as HTMLElement);
-    const theme = screen.getByRole("radio", { name: FIXED.themeDark });
+    const theme = container.querySelector("button[data-theme-cycler]") as HTMLElement;
     const link = container.querySelector('a[href="https://example.com/midnight-code-hunt"]');
     const mode = screen.getByRole("radio", { name: FIXED.modeLive });
     const preset = screen.getByRole("button", { name: "Fixture preset" });
@@ -199,17 +199,21 @@ describe("Arrow keys on radio choices wrap (17.4)", () => {
     expect(screen.getByRole("radio", { name: FIXED.modeLive })).toHaveAttribute("aria-checked", "true");
   });
 
-  it("wraps the theme choice at both ends", async () => {
+  // Requirement change of Dec 2026: the theme is one button that cycles (dark, light, high-contrast) and
+  // wraps from the last back to the first. It keeps focus, and Enter and Space both press it.
+  it("cycles the theme button through all three themes and wraps, keeping focus on it", async () => {
     const { user } = setup();
-    const dark = screen.getByRole("radio", { name: FIXED.themeDark });
-    dark.focus();
-    await user.keyboard("{ArrowUp}");
-    const light = screen.getByRole("radio", { name: FIXED.themeLight });
-    expect(light).toHaveFocus();
-    expect(light).toHaveAttribute("aria-checked", "true");
-    await user.keyboard("{ArrowDown}");
-    expect(screen.getByRole("radio", { name: FIXED.themeDark })).toHaveFocus();
-    expect(screen.getByRole("radio", { name: FIXED.themeDark })).toHaveAttribute("aria-checked", "true");
+    const button = document.querySelector("button[data-theme-cycler]") as HTMLButtonElement;
+    button.focus();
+    const seen: Array<string | undefined> = [document.documentElement.dataset.theme];
+    await user.keyboard("{Enter}");
+    seen.push(document.documentElement.dataset.theme);
+    await user.keyboard(" ");
+    seen.push(document.documentElement.dataset.theme);
+    await user.keyboard("{Enter}");
+    seen.push(document.documentElement.dataset.theme);
+    expect(seen).toEqual(["dark", "light", "high-contrast", "dark"]);
+    expect(button).toHaveFocus();
   });
 
   it("keeps one tab stop per radio group", () => {
@@ -227,7 +231,9 @@ describe("Focus moves to headings (17.5, 17.6)", () => {
   it("focuses each Stage heading and then the end heading", async () => {
     const { user } = setup();
     await gotoStepMode(user);
-    expect(screen.getByRole("heading", { level: 2, name: "Find the rule" })).toHaveFocus();
+    // Changed Dec 2026: the first Stage opens with the mode, so focus stays on the control the viewer used
+    // (no jump, no ring on a heading). Every later Stage heading takes focus, as before.
+    expect(screen.getByRole("heading", { level: 2, name: "Find the rule" })).not.toHaveFocus();
 
     await press(user, "Fixture tubes");
     await press(user, "Chapter 6 Fixture Chapter");

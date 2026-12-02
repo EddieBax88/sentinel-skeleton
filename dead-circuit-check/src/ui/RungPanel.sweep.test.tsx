@@ -9,6 +9,7 @@ import { createCalcRegistry } from "../logic/registry";
 import { presetItems } from "./LiveCalculator";
 import { TickContext } from "./providers";
 import { ThemeProvider } from "./ThemeProvider";
+import { goToTheme } from "../../test/support/themeButton";
 
 // Validates: Requirements 10.3, 10.4, 10.5, 10.7, 10.8, 10.10, 10.11, 12.7 (D08)
 // The sweep with a fake Tick_Source, tick by tick.
@@ -138,7 +139,7 @@ describe("no sweep", () => {
     expect(ticker.started.length).toBe(startedBefore);
     expect(complete()).toBe(true);
 
-    fireEvent.click(screen.getByRole("radio", { name: "Light theme" }));
+    goToTheme("light");
     expect(ticker.started.length).toBe(startedBefore);
     expect(complete()).toBe(true);
   });

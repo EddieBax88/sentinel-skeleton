@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import fc from "fast-check";
-import { INITIAL_THEME, nextThemeOnArrow, themeReducer, type ThemeId } from "./theme";
-import { arbArrowKey, arbThemeChoices } from "../../test/support/arbitraries.stage";
+import { INITIAL_THEME, nextTheme, themeReducer, type ThemeId } from "./theme";
+import { arbThemeChoices } from "../../test/support/arbitraries.stage";
 
 // Feature: dead-circuit-check, Property 29: Theme state
 // **Validates: Requirements 22.1, 22.2, 22.3, 22.5**
@@ -22,7 +22,7 @@ const arbAppState: fc.Arbitrary<AppState> = fc.record({
   stage: fc.integer({ min: 0, max: 10 }),
 });
 
-const OTHER: Record<ThemeId, ThemeId> = { dark: "light", light: "dark" };
+const ALL: readonly ThemeId[] = ["dark", "light", "high-contrast"];
 
 describe("Property 29: Theme state", () => {
   it("resulting theme is the last choice, dark when empty; app state is unchanged", () => {
@@ -37,10 +37,14 @@ describe("Property 29: Theme state", () => {
     );
   });
 
-  it("arrow keys always move to the other of the two choices", () => {
+  // Requirement change of Dec 2026: three themes and one cycle button replace the two-way radio group
+  // and its arrow keys. Each click moves to the next theme, and three clicks come back to the start.
+  it("each click moves to the next of the three themes, and three clicks return to the start", () => {
     fc.assert(
-      fc.property(fc.constantFrom<ThemeId>("dark", "light"), arbArrowKey, (current, key) => {
-        expect(nextThemeOnArrow(current, key)).toBe(OTHER[current]);
+      fc.property(fc.constantFrom<ThemeId>(...ALL), (current) => {
+        expect(nextTheme(current)).not.toBe(current);
+        expect(nextTheme(nextTheme(nextTheme(current)))).toBe(current);
+        expect(new Set([current, nextTheme(current), nextTheme(nextTheme(current))]).size).toBe(3);
       }),
       { numRuns: 100 },
     );

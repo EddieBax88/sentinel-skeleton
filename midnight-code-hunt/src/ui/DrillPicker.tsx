@@ -85,7 +85,7 @@ export function DrillPicker({ entries, buildMode, onOpen, onWatch }: DrillPicker
         </GhostSays>
       </div>
       {demoContacts.length > 0 ? (
-        <RungReplay autoplay replayLabel={FIXED.replayDemoButton} onLit={setDemoLit} contacts={demoContacts} />
+        <RungReplay autoplay onLit={setDemoLit} contacts={demoContacts} />
       ) : null}
       <p className="mch-stat">
         {PROSE.heroStat} <span className="mch-stat-source">{FIXED.heroStatSource}</span>

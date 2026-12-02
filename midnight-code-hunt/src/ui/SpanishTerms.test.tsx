@@ -441,6 +441,7 @@ describe("D7: accessibility of the control and the indicator", () => {
   it("works by keyboard: Tab, Shift+Tab, and Space; Enter does not toggle", async () => {
     const { user } = renderApp({ pack: checkedPackFor(TERMS) });
     await user.tab(); // the Sound switch
+    await user.tab(); // the theme button (added Dec 2026)
     await user.tab();
     const box = checkbox();
     expect(box).toHaveFocus();
@@ -609,7 +610,8 @@ describe("D10: with the feature on, only the feature's own text is added", () =>
 describe("D11: the control adds no button, list, list item, or heading to the picker", () => {
   it.each([false, true])("keeps the role counts from the fixture (feature on: %s)", (on) => {
     renderApp({ on, pack: checkedPackFor(TERMS) });
-    expect(screen.getAllByRole("button")).toHaveLength(entries.length * 2);
+    // Two buttons for each drill, plus the theme button in the header (added Dec 2026).
+    expect(screen.getAllByRole("button")).toHaveLength(entries.length * 2 + 1);
     expect(screen.getAllByRole("list")).toHaveLength(1);
     expect(screen.getAllByRole("listitem")).toHaveLength(entries.length);
     // The page heading and the list heading. The control adds none.
@@ -621,7 +623,8 @@ describe("D11: the control adds no button, list, list item, or heading to the pi
 
   it("keeps zero buttons on the empty picker, with the control still present", () => {
     renderApp({ list: [] });
-    expect(screen.queryAllByRole("button")).toHaveLength(0);
+    // Only the theme button in the header (added Dec 2026).
+    expect(screen.queryAllByRole("button")).toHaveLength(1);
     expect(screen.queryAllByRole("list")).toHaveLength(0);
     expect(checkbox()).toBeInTheDocument();
   });
@@ -733,6 +736,7 @@ describe("D17: the control sits above the drill list", () => {
     );
     expect(focusable[0]).toBe(checkbox());
     await user.tab(); // the Sound switch
+    await user.tab(); // the theme button (added Dec 2026)
     await user.tab();
     expect(checkbox()).toHaveFocus();
   });

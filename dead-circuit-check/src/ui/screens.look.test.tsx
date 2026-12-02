@@ -53,10 +53,13 @@ describe("the look rules hold on every screen", () => {
     expectLook();
   });
 
-  it("Preset prompt", () => {
+  // Changed Dec 2026: step mode opens on the first Preset, so the empty Preset prompt no longer shows.
+  // The first Stage screen takes its place in the look checks.
+  it("the first Stage screen when step mode opens", () => {
     render(<App entries={[conduitEntry]} buildMode="test" />);
     fireEvent.click(radio(/Work it step by step/));
-    expect(screen.getByTestId("step-choose-preset")).toBeTruthy();
+    expect(screen.queryByTestId("step-choose-preset")).toBeNull();
+    expect(screen.getByTestId("step-by-step")).toBeTruthy();
     expectLook();
   });
 

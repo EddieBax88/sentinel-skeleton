@@ -13,15 +13,17 @@ export interface ShellProps {
   title: string;
   /** Mode control, rendered under the header. */
   modeArea?: ReactNode;
+  /** Extra controls at the end of the title row, after the lead (the judge demo button). */
+  toolsArea?: ReactNode;
   children: ReactNode;
 }
 
 /**
- * Page frame: the blueprint page, one <h1>, the Audio switch, the theme changer, then the
- * two-app pill (focus order), the mode area, <main>, footer, and the single polite live
+ * Page frame: the blueprint page, one slim top bar (Audio switch, theme button, two-app pill), the
+ * one <h1> and its lead under the bar, the mode area, <main>, footer, and the single polite live
  * region, rendered on first mount so it exists before any announcement.
  */
-export function Shell({ title, modeArea, children }: ShellProps) {
+export function Shell({ title, modeArea, toolsArea, children }: ShellProps) {
   const [message, setMessage] = useState("");
   const announce = useCallback<Announce>((next) => setMessage(next), []);
   const [lightsOn, setLightsOn] = useState(false);
@@ -38,31 +40,35 @@ export function Shell({ title, modeArea, children }: ShellProps) {
             <div className="dcc-grid" />
             <div className="dcc-beam" />
           </div>
-          <header
-            className={`mx-auto flex w-full max-w-6xl flex-col px-4 pt-4 md:flex-row md:items-center md:justify-between ${GAP_CLASS}`}
-          >
-            <div className="flex flex-col gap-1">
-              <h1 className="dcc-title text-ink">{title}</h1>
-              <p className="text-ink">{PROSE.appLead}</p>
+          <header className="mx-auto w-full max-w-6xl px-4 pt-3">
+            <div className={`dcc-bar flex flex-wrap items-center ${GAP_CLASS}`}>
+              <p className="dcc-brand font-label">{FIXED.brandName}</p>
+              <div className={`dcc-bar-tools ml-auto flex flex-wrap items-center ${GAP_CLASS}`}>
+                <AudioSwitch
+                  label={FIXED.audioLabel}
+                  onWord={FIXED.audioOn}
+                  offWord={FIXED.audioOff}
+                  className={`${TARGET_CLASS} font-semibold text-ink`}
+                />
+                <ThemeChanger />
+                <AppSwitcher
+                  apps={[
+                    { name: FIXED.switcherLinkText, href: SWITCHER_URL, current: false, title: FIXED.switcherLinkTip },
+                    { name: FIXED.appTitle, href: null, current: true, title: FIXED.switcherCurrentTip },
+                  ]}
+                />
+              </div>
             </div>
-            <div className={`flex flex-wrap items-center ${GAP_CLASS}`}>
-              <AudioSwitch
-                label={FIXED.audioLabel}
-                onWord={FIXED.audioOn}
-                offWord={FIXED.audioOff}
-                className={`${TARGET_CLASS} font-semibold text-ink`}
-              />
-              <ThemeChanger />
-              <AppSwitcher
-                apps={[
-                  { name: FIXED.switcherLinkText, href: SWITCHER_URL, current: false },
-                  { name: FIXED.appTitle, href: null, current: true },
-                ]}
-              />
+            <div className={`dcc-intro flex flex-wrap items-center justify-between pt-2 ${GAP_CLASS}`}>
+              <div className="flex flex-col gap-1">
+                <h1 className="dcc-title text-ink">{title}</h1>
+                <p className="text-ink">{PROSE.appLead}</p>
+              </div>
+              {toolsArea}
             </div>
           </header>
           {modeArea ? (
-            <div className={`mx-auto flex w-full max-w-6xl flex-col px-4 pt-2 ${GAP_CLASS}`}>
+            <div className={`dcc-modes mx-auto flex w-full max-w-6xl flex-row flex-wrap items-start gap-x-6 px-4 pt-2 ${GAP_CLASS}`}>
               {modeArea}
             </div>
           ) : null}

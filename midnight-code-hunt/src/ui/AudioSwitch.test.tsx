@@ -111,6 +111,9 @@ describe("MU-D3: the switch", () => {
     await user.tab();
     expect(sw()).toHaveFocus();
     await user.tab();
+    // The theme button sits between the switch and the pill (added Dec 2026).
+    expect(document.querySelector("[data-theme-cycler]")).toHaveFocus();
+    await user.tab();
     expect(link).toHaveFocus();
   });
 

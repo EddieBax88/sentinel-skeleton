@@ -25,7 +25,8 @@ const heroGhost = () => document.querySelector(".mch-hero-say .gv-ghost")!.getAt
 const shapes = () => [...document.querySelectorAll(".mch-replay .tr-contact")].map((c) => c.getAttribute("data-shape"));
 const closed = () => shapes().filter((s) => s === "closed").length;
 const lightLit = () => document.querySelector(".mch-replay .tr-light")!.getAttribute("data-lit");
-const replayDemo = () => screen.queryByRole("button", { name: FIXED.replayDemoButton });
+// Requirement change of Dec 2026: the first screen has one voiced demo trigger, so the silent button is gone.
+const replayDemo = () => screen.queryByRole("button", { name: "Replay demo" });
 
 function reduceMotion() {
   vi.stubGlobal("matchMedia", (query: string) => ({
@@ -96,20 +97,10 @@ describe("the demo rung on the first screen", () => {
     expect(energized()).toBe("false");
   });
 
-  it("goes back to open and idle when Replay demo is pressed", async () => {
-    const r = renderApp({ drills: [tryDrill] });
-    r.advance(REPLAY_STEP_MS * (PATH_LENGTH + 1));
-    r.advance(SWEEP_MS);
-    expect(heroGhost()).toBe("proud");
-    await r.user.click(replayDemo()!);
-    expect(closed()).toBe(0);
-    expect(heroGhost()).toBe("idle");
-    r.advance(REPLAY_STEP_MS);
-    expect(closed()).toBe(1);
-    r.advance(REPLAY_STEP_MS * PATH_LENGTH);
-    r.advance(SWEEP_MS);
-    expect(lightLit()).toBe("true");
-    expect(energized()).toBe("false");
+  it("has no silent Replay demo button, only the voiced Watch Ghost run it button", () => {
+    renderApp({ drills: [tryDrill] });
+    expect(replayDemo()).toBeNull();
+    expect(screen.getByRole("button", { name: FIXED.watchGhostButton })).toBeInTheDocument();
   });
 
   it("is lit at once under reduced motion, with no Replay demo button", () => {
