@@ -29,8 +29,8 @@ export const PROSE = {
   pickerNoDrillsDev: "No drills available.",
 
   // Method descriptions: one sentence of 20 words or fewer each
-  methodIndexDescription: "The main method. Start from the Index and follow it to the answer.",
-  methodTocDescription: "The second method. Start from the Table of Contents and walk down.",
+  methodIndexDescription: "The main method. Start at the back with a keyword, even if you do not know the chapter.",
+  methodTocDescription: "The second method. Start at the front by chapter when the Index does not list your word.",
 
   // Result and time messages
   timeRanOut: "Time ran out. Steps with no pick stay open.",
