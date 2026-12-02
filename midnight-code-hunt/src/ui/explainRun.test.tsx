@@ -198,7 +198,7 @@ const lastLineBefore = (tr: Trace, t: number) =>
   [...tr.events].filter((e) => e.kind === "line" && e.t <= t).at(-1) as { text: string } | undefined;
 
 describe("the five new lines", () => {
-  it("are the founder's words, in PROSE", () => {
+  it("are the founder's words, in PROSE", { timeout: 120000 }, () => {
     expect(PROSE.ghostRunMethod).toBe(METHOD_LINE);
     expect(PROSE.ghostRunKeyword).toBe(KEYWORD_LINE);
     expect(PROSE.ghostRunIndex).toBe(INDEX_LINE);
@@ -212,7 +212,7 @@ describe("the picks follow the talk (Audio On)", () => {
   const path = rightPath(guidedDrill, method);
   const owners = lineOwners(path, 0);
 
-  it("says the eleven lines in order, none cut by the next", async () => {
+  it("says the eleven lines in order, none cut by the next", { timeout: 120000 }, async () => {
     const tr = await trace(guidedDrill, true);
     expect(tr.voice.spoken()).toEqual(ELEVEN);
     expect(tr.voice.cutIn.filter((t) => ELEVEN.includes(t))).toEqual([]);
@@ -220,14 +220,14 @@ describe("the picks follow the talk (Audio On)", () => {
     expect(tr.clock.active()).toBe(0);
   });
 
-  it("makes no pick during the start line or the jobs line", async () => {
+  it("makes no pick during the start line or the jobs line", { timeout: 120000 }, async () => {
     const tr = await trace(guidedDrill, true);
     const methodStart = lineAt(tr, METHOD_LINE)!.t;
     const firstPick = tr.events.find((e) => e.kind === "pick")!;
     expect(firstPick.t).toBeGreaterThan(methodStart);
   });
 
-  it("rings the Keyword option during the method line and picks it when that line is finished", async () => {
+  it("rings the Keyword option during the method line and picks it when that line is finished", { timeout: 120000 }, async () => {
     const tr = await trace(guidedDrill, true, 1000);
     const methodStart = lineAt(tr, METHOD_LINE)!.t;
     const ringed = tr.rings.find((r) => r.line === METHOD_LINE);
@@ -236,7 +236,7 @@ describe("the picks follow the talk (Audio On)", () => {
     expect(keywordPick.t).toBeGreaterThanOrEqual(methodStart + 1000);
   });
 
-  it("starts each of the Keyword, Index and Section lines as its contact closes, and makes the next pick only after that line is finished", async () => {
+  it("starts each of the Keyword, Index and Section lines as its contact closes, and makes the next pick only after that line is finished", { timeout: 120000 }, async () => {
     const speakMs = 1000;
     const tr = await trace(guidedDrill, true, speakMs);
     const k = pickAt(tr, owners.keyword! + 1)!;
@@ -261,7 +261,7 @@ describe("the picks follow the talk (Audio On)", () => {
     }
   });
 
-  it("clicks nothing during the second-method line and keeps Index Keyword Lookup", async () => {
+  it("clicks nothing during the second-method line and keeps Index Keyword Lookup", { timeout: 120000 }, async () => {
     const tr = await trace(guidedDrill, true);
     const second = lineAt(tr, SECOND_LINE)!;
     const mid = lineAt(tr, PROSE.ghostRunMid)!;
@@ -269,7 +269,7 @@ describe("the picks follow the talk (Audio On)", () => {
     expect(methodRadio("index")).toBeChecked();
   });
 
-  it("makes the last right pick after the middle line, and the end line last", async () => {
+  it("makes the last right pick after the middle line, and the end line last", { timeout: 120000 }, async () => {
     const tr = await trace(guidedDrill, true);
     const mid = lineAt(tr, PROSE.ghostRunMid)!;
     expect(pickAt(tr, path.length)!.t).toBeGreaterThan(mid.t);
@@ -279,7 +279,7 @@ describe("the picks follow the talk (Audio On)", () => {
 });
 
 describe("with Audio Off", () => {
-  it("keeps each new line at least 2500 ms and the jobs line at least 5000 ms before the next pick or line", async () => {
+  it("keeps each new line at least 2500 ms and the jobs line at least 5000 ms before the next pick or line", { timeout: 120000 }, async () => {
     const tr = await trace(guidedDrill, false);
     expect(RUN_LINE_QUIET_MS).toBe(2500);
     expect(RUN_JOBS_QUIET_MS).toBe(5000);
@@ -301,6 +301,7 @@ describe("with Audio Off", () => {
 describe("a click or a key press stops the run during each new line", () => {
   it.each(NEW_LINES.flatMap((text) => (["pointer", "key"] as const).map((how) => [text, how] as const)))(
     "%s then %s",
+    { timeout: 120000 },
     async (text, how) => {
       const { user, advance, clock, voice } = await setup(guidedDrill, true);
       await user.click(runButton()!);

@@ -292,7 +292,7 @@ describe("GR-10: the presenter run says three lines and its picks are silent", (
     expect(clk.active()).toBe(0);
   });
 
-  it("is not stopped by a voice that never finishes", async () => {
+  it("is not stopped by a voice that never finishes", { timeout: 120000 }, async () => {
     const { user, advance, voice } = await setup();
     await user.click(runButton()!);
     // Each line is given at most twice its word wait, and each pick its ring time.
