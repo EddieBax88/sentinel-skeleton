@@ -1,4 +1,4 @@
-import { FIXED } from "../copy/strings";
+import { FIXED, PROSE } from "../copy/strings";
 import type { NodeLevel } from "../model/types";
 import type { ClickView, FlowView, StepLabel } from "../logic/stepEngine";
 import type { GradedRow, PathPickRow } from "../logic/rung";
@@ -56,6 +56,34 @@ export function openGroup(flow: FlowView): { depth: number; label: string } | un
         return { depth: click.depth, label: c === 0 ? FIXED.indexEntryGroup : FIXED.indexNumberGroup };
       }
       return { depth: click.depth, label: labelOfStep(step.label) };
+    }
+  }
+  return undefined;
+}
+
+/** The tip for the open group of each step label (founder change of Dec 1, 2026). The Index step has two clicks; tipOfOpenGroup picks between them. */
+const TIPS: Readonly<Record<StepLabel, string>> = {
+  keyword: PROSE.tipKeyword,
+  index: PROSE.tipIndexEntry,
+  chapter: PROSE.tipChapter,
+  article: PROSE.tipArticle,
+  part: PROSE.tipPart,
+  section: PROSE.tipSection,
+  table: PROSE.tipTable,
+};
+
+/**
+ * The tip for the first click of the flow that has no selected value: it walks the flow like
+ * openGroup. For the second click of the Index step the tip is the one about the number the Index
+ * gives. Undefined when every click has a pick.
+ */
+export function tipOfOpenGroup(flow: FlowView): string | undefined {
+  for (const step of flow.steps) {
+    for (let c = 0; c < step.clicks.length; c += 1) {
+      const click = step.clicks[c] as ClickView;
+      if (click.selected !== undefined) continue;
+      if (step.label === "index" && c === 1) return PROSE.tipIndexNumber;
+      return TIPS[step.label];
     }
   }
   return undefined;

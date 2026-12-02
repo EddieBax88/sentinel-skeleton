@@ -377,6 +377,12 @@ body {
   box-shadow: 0 0 0 2px var(--color-night), 0 0 0 4px var(--color-live), 0 0 1.6rem -0.2rem color-mix(in srgb, var(--color-live) 70%, transparent);
 }
 
+/* A still ring on the Option Ghost Voltage is about to pick in its run (founder change of Dec 1, 2026). No motion. */
+.mch-app main [role="group"] > button[data-ghost-aim]:not(:disabled) {
+  border-color: var(--color-live);
+  box-shadow: 0 0 0 2px var(--color-night), 0 0 0 5px var(--color-live), 0 0 1.6rem -0.2rem color-mix(in srgb, var(--color-live) 70%, transparent);
+}
+
 .mch-hero-say .gv-ghost {
   width: 9.5rem;
 }

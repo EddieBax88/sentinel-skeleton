@@ -22,6 +22,8 @@ export interface DrillPickerProps {
   entries: readonly DrillEntry[];
   buildMode: BuildMode;
   onOpen: (drillId: string, mode: DrillMode) => void;
+  /** Opens the Try_Drill's Guided screen with Ghost Voltage's run started (founder change of Dec 1, 2026). */
+  onWatch?: () => void;
 }
 
 const MODES: readonly { mode: DrillMode; text: string }[] = [
@@ -37,7 +39,7 @@ const labelId = (drillId: string) => `drill-label-${drillId}`;
  * name is its own text plus the drill label. The wrapping Shell (and its <h1>)
  * is supplied by App.
  */
-export function DrillPicker({ entries, buildMode, onOpen }: DrillPickerProps) {
+export function DrillPicker({ entries, buildMode, onOpen, onWatch }: DrillPickerProps) {
   const store = useBestTimes();
   const isProduction = buildMode === "production";
   const emptyMessage = isProduction ? PROSE.pickerComingSoon : PROSE.pickerNoDrillsDev;
@@ -66,6 +68,15 @@ export function DrillPicker({ entries, buildMode, onOpen }: DrillPickerProps) {
               className={`mch-try ${TARGET_CLASS} self-start rounded bg-primary px-4 py-2 font-label font-semibold text-night`}
             >
               {FIXED.tryGuidedButton}
+            </button>
+          ) : null}
+          {tryEntry !== undefined && onWatch !== undefined ? (
+            <button
+              type="button"
+              onClick={onWatch}
+              className={`mch-watch ${TARGET_CLASS} self-start rounded border-2 border-muted px-4 py-2 font-label font-semibold`}
+            >
+              {FIXED.watchGhostButton}
             </button>
           ) : null}
         </div>

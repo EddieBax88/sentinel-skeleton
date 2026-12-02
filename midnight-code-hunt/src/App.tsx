@@ -5,10 +5,11 @@ import { FIXED, PROSE } from "./copy/strings";
 import { checkedNames2023 } from "./data/checkedNames2023";
 import { checkedNames2026 } from "./data/checkedNames2026";
 import { DRILL_LIBRARY } from "./data/drillLibrary";
+import { drillFromSearch, pageSearch } from "./logic/deepLink";
 import { buildNamesIndex } from "./logic/displayName";
 import { filterDrills, type BuildMode, type DrillEntry } from "./logic/filterDrills";
 import type { MethodId } from "./model/types";
-import { DrillPicker, type DrillMode } from "./ui/DrillPicker";
+import { DrillPicker, TRY_DRILL_ID, type DrillMode } from "./ui/DrillPicker";
 import { DrillScreen } from "./ui/DrillScreen";
 import { GuidedScreen } from "./ui/GuidedScreen";
 import { STACK_CLASS, TARGET_CLASS } from "./ui/layout";
@@ -58,6 +59,8 @@ interface OpenDrill {
   drillId: string;
   mode: DrillMode;
   initialMethod?: MethodId;
+  /** Start Ghost Voltage's run as the Guided screen opens (founder change of Dec 1, 2026). */
+  watch?: boolean;
 }
 
 /** Picker-to-screen wiring. Exported so tests can render it with fixture entries. */
@@ -68,8 +71,12 @@ export function AppView({
   entries: readonly DrillEntry[];
   buildMode: BuildMode;
 }) {
-  // null = picker.
-  const [open, setOpen] = useState<OpenDrill | null>(null);
+  // null = picker. "?drill=<id>" opens that drill's Guided screen when the id is listed; any other
+  // link opens the picker, as before (founder change of Dec 1, 2026).
+  const [open, setOpen] = useState<OpenDrill | null>(() => {
+    const linked = drillFromSearch(pageSearch(), entries.map((e) => e.drill.def.id));
+    return linked === undefined ? null : { drillId: linked, mode: "guided" };
+  });
   const [guidedFinished, setGuidedFinished] = useState(false);
 
   const openEntry =
@@ -94,6 +101,10 @@ export function AppView({
               setGuidedFinished(false);
               setOpen({ drillId, mode });
             }}
+            onWatch={() => {
+              setGuidedFinished(false);
+              setOpen({ drillId: TRY_DRILL_ID, mode: "guided", watch: true });
+            }}
           />
           <StorageNote />
         </>
@@ -105,6 +116,7 @@ export function AppView({
               entries={entries}
               buildMode={buildMode}
               onBack={back}
+              watch={open.watch === true}
               onRunTimed={(method) => {
                 setGuidedFinished(false);
                 setOpen({ drillId: open.drillId, mode: "timed", initialMethod: method });

@@ -64,6 +64,17 @@ export const PROSE = {
   spokenRight: "Right.",
   spokenWrong: "Not that one.",
   guidedEndIntro: "Here is the full path you followed, with the answer and its citation.",
+  // Ghost Voltage's run and the tips for the open group (founder lines of Dec 1, 2026, word for word).
+  ghostRunStart: "Hands off. I've got all night.",
+  ghostRunEnd: "Your turn. The book is not going anywhere.",
+  tipKeyword: "Pick the keyword the whole question is about.",
+  tipIndexEntry: "Under that keyword, find the entry that fits the question.",
+  tipIndexNumber: "Pick the number the Index lists for that entry.",
+  tipChapter: "Pick the chapter that covers this kind of work.",
+  tipArticle: "Pick the article that covers this kind of gear or wiring.",
+  tipPart: "Pick the part of the article that fits the question.",
+  tipSection: "Pick the section that answers the question. Read all of it.",
+  tipTable: "Pick the table the section sends you to.",
 
   // Spanish Book Terms (founder copy, word for word)
   spanishWordingNote: "Show the Spanish wording from the code book beside each English term.",
@@ -173,6 +184,11 @@ export const FIXED = {
   showFullPathButton: "Show the full path",
   runTimedButton: "Run this drill Timed",
   guidedEndHeading: "Your full path",
+  // The run and the tip buttons (founder change of Dec 1, 2026).
+  watchGhostButton: "Watch Ghost run it",
+  letMeTryButton: "Let me try it",
+  yourTurnButton: "Your turn",
+  whereLookButton: "Where do I look?",
 
   // Spanish Book Terms: the control label and the read-only indicator text.
   spanishBookTerms: "Spanish Book Terms",

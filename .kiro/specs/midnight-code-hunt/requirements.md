@@ -574,6 +574,26 @@ The grading semantics below come from the built core (`packages/skeleton-core/sr
 8. THE pill SHALL show `FIXED.appTitle` as the current app (with aria-current, not a link) and `FIXED.switcherLinkText` as a link to `VITE_DEAD_CIRCUIT_CHECK_URL`. WHEN no valid address is set, THERE SHALL be no pill at all, and Requirement 15 criterion 3 holds.
 9. THESE criteria SHALL be checked by `AudioSwitch.test.tsx` (T1), `AppSwitcher.test.tsx` (T2), `alias.ghost-voltage.smoke.test.ts` (T3), and the edited tests `ghostVoice.test.tsx`, `replay.test.tsx`, `accessibility.test.tsx`, `pathEnd.test.tsx`, `DrillScreen.rung.test.tsx`, `GuidedScreen.rung.test.tsx`, and `GuidedEndScreen.rung.test.tsx`.
 
+### Requirement 26: Ghost Voltage's Run, the Tips, and the Drill Link
+
+**User Story:** As a learner, I want to watch Ghost Voltage work a drill in the code book, get a tip for the group I am on, and open a drill from a link, so that I can see a worked example, then try it myself.
+
+#### Acceptance Criteria
+
+1. THE Guided_Screen SHALL show, right after the step flow and its bubble, one run button and one "Where do I look?" button (`FIXED.whereLookButton`), each with a 44 pixel target. THE run button SHALL be one element whose text changes: `FIXED.watchGhostButton` ("Watch Ghost run it") when the run is off, `FIXED.letMeTryButton` while it runs, and `FIXED.yourTurnButton` once the path is lit. WHEN the path has ended and the run is off, THERE SHALL be no run button.
+2. WHEN the user presses "Watch Ghost run it", THE app SHALL speak `PROSE.ghostRunStart` and then the label of the open group, SHALL show `PROSE.ghostRunStart` in Ghost Voltage's bubble with the happy mood, SHALL post it to the live region, SHALL change the run button to "Let me try it", and SHALL hide "Where do I look?".
+3. WHILE the run runs, THE app SHALL wait after each spoken line, 450 milliseconds for each word just said and at least 2,500 milliseconds while Audio is On and the browser can speak, and 1,500 milliseconds otherwise. THEN it SHALL mark the next right Option with a still ring for 900 milliseconds, then pick that Option. THE injected clock SHALL count every wait (`useClock()` and `clock.setInterval`).
+4. EACH pick of the run SHALL be judged, shown, announced, voiced, and drawn exactly as the pick of a learner, with the same verdict line, relay click, and Light.
+5. WHEN the last pick lights the path, THE run button SHALL become "Your turn". AFTER the last line is read, THE app SHALL show `PROSE.ghostRunEnd` with the proud mood, say it, and post it to the live region. THE app SHALL NOT open the Guided_End_Screen by itself (Requirement 19 criterion 9 holds).
+6. THE run SHALL stop where it is WHEN the user presses "Let me try it", makes a pick, chooses another Method, or leaves with Back. WHEN it stops, THE ring and the run's line SHALL go, and no interval SHALL stay running.
+7. WHEN the user presses "Your turn", THE app SHALL start the same drill over with the Method the run used, SHALL read the question and `FIXED.stepKeyword`, SHALL turn the page's lights off, SHALL show no closed contact, and SHALL move focus to the first step heading. WHEN it is pressed before the hand-back line, THE hand-back line SHALL NOT come.
+8. BEFORE the first pick, THE bubble SHALL hold the tip for the open group. WHEN the user presses "Where do I look?", THE bubble SHALL show the tip for the open group with the idle mood, THE live region SHALL post it, and THE voice SHALL say it. THE tips are `PROSE.tipKeyword`, `PROSE.tipIndexEntry`, `PROSE.tipIndexNumber`, `PROSE.tipChapter`, `PROSE.tipArticle`, `PROSE.tipPart`, `PROSE.tipSection`, and `PROSE.tipTable`, for the groups Keyword, Index entry, Number the Index gives, Chapter, Article, Part, Section, and Table. AFTER each pick, THE bubble SHALL hold the verdict line again.
+9. WHEN the Drill_Picker lists the Try_Drill, THE hero SHALL show a second button, `FIXED.watchGhostButton`, right after the "Try a Guided drill" button. IT SHALL NOT be primary, and the Try button SHALL stay the only primary button. WHEN the Try_Drill is not listed, THERE SHALL be no such button. WHEN the user presses it, THE app SHALL open the Try_Drill's Guided screen with Index Keyword Lookup and the run started: the start line, the question, and `FIXED.stepKeyword` are spoken in that order.
+10. WHEN the address holds "?drill=<id>" and the id is exactly one the picker lists, THE app SHALL open that drill's Guided screen. FOR any other address, including an empty id, an id in other letters, an id with extra characters, and "?drills=<id>", THE app SHALL open the Drill_Picker, as before.
+11. THE Guided_Screen SHALL start an interval only while the run runs. A Guided screen that has not run starts none.
+12. THE copy SHALL be the founder's fourteen lines of Dec 1, 2026, word for word, kept in `PROSE` (the two run lines and the eight tips) and `FIXED` (the four button texts). THE ring SHALL be drawn by one rule in `src/styles/index.css` with a box-shadow, and SHALL use no keyframe, animation, or transition.
+13. THESE criteria SHALL be checked by `ghostRun.property.test.ts` (GR-1 and GR-2), `ghostRun.test.tsx` (GR-3 to GR-9), `deepLink.test.ts` (DL-1), `App.deepLink.test.tsx` (DL-2), and the edited test `DrillPicker.try.test.tsx`.
+
 ---
 
 ## Guided mode: conflicts with earlier requirements
@@ -688,3 +708,22 @@ The founder's call of Nov 30, 2026 (items 3 and 5: one Audio switch and the two-
 | 8 | Requirement 22 criterion 11: the edits allowed to existing tests | The edits below are not on that list | Each edit is named. `resultHarness.tsx` and `GuidedEndScreen.rung.test.tsx` use the package's provider and set Audio to the value the test asks for. `DrillScreen.rung.test.tsx`, `GuidedScreen.rung.test.tsx`, and `pathEnd.test.tsx` expect the Audio switch to be checked instead of clicking it. `accessibility.test.tsx` names the switch "Audio". `ghostVoice.test.tsx` and `replay.test.tsx` become Audio tests. `DrillPicker.try.test.tsx` and `trailRung.look.test.ts` use the class gv-ghost. `trailRung.gates.test.ts` lists `AudioSwitch.test.tsx`. `trailRung.sound.test.ts` also scans the package. No assertion about Timed grading, the Timer, the change rule, the "Check my answer" rule, or best times changes. |
 
 The founder's call of Nov 30, 2026 (items 3 and 5, approved with "yes to all 18") removes no earlier requirement.
+
+---
+
+## Founder change of Dec 1, 2026 (job W1): conflicts with earlier requirements
+
+The founder's call of Dec 1, 2026 (approved on all 14 lines of copy, with Ghost Voltage's run, a ring on the Option it is about to pick, a first-screen button, and the drill link) overrides the guards below. Each conflict is listed first, then the resolution used in Requirement 26.
+
+| # | Earlier requirement | Conflict | Resolution |
+|---|---|---|---|
+| 1 | Requirement 19 criterion 11 and MU-D14 (`GuidedScreen.rung.test.tsx`): Guided starts no timer or interval | The run waits between its lines and its picks | The run's waits use the injected clock and run only while the run runs. A Guided run without it starts none, and MU-D14 holds unchanged. |
+| 2 | Requirement 19 criterion 7: the app never states which Option is correct | The run marks and picks the right Option | Only the run, which the learner asks for, shows a right Option. After a wrong pick the app still names none. |
+| 3 | Requirement 23 criterion 4: in Guided the bubble holds the verdict line | The bubble also holds tips and the run's lines | Before the first pick, after "Where do I look?", and at the start and end of the run it holds a tip or a run line, and after each pick the verdict line again. |
+| 4 | Requirement 23 criterion 7: what Guided speaks | The tip and the two run lines are new spoken lines | They are spoken only while Audio is On. |
+| 5 | Requirement 23 criterion 1 and Requirement 5 criterion 11: the hero holds the benefit line, the note, and the "Try a Guided drill" button | A second button joins the hero | The second button follows the Try button, and the Try button stays the only primary button. |
+| 6 | Requirement 5 criterion 1: the app opens on the Drill_Picker | A link can open a Guided screen | Only an exact listed id in "?drill=" opens a Guided screen. Any other address opens the Drill_Picker. |
+| 7 | Requirement 22 criterion 11: the edits allowed to existing tests | The hero order test lists a new button | `DrillPicker.try.test.tsx` lists the new button in the hero order, and no other assertion changes. |
+| 8 | The content scan of `.tsx` files (`trailRung.sound.test.ts` and the job's rules): no animate-, duration-, or ease- class and no word for a transition in a `.tsx` file | `ghostRun.test.tsx` must check that the ring carries no such class | The test builds those words from pieces, so no `.tsx` file holds one whole. The ring itself uses no class for motion and no keyframe, animation, or transition. |
+
+The founder's call removes no earlier requirement.
