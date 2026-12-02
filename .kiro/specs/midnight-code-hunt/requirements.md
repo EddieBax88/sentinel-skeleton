@@ -727,3 +727,16 @@ The founder's call of Dec 1, 2026 (approved on all 14 lines of copy, with Ghost 
 | 8 | The content scan of `.tsx` files (`trailRung.sound.test.ts` and the job's rules): no animate-, duration-, or ease- class and no word for a transition in a `.tsx` file | `ghostRun.test.tsx` must check that the ring carries no such class | The test builds those words from pieces, so no `.tsx` file holds one whole. The ring itself uses no class for motion and no keyframe, animation, or transition. |
 
 The founder's call removes no earlier requirement.
+
+---
+
+## Founder change of Dec 1, 2026 (job E1): the Method lines
+
+The founder's call of Dec 1, 2026 gives the two Method lines word for word. The Index Keyword Lookup line, held by `PROSE.methodIndexDescription`, is "The main method. Start at the back with a keyword, even if you do not know the chapter." The Table of Contents Lookup line, held by `PROSE.methodTocDescription`, is "The second method. Start at the front by chapter when the Index does not list your word." The test ML-1 (`methodLines.test.ts`) pins both lines.
+
+| # | Earlier requirement | Conflict | Resolution |
+|---|---|---|---|
+| 1 | Requirement 6 criterion 5 (describe Index_Keyword_Lookup as the main method and Table_of_Contents_Lookup as the second method, at most 20 words each) | No conflict: the new lines keep both phrases, and they have 18 and 17 words | Requirement 6 criterion 5 holds unchanged. ML-1 checks the 20-word limit. |
+| 2 | Requirement 6 criterion 5 (exactly one plain sentence for each Method) | Each line is a short label sentence followed by one instruction sentence, as the earlier lines were | Requirement 6 criterion 5 holds unchanged, and the form of the lines is the same as before. |
+
+The founder's call removes no earlier requirement.
