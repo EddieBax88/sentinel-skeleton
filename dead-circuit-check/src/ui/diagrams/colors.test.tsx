@@ -100,13 +100,18 @@ describe("Diagram colors", () => {
     expect(over.getByText("Over the limit")).toBeTruthy();
   });
 
-  it("box content bands use ink, not primary", () => {
-    const { container } = render(<BoxDiagram result={boxResult("within")} calcLabel="Test box" />);
-    const bands = container.querySelectorAll("[data-band]");
-    expect(bands.length).toBeGreaterThan(0);
-    for (const b of Array.from(bands)) {
-      expect(b.getAttribute("class")).toBe("fill-ink");
-      expect(b.getAttribute("fill-opacity")).not.toBeNull();
+  // Founder change of Dec 1, 2026 (item 15), decision D31: within the limit the bands are live, like every other within mark.
+  it("box content bands use live within the limit and ink over it, never primary", () => {
+    for (const [status, expected] of [["within", "fill-live"], ["over", "fill-ink"]] as const) {
+      const { container } = render(<BoxDiagram result={boxResult(status)} calcLabel="Test box" />);
+      const bands = container.querySelectorAll("[data-band]");
+      expect(bands.length).toBeGreaterThan(0);
+      for (const b of Array.from(bands)) {
+        expect(b.getAttribute("class")).toBe(expected);
+        expect(b.getAttribute("fill-opacity")).not.toBeNull();
+      }
+      expect(classesOf(container)).not.toMatch(/\b(?:fill|stroke)-primary\b/);
+      cleanup();
     }
   });
 

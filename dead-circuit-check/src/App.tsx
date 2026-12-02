@@ -14,6 +14,7 @@ import {
   type BuildMode,
   type CalculatorEntry,
 } from "./logic/filterCalculators";
+import { modeFromSearch, pageSearch } from "./logic/deepLink";
 import { stepPresets } from "./logic/presets";
 import { createCalcRegistry } from "./logic/registry";
 import { CalculatorPicker } from "./ui/CalculatorPicker";
@@ -46,9 +47,15 @@ export function App({ entries, buildMode }: AppProps = {}) {
   const registry = useMemo(() => createCalcRegistry(all), [all]);
   const visible = useMemo(() => filterCalculators(all, mode), [all, mode]);
 
-  const [calcMode, setCalcMode] = useState<CalcMode>("live");
+  // "?mode=step" opens Work it step by step on the first Calculator's first step Preset.
+  const [linked] = useState(() => modeFromSearch(pageSearch()));
+  const [calcMode, setCalcMode] = useState<CalcMode>(linked);
   const [pickedCalc, setPickedCalc] = useState<string | null>(null);
-  const [presetId, setPresetId] = useState<string | null>(null);
+  const [presetId, setPresetId] = useState<string | null>(() => {
+    if (linked !== "step") return null;
+    const first = visible[0];
+    return first === undefined ? null : (stepPresets(presetItems(first.entry.dataSet))[0]?.id ?? null);
+  });
 
   const selected = visible.find((v) => v.entry.plugin.id === pickedCalc) ?? visible[0];
   const calcId = selected?.entry.plugin.id ?? "";

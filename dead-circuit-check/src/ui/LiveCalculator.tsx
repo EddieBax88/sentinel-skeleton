@@ -85,7 +85,8 @@ function boxGrid(ds: BoxFillDataSet): CountGridSpec {
   };
 }
 
-function metaFor(ds: AnyDataSet): Record<string, FieldMeta> {
+/** The label and unit of every input of a Data_Set, as the Live calculator shows them. */
+export function metaFor(ds: AnyDataSet): Record<string, FieldMeta> {
   const kind = kindOf(ds);
   if (kind === "box") return boxMeta(ds as BoxFillDataSet);
   if (kind === "conduit") return conduitFieldMeta(ds as ConduitFillDataSet);
