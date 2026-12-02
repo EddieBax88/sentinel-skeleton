@@ -65,8 +65,9 @@ export const PROSE = {
   spokenWrong: "Not that one.",
   guidedEndIntro: "Here is the full path you followed, with the answer and its citation.",
   // Ghost Voltage's run and the tips for the open group (founder lines of Dec 1, 2026, word for word).
-  ghostRunStart: "Hands off. I've got all night.",
-  ghostRunEnd: "Your turn. The book is not going anywhere.",
+  ghostRunStart: "Hands off! Look, no hands. Literally. I work for Sentinel Learning. Watch the circuit light up as we hunt a rule.",
+  ghostRunMid: "Make a wrong pick? I will give you a little grief and point you right back to the book.",
+  ghostRunEnd: "Circuit closed. Your turn to run the book.",
   tipKeyword: "Pick the keyword the whole question is about.",
   tipIndexEntry: "Under that keyword, find the entry that fits the question.",
   tipIndexNumber: "Pick the number the Index lists for that entry.",

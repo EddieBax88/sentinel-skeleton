@@ -594,6 +594,26 @@ The grading semantics below come from the built core (`packages/skeleton-core/sr
 12. THE copy SHALL be the founder's fourteen lines of Dec 1, 2026, word for word, kept in `PROSE` (the two run lines and the eight tips) and `FIXED` (the four button texts). THE ring SHALL be drawn by one rule in `src/styles/index.css` with a box-shadow, and SHALL use no keyframe, animation, or transition.
 13. THESE criteria SHALL be checked by `ghostRun.property.test.ts` (GR-1 and GR-2), `ghostRun.test.tsx` (GR-3 to GR-9), `deepLink.test.ts` (DL-1), `App.deepLink.test.tsx` (DL-2), and the edited test `DrillPicker.try.test.tsx`.
 
+### Requirement 27: Ghost Voltage's Presenter Run
+
+**User Story:** As a learner, I want Ghost Voltage to say a short opening line, work the drill without reading out each pick, make one wrong pick on purpose, and close with one line, so that I can watch the whole path and hear only what matters.
+
+#### Acceptance Criteria
+
+1. WHEN the user presses "Watch Ghost run it", from the Guided screen's button or from the first screen's button, THE app SHALL say only `PROSE.ghostRunStart` (not the question and not the label of the open group), SHALL show it in Ghost Voltage's bubble with the happy mood, and SHALL post it to the live region.
+2. WHILE the run runs, EACH pick SHALL be judged, announced, and drawn exactly as the pick of a learner, with the relay click, the drop cue, the Light, and the tone, and SHALL be silent: Ghost Voltage says only its three lines. THE bubble SHALL keep the line Ghost Voltage is saying, and no verdict line SHALL show.
+3. WHILE the run runs, WITH Audio On or Off, EACH right pick SHALL come 1,500 milliseconds after the move before it, and the ring SHALL mark the Option for 900 milliseconds before the pick.
+4. WHEN the next right pick is the one that ends the path, AND the start line is finished, THE app SHALL say `PROSE.ghostRunMid`, show it with the sass mood, and post it to the live region.
+5. WHILE the middle line is said, THE run SHALL make one wrong pick on purpose: 600 milliseconds after the line begins, the ring SHALL mark the first Option the Guided judge calls incorrect for 900 milliseconds, and the run SHALL pick it. THE Option SHALL be marked incorrect, the drop cue SHALL play, and the live region SHALL post the verdict, as for a learner. WHEN the open click offers no wrong Option, THE run SHALL skip this pick. THEN THE run SHALL mark the right Option 1,500 milliseconds later, for 900 milliseconds, and pick it.
+6. THE last right pick SHALL NOT come before the middle line is finished.
+7. A line SHALL count as finished: WITHOUT speech, 1,500 milliseconds after it began; WITH speech, when `useAudio().busy()` is false, but not before 500 milliseconds and not before 150 milliseconds for each word; and always after twice the word wait of Requirement 26 criterion 3, so that a voice that never ends cannot stop the run. THE run SHALL check this every 100 milliseconds with the injected clock, and only while the run runs.
+8. WHEN the last pick lights the path, THE app SHALL wait 600 milliseconds, then show `PROSE.ghostRunEnd` with the proud mood, say it, and post it to the live region. WHEN the user presses "Your turn" sooner, THE line SHALL NOT come.
+9. WHEN the user presses "Let me try it", chooses another Method, or leaves with Back, THE line Ghost Voltage is saying SHALL stop. WHEN the user presses "Your turn" or makes a pick, THE run SHALL stop, and a pick of the learner SHALL be spoken as before.
+10. WHILE the run runs, THE page SHALL follow it: the range from the last step heading to the lower edge of the Book Map SHALL be moved into the window with 16 CSS pixels of room. WHEN the range fits the window, THE page SHALL move just enough to show it. WHEN it does not fit, THE page SHALL place the heading 16 CSS pixels below the top of the window. THE move SHALL be smooth, and at once under reduced motion. WHILE the run is off, THE page SHALL NOT be moved.
+11. THE copy SHALL be the three lines of the founder's call of Dec 1, 2026 (job W2), word for word, kept in `PROSE.ghostRunStart`, `PROSE.ghostRunMid`, and `PROSE.ghostRunEnd`.
+12. THE ghost-voltage package SHALL offer `busy()` (criterion 10 of its Requirement 4, checked by GV-3), and nothing else in the packages SHALL change.
+13. THESE criteria SHALL be checked by `presenterRun.test.tsx` (GR-10 to GR-12), `presenterRun.property.test.ts` (GR-13), the edited tests GR-4, GR-5, and GR-8 of `ghostRun.test.tsx`, and GV-3 of the ghost-voltage package.
+
 ---
 
 ## Guided mode: conflicts with earlier requirements
@@ -738,5 +758,28 @@ The founder's call of Dec 1, 2026 gives the two Method lines word for word. The 
 |---|---|---|---|
 | 1 | Requirement 6 criterion 5 (describe Index_Keyword_Lookup as the main method and Table_of_Contents_Lookup as the second method, at most 20 words each) | No conflict: the new lines keep both phrases, and they have 18 and 17 words | Requirement 6 criterion 5 holds unchanged. ML-1 checks the 20-word limit. |
 | 2 | Requirement 6 criterion 5 (exactly one plain sentence for each Method) | Each line is a short label sentence followed by one instruction sentence, as the earlier lines were | Requirement 6 criterion 5 holds unchanged, and the form of the lines is the same as before. |
+
+The founder's call removes no earlier requirement.
+
+---
+
+## Founder change of Dec 1, 2026 (job W2): conflicts with earlier requirements
+
+The founder's call of Dec 1, 2026 (the run stops speaking each pick, keeps the fast pace, and Ghost Voltage says three lines) overrides the guards below. Each conflict is listed first, then the resolution used in Requirement 27.
+
+| # | Earlier requirement | Conflict | Resolution |
+|---|---|---|---|
+| 1 | Requirement 26 criterion 2 and criterion 9: the run's start speaks the start line and then the open group's label, and from the first screen the question too | Only the start line is said now | Only `PROSE.ghostRunStart` is said. GR-4 and GR-8 are edited. |
+| 2 | Requirement 26 criterion 3: a wait of 450 milliseconds a word after each spoken line | The picks keep the fast pace now | The picks keep the 1,500 millisecond pace, and only the last pick waits for a line. The word wait stays as the longest a line may hold the run. |
+| 3 | Requirement 26 criterion 4 and criterion 8: each pick of the run is voiced, and after each pick the bubble holds the verdict line again | The run's picks are silent, and the bubble keeps the run's line | Each pick is still judged, announced, and drawn as a learner's pick. |
+| 4 | Requirement 23 criterion 7 and Requirement 24 criterion 7: what Guided speaks after a pick | The run's picks are not spoken | A learner's picks are spoken as before. |
+| 5 | Requirement 23 criterion 4 and Requirement 24 criterion 4: the bubble holds the verdict line, and `PROSE.guidedPathComplete` when the path closes | While the run runs, the bubble holds the run's line | The live region still posts each verdict. |
+| 6 | Requirement 26 criterion 5 and criterion 7: the hand-back line comes after the last line is read | The finish line comes 600 milliseconds after the path lights | "Your turn" pressed sooner still cancels it, and GR-6 holds unchanged. |
+| 7 | Requirement 26 criterion 12: the founder's fourteen lines | The two run lines are replaced and a third is added by the founder's call of Dec 1, 2026 (job W2) | The other twelve hold. |
+| 8 | Requirement 26 criterion 13 and Requirement 22 criterion 11: the tests and the edits allowed to them | GR-4, GR-5, and GR-8 pin what the run said and when it picked | Only those assertions change. |
+| 9 | Requirement 19 criterion 7 and row 2 of the W1 table: a wrong pick shows the verdict line, and the run shows only a right Option | The run makes one wrong pick on purpose, and the bubble keeps the middle line | The Option is marked incorrect and the live region posts the verdict, as for a learner. Then the run, which the learner asked for, marks the right Option. |
+| 10 | Requirement 23 criterion 11: the only two motions the app adds | The page moves smoothly to follow the run | A third motion, only while the run runs, and at once under reduced motion. |
+| 11 | Requirement 19 criterion 11 and MU-D14: Guided starts no interval | The run checks every 100 milliseconds whether its line is finished | Only while the run runs, with the injected clock. MU-D14 holds unchanged. |
+| 12 | Requirement 4 of the ghost-voltage spec, and the W1 job's rule that changed nothing in the packages | The package gains `busy()` | Criterion 10 of that requirement, checked by GV-3. Nothing else in the packages changes. |
 
 The founder's call removes no earlier requirement.

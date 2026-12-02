@@ -63,3 +63,92 @@ export function after(clock: Clock, ms: number, act: () => void): () => void {
   }, ms);
   return cancel;
 }
+
+// Ghost Voltage's presenter run (founder change of Dec 1, 2026, job W2). The picks stay silent and
+// Ghost Voltage says three lines. Each line is given until the browser has finished it.
+
+/** A short beat, in milliseconds: before the wrong pick the run makes on purpose, and before the finish line once the path is lit. */
+export const RUN_BEAT_MS = 600;
+
+/** How often the run checks whether Ghost Voltage has finished its line, in milliseconds. */
+export const RUN_POLL_MS = 100;
+
+/** The shortest time a spoken line is given before the run checks whether it has ended, in milliseconds. */
+export const RUN_SETTLE_MS = 500;
+
+/** No voice says a word faster than this, so a line is never called finished sooner than this for each word, in milliseconds. */
+export const RUN_FLOOR_MS_PER_WORD = 150;
+
+/** The room left around the run's action when the page follows it, in CSS pixels. */
+export const RUN_FRAME_MARGIN = 16;
+
+/**
+ * The value of the first Option at the open click that the Guided judge offers and calls incorrect.
+ * Undefined when the path has ended or no Option at that click is incorrect.
+ */
+export function nextWrongPick(
+  drill: DrillRecord,
+  method: MethodId,
+  picks: readonly string[],
+): string | undefined {
+  const tree = treeFor(drill, method);
+  if (canCheck(tree, picks)) return undefined;
+  const depth = picks.length;
+  const options = optionsAt(tree, picks, depth) ?? [];
+  for (const option of options) {
+    const judged = judgePick(drill, method, picks, depth, option.value);
+    if (judged.offered && judged.verdict === "incorrect") return judged.node.value;
+  }
+  return undefined;
+}
+
+/** True when the next right pick is the one that ends the path. */
+export function isLastRightPick(
+  drill: DrillRecord,
+  method: MethodId,
+  picks: readonly string[],
+): boolean {
+  const value = nextRightPick(drill, method, picks);
+  if (value === undefined) return false;
+  return canCheck(treeFor(drill, method), [...picks, value]);
+}
+
+/**
+ * Whether the line Ghost Voltage started elapsedMs ago is finished. Without speech it is finished
+ * after the quiet time. With speech it is finished once the browser is no longer busy, but not
+ * before the settle time or the floor for its words (a voice that starts late is not cut off), and
+ * always after twice the word wait (a voice that never ends cannot stop the run).
+ */
+export function lineDone(line: string, elapsedMs: number, speaking: boolean, busy: boolean): boolean {
+  if (!speaking) return elapsedMs >= RUN_QUIET_MS;
+  if (elapsedMs >= 2 * waitAfter([line], true)) return true;
+  return elapsedMs >= Math.max(RUN_SETTLE_MS, RUN_FLOOR_MS_PER_WORD * wordCount([line])) && !busy;
+}
+
+/**
+ * Calls check every RUN_POLL_MS through the injected clock. The first time check returns true, the
+ * interval cancels itself and done is called once. The returned function cancels it early.
+ */
+export function until(clock: Clock, check: () => boolean, done: () => void): () => void {
+  const cancel = clock.setInterval(() => {
+    if (!check()) return;
+    cancel();
+    done();
+  }, RUN_POLL_MS);
+  return cancel;
+}
+
+/**
+ * How far the page must move down (a positive number) or up (a negative one), in CSS pixels, so the
+ * range from top to bottom, both measured from the top edge of the view, is inside a view of that
+ * height. A range taller than the view is placed with its top the margin below the top edge.
+ */
+export function frameShift(top: number, bottom: number, height: number): number {
+  const m = RUN_FRAME_MARGIN;
+  if (bottom - top + 2 * m <= height) {
+    if (bottom + m > height) return bottom + m - height;
+    if (top < 0) return top - m;
+    return 0;
+  }
+  return top - m;
+}

@@ -1,5 +1,6 @@
 // Fictional strings and names only.
 import { render, screen } from "@testing-library/react";
+import { act } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AudioProvider, useAudio, VOICE_RATE, type AudioValue, type SpeechLike } from "./AudioProvider";
@@ -176,6 +177,64 @@ describe("GV-3: one Audio state for the cues and the voice", () => {
     expect(log).toEqual([]);
     unmount();
     expect(log).toEqual(["cancel"]);
+  });
+
+  it("busy() is true only while Audio is On and the browser speaks or holds a line, and never throws", () => {
+    const state = { speaking: false, pending: false };
+    const speech: SpeechLike = {
+      speak: () => {},
+      cancel: () => {},
+      getVoices: () => [],
+      get speaking() {
+        return state.speaking;
+      },
+      get pending() {
+        return state.pending;
+      },
+    };
+    const into: { current: AudioValue | null } = { current: null };
+    render(
+      <AudioProvider engine={fakeEngine([])} speech={speech}>
+        <Probe into={into} />
+      </AudioProvider>,
+    );
+    expect(into.current!.busy()).toBe(false);
+    state.speaking = true;
+    expect(into.current!.busy()).toBe(true);
+    state.speaking = false;
+    state.pending = true;
+    expect(into.current!.busy()).toBe(true);
+    state.speaking = true;
+    act(() => into.current!.setOn(false));
+    expect(into.current!.busy()).toBe(false);
+  });
+
+  it("busy() is false, with no throw, without a provider, without speech, and with odd speech", () => {
+    const none: { current: AudioValue | null } = { current: null };
+    render(<Probe into={none} />);
+    expect(none.current!.busy()).toBe(false);
+    const cases: Array<SpeechLike | null> = [
+      null,
+      { speak: () => {}, cancel: () => {}, getVoices: () => [] },
+      {
+        speak: () => {},
+        cancel: () => {},
+        getVoices: () => [],
+        get speaking(): boolean {
+          throw new Error("no");
+        },
+      },
+    ];
+    for (const speech of cases) {
+      const into: { current: AudioValue | null } = { current: null };
+      render(
+        <AudioProvider engine={fakeEngine([])} speech={speech}>
+          <Probe into={into} />
+        </AudioProvider>,
+      );
+      expect(() => into.current!.busy()).not.toThrow();
+      expect(into.current!.busy()).toBe(false);
+    }
   });
 });
 
