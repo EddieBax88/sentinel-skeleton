@@ -1,4 +1,5 @@
 import { RungView, staticFrame, useRungSweep, type TickSource } from "@sentinel/trail-rung";
+import { GhostSays } from "@sentinel/ghost-voltage";
 import { useMemo } from "react";
 import { FIXED, READER } from "../copy/strings";
 import type { LadderDrill } from "../data/ladderDrills";
@@ -9,6 +10,8 @@ import { useReducedMotion } from "./useReducedMotion";
 
 export interface FirstScreenProps {
   readonly onOpen: (id: string) => void;
+  /** Starts Ghost Voltage's run on the first checked drill. */
+  readonly onWatch?: () => void;
   /** A test passes its own ticker. The browser uses the system one. */
   readonly ticker?: TickSource;
 }
@@ -35,14 +38,30 @@ function Preview({ drill, ticker }: { readonly drill: LadderDrill; readonly tick
   );
 }
 
-export function FirstScreen({ onOpen, ticker = systemTicker }: FirstScreenProps) {
+export function FirstScreen({ onOpen, onWatch, ticker = systemTicker }: FirstScreenProps) {
   const checked = firstCheckedDrill();
   return (
     <>
       <main className="clc-page">
-        <h1 className="clc-title">{FIXED.firstHeadline}</h1>
-        <p className="clc-lead">{FIXED.firstSentence}</p>
-        <p className="clc-chip">{FIXED.methodName}</p>
+        <div className="clc-head">
+          <div className="clc-headline">
+            <h1 className="clc-title">{FIXED.firstHeadline}</h1>
+            <p className="clc-lead">{FIXED.firstSentence}</p>
+            <p className="clc-chip">{FIXED.methodName}</p>
+          </div>
+          {checked !== undefined && onWatch !== undefined ? (
+            <div className="clc-ghost-row clc-ghost-first">
+              <GhostSays name={FIXED.ghostName} mood="idle" line="hello" className="clc-ghost">
+                <p data-testid="ghost-bubble" className="clc-bubble">
+                  {FIXED.ghostHello}
+                </p>
+              </GhostSays>
+              <button type="button" data-run="off" className="clc-watch" onClick={onWatch}>
+                {FIXED.watchGhostButton}
+              </button>
+            </div>
+          ) : null}
+        </div>
         {checked !== undefined && CONTACT_COUNT === rightPicks(checked).length ? <Preview drill={checked} ticker={ticker} /> : null}
         <ul className="clc-rows" aria-label={READER.drillList}>
           {DRILLS.map((d) => (

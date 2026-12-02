@@ -94,3 +94,43 @@ describe("no value is new", () => {
     expect(css).toContain('[data-theme="high-contrast"] {');
   });
 });
+
+// Commit 5 (Dec 2, 2026): Ghost Voltage's bubble reads ink on glass, with an edge border, in all three themes.
+describe("Ghost Voltage's bubble", () => {
+  const sheet = readFileSync(join(root, "creaky-ladder-check", "src", "styles", "index.css"), "utf8");
+  const rule = (selector: string) => {
+    const at = sheet.indexOf(`${selector} {`);
+    if (at < 0) throw new Error(`Missing rule ${selector}`);
+    return sheet.slice(at, sheet.indexOf("}", at));
+  };
+
+  it("takes ink on glass and an edge border from the pack's own tokens", () => {
+    const b = rule(".clc-bubble");
+    expect(b).toContain("background: var(--color-glass)");
+    expect(b).toContain("color: var(--color-ink)");
+    expect(b).toContain("border: 1px solid var(--color-edge)");
+    expect(b).toMatch(/max-width:\s*19rem/);
+    expect(b).toMatch(/font-size:\s*17px/);
+  });
+
+  it("sets the seven --ghost-* tokens from the pack's tokens", () => {
+    const rootBlock = sheet.slice(sheet.indexOf(":root {"), sheet.indexOf("}", sheet.indexOf(":root {")));
+    for (const name of ["ink", "night", "live", "glow", "muted", "edge"]) {
+      expect(rootBlock).toMatch(new RegExp(`--ghost-${name}:\\s*var\\(--color-`));
+    }
+    expect(rootBlock).toContain("--ghost-font-name: var(--font-label)");
+  });
+
+  const all = [
+    { name: "dark", selector: null, text: 4.5 },
+    { name: "light", selector: '[data-theme="light"]', text: 4.5 },
+    { name: "high-contrast", selector: '[data-theme="high-contrast"]', text: 7 },
+  ] as const;
+  it.each(all)("reads ink on glass at $text:1 or better, and the border and the name are seen, in $name", ({ selector, text }) => {
+    const t = (n: string) => tokenIn(css, selector, n);
+    expect(contrastRatio(t("ink"), t("glass"))).toBeGreaterThanOrEqual(text);
+    expect(contrastRatio(t("live"), t("deep"))).toBeGreaterThanOrEqual(text);
+    expect(contrastRatio(t("night"), t("primary"))).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(t("edge"), t("deep"))).toBeGreaterThanOrEqual(1.1);
+  });
+});

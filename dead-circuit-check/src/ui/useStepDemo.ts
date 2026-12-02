@@ -164,12 +164,17 @@ export function useStepDemo(
     return () => clearInterval(poll);
   }, [active, lineKey, clearHide]);
 
-  // Any click or key press by the viewer stops the run (the demo button handles its own click).
+  // Any click or key press by the viewer stops the run. The demo button handles its own press, Enter, and Space.
   useEffect(() => {
     if (!active) return undefined;
     const halt = (event: Event) => {
       const target = event.target;
-      if (target instanceof Element && target.closest("button[data-run]") !== null) return;
+      if (target instanceof Element && target.closest("button[data-run]") !== null) {
+        // On the run button, skip only what the button handles itself: the pointer press, Enter, and Space.
+        if (event.type === "pointerdown") return;
+        const key = event instanceof KeyboardEvent ? event.key : "";
+        if (key === "Enter" || key === " " || key === "Spacebar") return;
+      }
       finish(true);
     };
     document.addEventListener("pointerdown", halt, true);

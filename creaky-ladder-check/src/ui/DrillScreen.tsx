@@ -1,23 +1,34 @@
 import { RungView, staticFrame, useRungSweep, type TickSource } from "@sentinel/trail-rung";
 import { BookMap } from "@sentinel/book-map";
+import { GhostSays, type GhostMood } from "@sentinel/ghost-voltage";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FIXED, READER } from "../copy/strings";
 import type { LadderDrill } from "../data/ladderDrills";
+import { SASS_MS } from "../logic/ghostRun";
 import { wrongPickLine } from "../logic/wrongPickLine";
 import { CONTACT_COUNT, bookMarkers, contactsFor, isMatched, isRightPick, optionsAt } from "../logic/pack";
 import { stepsFor } from "./rungSteps";
 import { systemTicker } from "./ticker";
+import { useGhostRun } from "./useGhostRun";
 import { useReducedMotion } from "./useReducedMotion";
 
 export interface DrillScreenProps {
   readonly drill: LadderDrill;
   readonly onBack: () => void;
   readonly ticker?: TickSource;
+  /** True while Ghost Voltage's run is on. Without it the person works the drill by hand. */
+  readonly running?: boolean;
+  /** Called once when the run is over: it finished, or the viewer stopped it. */
+  readonly onRunOver?: () => void;
 }
 
-export function DrillScreen({ drill, onBack, ticker = systemTicker }: DrillScreenProps) {
+export function DrillScreen({ drill, onBack, ticker = systemTicker, running = false, onRunOver }: DrillScreenProps) {
   const [picks, setPicks] = useState<readonly string[]>([]);
+  const picksRef = useRef<readonly string[]>([]);
   const [wrong, setWrong] = useState<string | null>(null);
+  const [sass, setSass] = useState(false);
+  const sassTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const runButton = useRef<HTMLButtonElement>(null);
   const reducedMotion = useReducedMotion();
   const resultRef = useRef<HTMLElement>(null);
 
@@ -33,6 +44,18 @@ export function DrillScreen({ drill, onBack, ticker = systemTicker }: DrillScree
     if (done) resultRef.current?.focus();
   }, [done]);
 
+  const clearSass = () => {
+    if (sassTimer.current !== null) clearTimeout(sassTimer.current);
+    sassTimer.current = null;
+    setSass(false);
+  };
+  useEffect(
+    () => () => {
+      if (sassTimer.current !== null) clearTimeout(sassTimer.current);
+    },
+    [],
+  );
+
   const steps = stepsFor(contacts);
 
   const meter = done
@@ -40,13 +63,39 @@ export function DrillScreen({ drill, onBack, ticker = systemTicker }: DrillScree
     : { reading: FIXED.meterOpenReading };
 
   function pick(value: string) {
-    if (isRightPick(drill, picks, value)) {
-      setPicks([...picks, value]);
+    const current = picksRef.current;
+    if (isRightPick(drill, current, value)) {
+      const next = [...current, value];
+      picksRef.current = next;
+      setPicks(next);
       setWrong(null);
+      clearSass();
     } else {
       setWrong(wrongPickLine({}));
+      // Ghost Voltage is sassy for a moment after a wrong pick.
+      if (sassTimer.current !== null) clearTimeout(sassTimer.current);
+      setSass(true);
+      sassTimer.current = setTimeout(() => {
+        sassTimer.current = null;
+        setSass(false);
+      }, SASS_MS);
     }
   }
+
+  const run = useGhostRun({
+    drill,
+    active: running,
+    lit: frame.lightLit,
+    pick,
+    onOver: onRunOver ?? (() => {}),
+  });
+  // The run button takes focus when the run starts, so Enter and Space stop the run and every other key stops it too.
+  useEffect(() => {
+    if (running) runButton.current?.focus();
+  }, [running]);
+
+  const mood: GhostMood = sass ? "sass" : running ? "happy" : done && frame.lightLit ? "proud" : "idle";
+  const said = run.startLine ? FIXED.ghostRunStart : done ? FIXED.ghostRunEnd : FIXED.ghostHello;
 
   const position = picks.length;
 
@@ -55,6 +104,19 @@ export function DrillScreen({ drill, onBack, ticker = systemTicker }: DrillScree
       <h1 className="font-label text-2xl font-bold text-ink md:text-3xl">{drill.def.label}</h1>
       <p>{drill.question}</p>
       {drill.owner_checked ? null : <p className="clc-draft">{FIXED.draftLine}</p>}
+
+      <div className="clc-ghost-row">
+        <GhostSays name={FIXED.ghostName} mood={mood} line={said} className="clc-ghost">
+          <p data-testid="ghost-bubble" className="clc-bubble">
+            {said}
+          </p>
+        </GhostSays>
+        {running ? (
+          <button type="button" data-run="running" ref={runButton} className="clc-watch" onClick={run.stop}>
+            {FIXED.letMeTryButton}
+          </button>
+        ) : null}
+      </div>
 
       {done ? (
         <section className="clc-result" aria-label={READER.result} tabIndex={-1} ref={resultRef}>
@@ -79,7 +141,13 @@ export function DrillScreen({ drill, onBack, ticker = systemTicker }: DrillScree
           <p className="clc-contact-label">{contacts[position]?.label}</p>
           <div className="clc-row" role="group" aria-label={contacts[position]?.label}>
             {optionsAt(drill, position).map((o) => (
-              <button key={o.value} type="button" className="clc-button" onClick={() => pick(o.value)}>
+              <button
+                key={o.value}
+                type="button"
+                className="clc-button"
+                data-ghost-aim={run.aim === o.value ? "" : undefined}
+                onClick={() => pick(o.value)}
+              >
                 {o.value}
                 {o.note !== undefined ? (
                   <>

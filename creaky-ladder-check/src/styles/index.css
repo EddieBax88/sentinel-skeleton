@@ -13,6 +13,13 @@
   --rung-night: var(--color-night);
   --rung-font-label: var(--font-label);
   --rung-font-number: var(--font-mono);
+  --ghost-ink: var(--color-ink);
+  --ghost-night: var(--color-night);
+  --ghost-live: var(--color-live);
+  --ghost-glow: var(--color-grid);
+  --ghost-muted: var(--color-muted);
+  --ghost-edge: var(--color-edge);
+  --ghost-font-name: var(--font-label);
 }
 
 html {
@@ -357,4 +364,131 @@ body {
 [data-theme="high-contrast"] :focus-visible {
   outline-width: 4px;
   outline-offset: 3px;
+}
+
+/*
+ * Ghost Voltage (Commit 5, Dec 2, 2026). The drawing and its bubble read the --ghost-* tokens set in :root
+ * and the pack's own tokens. From 40rem wide Ghost Voltage is 7rem by 7.875rem (112 by 126 px) with a bubble
+ * at most 19rem wide and 17 px text. Below 40rem the group is not shown, as before.
+ */
+.clc-ghost-row {
+  display: none;
+}
+
+.clc-bubble {
+  position: relative;
+  min-width: 0;
+  max-width: 19rem;
+  margin: 0;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--color-edge);
+  border-radius: 0.9rem;
+  background: var(--color-glass);
+  color: var(--color-ink);
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.clc-bubble::before {
+  content: "";
+  position: absolute;
+  left: -0.48rem;
+  bottom: 1rem;
+  width: 0.85rem;
+  height: 0.85rem;
+  background: var(--color-glass);
+  border-left: 1px solid var(--color-edge);
+  border-bottom: 1px solid var(--color-edge);
+  transform: rotate(45deg);
+}
+
+.gv-say[data-mood="sass"] .clc-bubble {
+  border-color: color-mix(in srgb, var(--color-fault) 60%, transparent);
+}
+
+.gv-say[data-mood="happy"] .clc-bubble,
+.gv-say[data-mood="proud"] .clc-bubble {
+  border-color: color-mix(in srgb, var(--color-live) 60%, transparent);
+}
+
+.clc-watch {
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 2px solid var(--color-primary);
+  border-radius: 0.375rem;
+  background: var(--color-primary);
+  color: var(--color-night);
+  font-family: var(--font-label);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+}
+
+/* The ring that marks the option Ghost Voltage is about to pick. A solid outline and an offset, so it is not color alone. */
+.clc-button[data-ghost-aim] {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+  border-style: dashed;
+}
+
+.clc-audio {
+  font-family: var(--font-label);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+}
+
+@media (min-width: 40rem) {
+  .clc-ghost-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-block: 0.25rem;
+  }
+
+  .clc-ghost-row .gv-ghost {
+    width: 7rem;
+    height: 7.875rem;
+  }
+
+  .clc-ghost-row .gv-name {
+    display: none;
+  }
+
+  /* The result card reads as label and value rows, so the rung stays in a 768 px high window at the end of a run. */
+  .clc-result dl {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    column-gap: 1rem;
+    row-gap: 0.25rem;
+    margin: 0;
+  }
+
+  .clc-result dt {
+    margin-top: 0;
+  }
+
+  .clc-result {
+    padding: 0.75rem 1rem;
+    margin-block: 0.25rem;
+  }
+
+  .clc-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 1.5rem;
+  }
+
+  .clc-headline {
+    min-width: 0;
+    max-width: 34rem;
+  }
+}
+
+.clc-page > .clc-head {
+  max-width: none;
 }

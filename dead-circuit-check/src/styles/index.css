@@ -189,23 +189,24 @@ legend {
 }
 
 /*
- * Ghost Voltage in the title row of the Live calculator (Commit 4, Dec 2, 2026): about 56 px by 64 px, its
- * bubble at most 260 px wide with two rows of text. Shown only from 75rem wide, so it never adds a row.
+ * Ghost Voltage in the title row of the Live calculator (Commit 5, Dec 2, 2026): 7rem by 7.875rem (112 by
+ * 126 px), its bubble at most 19rem wide with 17 px text. Shown from 40rem wide. Where the title and the
+ * group do not fit in one row, the group wraps under the title and the lead, at the left.
  */
 .dcc-intro .dcc-title-ghost {
   display: none;
 }
 
-@media (min-width: 75rem) {
+@media (min-width: 40rem) {
   .dcc-intro .dcc-title-ghost {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: 0.75rem;
   }
 
   .dcc-title-ghost .gv-ghost {
-    width: 3.5rem;
-    height: 4rem;
+    width: 7rem;
+    height: 7.875rem;
   }
 
   .dcc-title-ghost .gv-name {
@@ -213,11 +214,11 @@ legend {
   }
 
   .dcc-title-ghost .dcc-bubble {
-    max-width: 16.25rem;
+    max-width: 19rem;
     margin: 0;
-    padding: 0.4rem 0.7rem;
-    font-size: 0.875rem;
-    line-height: 1.25rem;
+    padding: 0.5rem 0.8rem;
+    font-size: 17px;
+    line-height: 1.4;
   }
 }
 

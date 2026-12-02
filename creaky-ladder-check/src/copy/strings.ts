@@ -38,6 +38,17 @@ export const FIXED = {
   resultRuleLabel: "Rule",
   resultHintLabel: "Hint",
   resultEditionLabel: "Edition",
+  // Ghost Voltage: the three founder lines of Dec 2, 2026, word for word.
+  ghostHello: "I'm Ghost Voltage. New rule book, same ghost.",
+  ghostRunStart: "I float, so I need no ladder. You do. Watch me find the rule in the index.",
+  ghostRunEnd: "Rule found. The kit did not change. Only the book did.",
+  // The same words Dead Circuit Check shows for the same things.
+  watchGhostButton: "Watch Ghost run it",
+  letMeTryButton: "Let me try it",
+  ghostName: "Ghost Voltage",
+  audioLabel: "Audio",
+  audioOn: "On",
+  audioOff: "Off",
 } as const;
 
 /** Words for a screen reader only. */

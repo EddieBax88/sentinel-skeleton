@@ -15,17 +15,19 @@ function block(selector: string, from = 0): string {
 }
 
 describe("Ghost Voltage in the title row (item C)", () => {
-  it("is hidden by default and shown only from 75rem wide", () => {
+  it("is hidden by default and shown from 40rem wide", () => {
     expect(block(".dcc-intro .dcc-title-ghost {")).toMatch(/display:\s*none/);
-    const at = css.indexOf("@media (min-width: 75rem)");
+    const at = css.indexOf("@media (min-width: 40rem)");
     expect(at).toBeGreaterThan(0);
     expect(block(".dcc-intro .dcc-title-ghost {", at)).toMatch(/display:\s*flex/);
   });
 
-  it("keeps to the size budget: about 56 by 64 px, bubble at most 260 px", () => {
-    const at = css.indexOf("@media (min-width: 75rem)");
-    expect(block(".dcc-title-ghost .gv-ghost {", at)).toMatch(/width:\s*3\.5rem;[\s\S]*height:\s*4rem/);
-    expect(block(".dcc-title-ghost .dcc-bubble {", at)).toMatch(/max-width:\s*16\.25rem/);
+  it("is 7rem by 7.875rem (112 by 126 px), bubble at most 19rem with 17 px text", () => {
+    // Conflicts row 34 (Commit 5): the size and the first width changed.
+    const at = css.indexOf("@media (min-width: 40rem)");
+    expect(block(".dcc-title-ghost .gv-ghost {", at)).toMatch(/width:\s*7rem;[\s\S]*height:\s*7\.875rem/);
+    expect(block(".dcc-title-ghost .dcc-bubble {", at)).toMatch(/max-width:\s*19rem/);
+    expect(block(".dcc-title-ghost .dcc-bubble {", at)).toMatch(/font-size:\s*17px/);
   });
 });
 

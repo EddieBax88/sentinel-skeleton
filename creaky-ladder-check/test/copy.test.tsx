@@ -55,3 +55,31 @@ describe("the words the pack shows", () => {
     for (const text of shownStrings()) expect(text).toMatch(/^[\x20-\x7e]*$/);
   });
 });
+
+describe("Ghost Voltage's words (Commit 5)", () => {
+  it("holds the founder's three lines word for word", () => {
+    expect(FIXED.ghostHello).toBe("I'm Ghost Voltage. New rule book, same ghost.");
+    expect(FIXED.ghostRunStart).toBe("I float, so I need no ladder. You do. Watch me find the rule in the index.");
+    expect(FIXED.ghostRunEnd).toBe("Rule found. The kit did not change. Only the book did.");
+  });
+
+  it("uses the words Dead Circuit Check shows for the run button, its stop label, the name, and the Audio switch", () => {
+    expect(FIXED.watchGhostButton).toBe("Watch Ghost run it");
+    expect(FIXED.letMeTryButton).toBe("Let me try it");
+    expect(FIXED.ghostName).toBe("Ghost Voltage");
+    expect([FIXED.audioLabel, FIXED.audioOn, FIXED.audioOff]).toEqual(["Audio", "On", "Off"]);
+  });
+
+  it("is checked for the banned text and plain ASCII by the tests above, since each line is a FIXED value", () => {
+    for (const line of [FIXED.ghostHello, FIXED.ghostRunStart, FIXED.ghostRunEnd]) {
+      expect(Object.values(FIXED)).toContain(line);
+      expect(line).toMatch(/^[\x20-\x7e]*$/);
+    }
+  });
+
+  it("shows no banned text on the drill screen while a run says its lines", () => {
+    for (const line of [FIXED.ghostHello, FIXED.ghostRunStart, FIXED.ghostRunEnd]) {
+      for (const [re, why] of BANNED) expect(line, why).not.toMatch(re);
+    }
+  });
+});

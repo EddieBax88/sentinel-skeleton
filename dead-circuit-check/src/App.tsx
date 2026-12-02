@@ -189,7 +189,7 @@ export function App({ entries, buildMode }: AppProps = {}) {
           visible.length > 0 ? (
             <div className={`dcc-tools flex items-center ${GAP_CLASS}`}>
               {calcMode === "live" ? (
-                // A compact Ghost Voltage with the intro line, from 75rem wide (the stylesheet hides it below).
+                // Ghost Voltage with the intro line, from 40rem wide (the stylesheet hides it below).
                 // It speaks nothing when the page opens: it is drawn only.
                 <GhostSays name={FIXED.ghostName} mood="idle" line="live-intro" className="dcc-title-ghost">
                   <p data-testid="live-ghost-intro" className="dcc-bubble text-ink">
