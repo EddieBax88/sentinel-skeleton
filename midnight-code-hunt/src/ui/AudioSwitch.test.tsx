@@ -117,11 +117,13 @@ describe("MU-D3: the switch", () => {
     expect(link).toHaveFocus();
   });
 
-  it("is the first Tab stop and has no pill when there is no address", async () => {
+  it("is the first Tab stop and has no link to the other app when there is no address", async () => {
     const { engine } = fakeEngine();
     const { user } = renderApp({ wrap: wrapWith(engine) });
     expect(screen.queryByRole("link", { name: FIXED.switcherLinkText })).toBeNull();
-    expect(screen.getByRole("banner").querySelector(".gv-apps")).toBeNull();
+    // Commit 6: the pill still holds this app's name and the link to Creaky Ladder Check, and no other entry.
+    const entries = [...screen.getByRole("banner").querySelectorAll(".gv-apps > .gv-app")];
+    expect(entries.map((e) => e.textContent)).toEqual([FIXED.appTitle, FIXED.creakyLinkText]);
     await user.tab();
     expect(sw()).toHaveFocus();
   });

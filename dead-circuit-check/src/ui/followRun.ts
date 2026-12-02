@@ -27,3 +27,8 @@ export function followParts(parts: ReadonlyArray<Element | null | undefined>, re
   const shift = followShift(Math.min(...tops), Math.max(...bottoms), window.scrollY, window.innerHeight);
   if (shift !== 0) window.scrollBy({ top: shift, behavior: reducedMotion ? "auto" : "smooth" });
 }
+
+/** Puts the page back at its top at once, with no animation. Does nothing when the page is already there. */
+export function scrollToTop(): void {
+  if (window.scrollY !== 0) window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+}

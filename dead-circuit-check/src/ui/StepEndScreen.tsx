@@ -47,8 +47,10 @@ export interface StepEndScreenProps {
 
 /**
  * End screen for "Work it step by step". Top to bottom: the heading, the rung, Ghost Voltage's end bubble
- * with the buttons in one row, then two columns. LEFT: path, answer, citation, hint, Sentinel link, back.
- * RIGHT: the Preset choice and the picture (the `aside`). Below 64rem the columns stack in that order.
+ * with the buttons in one row, then two columns, then one row with the Sentinel link and the back button.
+ * LEFT: path, answer, citation, hint. RIGHT: the `aside`, which holds the picture first and then the Preset
+ * choice. Below 64rem the columns stack in that order. The picture comes before the link and the back
+ * button in reading order and on the screen.
  */
 export function StepEndScreen({
   accepted,
@@ -162,26 +164,27 @@ export function StepEndScreen({
             {": "}
             {hint}
           </p>
-
-          <a
-            href={SENTINEL_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center underline"
-            data-testid="sentinel-link"
-          >
-            {FIXED.sentinelLinkText}
-          </a>
-
-          <button
-            type="button"
-            onClick={onBackToLive}
-            className="min-h-11 min-w-11 self-start rounded border border-current px-4 py-2 font-semibold"
-          >
-            {END_COPY.backToLive}
-          </button>
         </div>
         {aside !== undefined ? <div className="dcc-end-side flex min-w-0 flex-col gap-2">{aside}</div> : null}
+      </div>
+      <div className="dcc-end-foot mx-auto flex w-full max-w-6xl flex-col items-start gap-2 px-4 pb-2">
+        <a
+          href={SENTINEL_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-11 items-center underline"
+          data-testid="sentinel-link"
+        >
+          {FIXED.sentinelLinkText}
+        </a>
+
+        <button
+          type="button"
+          onClick={onBackToLive}
+          className="min-h-11 min-w-11 self-start rounded border border-current px-4 py-2 font-semibold"
+        >
+          {END_COPY.backToLive}
+        </button>
       </div>
     </section>
   );

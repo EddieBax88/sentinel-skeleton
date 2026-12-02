@@ -28,11 +28,12 @@ import { metaFor } from "./LiveCalculator";
 import { useLights } from "./lights";
 import { RadioChoice } from "./RadioChoice";
 import { PageColumn } from "./PageColumn";
-import { followParts } from "./followRun";
+import { followParts, scrollToTop } from "./followRun";
 import { useReducedMotion } from "./useReducedMotion";
 import { RungPanel } from "./RungPanel";
 import { StepEndScreen } from "./StepEndScreen";
 import { StepStage } from "./StepStage";
+import { RUN_HOLD_MS, RUN_POLL_MS, lineDone } from "../logic/ghostRun";
 import { useStepDemo, type DemoBinding } from "./useStepDemo";
 import { TARGET_CLASS } from "./layout";
 
@@ -315,7 +316,8 @@ function StepBody({
   // The end of the run: the sweep lights the Light, the page's lights come on, Ghost Voltage
   // says the end line, and Replay plays the sweep again. The lights go out when the screen goes.
   const lights = useLights();
-  const { say } = useAudio();
+  const audio = useAudio();
+  const { say } = audio;
   const [run, setRun] = useState(1);
   const [lit, setLit] = useState(false);
   const onEnergize = useCallback(() => {
@@ -365,13 +367,63 @@ function StepBody({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [following, ended, lit]);
 
+  // The end of a run (Commit 6): when Ghost Voltage has said the end line (or after the bubble's hold with
+  // Audio Off or no voice), the page scrolls once so the end bubble, the Answer, and the whole picture are
+  // inside the window. A click or key press during the end line stops it, with no scroll. Never after a
+  // learner's own finish, and never twice.
+  const endScrolled = useRef(false);
+  const latestAudio = useRef(audio);
+  latestAudio.current = audio;
+  useEffect(() => {
+    if (!ranToEnd || !lit || endScrolled.current) return undefined;
+    const startedAt = Date.now();
+    const stop = () => {
+      window.clearInterval(poll);
+      document.removeEventListener("pointerdown", halt, true);
+      document.removeEventListener("keydown", halt, true);
+    };
+    const halt = () => {
+      stop();
+      endScrolled.current = true;
+      latestAudio.current.say([]);
+    };
+    const poll = window.setInterval(() => {
+      const a = latestAudio.current;
+      const speaking = a.on && a.canSpeak;
+      if (!lineDone(PROSE.ghostEnd, Date.now() - startedAt, speaking, a.busy(), RUN_HOLD_MS)) return;
+      stop();
+      endScrolled.current = true;
+      const root = rootRef.current;
+      if (root === null) return;
+      const answer = root.querySelector('[data-testid="step-end-answer"]');
+      followParts([root.querySelector(".dcc-say"), answer?.parentElement, root.querySelector('[data-testid="step-diagram"]')], reducedMotion);
+    }, RUN_POLL_MS);
+    document.addEventListener("pointerdown", halt, true);
+    document.addEventListener("keydown", halt, true);
+    return stop;
+    // The end of a run and the Light coming on are the triggers.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ranToEnd, lit]);
+
+  const presetLabelLine = (
+    <p className="font-semibold text-ink" data-testid="step-preset-label">
+      {presetLabel}
+    </p>
+  );
+  const picture = <div data-testid="step-diagram">{diagram}</div>;
   const side = (
     <>
       {presetChoice}
-      <p className="font-semibold text-ink" data-testid="step-preset-label">
-        {presetLabel}
-      </p>
-      <div data-testid="step-diagram">{diagram}</div>
+      {presetLabelLine}
+      {picture}
+    </>
+  );
+  // On the end screen the picture comes first in the side column, above the Preset choice.
+  const endSide = (
+    <>
+      {picture}
+      {presetChoice}
+      {presetLabelLine}
     </>
   );
 
@@ -387,8 +439,16 @@ function StepBody({
           onBackToLive={onBackToLive}
           lit={lit}
           onReplay={replay}
-          aside={side}
-          {...(ranToEnd && onRestart !== undefined ? { onYourTurn: onRestart } : {})}
+          aside={endSide}
+          {...(ranToEnd && onRestart !== undefined
+            ? {
+                onYourTurn: () => {
+                  // "Your turn" starts the Preset fresh and puts the page back at the top.
+                  scrollToTop();
+                  onRestart();
+                },
+              }
+            : {})}
           {...(rung !== null ? { rung: <RungPanel model={rung} sweepId={run} sound onEnergize={onEnergize} /> } : {})}
         />
       </div>

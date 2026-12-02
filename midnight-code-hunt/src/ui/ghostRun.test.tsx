@@ -21,7 +21,7 @@ import {
 import { APP_ROOT } from "../../test/support/files";
 import { countingClock, type ActiveClock } from "../../test/support/resultHarness";
 import { FIXED, PROSE } from "../copy/strings";
-import { RUN_AIM_MS, RUN_BEAT_MS, RUN_QUIET_MS, jobsLineSpan, jobsPickAt, nextRightPick, rightPicksBeforeLast } from "../logic/ghostRun";
+import { RUN_BEAT_MS, RUN_JOBS_QUIET_MS, RUN_LINE_QUIET_MS, RUN_QUIET_MS } from "../logic/ghostRun";
 import { CHAPTER_LABELS } from "../logic/chapters";
 import { availableMethods } from "../model/methods";
 import type { MethodId } from "../model/types";
@@ -145,20 +145,17 @@ describe("GR-4: the run with Audio On", () => {
     expect(runButton()!.textContent).toBe(FIXED.letMeTryButton);
     expect(whereLook()).toBeNull();
 
-    advance(RUN_QUIET_MS - 1);
-    expect(ring()).toBeNull();
-    advance(1);
-    expect(ring()).not.toBeNull();
+    // Commit 6: no pick while the start line and the jobs line are said. The ring marks the Keyword
+    // option during the method line, and the pick is made when that line is finished.
+    runUntil(advance, () => ring() !== null);
+    expect(closed()).toBe(0);
+    expect(note()!.textContent).toBe(PROSE.ghostRunMethod);
     expect(ring()!.closest("[role='group']")!.getAttribute("aria-label")).toBe(FIXED.stepKeyword);
     expect(ring()!.className).not.toMatch(NO_MOTION);
-
-    advance(RUN_AIM_MS - 1);
-    expect(closed()).toBe(0);
-    advance(1);
-    expect(closed()).toBe(1);
-    expect(ring()).toBeNull();
-    expect(fake.log).toEqual(["cancel", "speak:" + PROSE.ghostRunStart]);
-    expect(note()!.textContent).toBe(PROSE.ghostRunStart);
+    expect(fake.log.filter((l) => l.startsWith("speak:"))).toEqual(
+      [PROSE.ghostRunStart, PROSE.ghostRunJobs, PROSE.ghostRunMethod].map((l) => "speak:" + l),
+    );
+    runUntil(advance, () => closed() === 1);
     expect(verdict()).toBeNull();
 
     runUntil(advance, () => fullPath() !== null);
@@ -173,9 +170,19 @@ describe("GR-4: the run with Audio On", () => {
     expect(used).toBe(RUN_BEAT_MS);
     expect(mood()).toBe("proud");
     expect(fake.log.filter((l) => l.startsWith("speak:"))).toEqual(
-      [PROSE.ghostRunStart, PROSE.ghostRunJobs, PROSE.ghostRunSpanish, PROSE.ghostRunThemes, PROSE.ghostRunMid, PROSE.ghostRunEnd].map(
-        (l) => "speak:" + l,
-      ),
+      [
+        PROSE.ghostRunStart,
+        PROSE.ghostRunJobs,
+        PROSE.ghostRunMethod,
+        PROSE.ghostRunKeyword,
+        PROSE.ghostRunIndex,
+        PROSE.ghostRunSection,
+        PROSE.ghostRunSpanish,
+        PROSE.ghostRunThemes,
+        PROSE.ghostRunSecond,
+        PROSE.ghostRunMid,
+        PROSE.ghostRunEnd,
+      ].map((l) => "speak:" + l),
     );
     expect(live()).toContain(PROSE.ghostRunEnd);
     expect(clock.active()).toBe(0);
@@ -189,24 +196,16 @@ describe("GR-4: the run with Audio On", () => {
     await user.click(screen.getByRole("switch", { name: FIXED.audioLabel }));
     fake.log.length = 0;
     await user.click(runButton()!);
-    advance(RUN_QUIET_MS - 1);
-    expect(ring()).toBeNull();
-    advance(1);
-    expect(ring()).not.toBeNull();
-    advance(RUN_AIM_MS - 1);
+    // Commit 6: the start line is held 1200 ms and the jobs line 5000 ms, with no pick. The method
+    // line then starts with the ring on the Keyword option, and the pick comes 2500 ms later.
+    const toRing = runUntil(advance, () => ring() !== null);
+    expect(toRing).toBeGreaterThanOrEqual(RUN_QUIET_MS + RUN_JOBS_QUIET_MS);
+    expect(toRing).toBeLessThanOrEqual(RUN_QUIET_MS + RUN_JOBS_QUIET_MS + 200);
     expect(closed()).toBe(0);
-    advance(1);
-    expect(closed()).toBe(1);
-    // Commit 4: the next right pick is spaced across the jobs line, so its ring comes later than the quiet time.
-    const method = availableMethods(guidedDrill)[0]!;
-    const first = nextRightPick(guidedDrill, method, [])!;
-    const others = rightPicksBeforeLast(guidedDrill, method, [first]);
-    expect(others).toBeGreaterThan(0);
-    const wait = jobsPickAt(1, others, jobsLineSpan(PROSE.ghostRunJobs, false)) - RUN_AIM_MS;
-    advance(wait - 1);
-    expect(ring()).toBeNull();
-    advance(1);
-    expect(ring()).not.toBeNull();
+    expect(note()!.textContent).toBe(PROSE.ghostRunMethod);
+    const toPick = runUntil(advance, () => closed() === 1);
+    expect(toPick).toBeGreaterThanOrEqual(RUN_LINE_QUIET_MS);
+    expect(toPick).toBeLessThanOrEqual(RUN_LINE_QUIET_MS + 200);
     expect(fake.log.filter((l) => l.startsWith("speak:"))).toEqual([]);
   });
 
@@ -225,8 +224,7 @@ describe("GR-4: the run with Audio On", () => {
     const { user, advance } = renderApp({ drills: [guidedDrill], clock, wrap: wrapWith(null) });
     await openGuided(user);
     await user.click(runButton()!);
-    advance(RUN_QUIET_MS);
-    expect(ring()).not.toBeNull();
+    runUntil(advance, () => ring() !== null);
     expect(ring()!.className).not.toMatch(NO_MOTION);
   });
 
@@ -325,7 +323,7 @@ describe("GR-7: Where do I look? on every group", () => {
   const cases = [...FIXTURE_DRILLS, ...GUIDED_FIXTURE_DRILLS].flatMap((d) =>
     availableMethods(d).map((m) => [d.def.id, m, d] as const),
   );
-  it.each(cases)("%s with %s", async (_id, method, drill) => {
+  it.each(cases)("%s with %s", { timeout: 120000 }, async (_id, method, drill) => {
     const clock = countingClock();
     const fake = fakeSpeech();
     const { user, advance } = renderApp({ drills: [drill], clock, wrap: wrapWith(fake.speech) });
@@ -373,10 +371,9 @@ describe("GR-8: the first screen's Watch Ghost run it", () => {
     expect(fake.log).toEqual(["cancel", "speak:" + PROSE.ghostRunStart]);
     expect(note()!.textContent).toBe(PROSE.ghostRunStart);
     expect(runButton()!.textContent).toBe(FIXED.letMeTryButton);
-    advance(RUN_QUIET_MS - 1);
+    advance(RUN_QUIET_MS);
     expect(ring()).toBeNull();
-    advance(1);
-    expect(ring()).not.toBeNull();
+    runUntil(advance, () => ring() !== null);
   });
 
   it("is not shown without the Try_Drill", () => {

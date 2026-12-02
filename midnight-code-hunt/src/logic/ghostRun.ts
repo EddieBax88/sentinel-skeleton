@@ -4,7 +4,7 @@
 import { nextTheme, type ThemeId } from "@sentinel/skeleton-core";
 import type { DrillRecord, MethodId } from "../model/types";
 import { judgePick } from "./guided";
-import { canCheck, optionsAt, treeFor } from "./stepEngine";
+import { canCheck, optionsAt, resolvePath, stepLabelAt, treeFor, type StepLabel } from "./stepEngine";
 import type { Clock } from "./timer";
 
 /** The wait for each word just said, in milliseconds. */
@@ -213,4 +213,55 @@ export function jobsLineSpan(line: string, speaking: boolean): number {
  */
 export function jobsPickAt(k: number, n: number, span: number): number {
   return Math.round((k * span) / (n + 1));
+}
+
+// Commit 6 (Dec 2, 2026): the picks follow the talk. Five founder lines explain what each click is.
+
+/** The least time each of the five explaining lines stays in the bubble while Audio is Off or the browser cannot speak, in milliseconds. */
+export const RUN_LINE_QUIET_MS = 2500;
+
+/** The lines that explain a click, in the order the run says them. */
+export type ExplainBeat = "method" | "keyword" | "index" | "section";
+
+/** One right pick of the run: its value and the label of the step that owns its click. */
+export interface PlannedPick {
+  readonly value: string;
+  readonly label: StepLabel;
+}
+
+/** Every right pick of the drill with the method, in click order, each with its step label. */
+export function rightPath(drill: DrillRecord, method: MethodId): PlannedPick[] {
+  const values: string[] = [];
+  for (let guard = 0; guard < 64; guard += 1) {
+    const value = nextRightPick(drill, method, values);
+    if (value === undefined) break;
+    values.push(value);
+  }
+  const nodes = resolvePath(treeFor(drill, method), values) ?? [];
+  return values.map((value, depth) => ({ value, label: stepLabelAt(nodes, depth) }));
+}
+
+/**
+ * For each line that is said as a contact closes, the place in the path of the pick whose closing
+ * starts the line. The Keyword line follows the first Keyword pick, the Index line the last Index
+ * pick (the Index step has two clicks), the Section line the first Section pick. A line has no
+ * owner when the drill has no such pick, when it is the last pick of the path (it stays for the
+ * lit end), or when it was made before the run began (from is the number of picks at the start).
+ */
+export function lineOwners(
+  path: readonly PlannedPick[],
+  from: number,
+): Partial<Record<"keyword" | "index" | "section", number>> {
+  const last = path.length - 1;
+  const usable = (i: number) => (i >= from && i < last ? i : undefined);
+  const first = (label: StepLabel) => path.findIndex((p) => p.label === label);
+  const lastOf = (label: StepLabel) => path.map((p) => p.label).lastIndexOf(label);
+  const out: Partial<Record<"keyword" | "index" | "section", number>> = {};
+  const k = first("keyword") >= 0 ? usable(first("keyword")) : undefined;
+  const i = lastOf("index") >= 0 ? usable(lastOf("index")) : undefined;
+  const c = first("section") >= 0 ? usable(first("section")) : undefined;
+  if (k !== undefined) out.keyword = k;
+  if (i !== undefined) out.index = i;
+  if (c !== undefined) out.section = c;
+  return out;
 }

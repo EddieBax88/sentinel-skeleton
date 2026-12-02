@@ -2,7 +2,7 @@ import { useAudio, type GhostMood } from "@sentinel/ghost-voltage";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { ANNOUNCE, FIXED, PROSE } from "../copy/strings";
 import { createGuidedReducer, viewGuided } from "../logic/guided";
-import { RUN_AIM_MS, RUN_BEAT_MS, RUN_JOBS_QUIET_MS, RUN_QUIET_MS, after, frameShift, isLastRightPick, jobsLineSpan, jobsPickAt, lineDone, nextRightPick, nextWrongPick, rightPicksBeforeLast, until, RUN_THEME_STEP_MS, themeTour } from "../logic/ghostRun";
+import { RUN_AIM_MS, RUN_BEAT_MS, RUN_JOBS_QUIET_MS, RUN_LINE_QUIET_MS, RUN_QUIET_MS, after, frameShift, isLastRightPick, lineDone, lineOwners, nextRightPick, nextWrongPick, rightPath, until, RUN_THEME_STEP_MS, themeTour } from "../logic/ghostRun";
 import { wrongPickLine } from "../logic/wrongPickLine";
 import { parseTheme } from "@sentinel/skeleton-core";
 import { useThemeControl } from "@sentinel/trail-rung";
@@ -97,17 +97,39 @@ export function GuidedScreen({
 type RunPhase = "off" | "running" | "done";
 
 /**
- * Where the presenter run is: its first line with at most one silent pick, the jobs line with the
- * other picks spread across it, the Spanish Book Terms line, the theme line, the middle line with a
- * wrong pick on purpose, or the way back to the right pick.
+ * Where the presenter run is: the start line and the jobs line (no pick), the four lines that
+ * explain the Keyword, Index and Section clicks, the Spanish Book Terms line, the theme line, the
+ * second-method line (no pick), the middle line with a wrong pick on purpose, or the way back to
+ * the right pick.
  */
-type RunBeat = "start" | "jobs" | "spanish" | "themes" | "mid" | "back";
+type RunBeat =
+  | "start"
+  | "jobs"
+  | "method"
+  | "keyword"
+  | "index"
+  | "section"
+  | "spanish"
+  | "themes"
+  | "second"
+  | "mid"
+  | "back";
+
+/** The line each explaining beat says, and the beat that follows it. */
+const EXPLAIN_LINES = {
+  method: PROSE.ghostRunMethod,
+  keyword: PROSE.ghostRunKeyword,
+  index: PROSE.ghostRunIndex,
+  section: PROSE.ghostRunSection,
+} as const;
+const AFTER_BEAT = { method: "keyword", keyword: "index", index: "section", section: "spanish" } as const;
 
 /** The Option the run is about to pick: a wrong one on purpose, or the last right one, which waits for the line. */
 interface Aim {
   readonly depth: number;
   readonly value: string;
   readonly wrong: boolean;
+  /** The pick is made only once the line Ghost Voltage is saying is finished. */
   readonly last: boolean;
 }
 
@@ -177,10 +199,8 @@ function ActiveGuided({
   const [lineKey, setLineKey] = useState(0);
   const [lineFinished, setLineFinished] = useState(false);
   const line = useRef<{ text: string; at: number; quietMs: number } | null>(null);
-  // The number of picks the open drill had when the run began, and the plan for the jobs line:
-  // when it began, how many right picks are spread across it, and how long it is planned to take.
+  // The number of picks the open drill had when the run began.
   const runBase = useRef(0);
-  const jobsPlan = useRef<{ at: number; n: number; span: number } | null>(null);
   // The judge demo's live tour: Spanish Book Terms on, then the three themes. Both are shown without
   // saving, and put back to what the page had when the run stops, finishes, or the screen goes away.
   const themeControl = useThemeControl();
@@ -337,8 +357,11 @@ function ActiveGuided({
     );
   }, [run, lineKey, clock]);
 
-  // The run's next move: the quiet pace for each right pick, the middle line and a wrong pick on
-  // purpose before the last right pick, and the last right pick only once its line is finished.
+  // The run's next move. The picks follow the talk (Commit 6): no pick while the start line and the
+  // jobs line are said; the method line is said while the ring marks the Keyword option, and each
+  // pick of the Keyword, Index and Section clicks is made when the line before it is finished, its
+  // own line starting as its contact closes. Then the Spanish line, the theme line, the
+  // second-method line, the middle line with a wrong pick on purpose, and the last right pick.
   const lastNext =
     run === "running" && state.phase === "guiding" && isLastRightPick(state.drill, state.method, state.picks);
   useEffect(() => {
@@ -355,46 +378,66 @@ function ActiveGuided({
       return undefined;
     }
     const depth = picks.length;
-    // While the start line is said, at most one right pick is made. Then the run waits for the line
-    // to be finished and says the jobs line.
+    // Says an explaining line; the quiet time is at least RUN_LINE_QUIET_MS.
+    const begin = (next: RunBeat, text: string) => {
+      setBeat(next);
+      sayLine(text, "happy", RUN_LINE_QUIET_MS);
+    };
+    // Aims the next right pick; it is made once the line being said is finished.
+    const aimNext = () => setAim({ depth, value: right, wrong: false, last: true });
     if (beat === "start") {
-      if (!lastNext && picks.length <= runBase.current) {
-        return after(clock, RUN_QUIET_MS, () => setAim({ depth, value: right, wrong: false, last: false }));
-      }
       if (!lineFinished) return undefined;
       setBeat("jobs");
       sayLine(PROSE.ghostRunJobs, "happy", RUN_JOBS_QUIET_MS);
-      jobsPlan.current = {
-        at: clock.nowMs(),
-        n: rightPicksBeforeLast(runDrill, method, picks),
-        span: jobsLineSpan(PROSE.ghostRunJobs, speakingRef.current),
-      };
       return undefined;
     }
-    // While the jobs line is said, the other right picks before the last are spaced evenly across it.
-    if (beat === "jobs" && !lastNext) {
-      const plan = jobsPlan.current;
-      if (plan === null) return after(clock, RUN_QUIET_MS, () => setAim({ depth, value: right, wrong: false, last: false }));
-      const k = Math.min(plan.n, Math.max(1, plan.n - rightPicksBeforeLast(runDrill, method, picks) + 1));
-      const wait = Math.max(0, plan.at + jobsPickAt(k, plan.n, plan.span) - RUN_AIM_MS - clock.nowMs());
-      return after(clock, wait, () => setAim({ depth, value: right, wrong: false, last: false }));
-    }
-    // Before the last right pick the run says its lines one after the other, each only when the
-    // line before it is finished: the jobs line, the Spanish line, the theme line (which also
-    // waits for the theme tour), then the middle line.
-    if (lastNext && (beat === "jobs" || beat === "spanish" || beat === "themes")) {
+    if (beat === "jobs") {
       if (!lineFinished) return undefined;
-      if (beat === "jobs") {
+      begin("method", PROSE.ghostRunMethod);
+      return undefined;
+    }
+    if (beat === "method" || beat === "keyword" || beat === "index" || beat === "section") {
+      const next = AFTER_BEAT[beat];
+      if (next === "spanish") {
+        // Any pick of the Section step or of another kind before the last waits for the Section line.
+        if (!lastNext) {
+          aimNext();
+          return undefined;
+        }
+        if (!lineFinished) return undefined;
         setBeat("spanish");
         rememberPage();
         controls.current.spanish.preview(true);
         sayLine(PROSE.ghostRunSpanish, "happy");
-      } else if (beat === "spanish") {
+        return undefined;
+      }
+      const owner = lineOwners(rightPath(runDrill, method), runBase.current)[next];
+      if (owner === undefined) {
+        // No pick of this kind to close first: the line follows when the line before it is finished.
+        if (!lineFinished) return undefined;
+        begin(next, EXPLAIN_LINES[next]);
+        return undefined;
+      }
+      if (depth > owner) {
+        begin(next, EXPLAIN_LINES[next]);
+        return undefined;
+      }
+      aimNext();
+      return undefined;
+    }
+    // Before the last right pick the run says its lines one after the other, each only when the
+    // line before it is finished: the Spanish line, the theme line (which also waits for the theme
+    // tour), the second-method line, then the middle line.
+    if (lastNext && (beat === "spanish" || beat === "themes" || beat === "second")) {
+      if (!lineFinished) return undefined;
+      if (beat === "spanish") {
         setBeat("themes");
         sayLine(PROSE.ghostRunThemes, "happy");
         startThemeTour();
-      } else {
+      } else if (beat === "themes") {
         if (!themesDone) return undefined;
+        begin("second", PROSE.ghostRunSecond);
+      } else {
         setBeat("mid");
         sayLine(PROSE.ghostRunMid, "sass");
       }
@@ -508,7 +551,6 @@ function ActiveGuided({
     setAimReady(false);
     setBeat("start");
     runBase.current = state.picks.length;
-    jobsPlan.current = null;
     setThemesDone(false);
     sayLine(PROSE.ghostRunStart, "happy");
     setRun("running");

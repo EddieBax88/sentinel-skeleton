@@ -14,6 +14,7 @@ import {
   RUN_BEAT_MS,
   RUN_FLOOR_MS_PER_WORD,
   RUN_FRAME_MARGIN,
+  RUN_MIN_LINE_MS,
   RUN_MS_PER_WORD,
   RUN_POLL_MS,
   RUN_QUIET_MS,
@@ -40,12 +41,17 @@ function totalPicks(drill: DrillRecord): number {
 }
 const total = totalPicks(guidedDrill);
 
-/** The run's six lines, in order (Commit 4 added the jobs line after the start line). */
+/** The run's eleven lines, in order (Commit 4 added the jobs line, Commit 6 added five more). */
 const RUN_LINES = [
   PROSE.ghostRunStart,
   PROSE.ghostRunJobs,
+  PROSE.ghostRunMethod,
+  PROSE.ghostRunKeyword,
+  PROSE.ghostRunIndex,
+  PROSE.ghostRunSection,
   PROSE.ghostRunSpanish,
   PROSE.ghostRunThemes,
+  PROSE.ghostRunSecond,
   PROSE.ghostRunMid,
   PROSE.ghostRunEnd,
 ];
@@ -140,6 +146,23 @@ function runUntil(advance: (ms: number) => void, done: () => boolean, maxMs = 20
   return used;
 }
 
+/** Steps the clock 50 ms at a time until done() holds, finishing each line the voice has said for 700 ms. */
+function drive(advance: (ms: number) => void, voice: Voice, done: () => boolean) {
+  let said = voice.spoken().length;
+  let since = 0;
+  for (let i = 0; i < 20000 && !done(); i += 1) {
+    advance(50);
+    if (voice.spoken().length !== said) {
+      said = voice.spoken().length;
+      since = 0;
+    } else {
+      since += 50;
+      if (since >= 700) voice.finish();
+    }
+  }
+  expect(done()).toBe(true);
+}
+
 async function openGuided(user: User) {
   await user.click(modeButton(FIXED.modeGuided, guidedDrill.def.label));
 }
@@ -163,48 +186,37 @@ describe("GR-10: the presenter run says three lines and its picks are silent", (
     await user.click(runButton()!);
     expect(voice.log).toEqual(["cancel", "speak:" + PROSE.ghostRunStart]);
 
-    // Commit 4: while the start line is spoken, one right pick is made and no more.
-    const used = runUntil(adv, () => closed() === 1);
-    expect(used).toBe(PICK_MS);
+    // Commit 6: no pick while the start line or the jobs line is said.
+    adv(3000);
     expect(voice.spoken()).toEqual(["speak:" + PROSE.ghostRunStart]);
     expect(note()!.textContent).toBe(PROSE.ghostRunStart);
     expect(verdict()).toBeNull();
-
-    adv(3000);
-    expect(voice.spoken()).toEqual(["speak:" + PROSE.ghostRunStart]);
     expect(ring()).toBeNull();
-    expect(closed()).toBe(1);
+    expect(closed()).toBe(0);
 
-    // The jobs line starts when the start line is finished. The other right picks before the last
-    // are spaced evenly across it, and the Spanish line waits until it is finished.
+    // The jobs line starts when the start line is finished, and still no pick is made.
     voice.finish();
     adv(RUN_POLL_MS);
     expect(voice.log.at(-1)).toBe("speak:" + PROSE.ghostRunJobs);
     expect(note()!.textContent).toBe(PROSE.ghostRunJobs);
     expect(mood()).toBe("happy");
-    expect(screen.queryByText(FIXED.spanishBookTerms)).toBeNull();
-    const span = jobsLineSpan(PROSE.ghostRunJobs, true);
-    const others = total - 2;
-    let sinceJobs = 0;
-    for (let k = 1; k <= others; k += 1) {
-      const target = jobsPickAt(k, others, span);
-      sinceJobs += runUntil(adv, () => closed() === 1 + k);
-      expect(sinceJobs).toBeGreaterThanOrEqual(target - RUN_POLL_MS);
-      expect(sinceJobs).toBeLessThanOrEqual(target + 50);
-    }
-    expect(closed()).toBe(total - 1);
-    adv(3000);
-    expect(voice.spoken()).toHaveLength(2);
-    expect(closed()).toBe(total - 1);
+    adv(20000);
+    expect(closed()).toBe(0);
     expect(ring()).toBeNull();
-    expect(note()!.textContent).toBe(PROSE.ghostRunJobs);
+    expect(voice.spoken()).toHaveLength(2);
 
-    // Judge demo (Dec 2026): after the start line the run turns Spanish Book Terms on, says so, then
-    // shows the three themes, says so, and only then makes the wrong pick.
-    expect(screen.queryByText(FIXED.spanishBookTerms)).toBeNull();
+    // The method line: the ring marks the Keyword option, and the pick waits for the line.
     voice.finish();
     adv(RUN_POLL_MS);
-    expect(voice.log.at(-1)).toBe("speak:" + PROSE.ghostRunSpanish);
+    expect(voice.log.at(-1)).toBe("speak:" + PROSE.ghostRunMethod);
+    expect(ring()).not.toBeNull();
+    expect(ring()!.closest("[role='group']")!.getAttribute("aria-label")).toBe(FIXED.stepKeyword);
+    adv(3000);
+    expect(closed()).toBe(0);
+
+    // The Keyword, Index and Section lines each start as their contact closes (see explainRun.test.tsx).
+    drive(adv, voice, () => voice.log.at(-1) === "speak:" + PROSE.ghostRunSpanish);
+    expect(closed()).toBe(total - 1);
     expect(note()!.textContent).toBe(PROSE.ghostRunSpanish);
     expect(screen.getByText(FIXED.spanishBookTerms)).toBeInTheDocument();
     voice.finish();
@@ -219,6 +231,14 @@ describe("GR-10: the presenter run says three lines and its picks are silent", (
     expect(themeNow()).toBe("dark");
     voice.finish();
     adv(RUN_THEME_STEP_MS + RUN_FLOOR_MS_PER_WORD * wordCount([PROSE.ghostRunThemes]));
+    // The second-method line: nothing is clicked, and the Method stays Index Keyword Lookup.
+    expect(voice.log.at(-1)).toBe("speak:" + PROSE.ghostRunSecond);
+    expect(note()!.textContent).toBe(PROSE.ghostRunSecond);
+    adv(8000);
+    expect(closed()).toBe(total - 1);
+    expect(ring()).toBeNull();
+    voice.finish();
+    adv(RUN_POLL_MS);
     expect(voice.log.at(-1)).toBe("speak:" + PROSE.ghostRunMid);
     expect(note()!.textContent).toBe(PROSE.ghostRunMid);
     expect(mood()).toBe("sass");
@@ -237,7 +257,7 @@ describe("GR-10: the presenter run says three lines and its picks are silent", (
     expect(closed()).toBe(total - 1);
     expect(snd.cues().filter((c) => c === "drop")).toHaveLength(1);
     expect(note()!.textContent).toBe(PROSE.ghostRunMid);
-    expect(voice.spoken()).toHaveLength(5);
+    expect(voice.spoken()).toHaveLength(10);
 
     adv(RUN_QUIET_MS - 1);
     expect(ring()).toBeNull();
@@ -275,12 +295,12 @@ describe("GR-10: the presenter run says three lines and its picks are silent", (
   it("is not stopped by a voice that never finishes", async () => {
     const { user, advance, voice } = await setup();
     await user.click(runButton()!);
-    const startWords = wordCount([PROSE.ghostRunStart]);
-    const midWords = wordCount([PROSE.ghostRunMid, PROSE.ghostRunJobs, PROSE.ghostRunSpanish, PROSE.ghostRunThemes]);
-    const bound = 2 * RUN_MS_PER_WORD * (startWords + midWords) + (total + 2) * PICK_MS + 5000 + 5 * RUN_THEME_STEP_MS;
+    // Each line is given at most twice its word wait, and each pick its ring time.
+    const lines = RUN_LINES.slice(0, -1).reduce((sum, l) => sum + 2 * Math.max(RUN_MIN_LINE_MS, RUN_MS_PER_WORD * wordCount([l])), 0);
+    const bound = lines + (total + 2) * PICK_MS + 5000 + 5 * RUN_THEME_STEP_MS;
     runUntil(advance, () => fullPath() !== null, bound);
     advance(RUN_BEAT_MS);
-    expect(voice.spoken().slice(-6)).toEqual(RUN_LINES.map((l) => "speak:" + l));
+    expect(voice.spoken().slice(-11)).toEqual(RUN_LINES.map((l) => "speak:" + l));
   });
 
   it("with no speech uses the quiet time for every line", async () => {
@@ -399,9 +419,7 @@ describe("GR-12: the page follows the run", () => {
     const scrollBy = stubLayout(500);
     const { user, advance, sound } = await setup(false);
     await user.click(runButton()!);
-    advance(RUN_QUIET_MS);
-    advance(RUN_AIM_MS);
-    expect(sound.cues().filter((c) => c === "relay")).toHaveLength(1);
+    runUntil(advance, () => sound.cues().filter((c) => c === "relay").length === 1);
     expect(scrollBy).not.toHaveBeenCalled();
   });
 });

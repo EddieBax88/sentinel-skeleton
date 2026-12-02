@@ -282,7 +282,7 @@ describe("the step screen's two columns", () => {
     expect(work.compareDocumentPosition(back) & follows).toBeTruthy();
   });
 
-  it("orders the end screen: Your path, the rung, Ghost Voltage's end row, then the two columns", () => {
+  it("orders the end screen: Your path, the rung, Ghost Voltage's end row, then the two columns, then the link and Back", () => {
     app();
     runToEnd();
     const order = [
@@ -291,17 +291,22 @@ describe("the step screen's two columns", () => {
       screen.getByTestId("step-end-ghost-row"),
       document.querySelector(".dcc-end-left")!,
       document.querySelector(".dcc-end-side")!,
+      document.querySelector(".dcc-end-foot")!,
     ];
     for (let i = 1; i < order.length; i++) {
       expect(order[i - 1]!.compareDocumentPosition(order[i]!) & Node.DOCUMENT_POSITION_FOLLOWING, `part ${i}`).toBeTruthy();
     }
+    // Commit 6: the picture is the first thing in the side column, above the Preset choice.
     const side = document.querySelector(".dcc-end-side") as HTMLElement;
+    expect(side.firstElementChild).toBe(within(side).getByTestId("step-diagram"));
     expect(within(side).getByRole("radiogroup", { name: "Preset" })).toBeInTheDocument();
-    expect(within(side).getByTestId("step-diagram")).toBeInTheDocument();
     const left = document.querySelector(".dcc-end-left") as HTMLElement;
-    for (const id of ["step-end-path", "step-end-answer", "step-end-citation", "step-end-hint", "sentinel-link"]) {
+    for (const id of ["step-end-path", "step-end-answer", "step-end-citation", "step-end-hint"]) {
       expect(within(left).getByTestId(id)).toBeInTheDocument();
     }
-    expect(within(left).getByRole("button", { name: "Back to the Live calculator" })).toBeInTheDocument();
+    // The link and Back come after the picture, in their own row below both columns.
+    const foot = document.querySelector(".dcc-end-foot") as HTMLElement;
+    expect(within(foot).getByTestId("sentinel-link")).toBeInTheDocument();
+    expect(within(foot).getByRole("button", { name: "Back to the Live calculator" })).toBeInTheDocument();
   });
 });

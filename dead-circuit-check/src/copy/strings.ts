@@ -83,6 +83,10 @@ export const FIXED = {
   // Short tooltips for the two-app pill and the two modes (3 to 4 words).
   switcherCurrentTip: "Field code calculators",
   switcherLinkTip: "Code book drills",
+  // The third entry of the two-app pill: the example pack on the same kit (Commit 6, Dec 2, 2026).
+  creakyLinkText: "Creaky Ladder Check",
+  creakyLinkUrl: "https://creaky-ladder-check.vercel.app",
+  creakyLinkTip: "Example pack on the same kit",
   modeLiveTip: "Instant code check",
   modeStepTip: "Guided math practice",
 

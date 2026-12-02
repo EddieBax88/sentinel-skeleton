@@ -71,6 +71,12 @@ export const PROSE = {
   ghostRunStart: "Hello, judges. I'm Ghost Voltage, an electrician with no hands. Watch me find a rule with the Index.",
   // Founder line of Dec 2, 2026 (Commit 4), word for word. It follows ghostRunStart.
   ghostRunJobs: "The U.S. expects about 72,700 electrician openings a year. Data centers do not wire themselves, and I have no hands. Most states test you on the code, so learn to find it fast in your own book.",
+  // Founder lines of Dec 2, 2026 (Commit 6), word for word. They explain each click of the run.
+  ghostRunMethod: "This is Index Keyword Lookup. Start at the back of the book with a keyword.",
+  ghostRunKeyword: "Keyword found. The Index lists the rule under that word.",
+  ghostRunIndex: "The Index entry gives the section number.",
+  ghostRunSection: "Now turn to that section in the book.",
+  ghostRunSecond: "The second method is Table of Contents Lookup. It starts at the front, by chapter.",
   ghostRunSpanish: "Spanish Book Terms on. Now the book words show in two languages.",
   ghostRunThemes: "Dark panels or bright job sites. Same app.",
   ghostRunMid: "A wrong pick on purpose. A little grief, then back to the book.",
@@ -173,6 +179,10 @@ export const FIXED = {
   // Short tooltips for the two-app pill (3 to 4 words).
   switcherCurrentTip: "Code book drills",
   switcherLinkTip: "Field code calculators",
+  // The third entry of the two-app pill: the example pack on the same kit (Commit 6, Dec 2, 2026).
+  creakyLinkText: "Creaky Ladder Check",
+  creakyLinkUrl: "https://creaky-ladder-check.vercel.app",
+  creakyLinkTip: "Example pack on the same kit",
 
   // Result labels
   elapsedLabel: "Time",

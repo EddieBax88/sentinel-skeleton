@@ -442,6 +442,7 @@ describe("D7: accessibility of the control and the indicator", () => {
     const { user } = renderApp({ pack: checkedPackFor(TERMS) });
     await user.tab(); // the Sound switch
     await user.tab(); // the theme button (added Dec 2026)
+    await user.tab(); // the Creaky Ladder Check link (Commit 6)
     await user.tab();
     const box = checkbox();
     expect(box).toHaveFocus();
@@ -741,6 +742,7 @@ describe("D17: the control sits above the drill list", () => {
     expect(focusable[0]).toBe(checkbox());
     await user.tab(); // the Sound switch
     await user.tab(); // the theme button (added Dec 2026)
+    await user.tab(); // the Creaky Ladder Check link (Commit 6)
     await user.tab();
     expect(checkbox()).toHaveFocus();
   });

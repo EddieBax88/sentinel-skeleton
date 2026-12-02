@@ -21,12 +21,17 @@ import { availableMethods } from "../model/methods";
 import { ThemeProvider } from "./AppTheme";
 import { SpanishTermsProvider } from "./SpanishTerms";
 
-// The founder's six lines, word for word.
+// The founder's lines, word for word. Commit 6 added five between the jobs line and the Spanish line.
 const LINES = [
   "Hello, judges. I'm Ghost Voltage, an electrician with no hands. Watch me find a rule with the Index.",
   "The U.S. expects about 72,700 electrician openings a year. Data centers do not wire themselves, and I have no hands. Most states test you on the code, so learn to find it fast in your own book.",
+  "This is Index Keyword Lookup. Start at the back of the book with a keyword.",
+  "Keyword found. The Index lists the rule under that word.",
+  "The Index entry gives the section number.",
+  "Now turn to that section in the book.",
   "Spanish Book Terms on. Now the book words show in two languages.",
   "Dark panels or bright job sites. Same app.",
+  "The second method is Table of Contents Lookup. It starts at the front, by chapter.",
   "A wrong pick on purpose. A little grief, then back to the book.",
   "Circuit closed. Your turn to run the book.",
 ];
@@ -125,20 +130,18 @@ async function setup(withVoice = true) {
 }
 
 const method = availableMethods(guidedDrill)[0]!;
-const firstPick = nextRightPick(guidedDrill, method, [])!;
-const others = rightPicksBeforeLast(guidedDrill, method, [firstPick]);
 
 describe("the jobs line", () => {
   it("is the founder's line, word for word, in PROSE", () => {
     expect(PROSE.ghostRunJobs).toBe(LINES[1]);
     expect(PROSE.ghostRunStart).toBe(LINES[0]);
-    expect(PROSE.ghostRunSpanish).toBe(LINES[2]);
-    expect(PROSE.ghostRunThemes).toBe(LINES[3]);
-    expect(PROSE.ghostRunMid).toBe(LINES[4]);
-    expect(PROSE.ghostRunEnd).toBe(LINES[5]);
+    expect(PROSE.ghostRunSpanish).toBe(LINES[6]);
+    expect(PROSE.ghostRunThemes).toBe(LINES[7]);
+    expect(PROSE.ghostRunMid).toBe(LINES[9]);
+    expect(PROSE.ghostRunEnd).toBe(LINES[10]);
   });
 
-  it("is said right after the start line, and the six lines come in order with none cut by the next", async () => {
+  it("is said right after the start line, and the eleven lines come in order with none cut by the next", async () => {
     const { user, advance, voice } = await setup();
     await user.click(runButton()!);
     // Every line is finished by the test before the run may go on; a voice that was still busy when
@@ -161,19 +164,19 @@ describe("the jobs line", () => {
     expect(voice.log).not.toContain("CUT");
   });
 
-  it("makes at most one right pick during the start line, and the Spanish line waits for the jobs line", async () => {
+  it("makes no pick during the start line or the jobs line, and the method line waits for the jobs line", async () => {
     const { user, advance, voice } = await setup();
     await user.click(runButton()!);
     wait(advance, 8000);
-    expect(closed()).toBe(1);
+    expect(closed()).toBe(0);
     expect(voice.spoken()).toEqual([LINES[0]]);
     voice.finish();
     advance(RUN_POLL_MS);
     expect(voice.spoken()).toEqual([LINES[0], LINES[1]]);
     expect(note()!.textContent).toBe(PROSE.ghostRunJobs);
-    // Even if every pick is made, the Spanish line does not start until the jobs line is finished.
+    // However long the jobs line is said, no pick is made and the next line does not start.
     wait(advance, 15000);
-    expect(closed()).toBe(others + 1);
+    expect(closed()).toBe(0);
     expect(voice.spoken()).toEqual([LINES[0], LINES[1]]);
     expect(note()!.textContent).toBe(PROSE.ghostRunJobs);
     voice.finish();
@@ -181,13 +184,13 @@ describe("the jobs line", () => {
     expect(voice.spoken()).toEqual([LINES[0], LINES[1], LINES[2]]);
   });
 
-  it("with Audio Off keeps the jobs line in the bubble for at least 5000 ms before the Spanish line", async () => {
+  it("with Audio Off keeps the jobs line in the bubble for at least 5000 ms before the method line", async () => {
     const { user, advance } = await setup(false);
     await user.click(runButton()!);
     runUntil(advance, () => note()!.textContent === PROSE.ghostRunJobs);
     const stay = runUntil(advance, () => note()!.textContent !== PROSE.ghostRunJobs);
     expect(stay).toBeGreaterThanOrEqual(RUN_JOBS_QUIET_MS);
-    expect(note()!.textContent).toBe(PROSE.ghostRunSpanish);
+    expect(note()!.textContent).toBe(PROSE.ghostRunMethod);
     expect(RUN_JOBS_QUIET_MS).toBe(5000);
   });
 

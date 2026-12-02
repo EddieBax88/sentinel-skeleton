@@ -51,6 +51,7 @@ export function Shell({ title, hero = false, children }: ShellProps) {
               apps={[
                 { name: FIXED.appTitle, href: null, current: true, title: FIXED.switcherCurrentTip },
                 { name: FIXED.switcherLinkText, href: SWITCHER_URL, current: false, title: FIXED.switcherLinkTip },
+                { name: FIXED.creakyLinkText, href: FIXED.creakyLinkUrl, current: false, title: FIXED.creakyLinkTip },
               ]}
             />
           </header>

@@ -115,7 +115,9 @@ function checkScreen(): void {
   const pb = primaryButtons();
   expect(pb.length).toBeLessThanOrEqual(1);
   for (const b of pb) expect(b.className.split(/\s+/)).toContain("text-night");
-  for (const a of document.querySelectorAll<HTMLElement>("a[href]")) {
+  // The links of the two-app pill belong to the shared guide, which styles them with its own
+  // --ghost-* tokens (Commit 6 put one there that is always present).
+  for (const a of document.querySelectorAll<HTMLElement>("a[href]:not(.gv-app)")) {
     expect(a.className.split(/\s+/)).toContain("text-primary");
   }
 }
