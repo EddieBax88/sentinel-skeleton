@@ -88,6 +88,7 @@ VOICE_RATE stays 1.08, as merged earlier. It lies inside the range of 1.05 to 1.
 7. WHEN Audio is turned Off or the provider unmounts, THE provider SHALL cancel any speech.
 8. IF the browser cannot speak or a speech call fails, THEN THE provider SHALL stay quiet and SHALL not throw.
 9. THE Audio state SHALL be checked by the test labeled GV-3.
+10. THE Audio state SHALL offer `busy()`; it SHALL return true only while Audio is On and the browser is speaking a line or holds one waiting, and false at every other time, and it SHALL never throw; GV-3 checks it (founder change of Dec 1, 2026, job W2).
 
 ### Requirement 5: The Audio Switch
 

@@ -2,7 +2,18 @@ import { useAudio, type GhostMood } from "@sentinel/ghost-voltage";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { ANNOUNCE, FIXED, PROSE } from "../copy/strings";
 import { createGuidedReducer, viewGuided } from "../logic/guided";
-import { RUN_AIM_MS, after, nextRightPick, waitAfter } from "../logic/ghostRun";
+import {
+  RUN_AIM_MS,
+  RUN_BEAT_MS,
+  RUN_QUIET_MS,
+  after,
+  frameShift,
+  isLastRightPick,
+  lineDone,
+  nextRightPick,
+  nextWrongPick,
+  until,
+} from "../logic/ghostRun";
 import { wrongPickLine } from "../logic/wrongPickLine";
 import { pendingContacts } from "../logic/rung";
 import type { GuidedState } from "../logic/guided";
@@ -17,6 +28,7 @@ import { MethodSelector } from "./MethodSelector";
 import { useAnnouncer, useClock, useNames } from "./providers";
 import { RungPanel } from "./RungPanel";
 import { SpanishTermsIndicator } from "./SpanishTerms";
+import { useReducedMotion } from "./useReducedMotion";
 import { labelOfLevel, openGroup, tipOfOpenGroup } from "./stepLabels";
 
 export interface GuidedScreenProps {
@@ -89,6 +101,17 @@ export function GuidedScreen({
 /** Whether Ghost Voltage's run is off, working the drill, or done with the path lit. */
 type RunPhase = "off" | "running" | "done";
 
+/** Where the presenter run is: its silent picks, the middle line with a wrong pick on purpose, or the way back to the right pick. */
+type RunBeat = "start" | "mid" | "back";
+
+/** The Option the run is about to pick: a wrong one on purpose, or the last right one, which waits for the line. */
+interface Aim {
+  readonly depth: number;
+  readonly value: string;
+  readonly wrong: boolean;
+  readonly last: boolean;
+}
+
 /** A line for Ghost Voltage's bubble in place of the verdict line; the key makes a new line bob once. */
 interface Note {
   readonly text: string;
@@ -121,6 +144,7 @@ function ActiveGuided({
   const clock = useClock();
   const speaking = audio.on && audio.canSpeak;
   const sectionRef = useRef<HTMLElement | null>(null);
+  const reducedMotion = useReducedMotion();
 
   const reducer = useMemo(() => createGuidedReducer(), []);
   const [state, dispatch] = useReducer(
@@ -133,17 +157,36 @@ function ActiveGuided({
   const pathEnded = state.phase === "guiding" && viewGuided(state, names).pathEnded;
   const fullPathRef = useRef<HTMLButtonElement | null>(null);
 
-  // The run: its phase, the Option it is about to pick, the line its bubble shows in place of the
-  // verdict line, and the lines it said last, so each wait lasts until they are read.
+  // The run: its phase, the Option it is about to pick, and the line its bubble shows in place of the
+  // verdict line.
   const [run, setRun] = useState<RunPhase>(watch ? "running" : "off");
-  const [aim, setAim] = useState<{ depth: number; value: string } | null>(null);
+  const [aim, setAim] = useState<Aim | null>(null);
+  const [aimReady, setAimReady] = useState(false);
   const [note, setNote] = useState<Note | null>(null);
   const noteCount = useRef(0);
-  const lastLines = useRef<readonly string[]>([]);
   const [restarts, setRestarts] = useState(0);
   function showNote(text: string, mood: GhostMood) {
     noteCount.current += 1;
     setNote({ text, mood, key: noteCount.current });
+  }
+
+  // The presenter run (founder change of Dec 1, 2026, job W2): where the run is in its three lines,
+  // the line Ghost Voltage is saying and when it began, and whether that line is finished.
+  const [beat, setBeat] = useState<RunBeat>("start");
+  const [lineKey, setLineKey] = useState(0);
+  const [lineFinished, setLineFinished] = useState(false);
+  const line = useRef<{ text: string; at: number } | null>(null);
+  const speakingRef = useRef(speaking);
+  speakingRef.current = speaking;
+  const busyRef = useRef(audio.busy);
+  busyRef.current = audio.busy;
+  function sayLine(text: string, mood: GhostMood) {
+    showNote(text, mood);
+    announce(text);
+    voice.say(text);
+    line.current = { text, at: clock.nowMs() };
+    setLineFinished(false);
+    setLineKey((k) => k + 1);
   }
 
   useEffect(() => {
@@ -153,17 +196,13 @@ function ActiveGuided({
   }, [state.phase]);
 
   // Read the question and the first group aloud once, when Audio is On. When the screen opens with
-  // Ghost Voltage's run, its start line comes first and its bubble shows that line.
+  // Ghost Voltage's run, only its start line is said and its bubble shows that line.
   useEffect(() => {
     if (state.phase !== "guiding") return;
     const open = openGroup(viewGuided(state, names).flow);
     const lines = open === undefined ? [drill.question] : [drill.question, open.label];
     if (watch) {
-      const said = [PROSE.ghostRunStart, ...lines];
-      lastLines.current = said;
-      showNote(PROSE.ghostRunStart, "happy");
-      announce(PROSE.ghostRunStart);
-      voice.say(said);
+      sayLine(PROSE.ghostRunStart, "happy");
       return;
     }
     voice.say(lines);
@@ -193,6 +232,8 @@ function ActiveGuided({
     // The tone comes after the last relay click, so it is played here and not by the rung.
     play(correct ? "relay" : "drop");
     if (last) play("tone");
+    // While the run runs, its picks are silent: Ghost Voltage says only its three lines.
+    if (run !== "off") return;
     if (correct) {
       const open = openGroup(next.flow);
       const said = [
@@ -200,7 +241,6 @@ function ActiveGuided({
         feedback.why ?? "",
         next.pathEnded ? PROSE.guidedPathComplete : (open?.label ?? ""),
       ];
-      lastLines.current = said;
       voice.say(said);
     } else {
       voice.say([PROSE.spokenWrong, wrongPickLine(feedback)]);
@@ -209,43 +249,95 @@ function ActiveGuided({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [feedback]);
 
-  // Ghost Voltage's run: wait until the last line is read, mark the next right Option with the
-  // still ring, then pick it the way a click does. The injected clock counts every wait, and each
-  // wait is cancelled when the run stops, the drill changes, or the screen goes away.
+  // The line watcher.
+  useEffect(() => {
+    if (run !== "running" || line.current === null) return undefined;
+    const current = line.current;
+    return until(
+      clock,
+      () => lineDone(current.text, clock.nowMs() - current.at, speakingRef.current, busyRef.current()),
+      () => setLineFinished(true),
+    );
+  }, [run, lineKey, clock]);
+
+  // The run's next move: the quiet pace for each right pick, the middle line and a wrong pick on
+  // purpose before the last right pick, and the last right pick only once its line is finished.
+  const lastNext =
+    run === "running" && state.phase === "guiding" && isLastRightPick(state.drill, state.method, state.picks);
+  const startDone = beat === "start" && lastNext && lineFinished;
   useEffect(() => {
     if (run !== "running" || state.phase !== "guiding") return undefined;
     if (pathEnded) {
       setRun("done");
       return undefined;
     }
-    if (aim === null) {
-      const { drill: runDrill, method, picks } = state;
-      return after(clock, waitAfter(lastLines.current, speaking), () => {
-        const value = nextRightPick(runDrill, method, picks);
-        if (value === undefined) setRun("off");
-        else setAim({ depth: picks.length, value });
-      });
+    if (aim !== null) return undefined;
+    const { drill: runDrill, method, picks } = state;
+    const right = nextRightPick(runDrill, method, picks);
+    if (right === undefined) {
+      setRun("off");
+      return undefined;
     }
-    return after(clock, RUN_AIM_MS, () => {
-      setAim(null);
-      setNote(null);
-      dispatch({ type: "PICK", depth: aim.depth, value: aim.value });
-    });
-  }, [run, aim, state, pathEnded, speaking, clock]);
+    const depth = picks.length;
+    if (beat === "start" && lastNext) {
+      if (!startDone) return undefined;
+      setBeat("mid");
+      sayLine(PROSE.ghostRunMid, "sass");
+      return undefined;
+    }
+    if (beat === "mid") {
+      const wrong = nextWrongPick(runDrill, method, picks);
+      if (wrong === undefined) {
+        setBeat("back");
+        return undefined;
+      }
+      return after(clock, RUN_BEAT_MS, () => setAim({ depth, value: wrong, wrong: true, last: false }));
+    }
+    return after(clock, RUN_QUIET_MS, () => setAim({ depth, value: right, wrong: false, last: lastNext }));
+    // sayLine and the picks of the state are read when the effect runs; the listed values are the triggers.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [run, aim, state, pathEnded, beat, startDone, clock]);
 
-  // The hand-back: once the path is lit and its last line is read, Ghost Voltage says it is the
-  // learner's turn.
+  // The ring marks the Option for RUN_AIM_MS. The wait and the pick are two effects because
+  // lineFinished may change while the ring's wait runs, and it must not start that wait again.
+  useEffect(() => {
+    if (aim === null || aimReady || run !== "running") return undefined;
+    return after(clock, RUN_AIM_MS, () => setAimReady(true));
+  }, [aim, aimReady, run, clock]);
+
+  // Then the run picks it the way a click does. The last right pick waits until the line is finished.
+  const go = run === "running" && aim !== null && aimReady && (!aim.last || lineFinished);
+  useEffect(() => {
+    if (!go || aim === null) return;
+    setAim(null);
+    setAimReady(false);
+    if (aim.wrong) setBeat("back");
+    dispatch({ type: "PICK", depth: aim.depth, value: aim.value });
+    // Only the go signal starts the pick; the aim it reads is the one the ring marked.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [go]);
+
+  // When the path is lit: a short beat, then the finish line.
   useEffect(() => {
     if (run !== "done") return undefined;
-    return after(clock, waitAfter(lastLines.current, speaking), () => {
-      lastLines.current = [PROSE.ghostRunEnd];
-      showNote(PROSE.ghostRunEnd, "proud");
-      announce(PROSE.ghostRunEnd);
-      voice.say(PROSE.ghostRunEnd);
-    });
+    return after(clock, RUN_BEAT_MS, () => sayLine(PROSE.ghostRunEnd, "proud"));
     // Starts once when the run is done.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [run]);
+
+  // While the run runs, the page follows it, so nobody has to scroll.
+  const pickCount = state.phase === "guiding" ? state.picks.length : 0;
+  useEffect(() => {
+    if (run !== "running") return;
+    const section = sectionRef.current;
+    if (section === null) return;
+    const heads = section.querySelectorAll("h2");
+    const top = heads[heads.length - 1];
+    const bottom = section.querySelector(".book-map-slot");
+    if (top === undefined || bottom === null) return;
+    const shift = frameShift(top.getBoundingClientRect().top, bottom.getBoundingClientRect().bottom, window.innerHeight);
+    if (shift !== 0) window.scrollBy({ top: shift, behavior: reducedMotion ? "auto" : "smooth" });
+  }, [run, aim, note, pickCount, reducedMotion]);
 
   // After "Your turn" starts the drill over, focus goes to the first step heading.
   useEffect(() => {
@@ -258,6 +350,7 @@ function ActiveGuided({
   }, [pathEnded]);
 
   const back = () => {
+    if (run !== "off") voice.say([]);
     dispatch({ type: "LEAVE" });
     onBack();
   };
@@ -283,27 +376,26 @@ function ActiveGuided({
   const showDraft = buildMode !== "production" && draft;
   const tip = tipOfOpenGroup(view.flow);
 
-  // The run stops where it is.
-  const stopRun = () => {
+  // The run stops where it is. When quiet is true, Ghost Voltage stops talking too.
+  const stopRun = (quiet: boolean) => {
     setRun("off");
     setAim(null);
+    setAimReady(false);
     setNote(null);
+    if (quiet) voice.say([]);
   };
-  // "Watch Ghost run it": the start line and the open group's label are said, then the run waits.
+  // "Watch Ghost run it": only the start line is said, then the run begins.
   const startRun = () => {
-    const open = openGroup(view.flow);
-    const said = [PROSE.ghostRunStart, open?.label ?? ""];
-    lastLines.current = said;
     setAim(null);
-    showNote(PROSE.ghostRunStart, "happy");
-    announce(PROSE.ghostRunStart);
-    voice.say(said);
+    setAimReady(false);
+    setBeat("start");
+    sayLine(PROSE.ghostRunStart, "happy");
     setRun("running");
   };
   // "Your turn": the same drill starts over for the learner, with the Method the run used.
   const yourTurn = () => {
     const method = state.method;
-    stopRun();
+    stopRun(false);
     dispatch({ type: "START", drill });
     if (method !== defaultMethod(drill)) dispatch({ type: "SELECT_METHOD", method });
     voice.say([drill.question, FIXED.stepKeyword]);
@@ -318,17 +410,20 @@ function ActiveGuided({
   };
   // A pick by the learner stops the run where it is.
   const learnerPick = (depth: number, value: string) => {
-    if (run !== "off") stopRun();
+    if (run !== "off") stopRun(false);
     else setNote(null);
     dispatch({ type: "PICK", depth, value });
   };
   const chooseMethod = (method: MethodId) => {
-    if (method !== state.method) stopRun();
+    if (method !== state.method) {
+      if (run !== "off") stopRun(true);
+      else setNote(null);
+    }
     dispatch({ type: "SELECT_METHOD", method });
   };
   const runButton =
     run === "running"
-      ? { text: FIXED.letMeTryButton, act: stopRun }
+      ? { text: FIXED.letMeTryButton, act: () => stopRun(true) }
       : run === "done"
         ? { text: FIXED.yourTurnButton, act: yourTurn }
         : view.pathEnded

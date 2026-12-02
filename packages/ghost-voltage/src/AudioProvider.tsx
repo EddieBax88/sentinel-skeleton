@@ -7,6 +7,10 @@ export interface SpeechLike {
   speak(utterance: SpeechSynthesisUtterance): void;
   cancel(): void;
   getVoices(): SpeechSynthesisVoice[];
+  /** True while a line is being spoken. Read by busy(). */
+  readonly speaking?: boolean;
+  /** True while lines wait in line. Read by busy(). */
+  readonly pending?: boolean;
 }
 
 export interface AudioValue {
@@ -18,10 +22,12 @@ export interface AudioValue {
   play(cue: SoundCue): void;
   /** Speaks each non-empty line after clearing the line before. Silent while Off, unless forced. */
   say(lines: string | readonly string[], options?: { force?: boolean }): void;
+  /** True while the browser is still speaking a line or has one waiting. False while Off or when it cannot speak. */
+  busy(): boolean;
 }
 
 /** Without a provider (a screen rendered alone) Audio is Off and every call does nothing. */
-const SILENT: AudioValue = { on: false, setOn: () => {}, canSpeak: false, play: () => {}, say: () => {} };
+const SILENT: AudioValue = { on: false, setOn: () => {}, canSpeak: false, play: () => {}, say: () => {}, busy: () => false };
 
 const AudioContextValue = createContext<AudioValue>(SILENT);
 
@@ -126,6 +132,15 @@ export function AudioProvider({ children, engine, speech, readyLine }: AudioProv
     [speak],
   );
 
+  const busy = useCallback(() => {
+    if (!onRef.current || voice === null) return false;
+    try {
+      return voice.speaking === true || voice.pending === true;
+    } catch {
+      return false;
+    }
+  }, [voice]);
+
   const play = useCallback(
     (cue: SoundCue) => {
       if (!onRef.current) return;
@@ -172,8 +187,8 @@ export function AudioProvider({ children, engine, speech, readyLine }: AudioProv
   );
 
   const value = useMemo<AudioValue>(
-    () => ({ on, setOn, canSpeak: voice !== null, play, say }),
-    [on, setOn, voice, play, say],
+    () => ({ on, setOn, canSpeak: voice !== null, play, say, busy }),
+    [on, setOn, voice, play, say, busy],
   );
   return <AudioContextValue.Provider value={value}>{children}</AudioContextValue.Provider>;
 }
