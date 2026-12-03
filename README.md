@@ -6,11 +6,11 @@ This is Sentinel Learning Inc.'s Kiroween 2026 Skeleton Crew entry. It is a shar
 
 These live links need no sign-in and no local setup.
 
-1. https://midnight-code-hunt.vercel.app/ - Midnight Code Hunt opens on its first screen. Press "Watch Ghost run it" to open a drill, watch the correct trail with a wrong pick and recovery, and then take over.
-2. https://midnight-code-hunt.vercel.app/?drill=box-fill-4-square - The same app with the box-fill drill opened directly.
-3. https://dead-circuit-check.vercel.app/ - Dead Circuit Check opens in "Live calculator" mode.
+1. https://midnight-code-hunt.vercel.app/ - Midnight Code Hunt opens on its first screen. Press "Watch Ghost run it" and Ghost Voltage opens a guided drill, explains each click while it works the trail, stays on Index Keyword Lookup, makes a wrong pick on purpose, returns to the right pick, and ends on "Your turn", which starts that drill over for the learner.
+2. https://midnight-code-hunt.vercel.app/?drill=box-fill-4-square - The same app with one drill opened directly.
+3. https://dead-circuit-check.vercel.app/ - Dead Circuit Check opens in "Live calculator" mode. Press "Watch Ghost run it" and Ghost Voltage works the first calculator's first preset in "Work it step by step", then "Your turn" starts that preset fresh.
 4. https://dead-circuit-check.vercel.app/?mode=step - The same app opens in "Work it step by step" mode.
-5. https://creaky-ladder-check.vercel.app/ - This bonus starter pack shows how to extend the skeleton. It is not one of the two apps.
+5. https://creaky-ladder-check.vercel.app/ - This bonus starter pack is not one of the two apps. Press "Watch Ghost run it" and Ghost Voltage opens the first checked drill, works the lookup with a wrong pick on purpose, and finishes when the rung is lit.
 
 ## One skeleton, two apps
 
@@ -33,62 +33,63 @@ MCH -.-> MCP
 DCC -.-> MCP
 ```
 
-A solid arrow means the folder is built on the shared packages. A dotted arrow means the checked-facts server reads that app's data; the server is a local developer tool and is not deployed.
+A solid arrow means the folder is built on the shared packages. A dotted arrow means the checked-facts server reads that app's data. The server is a local developer tool and is not deployed.
 
 | Folder | What it is | Shared packages |
 | --- | --- | --- |
 | `midnight-code-hunt` | Finds an answer in the code book by Index Keyword Lookup first and Table of Contents Lookup second. | `@sentinel/book-map`, `@sentinel/ghost-voltage`, `@sentinel/skeleton-core`, `@sentinel/trail-rung` |
-| `dead-circuit-check` | Field calculators that work live or one stage at a time. | `@sentinel/book-map`, `@sentinel/ghost-voltage`, `@sentinel/skeleton-core`, `@sentinel/trail-rung` |
-| `creaky-ladder-check` | Bonus starter pack on the same skeleton; its commits needed no changes under `packages/`. | `@sentinel/book-map`, `@sentinel/skeleton-core`, `@sentinel/trail-rung` |
+| `dead-circuit-check` | Field calculators, live or one stage at a time. | `@sentinel/book-map`, `@sentinel/ghost-voltage`, `@sentinel/skeleton-core`, `@sentinel/trail-rung` |
+| `creaky-ladder-check` | Bonus starter pack on the same skeleton. Its commits needed no change under `packages/`. | `@sentinel/book-map`, `@sentinel/ghost-voltage`, `@sentinel/skeleton-core`, `@sentinel/trail-rung` |
 
-The two apps share the Audio switch, app switcher, trail display, completion link, and legal footer. Dead Circuit Check imports the Book Map package but keeps the strip switched off.
+The two apps share the Audio switch, the theme button, Ghost Voltage, the app switcher (this app, the other app, and the bonus pack), the rung, a link to sentinellearning.com after a finished drill or calculation, and the legal footer. Dead Circuit Check imports the Book Map package but keeps the strip switched off.
 
 ### Add your own pack
 
-Use `defineCodeTrail`, `defineCalcPlugin`, and `defineTermPack` from `packages/skeleton-core/src/index.ts` for checked trails, calculators, and book terms.
-The Kiro Power at `powers/sentinel-skeleton` provides `build-domain-pack`, `add-checked-drill`, and `audit-pack` skills.
-Those skills guide a new pack from checked source data through verification and a read-only release audit.
+A new pack uses the contracts `defineCodeTrail`, `defineCalcPlugin`, and `defineTermPack` from `packages/skeleton-core/src/index.ts`.
+A developer can add a checked trail, a calculator, or book terms without modifying the shared engine.
+The Kiro Power in `powers/sentinel-skeleton` adds the skills `build-domain-pack`, `add-checked-drill`, and `audit-pack`.
+`build-domain-pack` guides a pack for another book. `add-checked-drill` adds a drill from checked facts. `audit-pack` is a read-only check that ends in PASS or FAIL.
 
 ## Verified Kiro workflow
 
 | Kiro feature | Where it lives | Proof you can open |
 | --- | --- | --- |
-| Kiro CLI | `docs/kiro/hooks-and-steering.md` and `docs/kiro/custom-agent.md` | Records a real blocked commit and a least-privilege custom-agent run. |
-| Kiro Web | Git history | Kiro cloud sessions commit as `Kiro Agent`; FACTS counts 132 commits at the base commit. |
-| Kiro Crew | Graveyard Shift: https://github.com/EddieBax88/graveyard-shift | Separate Kiro Crew app, v0.2.1, in its own repository. |
-| Specs | `.kiro/specs` | 11 spec folders connect requirements, designs, and tasks to the work. |
-| Steering | `.kiro/steering` | 8 steering files hold product, safety, structure, and release rules. |
-| Hooks | `.kiro/hooks/commit-gate.json` | 6 hook files; the gate blocks a commit or push when a check fails, and `docs/kiro/hooks-and-steering.md` records a real block. |
+| Kiro CLI | `docs/kiro/hooks-and-steering.md` and `docs/kiro/custom-agent.md` | The hooks page records a commit the gate blocked. The custom-agent page records a least-privilege review that wrote only the QA report. |
+| Kiro Web | Git history, author `Kiro Agent` | 133 commits at `d9a7e5a`. Kiro cloud sessions commit under that name. |
+| Kiro Crew | Graveyard Shift, https://github.com/EddieBax88/graveyard-shift | Separate Kiro Crew app, v0.2.1, in its own repository. |
+| Specs | `.kiro/specs` | 12 spec folders connect requirements, designs, and tasks to the work. |
+| Steering | `.kiro/steering` | 8 steering files. Inclusion is always, fileMatch, manual, or auto. |
+| Hooks | `.kiro/hooks/commit-gate.json` | 6 hook files. The gate blocks a commit or push when a copy or data check fails. `docs/kiro/hooks-and-steering.md` records a real block. |
 | Custom agent | `.kiro/agents/checked-facts-reviewer.json` | `docs/kiro/qa-report.md` is the constrained review report it may write. |
 | MCP | `packages/checked-facts-mcp` and `.kiro/settings/mcp.json` | 8 tools expose checked values, calculators, names, trails, data, reading level, and terms. |
-| Property-based tests | Test files across the repository | 160 test files import fast-check. |
+| Property-based tests | Test files across the repository | 169 test files import fast-check. |
 | Kiro Power | `powers/sentinel-skeleton` | Reusable guidance for building, adding to, and auditing a checked pack. |
 
-The docs pages record the day each proof was written; the current counts above come from FACTS. Graveyard Shift runs each night round by fetching this repository's main branch, running `npm ci`, `npm run verify`, and the hook library tests, checking both live sites, scanning what they serve for banned words, and filing a PASS or FAIL report.
+Pages under `docs/kiro` record the day each proof was written. Where a page gives an older count, the count in this section is the one taken at `d9a7e5a`. Graveyard Shift is a separate Kiro Crew app. On each night round its agent fetches the main branch of this repository, runs `npm ci` and `npm run verify`, runs the hook library tests, checks both live sites, scans what they serve for the banned words, and files a PASS or FAIL report.
 
-At commit `70e20ca` dated December 1, 2026, `npm run verify` exited 0.
+At commit `d9a7e5a` on December 2, 2026, `npm run verify` exited 0.
 
 | Workspace | Test files | Tests |
 | --- | ---: | ---: |
 | `packages/book-map` | 8 | 53 |
 | `packages/checked-facts-mcp` | 50 | 244 |
 | `packages/ghost-voltage` | 7 | 58 |
-| `packages/skeleton-core` | 21 | 130 |
-| `packages/trail-rung` | 7 | 53 |
-| `midnight-code-hunt` | 128 | 1198 |
-| `dead-circuit-check` | 183 | 1267 |
-| `creaky-ladder-check` | 5 | 25 |
-| Total | 409 | 3028 |
+| `packages/skeleton-core` | 22 | 138 |
+| `packages/trail-rung` | 8 | 57 |
+| `midnight-code-hunt` | 135 | 1348 |
+| `dead-circuit-check` | 194 | 1376 |
+| `creaky-ladder-check` | 10 | 140 |
+| Total | 434 | 3414 |
 
-History at `70e20ca`: 235 commits; `Kiro Agent` 132, `Copilot` 53, and `Edward Baxter` 50.
+At `d9a7e5a` there are 246 commits: `Kiro Agent` 133, `Edward Baxter` 60, and `Copilot` 53.
 
 The early commits under the author name `Copilot` are the founder's own: that was the git user.name set on the founder's Chromebook until November 23, 2026, and the email on those commits is the founder's.
 
 ## Pre-existing code disclosure
 
-The [Kiroween 2026 rules](https://kiroween.devpost.com/rules), read by the founder on December 1, 2026, accept new projects built during the Submission Period from October 30, 2026 to December 4, 2026. Frameworks, libraries, and starter templates are allowed. Other pre-existing code or work must be disclosed.
+Kiroween 2026 takes new projects only. The [rules](https://kiroween.devpost.com/rules) (read by the founder on December 1, 2026) limit that work to the Submission Period from October 30, 2026 to December 4, 2026. Frameworks, libraries, and starter templates are allowed. Any other pre-existing code or work must be disclosed.
 
-The shared skeleton, apps, bonus starter pack, local developer server, tests, and Kiro workflow in this repository were built during that period. The first commit was `5bf85dd` on November 8, 2026.
+The shared skeleton, the two apps, the bonus starter pack, the local developer server, the tests, and the Kiro workflow in this repository were built in that period. The first commit is `5bf85dd` on November 8, 2026.
 
 No code and no files were copied from the Sentinel Learning platform at sentinellearning.com, which is a separate product, or from any codebase that existed before October 30, 2026.
 
@@ -119,6 +120,6 @@ npm ci
 npm run verify
 ```
 
-The root verify command runs every workspace verify script that is present. A workspace failure makes the root command fail while npm continues through the remaining workspaces.
+`npm run verify` runs the verify script of every workspace that has one (`npm run verify --workspaces --if-present`).
 
 Sentinel Learning is an independent study aid, not affiliated with the NFPA or any licensing board. NEC® is a registered trademark of the NFPA.
