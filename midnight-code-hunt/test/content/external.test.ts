@@ -1,7 +1,7 @@
 // Requirements 13.8, 1.10: no external assets; the only absolute URL is the Sentinel link.
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { SENTINEL_URL } from "../../src/copy/strings";
+import { FIXED, SENTINEL_URL } from "../../src/copy/strings";
 import { APP_ROOT, read, sourceFiles } from "../support/files";
 
 const URL_RE = /(?:https?:)?\/\/[a-z0-9][^\s"'`)<>]*/gi;
@@ -16,7 +16,7 @@ describe("external requests", () => {
     }
   });
 
-  it("the only absolute URL in source is the Sentinel link", () => {
+  it("the only absolute URLs in source are the Sentinel link and the link to the example pack", () => {
     const abs: string[] = [];
     for (const f of files.filter((p) => /\.(tsx?|html|css)$/.test(p))) {
       for (const m of read(f).matchAll(/https?:\/\/[^\s"'`)<>]+/gi)) {
@@ -25,6 +25,7 @@ describe("external requests", () => {
         abs.push(m[0]);
       }
     }
-    expect([...new Set(abs)]).toEqual([SENTINEL_URL]);
+    // Commit 6 (Dec 2, 2026): one more plain link, to the example pack. A plain link makes no request by itself.
+    expect([...new Set(abs)].sort()).toEqual([SENTINEL_URL, FIXED.creakyLinkUrl].sort());
   });
 });

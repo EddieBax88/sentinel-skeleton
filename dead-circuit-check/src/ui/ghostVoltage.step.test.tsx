@@ -128,7 +128,8 @@ describe("DU-A1: the header", () => {
     expect(within(pill as HTMLElement).getByRole("link", { name: FIXED.switcherLinkText })).toBeTruthy();
     expect(within(pill as HTMLElement).getByText(FIXED.appTitle).getAttribute("aria-current")).toBe("page");
 
-    const theme = screen.getByRole("radiogroup", { name: "Theme" });
+    // The theme control is one button since Dec 2026.
+    const theme = container.querySelector("button[data-theme-cycler]")!;
     const follows = Node.DOCUMENT_POSITION_FOLLOWING;
     expect(audio.compareDocumentPosition(theme) & follows).toBeTruthy();
     expect(theme.compareDocumentPosition(pill) & follows).toBeTruthy();

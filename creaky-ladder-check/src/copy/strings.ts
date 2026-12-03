@@ -1,6 +1,17 @@
 /** Every fixed word the screen shows. Each one is its own double-quoted string on one line. */
 export const FIXED = {
   pageTitle: "Creaky Ladder Check",
+  // The first screen's one h1 and the footer line (founder lines of Dec 2, 2026, word for word).
+  firstHeadline: "Same skeleton. New rule book.",
+  footerLine: "Sentinel Learning is an independent study aid, not affiliated with OSHA.",
+  // The two plain links of the pill (founder names and addresses of Dec 2, 2026).
+  switcherMidnightName: "Midnight Code Hunt",
+  switcherMidnightHref: "https://midnight-code-hunt.vercel.app",
+  switcherDeadName: "Dead Circuit Check",
+  switcherDeadHref: "https://dead-circuit-check.vercel.app",
+  switcherMidnightTip: "Code book drills",
+  switcherDeadTip: "Field code calculators",
+  switcherCurrentTip: "Example pack on the same kit",
   firstSentence: "Find the rule in the OSHA construction rules, 29 CFR Part 1926. Start in the index.",
   methodName: "Index Keyword Lookup",
   draftLine: "Draft. The pack owner has not checked this drill yet.",
@@ -13,27 +24,43 @@ export const FIXED = {
   contactKeyword: "Keyword",
   contactIndex: "Index",
   contactSection: "Section",
-  stateClosed: "Closed",
-  stateOpen: "Open",
-  stateFault: "Open - fault",
-  stateNoPower: "No power",
-  railOneTag: "L1",
-  railTwoTag: "L2",
+  stateClosed: "Found",
+  stateOpen: "Not yet",
+  stateFault: "Wrong pick",
+  stateNoPower: "Waiting",
+  railOneTag: "Q",
+  railTwoTag: "A",
   lightLabel: "Answer",
   lightUnlitWord: "Not reached",
-  meterOpenReading: "0 V",
-  meterLitReading: "120 V",
-  meterLitWord: "Energized",
+  meterOpenReading: "Hold",
+  meterLitReading: "Clear",
+  meterLitWord: "Rule found",
   bookMapLabel: "Book map",
   bookMapNote: "Each marker lights when you find that place in the book.",
   resultAnswerLabel: "Answer",
   resultRuleLabel: "Rule",
   resultHintLabel: "Hint",
   resultEditionLabel: "Edition",
+  // Ghost Voltage: the three founder lines of Dec 2, 2026, word for word.
+  ghostHello: "I'm Ghost Voltage. New rule book, same ghost.",
+  ghostRunStart: "I float, so I need no ladder. You do. Watch me find the rule in the index.",
+  ghostRunEnd: "Rule found. The kit did not change. Only the book did.",
+  // Two more founder lines of Dec 2, 2026 (Commit 7), word for word. The run says: start, ask, path, end.
+  ghostRunAsk: "Somebody has to check this ladder for defects. OSHA says who.",
+  ghostRunPath: "Keyword, index entry, section, paragraph. Each pick narrows it down.",
+  // The same words Dead Circuit Check shows for the same things.
+  watchGhostButton: "Watch Ghost run it",
+  letMeTryButton: "Let me try it",
+  ghostName: "Ghost Voltage",
+  audioLabel: "Audio",
+  audioOn: "On",
+  audioOff: "Off",
 } as const;
 
 /** Words for a screen reader only. */
 export const READER = {
   drillList: "Drills",
+  topBar: "Site",
+  appLinks: "Sentinel apps",
   result: "Result",
 } as const;

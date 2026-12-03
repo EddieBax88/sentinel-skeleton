@@ -20,7 +20,10 @@ describe("DU-D8: the control rows above the band", () => {
         <App entries={shippedEntries()} buildMode="test" />
       </ThemeProvider>,
     );
-    for (const name of ["Theme", "Mode", "Calculator", "Method"]) {
+    // The theme control is one button since Dec 2026 (it has its own target check below).
+    const themeButton = document.querySelector("button[data-theme-cycler]") as HTMLElement;
+    expect(tokens(themeButton)).toEqual(expect.arrayContaining(["min-h-[44px]", "min-w-[44px]"]));
+    for (const name of ["Mode", "Calculator", "Method"]) {
       const group = screen.getByRole("radiogroup", { name });
       const radios = within(group).getAllByRole("radio");
       expect(radios.length, name).toBeGreaterThan(0);

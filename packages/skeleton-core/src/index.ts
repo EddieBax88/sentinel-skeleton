@@ -55,3 +55,20 @@ export { makeTableValue } from "./table/makeTableValue.js";
 // Registry
 export type { RegistryEntry, PluginRegistry } from "./registry/types.js";
 export { createRegistry } from "./registry/createRegistry.js";
+
+// Theme
+export type { ThemeId, ThemeStore, ThemeRoot } from "./theme/theme.js";
+export {
+  THEME_IDS,
+  THEME_NAMES,
+  THEME_STORAGE_KEY,
+  DEFAULT_THEME,
+  isThemeId,
+  parseTheme,
+  nextTheme,
+  cyclerLabel,
+  browserThemeStore,
+  readSavedTheme,
+  saveTheme,
+  applyTheme,
+} from "./theme/theme.js";

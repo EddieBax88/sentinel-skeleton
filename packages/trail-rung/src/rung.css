@@ -487,6 +487,104 @@
   }
 }
 
+/* Six contacts: the same row layout, from a page wide enough for six columns (a Table of Contents Lookup rung that ends in a check). */
+@media (min-width: 76rem) {
+
+  .tr-rung[data-steps="6"] {
+    flex-direction: row;
+    align-items: stretch;
+    width: min(78rem, calc(100vw - 2rem));
+    margin-inline: calc((100% - min(78rem, 100vw - 2rem)) / 2);
+  }
+
+  .tr-rung[data-steps="6"] .tr-rail {
+    border-top: 0;
+    padding-top: 0;
+    writing-mode: vertical-rl;
+    border-left: 6px solid var(--rung-dead);
+    padding-left: 0.25rem;
+  }
+
+  .tr-rung[data-steps="6"] .tr-rail[data-live="true"] {
+    border-left-color: var(--rung-live);
+  }
+
+  .tr-rung[data-steps="6"] .tr-steps {
+    flex: 1 1 auto;
+    flex-direction: row;
+  }
+
+  .tr-rung[data-steps="6"] .tr-step {
+    flex: 1 1 11rem;
+    min-width: 8.5rem;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: min-content;
+    justify-items: start;
+    align-content: start;
+    min-height: 0;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 0;
+    border-right: 1px solid var(--rung-hairline);
+    background:
+      linear-gradient(var(--tr-in), var(--tr-in)) left 0 top 2.75rem / calc(50% - 2rem) 3px no-repeat,
+      linear-gradient(var(--tr-out), var(--tr-out)) right 0 top 2.75rem / calc(50% - 2rem) 3px no-repeat,
+      var(--rung-plate);
+  }
+
+  .tr-rung[data-steps="6"] .tr-step::before,
+  .tr-rung[data-steps="6"] .tr-step > span {
+    grid-column: 1;
+  }
+
+  .tr-rung[data-steps="6"] .tr-step::before {
+    grid-row: 2;
+  }
+
+  .tr-rung[data-steps="6"] .tr-step > span:first-child {
+    grid-row: 2;
+    padding-left: 1.5rem;
+  }
+
+  .tr-rung[data-steps="6"] .tr-contact {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: center;
+    align-self: start;
+    margin: 0;
+    transform: none;
+  }
+
+  .tr-rung[data-steps="6"] .tr-note {
+    flex: 1 1 11rem;
+    min-width: 8.5rem;
+    border-bottom: 0;
+    border-right: 1px solid var(--rung-hairline);
+  }
+
+  .tr-rung[data-steps="6"] .tr-end {
+    flex: 0 0 12rem;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    padding: 0.5rem 0.75rem;
+    background:
+      linear-gradient(var(--tr-in), var(--tr-in)) left 0 top 2.75rem / 1rem 3px no-repeat,
+      var(--rung-plate);
+  }
+
+  .tr-rung[data-steps="6"] .tr-light {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: center;
+  }
+
+  .tr-rung[data-steps="6"] .tr-light-label,
+  .tr-rung[data-steps="6"] .tr-light-word,
+  .tr-rung[data-steps="6"] .tr-meter {
+    grid-column: 1;
+    justify-self: center;
+  }
+}
+
 /*
  * Glow. Static rules that read only the --rung-* tokens above. They add no new token and
  * no motion.

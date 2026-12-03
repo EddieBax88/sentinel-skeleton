@@ -5,6 +5,8 @@ export interface SwitcherApp {
   /** The address of the app, or null when it has none yet. */
   readonly href: string | null;
   readonly current: boolean;
+  /** A short tooltip that says what the app is for. */
+  readonly title?: string;
 }
 
 export interface AppSwitcherProps {
@@ -20,14 +22,14 @@ export function AppSwitcher({ apps, className = "" }: AppSwitcherProps) {
       {apps.map((app) => {
         if (app.current) {
           return (
-            <span key={app.name} className="gv-app" aria-current="page">
+            <span key={app.name} className="gv-app" aria-current="page" title={app.title}>
               {app.name}
             </span>
           );
         }
         if (app.href !== null) {
           return (
-            <a key={app.name} className="gv-app" href={app.href}>
+            <a key={app.name} className="gv-app" href={app.href} title={app.title}>
               {app.name}
             </a>
           );

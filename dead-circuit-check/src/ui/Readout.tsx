@@ -4,13 +4,13 @@ export interface ReadoutProps {
 }
 
 /**
- * The reading and its state word, pinned by the Live screen. Text only: no role, no aria attribute,
+ * The reading and its state word, at the top of the Live screen's one Result card. Text only: no role, no aria attribute,
  * no heading, so it is not a live region. The heights come from fixed line heights.
  */
 export function Readout({ reading, stateWord }: ReadoutProps) {
   return (
     <div
-      className="pointer-events-auto flex flex-wrap items-center gap-x-3 border-b border-hairline bg-panel px-4 py-2 lg:col-start-2 lg:rounded-md lg:border"
+      className="pointer-events-auto flex flex-wrap items-center gap-x-3 rounded-md border border-hairline bg-plate px-4 py-2"
       data-testid="readout"
     >
       <span className="font-mono text-xl leading-7 text-ink">{reading}</span>

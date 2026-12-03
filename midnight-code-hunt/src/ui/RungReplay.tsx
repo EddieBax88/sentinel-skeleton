@@ -13,7 +13,8 @@ export interface RungReplayProps {
   readonly contacts: readonly RungContact[];
   /** Play the replay once on mount. Otherwise the rung rests lit until Replay is pressed. */
   readonly autoplay: boolean;
-  readonly replayLabel: string;
+  /** The Replay button's text. Left out, the rung has no Replay button (the first screen's demo has one voiced trigger). */
+  readonly replayLabel?: string;
   /** Called when the Replay button starts a new run. */
   readonly onReplay?: () => void;
   /** Called on mount and each time the rung goes lit or unlit. */
@@ -68,9 +69,9 @@ export function RungReplay({ contacts, autoplay, replayLabel, onReplay, onLit, o
       ) : (
         <RungPanel contacts={shown} lit={false} mode="pending" />
       )}
-      {!reducedMotion || hasActions ? (
+      {(!reducedMotion && replayLabel !== undefined) || hasActions ? (
         <div className={`mch-replay-actions flex flex-row flex-wrap ${GAP_CLASS}`}>
-          {reducedMotion ? null : (
+          {reducedMotion || replayLabel === undefined ? null : (
             <button
               type="button"
               onClick={replay}

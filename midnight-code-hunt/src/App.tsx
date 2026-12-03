@@ -15,6 +15,7 @@ import { GuidedScreen } from "./ui/GuidedScreen";
 import { STACK_CLASS, TARGET_CLASS } from "./ui/layout";
 import { NamesContext, useBestTimes } from "./ui/providers";
 import { Shell } from "./ui/Shell";
+import { ThemeProvider } from "./ui/AppTheme";
 import { SpanishTermsProvider } from "./ui/SpanishTerms";
 
 /** Shown when a drill throws while rendering (corrupt data, Req 17.9). */
@@ -85,6 +86,13 @@ export function AppView({
   if (open === null) title = FIXED.heroHeading;
   else if (open.mode === "guided" && guidedFinished) title = FIXED.guidedEndHeading;
   else title = openEntry?.drill.def.label ?? FIXED.drillHeadingFallback;
+  // The drill after this one in the list, or none when the list holds just this drill.
+  const nextId = (() => {
+    if (open === null || entries.length < 2) return undefined;
+    const at = entries.findIndex((e) => e.drill.def.id === open.drillId);
+    if (at < 0) return undefined;
+    return entries[(at + 1) % entries.length]?.drill.def.id;
+  })();
   const back = () => {
     setGuidedFinished(false);
     setOpen(null);
@@ -117,6 +125,14 @@ export function AppView({
               buildMode={buildMode}
               onBack={back}
               watch={open.watch === true}
+              onNext={
+                nextId === undefined
+                  ? undefined
+                  : () => {
+                      setGuidedFinished(false);
+                      setOpen({ drillId: nextId, mode: "guided" });
+                    }
+              }
               onRunTimed={(method) => {
                 setGuidedFinished(false);
                 setOpen({ drillId: open.drillId, mode: "timed", initialMethod: method });
@@ -145,12 +161,14 @@ export default function App() {
     [],
   );
   return (
-    <AudioProvider readyLine={FIXED.voiceReady}>
-      <SpanishTermsProvider>
-        <NamesContext.Provider value={names}>
-          <AppView entries={entries} buildMode={BUILD_MODE} />
-        </NamesContext.Provider>
-      </SpanishTermsProvider>
-    </AudioProvider>
+    <ThemeProvider>
+      <AudioProvider readyLine={FIXED.voiceReady}>
+        <SpanishTermsProvider>
+          <NamesContext.Provider value={names}>
+            <AppView entries={entries} buildMode={BUILD_MODE} />
+          </NamesContext.Provider>
+        </SpanishTermsProvider>
+      </AudioProvider>
+    </ThemeProvider>
   );
 }

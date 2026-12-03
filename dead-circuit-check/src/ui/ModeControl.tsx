@@ -14,11 +14,12 @@ export function ModeControl({ value, onChange }: ModeControlProps) {
     <RadioChoice<CalcMode>
       label="Mode"
       options={[
-        { value: "live", label: FIXED.modeLive },
-        { value: "step", label: FIXED.modeStepByStep },
+        { value: "live", label: FIXED.modeLive, description: FIXED.modeLiveTip, title: FIXED.modeLiveTip },
+        { value: "step", label: FIXED.modeStepByStep, description: FIXED.modeStepTip, title: FIXED.modeStepTip },
       ]}
       value={value}
       onChange={onChange}
+      variant="segmented"
     />
   );
 }

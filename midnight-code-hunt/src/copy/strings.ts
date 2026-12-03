@@ -27,6 +27,8 @@ export const PROSE = {
   bookMapNote: "Each marker lights when you find that place in the book.",
   pickerComingSoon: "New drills are coming soon.",
   pickerNoDrillsDev: "No drills available.",
+  // Shown instead of the list when the search matches no drill (founder line of Dec 2, 2026, word for word).
+  noDrillMatch: "No drill matches. Try another word.",
 
   // Method descriptions: one sentence of 20 words or fewer each
   methodIndexDescription: "The main method. Start at the back with a keyword, even if you do not know the chapter.",
@@ -65,8 +67,19 @@ export const PROSE = {
   spokenWrong: "Not that one.",
   guidedEndIntro: "Here is the full path you followed, with the answer and its citation.",
   // Ghost Voltage's run and the tips for the open group (founder lines of Dec 1, 2026, word for word).
-  ghostRunStart: "Hands off! Look, no hands. Literally. I work for Sentinel Learning. Watch the circuit light up as we hunt a rule.",
-  ghostRunMid: "Make a wrong pick? I will give you a little grief and point you right back to the book.",
+  // Judge demo lines (job of Dec 2026, replacing the founder lines of Dec 1, 2026 for the first screen run).
+  ghostRunStart: "Hello, judges. I'm Ghost Voltage, an electrician with no hands. Watch me find a rule with the Index.",
+  // Founder line of Dec 2, 2026 (Commit 4), word for word. It follows ghostRunStart.
+  ghostRunJobs: "The U.S. expects about 72,700 electrician openings a year. Data centers do not wire themselves, and I have no hands. Most states test you on the code, so learn to find it fast in your own book.",
+  // Founder lines of Dec 2, 2026 (Commit 6), word for word. They explain each click of the run.
+  ghostRunMethod: "This is Index Keyword Lookup. Start at the back of the book with a keyword.",
+  ghostRunKeyword: "Keyword found. The Index lists the rule under that word.",
+  ghostRunIndex: "The Index entry gives the section number.",
+  ghostRunSection: "Now turn to that section in the book.",
+  ghostRunSecond: "The second method is Table of Contents Lookup. It starts at the front, by chapter.",
+  ghostRunSpanish: "Spanish Book Terms on. Now the book words show in two languages.",
+  ghostRunThemes: "Dark panels or bright job sites. Same app.",
+  ghostRunMid: "A wrong pick on purpose. A little grief, then back to the book.",
   ghostRunEnd: "Circuit closed. Your turn to run the book.",
   tipKeyword: "Pick the keyword the whole question is about.",
   tipIndexEntry: "Under that keyword, find the entry that fits the question.",
@@ -87,10 +100,11 @@ export const PROSE = {
 export const FIXED = {
   appTitle: "Midnight Code Hunt",
   pickerHeading: "Pick a drill",
+  // The placeholder and the accessible name of the search box (founder line of Dec 2, 2026, word for word).
+  drillSearch: "Search a code topic or question...",
   heroHeading: "Find it in the book.",
   heroStatSource: "Source: Texas Department of Licensing and Regulation",
   ghostName: "Ghost Voltage",
-  replayDemoButton: "Replay demo",
   replayPathButton: "Replay full path",
   listenPathButton: "Listen to full path",
   drillHeadingFallback: "Drill",
@@ -162,6 +176,13 @@ export const FIXED = {
   backButton: "Back to drills",
   sentinelLinkText: "Learn more at Sentinel Learning",
   switcherLinkText: "Dead Circuit Check",
+  // Short tooltips for the two-app pill (3 to 4 words).
+  switcherCurrentTip: "Code book drills",
+  switcherLinkTip: "Field code calculators",
+  // The third entry of the two-app pill: the example pack on the same kit (Commit 6, Dec 2, 2026).
+  creakyLinkText: "Creaky Ladder Check",
+  creakyLinkUrl: "https://creaky-ladder-check.vercel.app",
+  creakyLinkTip: "Example pack on the same kit",
 
   // Result labels
   elapsedLabel: "Time",
@@ -182,7 +203,8 @@ export const FIXED = {
   // Guided mode. These are modes, never Method names.
   modeGuided: "Guided",
   modeTimed: "Timed",
-  showFullPathButton: "Show the full path",
+  showFullPathButton: "See answer and citation",
+  nextDrillButton: "Next Drill",
   runTimedButton: "Run this drill Timed",
   guidedEndHeading: "Your full path",
   // The run and the tip buttons (founder change of Dec 1, 2026).

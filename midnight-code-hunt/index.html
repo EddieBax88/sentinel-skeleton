@@ -1,10 +1,28 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      (function () {
+        var theme = "dark";
+        try {
+          var saved = localStorage.getItem("sentinel-theme");
+          if (saved === "light" || saved === "high-contrast") theme = saved;
+        } catch (e) {}
+        document.documentElement.setAttribute("data-theme", theme);
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <title>Midnight Code Hunt</title>
+    <meta name="description" content="Timed and guided drills that teach electricians to find answers in their own code book." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sentinel Learning" />
+    <meta property="og:title" content="Midnight Code Hunt" />
+    <meta property="og:description" content="Timed and guided drills that teach electricians to find answers in their own code book." />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Midnight Code Hunt" />
+    <meta name="twitter:description" content="Timed and guided drills that teach electricians to find answers in their own code book." />
   </head>
   <body>
     <div id="root"></div>

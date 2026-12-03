@@ -19,23 +19,29 @@ const BANDS = [
   { key: "grounds", label: "Grounds", opacity: 0.25 },
 ] as const;
 
-// Geometry (viewBox 0 0 360 220). The outline is the box limit.
-const BOX_X = 16;
-const BOX_Y = 44;
-const BOX_W = 160;
-const BOX_H = 150;
-const OVERFLOW_H = 30;
-
-// The box volume and the room left sit under the legend (founder change of Dec 1, 2026, item 15).
-const KEY_X = 184;
-const KEY_Y = 170;
-const KEY_STEP = 16;
-const STATE_Y = 206;
+// Geometry (viewBox 0 0 360 120): a fill meter. One wide bar stands for the box volume. Its right end is the
+// limit. The fill grows from the left. Over the limit the limit moves left and an overflow stretch takes
+// the space after it. All text is 12 units or larger.
+const VIEW_W = 360;
+const VIEW_H = 120;
+const BAR_X = 16;
+const BAR_END = 344;
+const OVERFLOW_W = 72;
+const BAR_Y = 38;
+const BAR_H = 26;
+const STATE_Y = 15;
+const ABOVE_Y = 31;
+const BELOW_Y = 84;
+const LEGEND_Y = 94;
+const LEGEND_SLOT = 82;
+const LEGEND_SWATCH = 10;
+const LEGEND_TEXT_DX = 14;
 
 /**
- * Box cross-section. Fill height follows fillShare; over-limit never relies on color alone.
- * Within the limit the bands are drawn in the live color with a level line at the top of the fill;
- * over the limit they stay ink under the hatch.
+ * Box fill meter. The fill length follows fillShare; over-limit never relies on color alone.
+ * Within the limit the segments are drawn in the live color with a level line at the end of the fill;
+ * over the limit they stay ink under the hatch, and an overflow stretch with a dashed fault outline
+ * shows how far the load passes the limit.
  */
 export function BoxDiagram({ result, calcLabel, hatchId }: BoxDiagramProps) {
   const reactId = useId();
@@ -49,63 +55,82 @@ export function BoxDiagram({ result, calcLabel, hatchId }: BoxDiagramProps) {
   const descId = `${baseId}-desc`;
 
   const bandClass = over ? "fill-ink" : "fill-live";
-  const keyLines = ([
-    [LABELS.boxVolume, result.numbers.boxVolume],
-    ...(over ? [] : [[LABELS.roomLeft, result.numbers.remaining] as const]),
-  ] as const)
-    .map(([label, value]) => {
-      const text = typeof value === "number" ? formatWithUnit(value, UNITS.boxVolume) : null;
-      return text === null ? null : `${label}: ${text}`;
-    })
-    .filter((line): line is string => line !== null);
+  const limitX = over ? BAR_END - OVERFLOW_W : BAR_END;
+  const fillW = (limitX - BAR_X) * (over ? 1 : share);
+  const fillEnd = BAR_X + fillW;
+
+  const numberText = (value: number | undefined): string | null =>
+    typeof value === "number" ? formatWithUnit(value, UNITS.boxVolume) : null;
+  const keyLines: Array<{ line: string; y: number }> = [];
+  const volumeText = numberText(result.numbers.boxVolume);
+  if (volumeText !== null) keyLines.push({ line: `${LABELS.boxVolume}: ${volumeText}`, y: BELOW_Y });
+  const roomText = over ? null : numberText(result.numbers.remaining);
+  if (roomText !== null) keyLines.push({ line: `${LABELS.roomLeft}: ${roomText}`, y: ABOVE_Y });
 
   const breakdown = result.breakdown ?? {};
-  const total = BANDS.reduce((s, b) => s + Math.max(0, breakdown[b.key] ?? 0), 0);
-  const fillH = BOX_H * share;
-  const bottom = BOX_Y + BOX_H;
+  const total = BANDS.reduce((sum, b) => sum + Math.max(0, breakdown[b.key] ?? 0), 0);
 
-  let cursor = bottom;
-  const bands = BANDS.map((b) => {
+  let cursor = BAR_X;
+  const segments = BANDS.map((b) => {
     const amount = Math.max(0, breakdown[b.key] ?? 0);
-    const h = total > 0 ? (amount / total) * fillH : 0;
-    cursor -= h;
-    return { ...b, amount, y: cursor, h };
+    const w = total > 0 ? (amount / total) * fillW : 0;
+    const x = cursor;
+    cursor += w;
+    return { ...b, amount, x, w };
   });
+  const drawn = segments.filter((b) => b.w > 0);
 
   return (
     <svg
       role="img"
       aria-labelledby={`${titleId} ${descId}`}
-      viewBox="0 0 360 220"
-      className="h-auto w-full max-w-md"
+      viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+      className="dcc-box-meter h-auto w-full"
       data-state={over ? "over" : "ok"}
     >
       <title id={titleId}>{vm.title}</title>
       <desc id={descId}>{vm.description}</desc>
       <Hatch id={patternId} />
 
-      {bands.map((b) =>
-        b.h > 0 ? (
+      {/* The bar: the box volume. The empty part of it is the room left. */}
+      <rect data-testid="box-track" x={BAR_X} y={BAR_Y} width={limitX - BAR_X} height={BAR_H} className="fill-panel" />
+
+      {segments.map((b) =>
+        b.w > 0 ? (
           <rect
             key={b.key}
             data-band={b.key}
-            x={BOX_X}
-            y={b.y}
-            width={BOX_W}
-            height={b.h}
+            x={b.x}
+            y={BAR_Y}
+            width={b.w}
+            height={BAR_H}
             className={bandClass}
             fillOpacity={b.opacity}
           />
         ) : null,
       )}
 
-      {!over && fillH > 0 && share < 1 ? (
+      {/* A divider between each pair of segments that are drawn. */}
+      {drawn.slice(1).map((b) => (
+        <line
+          key={`divider-${b.key}`}
+          data-divider={b.key}
+          x1={b.x}
+          x2={b.x}
+          y1={BAR_Y}
+          y2={BAR_Y + BAR_H}
+          className="stroke-bg"
+          strokeWidth={2}
+        />
+      ))}
+
+      {!over && fillW > 0 && share < 1 ? (
         <line
           data-testid="box-level"
-          x1={BOX_X}
-          x2={BOX_X + BOX_W}
-          y1={bottom - fillH}
-          y2={bottom - fillH}
+          x1={fillEnd}
+          x2={fillEnd}
+          y1={BAR_Y - 4}
+          y2={BAR_Y + BAR_H + 4}
           className="stroke-ink"
           strokeWidth={2}
         />
@@ -114,10 +139,10 @@ export function BoxDiagram({ result, calcLabel, hatchId }: BoxDiagramProps) {
       {over ? (
         <rect
           data-testid="box-hatch"
-          x={BOX_X}
-          y={BOX_Y}
-          width={BOX_W}
-          height={BOX_H}
+          x={BAR_X}
+          y={BAR_Y}
+          width={limitX - BAR_X}
+          height={BAR_H}
           fill={hatchFill(patternId)}
           fillOpacity={0.5}
         />
@@ -125,65 +150,48 @@ export function BoxDiagram({ result, calcLabel, hatchId }: BoxDiagramProps) {
 
       <rect
         data-testid="box-outline"
-        x={BOX_X}
-        y={BOX_Y}
-        width={BOX_W}
-        height={BOX_H}
+        x={BAR_X}
+        y={BAR_Y}
+        width={limitX - BAR_X}
+        height={BAR_H}
         fill="none"
         className={over ? "stroke-over" : "stroke-ink"}
-        strokeWidth={over ? 5 : 2}
+        strokeWidth={over ? 4 : 2}
         strokeDasharray={over ? "8 4" : undefined}
       />
 
       {over ? (
         <g data-testid="box-overflow">
           <rect
-            x={BOX_X}
-            y={BOX_Y - OVERFLOW_H}
-            width={BOX_W}
-            height={OVERFLOW_H}
+            x={limitX}
+            y={BAR_Y}
+            width={OVERFLOW_W}
+            height={BAR_H}
             fill={hatchFill(patternId)}
             className="stroke-over"
             strokeWidth={2}
+            strokeDasharray="8 4"
           />
-          <text
-            x={BOX_X + BOX_W / 2}
-            y={BOX_Y - OVERFLOW_H - 4}
-            textAnchor="middle"
-            fontSize="12"
-            fontWeight="700"
-            className="fill-over"
-          >
+          <text x={BAR_END} y={ABOVE_Y} textAnchor="end" fontSize="12" fontWeight="700" className="fill-over">
             {vm.overflowText}
           </text>
         </g>
       ) : null}
 
-      {/* Category bands legend */}
-      {BANDS.map((b, i) => {
-        const amount = Math.max(0, breakdown[b.key] ?? 0);
-        const y = BOX_Y + 8 + i * 28;
-        return (
-          <g key={b.key} data-legend={b.key}>
-            <rect
-              x={184}
-              y={y}
-              width={16}
-              height={16}
-              className={`${bandClass} stroke-ink`}
-              fillOpacity={b.opacity}
-              strokeWidth={1}
-            />
-            <text x={206} y={y + 12} fontSize="11" className="fill-ink">
-              {`${b.label}: ${formatWithUnit(amount, UNITS.boxVolume) ?? ""}`.trim()}
-            </text>
-          </g>
-        );
-      })}
+      {/* The limit: a bold end line at the right end of the bar. */}
+      <line
+        data-testid="box-limit"
+        x1={limitX}
+        x2={limitX}
+        y1={BAR_Y - 6}
+        y2={BAR_Y + BAR_H + 6}
+        className={over ? "stroke-over" : "stroke-ink"}
+        strokeWidth={4}
+      />
 
-      {/* Box volume and room left */}
-      {keyLines.map((line, i) => (
-        <text key={line} data-key-line="" x={KEY_X} y={KEY_Y + i * KEY_STEP} fontSize="11" className="fill-ink">
+      {/* Box volume under the end line, and room left over the empty stretch. */}
+      {keyLines.map(({ line, y }) => (
+        <text key={line} data-key-line="" x={limitX} y={y} textAnchor="end" fontSize="12" className="fill-ink">
           {line}
         </text>
       ))}
@@ -191,19 +199,50 @@ export function BoxDiagram({ result, calcLabel, hatchId }: BoxDiagramProps) {
       {/* State words and icon */}
       {over ? (
         <g data-testid="box-over-marker">
-          <path d={`M${KEY_X} ${STATE_Y + 4} l11 -20 l11 20 z`} className="fill-over" />
-          <text x={KEY_X + 11} y={STATE_Y + 1} textAnchor="middle" fontSize="12" fontWeight="700" className="fill-on-primary">
+          <path d={`M${BAR_X} ${STATE_Y + 2} l9 -15 l9 15 z`} className="fill-over" />
+          <text x={BAR_X + 9} y={STATE_Y} textAnchor="middle" fontSize="12" fontWeight="700" className="fill-on-primary">
             !
           </text>
-          <text x={KEY_X + 28} y={STATE_Y} fontSize="12" fontWeight="700" className="fill-over">
+          <text x={BAR_X + 24} y={STATE_Y} fontSize="12" fontWeight="700" className="fill-over">
             Over the limit
           </text>
         </g>
       ) : (
-        <text x={KEY_X} y={STATE_Y} fontSize="12" className="fill-ink">
+        <text x={BAR_X} y={STATE_Y} fontSize="12" className="fill-ink">
           {part?.state === "within" ? "Within the limit" : ""}
         </text>
       )}
+
+      {/* Legend: one row, each entry a swatch, its label, and its number. An entry at 0 stays, dimmed. */}
+      {BANDS.map((b, i) => {
+        const amount = Math.max(0, breakdown[b.key] ?? 0);
+        const x = BAR_X + i * LEGEND_SLOT;
+        return (
+          <g
+            key={b.key}
+            data-legend={b.key}
+            className="dcc-box-legend-item"
+            opacity={amount === 0 ? 0.55 : undefined}
+            data-dim={amount === 0 ? "" : undefined}
+          >
+            <rect
+              x={x}
+              y={LEGEND_Y}
+              width={LEGEND_SWATCH}
+              height={LEGEND_SWATCH}
+              className={`${bandClass} stroke-ink`}
+              fillOpacity={b.opacity}
+              strokeWidth={1}
+            />
+            <text x={x + LEGEND_TEXT_DX} y={LEGEND_Y + 9} fontSize="12" className="fill-ink font-label">
+              <tspan x={x + LEGEND_TEXT_DX}>{`${b.label}: `}</tspan>
+              <tspan x={x + LEGEND_TEXT_DX} dy="12">
+                {formatWithUnit(amount, UNITS.boxVolume) ?? ""}
+              </tspan>
+            </text>
+          </g>
+        );
+      })}
     </svg>
   );
 }

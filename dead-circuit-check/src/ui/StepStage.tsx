@@ -38,6 +38,18 @@ export interface StepStageProps {
   mathInputs?: readonly { readonly label: string; readonly value: string }[];
   /** The accessible name of that list: the Preset label. */
   mathInputsLabel?: string;
+  /**
+   * Focus the heading of the first Stage when the screen opens. Default true. A page opened by a
+   * link turns it off, so the page loads at the top with no ring on the heading. Later Stages
+   * always take focus.
+   */
+  focusFirst?: boolean;
+  /**
+   * The judge demo's ring, typed number, and the run line for the bubble. While set, per-pick speech is
+   * off and the number box is read-only. A run line in the bubble replaces the Stage text until it is
+   * finished.
+   */
+  demo?: { aim: { pickId: string; value: string } | null; typed: string | null; line?: string | null };
 }
 
 type PickView = {
@@ -125,7 +137,7 @@ function feedbackText(f: Feedback): string | null {
 }
 
 /** Content of the open Stage: heading, options or number input, verdict text, and progress. */
-export function StepStage({ state, ctx, pools, dispatch, lookUpLabel, mathInputs = [], mathInputsLabel }: StepStageProps) {
+export function StepStage({ state, ctx, pools, dispatch, lookUpLabel, mathInputs = [], mathInputsLabel, focusFirst = true, demo }: StepStageProps) {
   const announce = useAnnouncer();
   const { say } = useAudio();
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -136,8 +148,13 @@ export function StepStage({ state, ctx, pools, dispatch, lookUpLabel, mathInputs
   const stage = state.stage;
 
   // Focus the Stage heading when a Stage opens (immediately, well inside 100 ms).
+  // The page never jumps for it: the focus call does not scroll (changed Dec 2026).
+  const firstStage = useRef(stage);
   useEffect(() => {
-    headingRef.current?.focus();
+    if (!focusFirst && stage === firstStage.current) return;
+    headingRef.current?.focus({ preventScroll: true });
+    // focusFirst is read only for the first Stage.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage]);
 
   // Clear the typed number when the open Stage changes.
@@ -155,6 +172,8 @@ export function StepStage({ state, ctx, pools, dispatch, lookUpLabel, mathInputs
     // Ghost Voltage says a short line while Audio is On. An unreadable number says nothing.
     // When a Stage is finished, Ghost Voltage also says the founder's why line that the bubble shows
     // (founder change of Dec 1, 2026); the last one is left to the end screen, whose own line would cut it off.
+    // The judge demo says only its own lines.
+    if (demo !== undefined) return;
     if (state.feedback.kind === "correct") say(state.stage === "done" || message === null ? COPY.correct : message);
     else if (state.feedback.kind === "wrong" && message !== null) say(message);
     // Feedback is a new object per judged pick, so a repeated message announces again.
@@ -198,9 +217,9 @@ export function StepStage({ state, ctx, pools, dispatch, lookUpLabel, mathInputs
   const verdictClass = state.feedback.kind === "correct" ? "text-ink" : "font-semibold text-ink";
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-4">
+    <section aria-labelledby={headingId} className="dcc-stage flex flex-col gap-4">
       <nav aria-label={COPY.progressLabel}>
-        <ol className={`flex flex-wrap ${GAP_CLASS}`}>
+        <ol className={`dcc-chips flex flex-wrap ${GAP_CLASS}`}>
           {visibleStages.map((id) => {
             const status = stageStatus(id);
             const marker = status === "accepted" ? "\u2713" : status === "open" ? "\u25B6" : "\u25CB";
@@ -236,7 +255,11 @@ export function StepStage({ state, ctx, pools, dispatch, lookUpLabel, mathInputs
       </h2>
 
       <GhostSays name={FIXED.ghostName} mood={mood} line={line} className="dcc-say">
-        {message !== null ? (
+        {demo?.line ? (
+          <p data-testid="step-ghost-run-line" className="dcc-bubble text-ink">
+            {demo.line}
+          </p>
+        ) : message !== null ? (
           <p data-testid="stage-verdict" data-kind={state.feedback.kind} className={`dcc-bubble ${verdictClass}`}>
             {message}
             {extra !== "" ? " " : null}
@@ -280,7 +303,8 @@ export function StepStage({ state, ctx, pools, dispatch, lookUpLabel, mathInputs
             autoComplete="off"
             aria-describedby={rejected ? `${precisionId} ${errorId}` : precisionId}
             aria-invalid={rejected ? true : undefined}
-            value={text}
+            value={demo?.typed ?? text}
+            readOnly={demo !== undefined}
             onChange={(e) => setText(e.target.value)}
             className={`${TARGET_CLASS} rounded-md border-2 border-muted bg-panel px-3 text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary`}
           />
@@ -304,11 +328,12 @@ export function StepStage({ state, ctx, pools, dispatch, lookUpLabel, mathInputs
           {options.values.length === 0 ? (
             <p className="text-muted">{COPY.noOptions}</p>
           ) : (
-            <ul className="flex flex-col gap-2">
+            <ul className="dcc-options flex flex-col gap-2">
               {options.values.map((value) => (
                 <li key={value}>
                   <button
                     type="button"
+                    data-ghost-aim={demo?.aim?.pickId === pick.pickId && demo.aim.value === value ? "" : undefined}
                     onClick={() => dispatch({ type: "pick", pickId: pick.pickId, value })}
                     className={`${TARGET_CLASS} w-full rounded-md border-2 border-muted bg-panel px-4 py-2 text-left font-semibold text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary`}
                   >

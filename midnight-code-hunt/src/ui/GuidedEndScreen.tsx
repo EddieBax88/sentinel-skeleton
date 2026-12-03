@@ -18,6 +18,8 @@ export interface GuidedEndScreenProps {
   /** Accepted picks in click order, from the finished Guided state. */
   picks: readonly string[];
   onRunTimed: () => void;
+  /** Open the next listed drill, Guided. Left out, there is no Next Drill button. */
+  onNext?: (() => void) | undefined;
   onBack: () => void;
 }
 
@@ -60,7 +62,7 @@ function RowItem({ row }: { row: PathRow }) {
  * timer, no overall result, and does not touch best times. The wrapping Shell (and its
  * <h1>) is supplied by App; that heading takes focus on mount.
  */
-export function GuidedEndScreen({ drill, method, picks, onRunTimed, onBack }: GuidedEndScreenProps) {
+export function GuidedEndScreen({ drill, method, picks, onRunTimed, onNext, onBack }: GuidedEndScreenProps) {
   const announce = useAnnouncer();
   const lights = useLights();
   const voice = useAudio();
@@ -162,6 +164,15 @@ export function GuidedEndScreen({ drill, method, picks, onRunTimed, onBack }: Gu
         >
           {FIXED.runTimedButton}
         </button>
+        {onNext !== undefined ? (
+          <button
+            type="button"
+            onClick={onNext}
+            className={`${TARGET_CLASS} rounded border-2 border-muted px-4 py-2`}
+          >
+            {FIXED.nextDrillButton}
+          </button>
+        ) : null}
         <button
           type="button"
           onClick={onBack}

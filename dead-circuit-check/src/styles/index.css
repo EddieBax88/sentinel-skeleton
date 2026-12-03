@@ -78,6 +78,13 @@ legend {
   }
 }
 
+@media (min-width: 76rem) {
+  .book-map-slot[data-steps="6"] {
+    width: min(78rem, calc(100vw - 2rem));
+    margin-inline: calc((100% - min(78rem, 100vw - 2rem)) / 2);
+  }
+}
+
 /*
  * The blueprint page of item 6: a still grid in the grid color, and a brighter grid that fades in
  * once when the lights come on at the end of "Work it step by step". Nothing loops, and the global
@@ -110,11 +117,47 @@ legend {
   opacity: 1;
 }
 
+/* Light theme: no glow, halo, or dark blur behind the brand, the headline, or the top-left of the page. The grid lines stay. */
+[data-theme="light"] .dcc-grid {
+  background: linear-gradient(color-mix(in srgb, var(--color-grid) 5%, transparent) 1px, transparent 1px) 0 0 / 100% 2rem, linear-gradient(90deg, color-mix(in srgb, var(--color-grid) 5%, transparent) 1px, transparent 1px) 0 0 / 2rem 100%, linear-gradient(color-mix(in srgb, var(--color-grid) 10%, transparent) 1px, transparent 1px) 0 0 / 100% 10rem, linear-gradient(90deg, color-mix(in srgb, var(--color-grid) 10%, transparent) 1px, transparent 1px) 0 0 / 10rem 100%, var(--color-deep);
+}
+
+/* The bar and the title have fixed heights, so the late web font does not move the page. */
+.dcc-bar {
+  min-height: 3.5rem;
+}
+
+.dcc-brand {
+  margin: 0;
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-live);
+}
+
+.dcc-brand::before {
+  content: "";
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--color-live);
+}
+
+.dcc-intro {
+  min-height: 4.25rem;
+}
+
 .dcc-title {
+  --dcc-title-size: clamp(1.9rem, 4vw, 2.6rem);
+  height: var(--dcc-title-size);
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(2.2rem, 5vw, 3.4rem);
-  line-height: 0.95;
+  font-size: var(--dcc-title-size);
+  line-height: 1;
   letter-spacing: 0.01em;
   text-transform: uppercase;
 }
@@ -124,7 +167,7 @@ legend {
   position: relative;
   min-width: 0;
   max-width: 34rem;
-  margin: 0 0 1.25rem;
+  margin: 0 0 0.5rem;
   padding: 0.8rem 1rem;
   border: 1px solid var(--color-edge);
   border-radius: 0.9rem;
@@ -143,6 +186,40 @@ legend {
   border-left: 1px solid var(--color-edge);
   border-bottom: 1px solid var(--color-edge);
   transform: rotate(45deg);
+}
+
+/*
+ * Ghost Voltage in the title row of the Live calculator (Commit 5, Dec 2, 2026): 7rem by 7.875rem (112 by
+ * 126 px), its bubble at most 19rem wide with 17 px text. Shown from 40rem wide. Where the title and the
+ * group do not fit in one row, the group wraps under the title and the lead, at the left.
+ */
+.dcc-intro .dcc-title-ghost {
+  display: none;
+}
+
+@media (min-width: 40rem) {
+  .dcc-intro .dcc-title-ghost {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .dcc-title-ghost .gv-ghost {
+    width: 7rem;
+    height: 7.875rem;
+  }
+
+  .dcc-title-ghost .gv-name {
+    display: none;
+  }
+
+  .dcc-title-ghost .dcc-bubble {
+    max-width: 19rem;
+    margin: 0;
+    padding: 0.5rem 0.8rem;
+    font-size: 17px;
+    line-height: 1.4;
+  }
 }
 
 .gv-say[data-mood="sass"] .dcc-bubble {
@@ -165,5 +242,142 @@ legend {
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* The shared theme button: one icon, no box, no frame. It reads the page tokens. */
+.sk-theme-cycler {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.sk-theme-cycler:hover {
+  color: var(--color-live);
+}
+
+[data-theme="high-contrast"] :focus-visible {
+  outline-width: 4px;
+  outline-offset: 3px;
+}
+
+/*
+ * A rung that is stacked (below its row width) sits inside the page column, with the same side margins
+ * as the content (1rem each side, the column is 72rem wide), never from window edge to window edge.
+ * The row widths belong to the shared rung stylesheet: the thresholds here are the same as there (62rem for
+ * up to four contacts, 73rem for five, 76rem for six, no row rule for seven or more), so a rung in its row
+ * layout keeps the width the package gives it. The rule reaches the rung root, and the Book Map slot beside
+ * it, through their data-steps attribute under the band, so it selects no class of the shared rung.
+ */
+[data-band="rung"] > [data-steps]:not([data-steps="0"], [data-steps="1"], [data-steps="2"], [data-steps="3"], [data-steps="4"], [data-steps="5"], [data-steps="6"]) {
+  width: min(70rem, calc(100% - 2rem));
+  margin-inline: auto;
+}
+
+@media (max-width: 75.99rem) {
+  [data-band="rung"] > [data-steps="6"] {
+    width: min(70rem, calc(100% - 2rem));
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 72.99rem) {
+  [data-band="rung"] > [data-steps="5"] {
+    width: min(70rem, calc(100% - 2rem));
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 61.99rem) {
+  [data-band="rung"] > [data-steps] {
+    width: min(70rem, calc(100% - 2rem));
+    margin-inline: auto;
+  }
+}
+
+/*
+ * "Work it step by step" in one window. Below 64rem: one column in this order: Preset choice, Preset label,
+ * picture, the work, then Back. From 64rem: two columns inside the page column. LEFT: the work. RIGHT: the
+ * Preset choice, the Preset label, the picture, then Back. The end screen takes the same two columns below
+ * its rung and Ghost Voltage's end bubble.
+ */
+.dcc-step {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "side" "work" "back";
+  gap: 0.75rem;
+}
+
+.dcc-step-side {
+  grid-area: side;
+}
+
+.dcc-step-work {
+  grid-area: work;
+}
+
+.dcc-step-back {
+  grid-area: back;
+}
+
+.dcc-end-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+@media (min-width: 64rem) {
+  .dcc-step {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "work side" "work back";
+    column-gap: 2rem;
+    row-gap: 0.5rem;
+    align-items: start;
+  }
+
+  .dcc-end-cols {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    column-gap: 2rem;
+    align-items: start;
+  }
+
+  /* The four Stage chips sit in one row of the work column: a tighter gap and side padding, text 14 px (never smaller). */
+  .dcc-chips {
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+  }
+
+  .dcc-chips > li {
+    padding-inline: 0.25rem;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  .dcc-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The fill meter fills the width it is given. On a narrow screen the legend takes two rows. */
+.dcc-box-meter {
+  overflow: visible;
+}
+
+@media (max-width: 40rem) {
+  .dcc-box-meter {
+    margin-bottom: 1.75rem;
+  }
+
+  .dcc-box-meter [data-legend="devices"],
+  .dcc-box-meter [data-legend="grounds"] {
+    transform: translate(-164px, 26px);
   }
 }

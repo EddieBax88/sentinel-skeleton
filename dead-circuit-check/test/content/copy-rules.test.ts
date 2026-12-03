@@ -188,8 +188,16 @@ describe("mode names (14.6)", () => {
     expect(FIXED.modeStepByStep).toBe("Work it step by step");
   });
 
-  it("uses no word Guided or Timed in any copy", () => {
-    expect(hits(allCopy(), [/\bguided\b/i, /\btimed\b/i])).toEqual([]);
+  // Requirement change of Dec 2026: the founder-approved micro-subtitle under "Work it step by step"
+  // is "Guided math practice". That one phrase is the only copy that may hold the word Guided, and it
+  // appears as the tooltip and the subtitle of the mode choice. Timed stays out of every line.
+  const APPROVED_PHRASES = [FIXED.modeStepTip];
+  it("uses no word Guided or Timed in any copy, except the approved subtitle of the step mode", () => {
+    const stripped = allCopy().map((c) => ({
+      ...c,
+      text: APPROVED_PHRASES.reduce((t, phrase) => t.split(phrase).join(""), c.text),
+    }));
+    expect(hits(stripped, [/\bguided\b/i, /\btimed\b/i])).toEqual([]);
   });
 
   it("exposes only the two mode names as mode choices", () => {

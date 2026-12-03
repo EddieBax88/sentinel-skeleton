@@ -58,7 +58,7 @@ describe("copy rules", () => {
     }
     // Any "<x> method" mention in PROSE must not name a method otherwise.
     for (const s of Object.values(PROSE)) {
-      expect(s).not.toMatch(/\b(?:index|contents|toc)\s+(?:method|lookup)\b(?<!Index Keyword Lookup)/i);
+      expect(s).not.toMatch(/\b(?:index|contents|toc)\s+(?:method|lookup)\b(?<!Index Keyword Lookup)(?<!Table of Contents Lookup)/i);
     }
   });
 

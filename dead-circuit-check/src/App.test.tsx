@@ -73,6 +73,6 @@ describe("App flow", () => {
     const { container } = renderApp();
     const h1s = container.querySelectorAll("h1");
     expect(h1s).toHaveLength(1);
-    expect(h1s[0].textContent).toBe(FIXED.appTitle);
+    expect(h1s[0].textContent).toBe(FIXED.pageHeadline);
   });
 });

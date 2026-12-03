@@ -2,8 +2,10 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-// Requirements 10.9, 13.13, 22.6: nothing is persisted (theme, Presets,
-// inputs, Stage progress). No browser storage API is used in app source.
+// Requirements 10.9, 13.13, 22.6: nothing is persisted (Presets, inputs, Stage progress). No browser
+// storage API is used in app source. Requirement change of Dec 2026: the one exception is the theme
+// choice, which the shared kit saves (packages/skeleton-core, not app source). src/ui/ThemeChanger.test.tsx
+// checks that it is the only thing written.
 
 const SRC = join(process.cwd(), "src");
 

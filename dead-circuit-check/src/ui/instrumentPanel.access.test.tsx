@@ -172,7 +172,8 @@ describe("headings, language, order, and names", () => {
       expect(el, el.outerHTML.slice(0, 80)).toHaveAccessibleName(expect.stringContaining(visible));
     }
     expect(checked).toBeGreaterThan(0);
-    const group = within(screen.getByRole("radiogroup", { name: "Theme" }));
-    for (const radio of group.getAllByRole("radio")) expect(radio.getAttribute("aria-label")).toBeTruthy();
+    // The theme control is one button since Dec 2026, named by its aria-label.
+    const themeButton = container.querySelector("button[data-theme-cycler]") as HTMLElement;
+    expect(themeButton.getAttribute("aria-label")).toBeTruthy();
   });
 });

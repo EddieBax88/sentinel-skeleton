@@ -33,15 +33,17 @@ describe("DU-D9: the sentence under the app name", () => {
     app(<App entries={shippedEntries()} buildMode="test" />);
     expectLead();
     const order = [
+      // Changed Dec 2026: one slim bar first (Audio, theme button, pill), then the title and its lead,
+      // then the controls, the presets, the result card with its readout, and the proof below.
+      screen.getByRole("switch", { name: FIXED.audioLabel }),
+      document.querySelector("button[data-theme-cycler]")!,
+      screen.getByRole("link", { name: FIXED.switcherLinkText }),
       screen.getByRole("heading", { level: 1 }),
       screen.getByText(PROSE.appLead),
-      screen.getByRole("switch", { name: FIXED.audioLabel }),
-      screen.getByRole("radiogroup", { name: "Theme" }),
-      screen.getByRole("link", { name: FIXED.switcherLinkText }),
       screen.getByRole("radiogroup", { name: "Mode" }),
       screen.getByRole("radiogroup", { name: "Calculator" }),
-      screen.getByTestId("readout"),
       screen.getByRole("group", { name: "Presets" }),
+      screen.getByTestId("readout"),
       screen.getByRole("heading", { level: 2, name: FIXED.trailPanelHeading }),
       screen.getByRole("radiogroup", { name: "Method" }),
       document.querySelector(".tr-rung")!,

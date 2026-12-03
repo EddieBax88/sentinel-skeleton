@@ -56,7 +56,8 @@ function checkScreen() {
   expect(document.querySelector(".tr-rung")).not.toBeNull();
   const section = screen.getAllByRole("region").at(-1)!;
   expect(section.className.split(/\s+/)).toContain("flex-col");
-  const targets = [...document.querySelectorAll("button, a[href], input")].filter((el) => el.closest("label") === null);
+  // The pill's links (a.gv-app) get their 44 px height from the shared stylesheet (.gv-app, min-height).
+  const targets = [...document.querySelectorAll("button, a[href]:not(.gv-app), input")].filter((el) => el.closest("label") === null);
   expect(targets.length).toBeGreaterThan(0);
   for (const el of targets) {
     const classes = el.className.split(/\s+/);

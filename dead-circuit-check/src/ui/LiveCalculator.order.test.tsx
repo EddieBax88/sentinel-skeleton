@@ -3,8 +3,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderLiveScreen, shippedCount } from "../../test/support/liveScreens";
 
 // Validates: Requirements 5.5, 6.10, 7.1, 9.5, 12.16 (D33)
-// The page order of the Live calculator after fix round 1 (N4 F1): the Mode choice and the Calculator choice,
-// the Readout, the Preset buttons, the whole Trail_Panel, the two columns, the study-aid line, the footer.
+// The page order of the Live calculator, as changed in Dec 2026 (master polish; it replaces the order of
+// fix round 1, N4 F1): the Mode choice and the Calculator choice, the Preset buttons, the two columns (the
+// inputs, then the one Result card that holds the Readout), the whole Trail_Panel as proof below, the
+// study-aid line, the footer.
 
 vi.mock("../config", () => ({ SWITCHER_URL: "https://example.com/midnight-code-hunt" }));
 
@@ -20,15 +22,15 @@ function landmarks(): Array<[string, Element]> {
   return [
     ["Mode choice", screen.getByRole("radiogroup", { name: "Mode" })],
     ["Calculator choice", screen.getByRole("radiogroup", { name: "Calculator" })],
-    ["Readout", screen.getByTestId("readout")],
     ["Preset group", screen.getByRole("group", { name: "Presets" })],
+    ["controls section", within(columns).getByRole("region", { name: "Inputs" })],
+    ["result section", columns.querySelector('section[aria-labelledby="live-result-heading"]') as Element],
+    ["Readout", screen.getByTestId("readout")],
     ["Trail_Panel heading", trail.querySelector("#trail-panel-heading") as Element],
     ["Method choice", within(trail).getByRole("radiogroup", { name: "Method" })],
     ["Rung_Band", trail.querySelector('[data-band="rung"]') as Element],
     ["hint", within(trail).getByTestId("trail-hint")],
     ["citation", within(trail).getByTestId("trail-citation")],
-    ["controls section", within(columns).getByRole("region", { name: "Inputs" })],
-    ["result section", columns.querySelector('section[aria-labelledby="live-result-heading"]') as Element],
     ["study-aid line", screen.getByTestId("study-aid-line")],
     ["footer", document.querySelector("footer") as Element],
   ];
@@ -75,8 +77,8 @@ describe.each(Array.from({ length: shippedCount() }, (_, i) => i))("Live screen 
     expect(methodControls.length).toBeGreaterThan(0);
     expect(columnControls.length).toBeGreaterThan(0);
     expect(lastOf(picker)).toBeLessThan(firstOf(presetButtons));
-    expect(lastOf(presetButtons)).toBeLessThan(firstOf(methodControls));
-    expect(lastOf(methodControls)).toBeLessThan(firstOf(columnControls));
+    expect(lastOf(presetButtons)).toBeLessThan(firstOf(columnControls));
+    expect(lastOf(columnControls)).toBeLessThan(firstOf(methodControls));
     // Inside the columns, the controls come before the result section (Requirement 9 criterion 5).
     const controls = within(columns).getByRole("region", { name: "Inputs" });
     const result = columns.querySelector('section[aria-labelledby="live-result-heading"]') as HTMLElement;

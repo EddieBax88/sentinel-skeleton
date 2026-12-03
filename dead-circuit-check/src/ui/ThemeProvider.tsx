@@ -1,6 +1,6 @@
-import { createContext, useContext, useLayoutEffect, useReducer } from "react";
+import { applyTheme, parseTheme, readSavedTheme, nextTheme, saveTheme } from "@sentinel/skeleton-core";
+import { ThemeProvider as ThemeHost, useThemeControl } from "@sentinel/trail-rung";
 import type { ReactNode } from "react";
-import { INITIAL_THEME, applyTheme, themeReducer } from "../logic/theme";
 import type { ThemeId } from "../logic/theme";
 
 export interface ThemeContextValue {
@@ -8,24 +8,33 @@ export interface ThemeContextValue {
   setTheme: (t: ThemeId) => void;
 }
 
-export const ThemeContext = createContext<ThemeContextValue>({
-  theme: INITIAL_THEME,
-  setTheme: () => {},
-});
+const initial = () => readSavedTheme();
+const next = (current: string) => nextTheme(parseTheme(current));
 
-export function useTheme(): ThemeContextValue {
-  return useContext(ThemeContext);
+/** Sets data-theme on the page. Saves the choice only when the viewer made it (not for a demo preview). */
+function commit(theme: string, save: boolean) {
+  const id = parseTheme(theme);
+  applyTheme(document.documentElement, id);
+  if (save) saveTheme(id);
 }
 
-/** Holds the Active_Theme in memory only. Starts dark. No storage, cookie, or matchMedia. */
+/** Holds the theme (dark, light, or high-contrast) for the page. */
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useReducer(themeReducer, INITIAL_THEME);
+  return (
+    <ThemeHost initial={initial} next={next} commit={commit}>
+      {children}
+    </ThemeHost>
+  );
+}
 
-  useLayoutEffect(() => {
-    applyTheme(document.documentElement, theme);
-  }, [theme]);
-
-  return <ThemeContext.Provider value={{ theme, setTheme }}>{children}</ThemeContext.Provider>;
+export function useTheme(): ThemeContextValue & { previewTheme: (t: ThemeId) => void; cycle: () => void } {
+  const control = useThemeControl();
+  return {
+    theme: parseTheme(control.theme),
+    setTheme: control.setTheme,
+    previewTheme: control.previewTheme,
+    cycle: control.cycle,
+  };
 }
 
 export default ThemeProvider;

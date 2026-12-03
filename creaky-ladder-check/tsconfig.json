@@ -16,7 +16,8 @@
     "paths": {
       "@sentinel/skeleton-core": ["../packages/skeleton-core/src/index.ts"],
       "@sentinel/trail-rung": ["../packages/trail-rung/src/index.ts"],
-      "@sentinel/book-map": ["../packages/book-map/src/index.ts"]
+      "@sentinel/book-map": ["../packages/book-map/src/index.ts"],
+      "@sentinel/ghost-voltage": ["../packages/ghost-voltage/src/index.ts"]
     }
   },
   "include": ["src", "test", "vite.config.ts"]

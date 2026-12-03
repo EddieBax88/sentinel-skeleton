@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { basename, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
-import { SENTINEL_URL } from "../../src/copy/strings";
+import { FIXED, SENTINEL_URL } from "../../src/copy/strings";
 import { APP_ROOT, walkFiles } from "../support/files";
 
 // Guard MU-G3 (G-C). Validates: Requirements 1.9, 7.4
@@ -36,7 +36,8 @@ export function outsideProblems(files: readonly string[], root: string): string[
     if (/@import\s+(?:url\()?["']?(?:https?:)?\/\//i.test(text)) out.push(`${rel}: @import to another origin`);
     const isIcon = /\/public\/[^/]+\.svg$/.test(rel);
     for (const m of text.matchAll(ADDRESS)) {
-      if (m[0] === SENTINEL_URL) continue;
+      // Commit 6 (Dec 2, 2026): the one plain link to the example pack is allowed, and no other address.
+      if (m[0] === SENTINEL_URL || m[0] === FIXED.creakyLinkUrl) continue;
       if (isIcon && m[0] === SVG_NS) continue;
       out.push(`${rel}: address ${m[0]}`);
     }

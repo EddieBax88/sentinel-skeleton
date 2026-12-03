@@ -86,11 +86,16 @@ describe("color tokens", () => {
     const css = stripComments(readFileSync(THEME, "utf8"));
     const light = css.indexOf('[data-theme="light"]');
     expect(light).toBeGreaterThan(-1);
+    // The high-contrast block (added Dec 2026) is the third theme and holds its own Red_Token once.
+    const high = css.indexOf('[data-theme="high-contrast"]');
+    expect(high).toBeGreaterThan(light);
     const dark = css.slice(0, light);
-    const lightBlock = css.slice(light);
+    const lightBlock = css.slice(light, high);
+    const highBlock = css.slice(high);
     const decl = /--color-fault\s*:/g;
     expect(dark.match(decl) ?? []).toHaveLength(1);
     expect(lightBlock.match(decl) ?? []).toHaveLength(1);
+    expect(highBlock.match(decl) ?? []).toHaveLength(1);
     expect(stripComments(readFileSync(THEME, "utf8")).match(/--color-over\s*:/g) ?? []).toHaveLength(1);
   });
 

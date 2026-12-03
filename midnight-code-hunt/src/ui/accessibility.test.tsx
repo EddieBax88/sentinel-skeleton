@@ -194,7 +194,10 @@ describe("accessibility: keyboard operation and disabled state", () => {
   it("opens a drill, picks options, and checks using Enter and Space only (Req 14.1)", async () => {
     const { user } = setup();
     await user.tab(); // the Audio switch
+    await user.tab(); // the theme button (added Dec 2026)
+    await user.tab(); // the Creaky Ladder Check link (Commit 6)
     await user.tab(); // the Spanish Book Terms checkbox
+    await user.tab(); // the drill search box (added Dec 2026)
     await user.tab(); // first drill's Guided button
     await user.tab(); // first drill's Timed button
     await user.keyboard("{Enter}");
@@ -233,6 +236,8 @@ describe("accessibility: keyboard operation and disabled state", () => {
     await walkCorrect(user);
     await user.click(checkButton());
     await user.tab(); // the Audio switch
+    await user.tab(); // the theme button (added Dec 2026)
+    await user.tab(); // the Creaky Ladder Check link (Commit 6)
     await user.tab();
     const link = document.activeElement as HTMLElement;
     expect(link.tagName).toBe("A");
@@ -249,7 +254,8 @@ describe("accessibility: targets, names, and verdict text", () => {
   it("gives every button and link a 44px target class (Req 13.1)", async () => {
     const { user } = setup();
     const check = (root: HTMLElement | Document = document) => {
-      for (const el of root.querySelectorAll<HTMLElement>("button, a[href]")) {
+      // The pill's links (a.gv-app) get their 44 px height from the shared stylesheet (.gv-app, min-height).
+      for (const el of root.querySelectorAll<HTMLElement>("button, a[href]:not(.gv-app)")) {
         expect(el.className, el.textContent ?? "").toContain("min-h-[44px]");
         expect(el.className, el.textContent ?? "").toContain("min-w-[44px]");
       }
@@ -444,7 +450,7 @@ describe("accessibility: Guided screen", () => {
     const { user } = setup(guidedEntries);
     await openGuided(user, PARTS_LABEL);
     await guidedWalkToPathEnd(user);
-    for (const el of document.querySelectorAll<HTMLElement>("button, a[href]")) {
+    for (const el of document.querySelectorAll<HTMLElement>("button, a[href]:not(.gv-app)")) {
       expect(el.className, el.textContent ?? "").toContain("min-h-[44px]");
       expect(el.className, el.textContent ?? "").toContain("min-w-[44px]");
     }
@@ -481,17 +487,20 @@ describe("accessibility: Guided end screen", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
   });
 
-  it("tabs Audio, Replay full path, link, Run Timed, then Back, with only native controls (Req 21.9, 14.2)", async () => {
+  it("tabs Audio, theme, the Creaky Ladder Check link, Replay full path, link, Run Timed, Next Drill, then Back, with only native controls (Req 21.9, 14.2)", async () => {
     const { user } = setup(guidedEntries);
     await toEndScreen(user);
     expect(document.querySelectorAll('[aria-disabled="true"]')).toHaveLength(0);
     const stops = await tabStops(user);
-    expect(stops).toHaveLength(5);
+    expect(stops).toHaveLength(8);
     expect(stops[0]).toBe(screen.getByRole("switch", { name: "Audio" }));
-    expect(stops[1]).toBe(screen.getByRole("button", { name: FIXED.replayPathButton }));
-    expect(stops[2]!.tagName).toBe("A");
-    expect(stops[3]).toBe(screen.getByRole("button", { name: FIXED.runTimedButton }));
-    expect(stops[4]).toBe(screen.getByRole("button", { name: FIXED.backButton }));
+    expect(stops[1]).toBe(document.querySelector("[data-theme-cycler]"));
+    expect(stops[2]).toBe(screen.getByRole("link", { name: FIXED.creakyLinkText }));
+    expect(stops[3]).toBe(screen.getByRole("button", { name: FIXED.replayPathButton }));
+    expect(stops[4]!.tagName).toBe("A");
+    expect(stops[5]).toBe(screen.getByRole("button", { name: FIXED.runTimedButton }));
+    expect(stops[6]).toBe(screen.getByRole("button", { name: FIXED.nextDrillButton }));
+    expect(stops[7]).toBe(screen.getByRole("button", { name: FIXED.backButton }));
     expectDocumentOrder(stops);
     for (const el of stops) expect(el).not.toBeDisabled();
   });
@@ -576,7 +585,7 @@ describe("accessibility: the rung adds nothing to the screen's structure (MU-D12
     const stops = await tabStops(user);
     expect(stops[0]).toBe(screen.getByRole("switch", { name: "Audio" }));
     expectDocumentOrder(stops);
-    expect(stops.map((s) => s.tagName)).toEqual(["INPUT", "A", "BUTTON", "BUTTON"]);
+    expect(stops.map((s) => s.tagName)).toEqual(["INPUT", "BUTTON", "A", "A", "BUTTON", "BUTTON"]);
   });
 
   it("keeps the Tab order equal to the reading order on the Timed drill screen", async () => {

@@ -16,3 +16,5 @@ export type {
   SweepOptions,
   TickSource,
 } from "./types";
+export { ThemeCycler, ThemeProvider, useThemeControl } from "./ThemeCycler";
+export type { ThemeControl, ThemeCyclerProps, ThemeProviderProps } from "./ThemeCycler";

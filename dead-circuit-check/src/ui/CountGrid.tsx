@@ -67,7 +67,7 @@ export function CountGrid({ spec, meta, fields, error, onChange }: CountGridProp
                   <input
                     id={id}
                     type="number"
-                    inputMode="decimal"
+                    inputMode="numeric"
                     value={raw === undefined ? "" : String(raw)}
                     aria-describedby={describedBy}
                     aria-invalid={failed ? true : undefined}

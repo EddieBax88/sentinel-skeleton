@@ -13,9 +13,11 @@ const radios = () => screen.getAllByRole("radio");
 describe("ModeControl", () => {
   it("lists Live calculator first and Work it step by step second", () => {
     render(<Harness />);
+    // Each choice carries a short subtitle (added Dec 2026), and its accessible name is the mode name alone.
+    expect(radios().map((r) => r.getAttribute("aria-label"))).toEqual(["Live calculator", "Work it step by step"]);
     expect(radios().map((r) => r.textContent?.replace("\u2713", "").trim())).toEqual([
-      "Live calculator",
-      "Work it step by step",
+      "Live calculatorInstant code check",
+      "Work it step by stepGuided math practice",
     ]);
   });
 
@@ -34,6 +36,9 @@ describe("ModeControl", () => {
 
   it("never shows Guided or Timed", () => {
     const { container } = render(<Harness />);
-    expect(container.textContent).not.toMatch(/guided|timed/i);
+    // Requirement change of Dec 2026: the approved subtitle "Guided math practice" is the only place
+    // the word appears. Timed never shows.
+    expect(container.textContent).not.toMatch(/timed/i);
+    expect(container.textContent?.replace("Guided math practice", "")).not.toMatch(/guided/i);
   });
 });

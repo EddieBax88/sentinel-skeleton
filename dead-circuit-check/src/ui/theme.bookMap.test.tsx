@@ -8,6 +8,7 @@ import { stripMarkers } from "../../test/support/bookMapScreen";
 import { makeFakeTicker, setReducedMotion } from "../../test/support/fakeTicker";
 import { TickContext } from "./providers";
 import { ThemeProvider } from "./ThemeProvider";
+import { goToTheme } from "../../test/support/themeButton";
 
 // DU-D13. Validates: Requirements 1.11, 9.2
 // Dark on load, then light: every --rung-* name book-map.css reads is set; the markers stay; no sweep.
@@ -44,7 +45,7 @@ describe("DU-D13: both themes", () => {
     expect(document.documentElement.getAttribute("data-theme") ?? "dark").toBe("dark");
     const before = stripMarkers();
     const started = ticker.started.length;
-    fireEvent.click(within(screen.getByRole("radiogroup", { name: "Theme" })).getByRole("radio", { name: FIXED.themeLight }));
+    goToTheme("light");
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
     expect(stripMarkers()).toEqual(before);
     expect(ticker.started.length).toBe(started);

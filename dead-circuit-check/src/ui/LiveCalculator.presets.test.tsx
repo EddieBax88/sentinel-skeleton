@@ -82,8 +82,10 @@ describe("Step_By_Step Presets", () => {
     const items = presetItems(entries[0]!.dataSet);
     expect(offered).toEqual(stepPresets(items).map((i) => i.label));
     for (const live of items.filter((i) => i.liveOnly)) expect(offered).not.toContain(live.label);
-    // Its own choice: nothing is chosen by default, and it asks for one.
-    expect(within(group).getAllByRole("radio").every((r) => r.getAttribute("aria-checked") === "false")).toBe(true);
-    expect(screen.getByTestId("step-choose-preset")).toBeTruthy();
+    // Its own choice (changed Dec 2026): the first Preset is chosen by default, and no empty prompt shows.
+    const checkedNow = within(group).getAllByRole("radio").filter((r) => r.getAttribute("aria-checked") === "true");
+    expect(checkedNow).toHaveLength(1);
+    expect(checkedNow[0]!.textContent?.replace("\u2713", "").trim()).toBe(offered[0]);
+    expect(screen.queryByTestId("step-choose-preset")).toBeNull();
   });
 });

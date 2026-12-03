@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { FIXED, PROSE } from "../copy/strings";
 import type { BuildMode, DrillEntry } from "../logic/filterDrills";
 import { guidedPathRows } from "../logic/guided";
+import { searchDrills } from "../logic/searchDrills";
 import { rightPicks } from "../logic/rightPicks";
 import { pathContacts } from "../logic/rung";
 import { formatTime } from "../logic/timer";
@@ -45,6 +46,9 @@ export function DrillPicker({ entries, buildMode, onOpen, onWatch }: DrillPicker
   const emptyMessage = isProduction ? PROSE.pickerComingSoon : PROSE.pickerNoDrillsDev;
   const names = useNames();
   const [demoLit, setDemoLit] = useState(false);
+  // The typed search text. It is not saved on the device and it narrows only the list below the box.
+  const [typed, setTyped] = useState("");
+  const shown = useMemo(() => searchDrills(entries, typed), [entries, typed]);
 
   // The demo plays the Try_Drill's own right path, taken from the drill library.
   const tryEntry = entries.find((e) => e.drill.def.id === TRY_DRILL_ID);
@@ -85,7 +89,7 @@ export function DrillPicker({ entries, buildMode, onOpen, onWatch }: DrillPicker
         </GhostSays>
       </div>
       {demoContacts.length > 0 ? (
-        <RungReplay autoplay replayLabel={FIXED.replayDemoButton} onLit={setDemoLit} contacts={demoContacts} />
+        <RungReplay autoplay onLit={setDemoLit} contacts={demoContacts} />
       ) : null}
       <p className="mch-stat">
         {PROSE.heroStat} <span className="mch-stat-source">{FIXED.heroStatSource}</span>
@@ -96,15 +100,30 @@ export function DrillPicker({ entries, buildMode, onOpen, onWatch }: DrillPicker
       ) : (
         <>
           <h2 className="mch-list-heading font-label text-ink">{FIXED.pickerHeading}</h2>
+          <input
+            type="search"
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+            placeholder={FIXED.drillSearch}
+            aria-label={FIXED.drillSearch}
+            autoComplete="off"
+            spellCheck={false}
+            className="mch-search"
+          />
+          {shown.length === 0 ? (
+            <p role="status" className="mch-no-match">
+              {PROSE.noDrillMatch}
+            </p>
+          ) : (
           <ul className={`mch-cards ${STACK_CLASS}`}>
-            {entries.map(({ drill, draft }) => {
+            {shown.map(({ drill, draft }) => {
               const { id, label, movedFrom } = drill.def;
               const times = METHOD_ORDER.flatMap((method) => {
                 const best = store.get(id, method);
                 return best === undefined ? [] : [{ method, best }];
               });
               return (
-                <li key={id} className={`mch-card ${STACK_CLASS} rounded border border-current px-3 py-2`}>
+                <li key={id} className={`mch-card ${STACK_CLASS}`}>
                   <span id={labelId(id)} className="mch-card-label font-semibold">
                     {label}
                   </span>
@@ -130,7 +149,7 @@ export function DrillPicker({ entries, buildMode, onOpen, onWatch }: DrillPicker
                           aria-labelledby={`${buttonId} ${labelId(id)}`}
                           data-mode={mode}
                           onClick={() => onOpen(id, mode)}
-                          className={`mch-mode ${TARGET_CLASS} rounded border border-current px-3 py-2`}
+                          className={`mch-mode ${TARGET_CLASS}`}
                         >
                           {text}
                         </button>
@@ -141,6 +160,7 @@ export function DrillPicker({ entries, buildMode, onOpen, onWatch }: DrillPicker
               );
             })}
           </ul>
+          )}
         </>
       )}
     </section>
